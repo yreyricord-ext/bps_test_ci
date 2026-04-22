@@ -1,13 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# =============================================================================
-# Tier 1 — Extended Pipeline (V1)  —  ci-cd-pipeline.d2 · `tiers.tier1` cluster
-# Maximum duration target: < 30 calendar days (includes manual SME review).
-# Activation:
-#   · PR label: validation:V1 | tier:1 | run-tier1
-#   · Scheduled run (configurable cadence)
-#   · Manual workflow_dispatch (optional TDS path)
-# Pipeline: smoke → integration → V1 HTML validation report [BLOCKING]
-# =============================================================================
 ---
 name: CI · Tier 1 · V1 Extended Pipeline
 

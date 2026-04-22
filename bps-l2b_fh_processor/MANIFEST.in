@@ -1,5 +1,0 @@
-include src/bps/l2b_fh_processor/xsd/*/*.xsd
-global-exclude __pycache__
-global-exclude *.py[co]
-prune tests/
-exclude MANIFEST.in

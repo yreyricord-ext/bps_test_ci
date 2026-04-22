@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -86,7 +85,7 @@ def compute_skp_fnf_quality(
         axes_out=(skp_azimuth_axis, skp_range_axis),
     )
     lon_coreg_primary = interpolate_on_grid(
-        skp_fnf_mask.longitudes,
+        _normalize_longitudes(skp_fnf_mask.longitudes),
         axes_in=(skp_fnf_mask.azimuth_axis, skp_fnf_mask.range_axis),
         axes_out=(skp_azimuth_axis, skp_range_axis),
     )
@@ -103,3 +102,10 @@ def compute_skp_fnf_quality(
         nodata_fill_value=np.nan,
         nodata_value=skp_fnf_mask.fnf_mask.nodata_value,
     )
+
+
+def _normalize_longitudes(longitudes: np.ndarray) -> np.ndarray:
+    """Handle the antimeridian crossing."""
+    if np.ptp(longitudes) > np.pi:  # Crosses antimeridian.
+        return longitudes % (2 * np.pi)
+    return longitudes

@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -647,8 +646,7 @@ def mpmb_covariance_estimation(
         f"    data shape after decimation: Azimuth {mpmb_covariance.shape[2]} samples, Slant-range {mpmb_covariance.shape[3]} samples"
     )
 
-    # Invert phase sign to align with phase conventions observed during BIOMASS IOC
-    return np.conjugate(mpmb_covariance)
+    return mpmb_covariance
 
 
 def _build_filtering_matrix(

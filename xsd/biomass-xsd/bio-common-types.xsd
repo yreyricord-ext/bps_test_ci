@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" attributeFormDefault="unqualified">
 	<!--
     ========================================================================
@@ -567,6 +574,8 @@
 			<xsd:enumeration value="Ionosphere phase screens [rad]"/>
 			<xsd:enumeration value="SKP calibration phase screen [rad]"/>
 			<xsd:enumeration value="SKP calibration phase screen quality"/>
+			<xsd:enumeration value="Interferogram [rad]"/>
+			<xsd:enumeration value="Coherence"/>
 		</xsd:restriction>
 	</xsd:simpleType>
 	<xsd:simpleType name="uomType">

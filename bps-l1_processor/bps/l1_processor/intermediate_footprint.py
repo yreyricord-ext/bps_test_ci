@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -55,9 +54,9 @@ class FootprintPoints:
         def from_point(cls, point: np.ndarray) -> FootprintPoints.GeographicPoint:
             """From point"""
             return FootprintPoints.GeographicPoint(
-                latitude_degree=float(np.rad2deg(point[0])),
-                longitude_degree=float(np.rad2deg(point[1])),
-                height=float(point[2]),
+                latitude_degree=float(np.rad2deg(point[0]).squeeze()),
+                longitude_degree=float(np.rad2deg(point[1]).squeeze()),
+                height=float(point[2].squeeze()),
             )
 
         def to_metadata(self) -> metadata.GeoPoint:

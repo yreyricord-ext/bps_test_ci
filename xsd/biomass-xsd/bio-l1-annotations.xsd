@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
 	<xsd:include schemaLocation="./bio-common-types.xsd"/>
 	<xsd:complexType name="polarisationListType">
@@ -544,7 +551,7 @@
 	</xsd:complexType>
 	<xsd:complexType name="powerRatioListType">
 		<xsd:sequence>
-			<xsd:element name="powerRatio" type="powerRatioType" maxOccurs="150">
+			<xsd:element name="powerRatio" type="powerRatioType" maxOccurs="30">
 				<xsd:annotation>
 					<xsd:documentation>In/out-of-band power ratio measurements. Considering the worst case (entire slice processed non-framed, one entry each 5 seconds), list maxOccurs is set to 30.</xsd:documentation>
 				</xsd:annotation>
@@ -1243,7 +1250,7 @@
 		<xsd:sequence>
 			<xsd:element name="dcEstimate" type="dcEstimateType" maxOccurs="150">
 				<xsd:annotation>
-					<xsd:documentation>Doppler Centroid estimate record which contains the Doppler Centroid calculated from geometry and estimated from the data, associated signal-to-noise ratio values and indicates which DCE method was used by the IPF during image processing. Considering the worst case (entire slice processed non-framed, one entry each 5 seconds), list maxOccurs is set to 30.</xsd:documentation>
+					<xsd:documentation>Doppler Centroid estimate record which contains the Doppler Centroid calculated from geometry and estimated from the data, associated signal-to-noise ratio values and indicates which DCE method was used by the IPF during image processing. Considering the worst case (entire slice processed non-framed, one entry each 1 second), list maxOccurs is set to 150.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>
@@ -1257,7 +1264,7 @@
 		<xsd:sequence>
 			<xsd:element name="fmRateEstimate" type="slantRangePolynomialType" maxOccurs="150">
 				<xsd:annotation>
-					<xsd:documentation>Frequency Modulation rate estimate record. Considering the worst case (entire slice processed non-framed, one entry each 5 seconds), list maxOccurs is set to 30.</xsd:documentation>
+					<xsd:documentation>Frequency Modulation rate estimate record. Considering the worst case (entire slice processed non-framed, one entry each 1 second), list maxOccurs is set to 150.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 		</xsd:sequence>

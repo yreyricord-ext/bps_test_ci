@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -191,9 +190,11 @@ def translate_model_to_skp_calibration_conf(
             conf.postprocessing_filter_window_size
         ),
         goldstein_filter_window_size=conf.goldstein_filter_window_size,
+        goldstein_filter_alpha=conf.goldstein_filter_alpha,
         exclude_mpmb_polarization_cross_covariance_flag=translate_common.translate_bool(
             conf.exclude_mpmbpolarization_cross_covariance_flag
         ),
+        cross_pol_merging_flag=translate_common.translate_bool(conf.cross_pol_merging_flag),
         use_32bit_flag=translate_common.translate_bool(conf.use32bit_flag),
     )
 

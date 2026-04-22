@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -63,7 +62,6 @@ def write_product_folder(
             data=data,
             raster_info=raster_info,
         )
-        # pylint: disable-next=broad-exception-caught
     except Exception as err:
         bps_logger.error("Cannot export intermediate product to %s", output_pf_path)
         raise StackCoregProcessorRuntimeError(err) from err

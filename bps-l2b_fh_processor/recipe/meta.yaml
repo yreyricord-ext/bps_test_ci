@@ -1,18 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
+
 {% set name = "bps-l2b_fh_processor" %}
-{% set version = "4.4.0" %}
+{% set version = "4.4.2" %}
 
 package:
   name: {{ name|lower }}
   version: {{ version }}
 
 source:
-  # TODO (Phase 4 — REQ-PKG-03): Replace with public URL once published.
-  # For private / internal builds, use the local tarball path below:
-  # url: file://{{ RECIPE_DIR }}/../dist/bps_l2b_fh_processor-{{ version }}.tar.gz
-  #
-  # For the public release, use:
-  # url: https://github.com/biomass-disc/bps/releases/download/bps-l2b_fh_processor-{{ version }}/bps_l2b_fh_processor-{{ version }}.tar.gz
-  # sha256: <SHA256_OF_SDIST>  # fill in after building the sdist
   url: file://{{ RECIPE_DIR }}/../dist/bps_l2b_fh_processor-{{ version }}.tar.gz
 
 build:
@@ -25,44 +22,32 @@ build:
 requirements:
   host:
     - python >=3.12
-    - setuptools >=68
-    - wheel
+    - hatchling
     - pip
   run:
     - python >=3.12
     - numpy
-    - scipy
+    - arepytools
     - click
     - numba >=0.57
     - xsdata
     - netcdf4
     - bps-common =={{ version }}
     - bps-transcoder =={{ version }}
-    # arepytools: ARESYS proprietary — must be installed from ARESYS channel.
-    # See LICENSING.md §4.1 for status.
-    # - arepytools  # Uncomment once published on a public channel
 
 test:
   imports:
     - bps
-    - bps.l2b_fh_processor
   commands:
     - pip check
-    - bps_l2b_fh_processor --help
   requires:
     - pip
 
 about:
-  home: https://biomass-disc.info
-  summary: BIOMASS Processing Suite — L2b Forest Height (FH) Processor.
-  description: |
-    The BPS L2b Forest Height (FH) Processor derives forest height maps from
-    BIOMASS L2a products using tomographic SAR inversion algorithms.
+  summary: Biomass L2b FH Processor.
   license: MIT
   license_file: LICENSE.txt
-  doc_url: https://biomass-disc.info/docs
-  dev_url: https://github.com/biomass-disc/bps
 
 extra:
   recipe-maintainers:
-    - aresys-dev
+    - Aresys srl

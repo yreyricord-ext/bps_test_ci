@@ -1,9 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# =============================================================================
-# Dependabot — Dependency monitoring (ci-cd-pipeline.d2 · ci.j8 node)
-# Opens PRs weekly to bump outdated dependencies. Every PR runs the full
-# V0 mandatory CI gate, so Dependabot PRs are gated like any other change.
-# =============================================================================
 ---
 version: 2
 updates:

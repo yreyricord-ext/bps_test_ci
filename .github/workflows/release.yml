@@ -1,10 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# =============================================================================
-# Release — Production merge to main (ci-cd-pipeline.d2 · `main_merge` node)
-# Triggered by a version tag push: bps-l2b_fh_processor-X.Y.Z
-# Prerequisite: Tier 3 ESA validation must have passed (enforced by tier2-v3.yml).
-# Builds sdist + wheel, generates SBOM, creates a GitHub Release.
-# =============================================================================
 ---
 name: Release · Build · SBOM · Publish
 

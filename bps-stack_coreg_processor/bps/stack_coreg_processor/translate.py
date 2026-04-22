@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -242,7 +241,7 @@ def translate_bps_coreg_input_file_to_model(
     )
 
     return are_input.AresysXmlInput(
-        [are_input.AresysXmlInputType.Step(bpsstack_processor=bpsstack_processor_step, number=1, total=1)]
+        step=[are_input.AresysXmlInputType.Step(bpsstack_processor=bpsstack_processor_step, number=1, total=1)]
     )
 
 

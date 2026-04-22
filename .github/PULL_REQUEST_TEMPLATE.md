@@ -1,8 +1,8 @@
 <!--
+SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+
+SPDX-License-Identifier: Apache-2.0
 SPDX-License-Identifier: MIT
-PR template — BIOMASS BPS Open Source
-Pick the validation tier in the checklist below so the extended pipeline
-(tier1.yml / tier2-v3.yml) auto-activates via the matching label.
 -->
 
 ## Summary

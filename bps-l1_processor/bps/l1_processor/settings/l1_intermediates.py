@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -38,7 +37,6 @@ def _delete(product: Path) -> None:
     if product.exists():
         try:
             open_product_folder(product).delete()
-        # pylint: disable-next=broad-exception-caught
         except Exception as exc:
             bps_logger.warning(
                 "An error occurred during removal of %s intermediate product: '%s: %s'",

@@ -1,4 +1,9 @@
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# Project: BIOMASS Processing Suite (BPS)
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
+
+"""
+BiomassL2bFHProcessor tests
+"""

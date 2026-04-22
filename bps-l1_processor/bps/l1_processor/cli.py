@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -27,7 +26,6 @@ from bps.l1_processor.processor_interface.joborder_l1 import L1JobOrder
 
 def get_bulletin_path() -> Path:
     """Get default bulletin position inside the installed package"""
-    # pylint: disable-next=too-many-function-args
     return importlib.resources.files(bps.l1_processor).joinpath("resources", "bulletinb-348.txt")
 
 

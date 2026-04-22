@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -38,7 +37,7 @@ EXPECTED_SCHEMA_NAME = r"BIOMASS CPF-Processor ICD"
 EXPECTED_PROCESSOR_NAME = "L1F_P"
 """Processor name for Biomass L1 framing processor"""
 
-EXPECTED_PROCESSOR_VERSION = "04.40"
+EXPECTED_PROCESSOR_VERSION = "04.42"
 """Processor version for Biomass L1 framing processor"""
 
 EXPECTED_TASK_NAME = EXPECTED_PROCESSOR_NAME
@@ -254,7 +253,6 @@ def translate_model_to_l1f_job_order(
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
         raise InvalidL1FJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
 
-    assert job_order.processor_configuration is not None
     processor_configuration = retrieve_configuration_params(
         job_order.processor_configuration,
         EXPECTED_PROCESSOR_NAME,
@@ -265,7 +263,6 @@ def translate_model_to_l1f_job_order(
 
     device_resources = retrieve_device_resources(task)
 
-    assert task.list_of_inputs is not None
     input_products = flatten_input_products(task.list_of_inputs.input)
 
     processing_swath = retrieve_swath_from_products_identifiers(
@@ -279,14 +276,10 @@ def translate_model_to_l1f_job_order(
         task.list_of_inputs.input, processing_swath
     )
 
-    assert task.list_of_outputs is not None
     l1_output_products = retrieve_l1_output_products(task.list_of_outputs.output, processing_swath)
 
-    assert task.list_of_intermediate_outputs is not None
     intermediate_outputs = flatten_intermediate_outputs(task.list_of_intermediate_outputs.intermediate_output)
 
-    assert isinstance(l1_input_products, L1StripmapInputProducts)
-    assert isinstance(l1_output_products, L1VirtualFrameOutputProducts)
     io_products = L1StripmapProducts(input=l1_input_products, output=l1_output_products)
 
     return L1FJobOrder(

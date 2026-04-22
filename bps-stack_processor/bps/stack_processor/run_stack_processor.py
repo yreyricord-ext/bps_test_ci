@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -388,7 +387,7 @@ def run_stack_processor(
     )
 
     # Removing the pre-processor intermediates output, unless requested by user.
-    if not keep_intermediates:
+    if not (aux_pps.multi_squint_calibration.multi_squint_calibration_flag or keep_intermediates):
         bps_logger.info("Removing pre-processor's intermediate outputs")
         remove_intermediate_outputs(stack_pre_proc_brk_dir=stack_pre_proc_brk_folder)
 

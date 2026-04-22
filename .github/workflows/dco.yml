@@ -1,10 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# =============================================================================
-# DCO — Developer Certificate of Origin (PARALLEL BLOCKING GATE)
-# Corresponds to the `dco` node in ci-cd-pipeline.d2 (ENTRY POINT cluster).
-# Every commit on every PR targeting develop must carry `Signed-off-by:`.
-# Remediation: git commit --amend --signoff && git push --force-with-lease.
-# =============================================================================
 ---
 name: DCO · Signed-off-by check
 

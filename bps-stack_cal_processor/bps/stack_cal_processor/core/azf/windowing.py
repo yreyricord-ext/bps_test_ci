@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -63,7 +62,6 @@ def hamming_window_bank(
     """
     window = np.zeros((nsamples, centers.size), dtype=dtype)
 
-    # pylint: disable=not-an-iterable
     for rng in nb.prange(window.shape[1]):
         param = min(
             np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),
@@ -125,7 +123,6 @@ def kaiser_window_bank(
     """
     window = np.zeros((nsamples, centers.size), dtype=dtype)
 
-    # pylint: disable=not-an-iterable
     for rng in nb.prange(window.shape[1]):
         param = min(
             np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),
@@ -185,10 +182,8 @@ def none_window_bank(
         containing ones.
 
     """
-    # pylint: disable=unused-argument
     window = np.zeros((nsamples, centers.size), dtype=dtype)
 
-    # pylint: disable=not-an-iterable
     for rng in nb.prange(window.shape[1]):
         param = min(
             np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),

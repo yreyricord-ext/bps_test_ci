@@ -1,20 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
-# =============================================================================
-# Tier 2 / Tier 3 — Scientific regression & full non-regression
-# ci-cd-pipeline.d2 · `tiers.tier2` cluster + `tier3` cluster
-#
-# Tier 2 (V2): < 90 calendar days — proposal triage + scientific regression.
-# Tier 3 (V3): 180 calendar days — governance-driven, pre-release gate.
-#
-# Activation:
-#   · Tier 2 label on PR (validation:V2)
-#   · Manual workflow_dispatch (tds_path + tier selection)
-#   · Push of version tags bps-l2b_fh_processor-X.Y.Z     → V3
-#   · Scheduled smoke of regression suite (weekly)        → V2
-#
-# Self-hosted runners (label: `biomass`) are RECOMMENDED for these tiers
-# to access the TDS locally (S3 bucket or ESA infra). Swap `runs-on` when ready.
-# =============================================================================
 ---
 name: CI · Tier 2 / V3 · Scientific Regression
 

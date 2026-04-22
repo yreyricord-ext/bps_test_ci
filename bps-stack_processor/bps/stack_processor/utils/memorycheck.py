@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -28,9 +27,6 @@ from bps.transcoder.utils.product_name import (
     InvalidBIOMASSProductName,
     parse_l1product_name,
 )
-
-# We need to suffix _MB in this module, so we suppress warnings.
-# pylint: disable=invalid-name
 
 # Some extra amount of RAM usage to account for deviations from the reported
 # values, and to be on the safe side.

@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -225,7 +224,6 @@ def run_l1_core_processing(
         )
 
     else:
-        # pylint: disable-next=import-outside-toplevel
         from bps.l1_processor.core.run_autofocus import run_with_autofocus
 
         run_with_autofocus(env, core_processor_interface, core_processor_files)

@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -30,10 +29,6 @@ class ChannelImbalanceProcessingParametersL1:
 
 def translate_f_complex_type_to_complex(number: models.FcomplexNumberType) -> complex:
     """Translate FcomplexNumberType to complex data type"""
-
-    assert number.real is not None
-    assert number.imag is not None
-
     return complex(real=number.real, imag=number.real)
 
 
@@ -41,10 +36,6 @@ def translate_model_to_channel_imbalance_processing_parameters(
     model: models.ChannelImbalance,
 ) -> ChannelImbalanceProcessingParametersL1:
     """Translate channel imbalance to the corresponding structure"""
-
-    assert model.tx is not None
-    assert model.rx is not None
-
     tx = translate_f_complex_type_to_complex(model.tx)
     rx = translate_f_complex_type_to_complex(model.rx)
 

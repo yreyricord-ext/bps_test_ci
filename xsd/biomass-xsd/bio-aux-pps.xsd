@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="unqualified" attributeFormDefault="unqualified">
 	<xsd:include schemaLocation="./bio-common-types.xsd"/>
 	<xsd:complexType name="generalType">
@@ -774,12 +781,28 @@
 			</xsd:element>
 			<xsd:element name="goldsteinFilterWindowSize" type="xsd:unsignedInt">
 				<xsd:annotation>
-					<xsd:documentation>Size of the filtering frequency window to be used for post-processing the SKP phase screen [px] (only "Goldstein"). It defaults to 5 pixels.</xsd:documentation>
+					<xsd:documentation>Smoothing parameter of the Golstein weights (only "Goldstein"). It defaults to 5 pixels.</xsd:documentation>
 				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="goldsteinFilterAlpha">
+				<xsd:annotation>
+					<xsd:documentation>Filtering parameter of the Goldstein filter (only "Goldstein"). It defaults to 0.5.</xsd:documentation>
+				</xsd:annotation>
+				<xsd:simpleType>
+					<xsd:restriction base="xsd:float">
+						<xsd:minInclusive value="0.0"/>
+						<xsd:maxInclusive value="1.0"/>
+					</xsd:restriction>
+				</xsd:simpleType>
 			</xsd:element>
 			<xsd:element name="excludeMPMBPolarizationCrossCovarianceFlag" type="bool">
 				<xsd:annotation>
 					<xsd:documentation>True if the MPMB coherence matrix should only contain autocovariances (i.e. HH vs HH and not HH vs. VH etc.), False otherwise.</xsd:documentation>
+				</xsd:annotation>
+			</xsd:element>
+			<xsd:element name="crossPolMergingFlag" type="bool">
+				<xsd:annotation>
+					<xsd:documentation>True if the SKP phase screen must be computed with merged cross-polarization. Use the stack polarizations otherwise.</xsd:documentation>
 				</xsd:annotation>
 			</xsd:element>
 			<xsd:element name="use32bitFlag" type="bool">

@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -23,7 +22,7 @@ def main() -> int:
     """Calls command line interface and intercepts the error code"""
 
     try:
-        cli()  # pylint: disable=no-value-for-parameter
+        cli()
     except SystemExit as exit_exc:
         if exit_exc.code != 0:
             exit_exc.code = FAILURE_CODE

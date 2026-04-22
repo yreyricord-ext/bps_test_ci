@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -45,7 +44,7 @@ EXPECTED_SCHEMA_NAME = r"BIOMASS CPF-Processor ICD"
 EXPECTED_PROCESSOR_NAME = "L1_P"
 """Processor name for Biomass L1 processor"""
 
-EXPECTED_PROCESSOR_VERSION = "04.40"
+EXPECTED_PROCESSOR_VERSION = "04.42"
 """Processor version for Biomass L1 processor"""
 
 EXPECTED_TASK_NAME = EXPECTED_PROCESSOR_NAME

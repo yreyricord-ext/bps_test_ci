@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -226,7 +225,9 @@ class SkpPhaseCalibrationConf:
     calibration_phase_postprocessing: str
     postprocessing_filter_window_size: float  # [m].
     goldstein_filter_window_size: int  # [px].
+    goldstein_filter_alpha: float  # [0-1].
     exclude_mpmb_polarization_cross_covariance_flag: bool
+    cross_pol_merging_flag: bool
     use_32bit_flag: bool
 
 

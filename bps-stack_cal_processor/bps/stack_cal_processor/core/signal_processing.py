@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -584,9 +583,6 @@ def spectral_window_removal(
         The input data with removed spectral window.
 
     """
-    # pylint seems to be getting confused with sp.fft.fft.
-    # pylint: disable=no-member,invalid-sequence-index
-
     # FFT the original image.
     image_freq = sp.fft.fft(image, axis=axis)
 

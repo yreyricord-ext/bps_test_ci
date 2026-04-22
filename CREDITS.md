@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+
+SPDX-License-Identifier: Apache-2.0
+-->
+
 # Credits
 
 This project owes its success to the following people and organizations:

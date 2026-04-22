@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+bps-bundle-v*.tar.gz
+bps-docker-v*.tar.gz
+bundle/
+docker/

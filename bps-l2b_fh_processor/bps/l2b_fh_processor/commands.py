@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -45,14 +44,10 @@ def run_l2b_fh_processing(
         Working directory: the directory where the orchestrator will write the internal input files.
     """
 
-    if not job_order_file.is_absolute():
-        raise ValueError(f"job_order_file must be an absolute path, got: {job_order_file}")
-    if not working_dir.is_absolute():
-        raise ValueError(f"working_dir must be an absolute path, got: {working_dir}")
-    if not job_order_file.exists():
-        raise FileNotFoundError(f"Job order file not found: {job_order_file}")
-    if not working_dir.exists():
-        raise FileNotFoundError(f"Working directory not found: {working_dir}")
+    assert job_order_file.exists()
+    assert working_dir.exists()
+    assert job_order_file.is_absolute()
+    assert working_dir.is_absolute()
 
     processing_start_time = datetime.now()
 
@@ -88,8 +83,7 @@ def run_l2b_fh_processing(
     l2a_products_list = []
     for l2a_path in ordered_l2a_products_paths:
         l2a_product = BIOMASSL2aProductReader(l2a_path).read()
-        if l2a_product is None:
-            raise RuntimeError(f"Failed to read L2a product at {l2a_path}: reader returned None")
+        assert l2a_product is not None
         if l2a_product.product_type not in L2A_PRODUCT_FH:
             bps_logger.error(
                 f"    Biomass L2b FH Processor: all input L2A products from job order should be \

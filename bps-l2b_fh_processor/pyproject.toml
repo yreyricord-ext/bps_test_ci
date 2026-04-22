@@ -1,93 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
+#
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "bps-l2b_fh_processor"
+description = "Biomass L2b FH Processor."
+authors = [{ name = "Aresys S.R.L.", email = "info@aresys.it" }]
+requires-python = ">=3.12"
+readme = "README.md"
+license = { file = "LICENSE.txt" }
+dependencies = [
+    "arepytools",
+    "click",
+    "numba >= 0.57",
+    "numpy",
+    "scipy",
+    "bps-common==4.4.2",
+    "bps-transcoder==4.4.2",
+]
+dynamic = ["version"]
+classifiers = [
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries",
+    "Topic :: Utilities",
+    "License :: OSI Approved :: MIT License",
+
+]
+
+[project.scripts]
+bps_l2b_fh_processor = "bps.l2b_fh_processor.__main__:main"
+
+[project.optional-dependencies]
+dev = ["nox", "ruff==0.15.7"]
+test = ["unittest-xml-reporting", "coverage"]
+
 [build-system]
-requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-# ---------------------------------------------------------------------------
-# Black
-# ---------------------------------------------------------------------------
-[tool.black]
-line-length = 120
-target-version = ["py312"]
+[tool.hatch.version]
+path = "bps/l2b_fh_processor/__init__.py"
 
-# ---------------------------------------------------------------------------
-# Ruff (replaces flake8 + isort + pyupgrade)
-# ---------------------------------------------------------------------------
-[tool.ruff]
-line-length = 120
-target-version = "py312"
-src = ["src"]
+[tool.hatch.build.targets.sdist]
+only-include = ["bps"]
 
-[tool.ruff.lint]
-select = [
-    "E",   # pycodestyle errors
-    "W",   # pycodestyle warnings
-    "F",   # pyflakes
-    "I",   # isort
-    "UP",  # pyupgrade
-    "B",   # flake8-bugbear
-    "S",   # flake8-bandit (security)
-    "C4",  # flake8-comprehensions
-    "N",   # pep8-naming
-]
-ignore = [
-    "S101",   # assert usage (test files)
-    "N806",   # variable in function should be lowercase (numpy arrays conventionally uppercase)
-]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S105", "S106"]
-
-# ---------------------------------------------------------------------------
-# Mypy
-# ---------------------------------------------------------------------------
-[tool.mypy]
-python_version = "3.12"
-mypy_path = "src"
-strict = false
-warn_return_any = true
-warn_unused_ignores = true
-ignore_missing_imports = true   # transitive deps (arepytools, bps-common) may not have stubs
-
-# ---------------------------------------------------------------------------
-# Pylint (legacy — keep for backward compatibility)
-# ---------------------------------------------------------------------------
-[tool.pylint.MASTER]
-fail-under = 8.0
-ignore = "models.py"
-
-[tool.pylint."MESSAGES CONTROL"]
-disable = ["import-error", "logging-fstring-interpolation", "logging-not-lazy"]
-
-[tool.pylint.FORMAT]
-max-line-length = 120
-
-# ---------------------------------------------------------------------------
-# Pytest
-# ---------------------------------------------------------------------------
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-addopts = "-v --tb=short"
-markers = [
-    "unit: fast unit tests with no external dependencies",
-    "integration: tests requiring installed package dependencies",
-    "smoke: quick end-to-end sanity check",
-    "regression: scientific regression tests (slow, require test data)",
-    "e2e: full end-to-end chain tests",
-    "public: tests runnable without private packages (REQ-OSS-05)",
-]
-
-# ---------------------------------------------------------------------------
-# Coverage
-# ---------------------------------------------------------------------------
-[tool.coverage.run]
-source = ["bps.l2b_fh_processor"]
-branch = true
-
-[tool.coverage.report]
-show_missing = true
-fail_under = 60
-exclude_lines = [
-    "pragma: no cover",
-    "if TYPE_CHECKING:",
-    "raise NotImplementedError",
-]
+[tool.hatch.build.targets.wheel]
+only-include = ["bps"]

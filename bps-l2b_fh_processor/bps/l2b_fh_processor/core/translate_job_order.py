@@ -1,8 +1,7 @@
-# Project: BIOMASS Processing Suite (BPS)
+# Copyright (C) 2025 ARESYS S.r.l.
+# SPDX-FileCopyrightText: 2026 Aresys S.r.l.
 #
-# Copyright (c) 2025, ARESYS S.r.l.
-# Developed under contract with the European Space Agency (ESA)
-#
+# SPDX-License-Identifier: Apache-2.0
 # SPDX-License-Identifier: MIT
 
 """
@@ -53,7 +52,7 @@ EXPECTED_PROCESSOR_NAMES_LIST = [
 ]
 """All possible alias for Biomass L2b FH processors"""
 
-EXPECTED_PROCESSOR_VERSION = "04.40"
+EXPECTED_PROCESSOR_VERSION = "04.42"
 """Processor version for Biomass L2b FH processor"""
 
 EXPECTED_TASK_NAME = EXPECTED_PROCESSOR_NAME
@@ -281,8 +280,6 @@ def translate_model_to_l2b_fh_job_order(
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
         raise InvalidL2bFHJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
 
-    if job_order.processor_configuration is None:
-        raise InvalidL2bFHJobOrder("processor_configuration section is missing from the job order")
     processor_configuration = retrieve_configuration_params_l2(
         job_order.processor_configuration,
         EXPECTED_PROCESSOR_NAMES_LIST,
@@ -291,19 +288,11 @@ def translate_model_to_l2b_fh_job_order(
 
     task = retrieve_task(job_order, EXPECTED_TASK_NAME, EXPECTED_TASK_VERSION)
 
-    if job_order.list_of_tasks is None:
-        raise InvalidL2bFHJobOrder("list_of_tasks section is missing from the job order")
-    if job_order.list_of_tasks.task[0].list_of_inputs is None:
-        raise InvalidL2bFHJobOrder("list_of_inputs section is missing from the first task")
     found_optional_l2a_fd = False
     for input_product in job_order.list_of_tasks.task[0].list_of_inputs.input:
-        if input_product.input_id is None:
-            raise InvalidL2bFHJobOrder("An input product is missing its input_id")
         if input_product.input_id.value == L2B_OUTPUT_PRODUCT_FD:
             found_optional_l2a_fd = True
 
-    if job_order.processor_configuration.processor_name is None:
-        raise InvalidL2bFHJobOrder("processor_name is missing from processor_configuration")
     if (
         found_optional_l2a_fd
         and job_order.processor_configuration.processor_name.value == EXPECTED_PROCESSOR_ALIAS_NO_FD
@@ -322,24 +311,16 @@ def translate_model_to_l2b_fh_job_order(
 
     device_resources = retrieve_device_resources(task)
 
-    if task.list_of_proc_parameters is None:
-        raise InvalidL2bFHJobOrder("list_of_proc_parameters section is missing from the task")
     l2b_fh_processing_parameters = retrieve_l2b_fh_processing_parameters(task.list_of_proc_parameters.proc_parameter)
 
-    if task.list_of_cfg_files is None:
-        raise InvalidL2bFHJobOrder("list_of_cfg_files section is missing from the task")
     l2b_fh_p_conf = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
 
-    if task.list_of_inputs is None:
-        raise InvalidL2bFHJobOrder("list_of_inputs section is missing from the task")
     (
         input_l2a_products,
         aux_pp2_fh_path,
         input_l2b_fd_product,
     ) = translate_l2b_fh_list_of_inputs(task.list_of_inputs.input)
 
-    if task.list_of_outputs is None:
-        raise InvalidL2bFHJobOrder("list_of_outputs section is missing from the task")
     (
         output_directory,
         output_product,
