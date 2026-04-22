@@ -1,0 +1,16 @@
+%% Simplified Tier 2 workflow (English) — major algo; dashed = optional M
+flowchart TB
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef merM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+  w2a["Algorithm proposal issue [H]<br>Scope topic<br>Wait: drafting TBD"] --> w2b["Triage + validation plan on issue [H]<br>Team labels<br>Wait: 3-15 business days TBD"]
+  w2b -.->|optional| w2opt["Office / workshop / clinic [M]<br>Alignment no fixed order<br>Wait: slot TBD"]
+  w2opt -.-> w2b
+  w2b --> w2c["Linked PR + pushes [H]<br>Wait: implementation"]
+  w2c --> w2d["CI V0 / V1 as needed [A]<br>Wait: min to ~1 h TBD"]
+  w2d --> w2e["V3 dossier + report + TDS if plan [H]<br>Extended validation<br>Wait: days to weeks TBD"]
+  w2e --> w2f["Tier2ReviewBoard [M]<br>Formal scientific review<br>Wait: board cadence TBD"]
+  w2f --> w2g["Written decision [H]<br>merge / experimental / defer / reject<br>End T2 path"]
+  class w2d merA
+  class w2a,w2b,w2c,w2e,w2g merH
+  class w2opt,w2f merM

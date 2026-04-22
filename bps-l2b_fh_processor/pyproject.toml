@@ -1,0 +1,93 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ---------------------------------------------------------------------------
+# Black
+# ---------------------------------------------------------------------------
+[tool.black]
+line-length = 120
+target-version = ["py312"]
+
+# ---------------------------------------------------------------------------
+# Ruff (replaces flake8 + isort + pyupgrade)
+# ---------------------------------------------------------------------------
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "UP",  # pyupgrade
+    "B",   # flake8-bugbear
+    "S",   # flake8-bandit (security)
+    "C4",  # flake8-comprehensions
+    "N",   # pep8-naming
+]
+ignore = [
+    "S101",   # assert usage (test files)
+    "N806",   # variable in function should be lowercase (numpy arrays conventionally uppercase)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+
+# ---------------------------------------------------------------------------
+# Mypy
+# ---------------------------------------------------------------------------
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+strict = false
+warn_return_any = true
+warn_unused_ignores = true
+ignore_missing_imports = true   # transitive deps (arepytools, bps-common) may not have stubs
+
+# ---------------------------------------------------------------------------
+# Pylint (legacy — keep for backward compatibility)
+# ---------------------------------------------------------------------------
+[tool.pylint.MASTER]
+fail-under = 8.0
+ignore = "models.py"
+
+[tool.pylint."MESSAGES CONTROL"]
+disable = ["import-error", "logging-fstring-interpolation", "logging-not-lazy"]
+
+[tool.pylint.FORMAT]
+max-line-length = 120
+
+# ---------------------------------------------------------------------------
+# Pytest
+# ---------------------------------------------------------------------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --tb=short"
+markers = [
+    "unit: fast unit tests with no external dependencies",
+    "integration: tests requiring installed package dependencies",
+    "smoke: quick end-to-end sanity check",
+    "regression: scientific regression tests (slow, require test data)",
+    "e2e: full end-to-end chain tests",
+    "public: tests runnable without private packages (REQ-OSS-05)",
+]
+
+# ---------------------------------------------------------------------------
+# Coverage
+# ---------------------------------------------------------------------------
+[tool.coverage.run]
+source = ["bps.l2b_fh_processor"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 60
+exclude_lines = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+]

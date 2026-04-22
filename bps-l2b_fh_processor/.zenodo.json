@@ -1,0 +1,38 @@
+{
+  "title": "BIOMASS Processing Suite — L2b Forest Height (FH) Processor",
+  "description": "The BPS L2b Forest Height (FH) Processor derives global forest height maps from BIOMASS satellite L2a products using tomographic SAR inversion algorithms. Developed by ARESYS S.r.l. under contract with the European Space Agency (ESA).",
+  "license": "MIT",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "ARESYS S.r.l.",
+      "affiliation": "ARESYS S.r.l., Milan, Italy"
+    },
+    {
+      "name": "European Space Agency",
+      "affiliation": "ESA/ESRIN"
+    }
+  ],
+  "keywords": [
+    "BIOMASS",
+    "SAR",
+    "forest height",
+    "remote sensing",
+    "ESA",
+    "synthetic aperture radar",
+    "tomography",
+    "Python"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/biomass-disc/bps",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "grants": [
+    {
+      "id": "ESA BIOMASS Mission"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+%% W2 — Tier 0 abstract
+stateDiagram-v2
+  direction LR
+  [*] --> PR
+  PR --> CIRun
+  CIRun --> PR : ci_red
+  CIRun --> Review : ci_green
+  Review --> Merge
+  Merge --> [*]

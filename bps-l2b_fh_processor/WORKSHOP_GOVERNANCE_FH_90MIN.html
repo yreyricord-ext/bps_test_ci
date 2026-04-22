@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Governance workshop (90 min) — Forest Height open source</title>
+  <link rel="stylesheet" href="docs_assets/oss_plan_fh.css" />
+  <style>
+    .workshop-hero {
+      padding: 1rem 1.25rem;
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      margin-bottom: 1.25rem;
+    }
+    .workshop-hero p { margin: 0.35rem 0; }
+    .workshop-meta { font-size: 0.92rem; color: #334155; }
+    .agenda-block {
+      display: grid;
+      grid-template-columns: 5.5rem 1fr;
+      gap: 0.5rem 1rem;
+      align-items: start;
+      margin: 0.65rem 0;
+      padding: 0.65rem 0.75rem;
+      background: #fafafa;
+      border-left: 4px solid #0369a1;
+      border-radius: 0 6px 6px 0;
+    }
+    .agenda-time {
+      font-weight: 700;
+      color: #0c4a6e;
+      font-variant-numeric: tabular-nums;
+    }
+    .agenda-body h4 {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+    }
+    .facilitator-prompt {
+      font-size: 0.88rem;
+      color: #475569;
+      margin: 0.35rem 0 0;
+      padding-left: 0.75rem;
+      border-left: 2px solid #cbd5e1;
+    }
+    .decision-table th { background: #e0f2fe; }
+    .closure-check {
+      list-style: none;
+      padding-left: 0;
+      margin: 0.5rem 0;
+    }
+    .closure-check li {
+      margin: 0.35rem 0;
+      padding: 0.35rem 0.5rem;
+      background: #f8fafc;
+      border-radius: 4px;
+    }
+    .closure-check li::before {
+      content: "☐ ";
+      margin-right: 0.35rem;
+    }
+    .parking-lot {
+      min-height: 4rem;
+      border: 2px dashed #94a3b8;
+      border-radius: 6px;
+      padding: 0.75rem;
+      background: #fffbeb;
+    }
+    @media print {
+      .workshop-hero { break-inside: avoid; }
+      .agenda-block { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Governance workshop — Forest Height (BPS) open source</h1>
+<p class="workshop-meta"><strong>Duration:</strong> 1 h 30 &nbsp;|&nbsp; <strong>Goal:</strong> Close all <em>governance</em> discussions needed to align <code>GOVERNANCE.md</code>, contribution policy, and related docs with the FH release plan.</p>
+
+<div class="workshop-hero">
+  <p><strong>Detailed question bank + fill-in tables (FR):</strong> <a href="GOVERNANCE_ATELIER_QUESTIONS_TABLEAUX_FH.html">GOVERNANCE_ATELIER_QUESTIONS_TABLEAUX_FH.html</a> — all facilitation questions (A1–A13), synthesis tables B1–B8, and GV1/GV2 closure checklist. Use this page for the 90-minute agenda and decision record below.</p>
+  <p><strong>Derived from:</strong> <a href="OSS_PROJECT_PLAN_FH.html">OSS_PROJECT_PLAN_FH.html</a> (full plan) and <a href="OSS_PROJECT_PLAN_FH_BRIEF.html">OSS_PROJECT_PLAN_FH_BRIEF.html</a> (brief). This session combines the intent of plan meetings <strong>GV1</strong> (governance model) and <strong>GV2</strong> (contribution &amp; standards) into <strong>one</strong> timeboxed workshop — record decisions here, then merge edits into the repo via tasks B5 and C3.</p>
+  <p class="workshop-meta">If your programme keeps separate GV1/GV2 calendar slots, reuse the same <a href="#decision-record">decision record</a> and exit checklist in both.</p>
+</div>
+
+<h2>1. Outcomes (end of 90 minutes)</h2>
+<p>By the end of the meeting you should have:</p>
+<ul>
+  <li><strong>Recorded decisions</strong> on roles, decision tiers (0–3), maintainer model, Code of Conduct reporting, meeting cadence, contribution workflow, and minimum standards for FH.</li>
+  <li><strong>One consolidated action list</strong> (who updates which file, by when) feeding MS3.</li>
+  <li><strong>Exit criteria</strong> below ticked or explicitly assigned with owner + date.</li>
+</ul>
+
+<h2>2. Suggested participants</h2>
+<p>Technical Lead, Scientific Lead (ModuleExpert alignment), Legal or corporate counsel as needed, ESA Technical Officer (product/mission), ESA OSPO (open source), CoreMaintainer representative(s), future <strong>external maintainer</strong> candidate if known — plus a <strong>scribe</strong> for the decision log.</p>
+
+<h2>3. Materials (screen-share / pre-read)</h2>
+<ul>
+  <li>Root <code>GOVERNANCE.md</code> (roles, tiers, meetings)</li>
+  <li><code>CONTRIBUTING.md</code>, <code>CODE_STANDARDS.md</code>, <code>ARCHITECTURE.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>COMMUNICATION.md</code>, <code>GETTING_STARTED.md</code> (as in plan §6.2)</li>
+  <li><code>docs/open_science/scientific_validation_levels.md</code> — at least awareness of V0–V3 for Tier 1/2 alignment</li>
+  <li>Plan RACI §5 in <a href="OSS_PROJECT_PLAN_FH.html#5-roles-and-responsibilities-raci">full plan</a> (accountability reference)</li>
+</ul>
+
+<h2>4. Agenda — minute by minute (90 min)</h2>
+
+<div class="agenda-block">
+  <span class="agenda-time">0–5</span>
+  <div class="agenda-body">
+    <h4>Welcome &amp; rules of engagement</h4>
+    <p>Objective: single decision log; disagree = capture option A/B and pick. Parking lot for out-of-scope detail.</p>
+    <p class="facilitator-prompt">Say: “We finish with a signed-off decision table — not a second meeting to re-open the same topics.”</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">5–22</span>
+  <div class="agenda-body">
+    <h4>Roles &amp; governance structure (<code>GOVERNANCE.md</code> §Roles)</h4>
+    <p>Map plan roles (Technical Lead, Scientific Lead, ESA TO, OSPO, external maintainer) to named roles in <code>GOVERNANCE.md</code>. Confirm escalation path (who stops a bad merge / who owns Tier 2 science).</p>
+    <p class="facilitator-prompt"><strong>Close with:</strong> “Are we happy that a new contributor can read §Roles and know who to ping?” — Yes / list edits.</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">22–42</span>
+  <div class="agenda-body">
+    <h4>Decision tiers 0–3 (<code>GOVERNANCE.md</code> §Decision Tiers)</h4>
+    <p>Tier 0: async maintainer; Tier 1: science + maintainer; Tier 2: board / heavy validation; Tier 3: policy &amp; release. Confirm approval chains and what “counts” as Tier 2 for FH.</p>
+    <p class="facilitator-prompt"><strong>Must decide:</strong> Minimum reviewers per tier; whether FH MS4 scope keeps Tier 2 scientific regression deferred (per plan) without blocking Tier 0/1.</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">42–50</span>
+  <div class="agenda-body">
+    <h4>Code of Conduct &amp; reporting (<code>GOVERNANCE.md</code> + <code>CODE_OF_CONDUCT.md</code>)</h4>
+    <p>Confirm reporting channel (email/list), confidentiality expectation, and that CoC applies to GitHub + meetings.</p>
+    <p class="facilitator-prompt"><strong>Close with:</strong> Reporting email or process <strong>confirmed</strong> for publication.</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">50–57</span>
+  <div class="agenda-body">
+    <h4>Meeting cadence (<code>GOVERNANCE.md</code> §Meetings)</h4>
+    <p>Bi-monthly technical / quarterly governance / community — adjust to realistic FH post-MS4 bandwidth.</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">57–72</span>
+  <div class="agenda-body">
+    <h4>Contribution path &amp; standards (GV2 core)</h4>
+    <p>Branch model, DCO/sign-off, MR template; <code>black</code>/<code>ruff</code>/tests; <code>src</code> layout and <code>tests/</code> tree. Align with <code>ARCHITECTURE.md</code> for BPS monorepo.</p>
+    <p class="facilitator-prompt"><strong>Close with:</strong> “Any blocker for an external contributor opening a first PR within one day of clone?”</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">72–80</span>
+  <div class="agenda-body">
+    <h4>Communication &amp; onboarding</h4>
+    <p>GitHub Discussions vs mailing list; <code>GETTING_STARTED.md</code> target (&lt;1 h to green tests). Open Science: validation levels pointer for algorithm PRs.</p>
+  </div>
+</div>
+
+<div class="agenda-block">
+  <span class="agenda-time">80–90</span>
+  <div class="agenda-body">
+    <h4>Closure: decision record + actions</h4>
+    <p>Read back top 5 decisions; assign PR owners for <code>GOVERNANCE.md</code> and related files; confirm <a href="#exit-all">exit checklist</a>.</p>
+    <p class="facilitator-prompt">Scribe exports decision table to minutes / issue; link to this file optional.</p>
+  </div>
+</div>
+
+<h2 id="decision-record">5. Decision record (fill during the meeting)</h2>
+<table class="decision-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Topic</th>
+      <th>Decision</th>
+      <th>Owner</th>
+      <th>PR / doc</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Roles in GOVERNANCE.md vs plan RACI</td><td></td><td></td><td><code>GOVERNANCE.md</code></td></tr>
+    <tr><td>2</td><td>Tier 0–3 thresholds &amp; approvers</td><td></td><td></td><td><code>GOVERNANCE.md</code></td></tr>
+    <tr><td>3</td><td>CoC reporting channel</td><td></td><td></td><td><code>CODE_OF_CONDUCT.md</code></td></tr>
+    <tr><td>4</td><td>Meeting cadence</td><td></td><td></td><td><code>GOVERNANCE.md</code></td></tr>
+    <tr><td>5</td><td>Git workflow + DCO</td><td></td><td></td><td><code>CONTRIBUTING.md</code></td></tr>
+    <tr><td>6</td><td>Tooling (black, ruff, …)</td><td></td><td></td><td><code>CODE_STANDARDS.md</code></td></tr>
+    <tr><td>7</td><td>Repo layout / src / tests</td><td></td><td></td><td><code>ARCHITECTURE.md</code></td></tr>
+    <tr><td>8</td><td>Comms channels</td><td></td><td></td><td><code>COMMUNICATION.md</code></td></tr>
+    <tr><td>9</td><td>Onboarding bar (&lt;1 h)</td><td></td><td></td><td><code>GETTING_STARTED.md</code></td></tr>
+    <tr><td>10</td><td>Open Science validation refs (V0–V3)</td><td></td><td></td><td><code>docs/open_science/…</code></td></tr>
+  </tbody>
+</table>
+
+<h2 id="exit-all">6. Combined exit checklist (GV1 + GV2)</h2>
+<p>Tick in minutes when true — or note owner + follow-up date.</p>
+<ul class="closure-check">
+  <li>Roles validated or amendments listed (GV1)</li>
+  <li>Tiered decision process validated or amendments listed (GV1)</li>
+  <li>Code of Conduct validated; reporting path confirmed (GV1 + GV2)</li>
+  <li>Meeting cadence validated (GV1)</li>
+  <li>List of adaptations for <code>GOVERNANCE.md</code> before MS3 (GV1)</li>
+  <li>Contribution process (MR/PR) validated or amendments listed (GV2)</li>
+  <li>Code standards validated or amendments listed (GV2)</li>
+  <li>Repository structure validated (GV2)</li>
+  <li>Communication channels validated (GV2)</li>
+  <li><code>GETTING_STARTED.md</code> sufficient or improvement points listed (GV2)</li>
+  <li>Consolidated adaptation list for all policy files before MS3 (GV2)</li>
+</ul>
+
+<h2>7. Parking lot (defer, do not block closure)</h2>
+<div class="parking-lot" contenteditable="true" role="textbox" aria-label="Parking lot for deferred items">
+  <em>(Type here during the call — optional.)</em>
+</div>
+
+<h2>8. Facilitator tips</h2>
+<ul>
+  <li><strong>Time:</strong> When a block runs long, park detail and capture the decision principle only.</li>
+  <li><strong>Science:</strong> Tie Tier 1/2 to <code>scientific_validation_levels.md</code> — avoid re-negotiating physics; focus on process.</li>
+  <li><strong>Legal/OSPO:</strong> If licence or SWLA wording is uncertain, record “subject to OSPO confirmation” with a single owner and date — do not leave silent gaps.</li>
+  <li><strong>After the call:</strong> Task <strong>B5</strong> (governance text) and <strong>C3</strong> (apply workshop decisions) in the plan — open PRs linking to these minutes.</li>
+</ul>
+
+<p class="workshop-meta"><strong>SPDX-License-Identifier:</strong> MIT &nbsp;|&nbsp; Workshop facilitator pack for BIOMASS FH open-source programme.</p>
+
+</body>
+</html>

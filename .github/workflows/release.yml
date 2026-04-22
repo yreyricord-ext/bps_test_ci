@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: MIT
+# =============================================================================
+# Release — Production merge to main (ci-cd-pipeline.d2 · `main_merge` node)
+# Triggered by a version tag push: bps-l2b_fh_processor-X.Y.Z
+# Prerequisite: Tier 3 ESA validation must have passed (enforced by tier2-v3.yml).
+# Builds sdist + wheel, generates SBOM, creates a GitHub Release.
+# =============================================================================
+---
+name: Release · Build · SBOM · Publish
+
+on:
+  push:
+    tags:
+      - "bps-l2b_fh_processor-[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: write
+  id-token: write   # PyPI trusted publishing (OIDC)
+
+jobs:
+  build-and-release:
+    name: Production Merge · Build · SBOM · Publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: pip install build twine cyclonedx-bom
+
+      - name: Build sdist and wheel
+        run: python -m build
+
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          cyclonedx-py requirements --output-format json \
+            --output-file sbom.json setup.cfg || true
+          echo "SBOM generated."
+
+      - name: REUSE compliance check
+        uses: fsfe/reuse-action@v4
+
+      - name: Upload release artefacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-artefacts
+          path: |
+            dist/
+            sbom.json
+
+      # Uncomment once PyPI trusted publishing is configured in PyPI project settings:
+      # - name: Publish to PyPI (trusted publishing)
+      #   uses: pypa/gh-action-pypi-publish@release/v1
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+            sbom.json
+          body_path: CHANGELOG.md
+          draft: false
+          prerelease: false

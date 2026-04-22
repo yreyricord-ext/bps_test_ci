@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Banque de questions et tableaux — gouvernance FH (BPS)</title>
+  <style>
+    /* Styles de base (document autonome) */
+    :root {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      color: #1a1a1a;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 52rem;
+      padding: 1rem 1.5rem 4rem;
+    }
+    h1, h2, h3, h4 {
+      line-height: 1.25;
+      margin-top: 1.5rem;
+    }
+    h1 { margin-top: 0; font-size: 1.75rem; }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 1em 0;
+      font-size: 0.92rem;
+    }
+    th, td {
+      border: 1px solid #c8c8c8;
+      padding: 0.4rem 0.55rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0f0f0; }
+    tbody tr:nth-child(even) { background: #fafafa; }
+    pre {
+      background: #f6f8fa;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      border: 1px solid #e8e8e8;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    pre code { font-size: inherit; }
+    blockquote {
+      border-left: 4px solid #ccc;
+      margin: 1rem 0;
+      padding: 0.25rem 0 0.25rem 1rem;
+      color: #333;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #ddd;
+      margin: 1.5rem 0;
+    }
+    @media print {
+      body { max-width: none; padding: 0; }
+    }
+    .gov-q-nav {
+      background: #f0f9ff;
+      border: 1px solid #7dd3fc;
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .gov-q-nav ul { margin: 0.5rem 0 0; padding-left: 1.25rem; columns: 2; gap: 1rem; }
+    .gov-q-nav h2 { margin: 0; font-size: 1.1rem; }
+    .bloc-q {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      background: #fafafa;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .bloc-q h3 { margin-top: 0; color: #0c4a6e; font-size: 1.05rem; }
+    .bloc-q .ref { font-size: 0.88rem; color: #64748b; margin-bottom: 0.75rem; }
+    .bloc-q ol { margin: 0.35rem 0; padding-left: 1.35rem; }
+    .bloc-q li { margin: 0.35rem 0; }
+    .fill-table-wrap { overflow-x: auto; margin: 1rem 0; }
+    .fill-table th { background: #e0f2fe; font-size: 0.9rem; }
+    .fill-table td, .fill-table th {
+      border: 1px solid #cbd5e1;
+      padding: 0.4rem 0.5rem;
+      vertical-align: top;
+      min-width: 5rem;
+    }
+    .fill-table .cell-tall { min-height: 2.5rem; }
+    .tier-matrix .col-narrow { min-width: 6rem; }
+    h2.section-part { margin-top: 2rem; padding-bottom: 0.35rem; border-bottom: 2px solid #0369a1; }
+    .checklist-closure li { margin: 0.4rem 0; }
+    .editable-cell, .editable-area {
+      outline: none;
+      min-height: 1.75rem;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fill-table tbody td.editable-cell {
+      background: #fffefb;
+      cursor: text;
+    }
+    .fill-table tbody td.editable-cell:hover {
+      background: #fffbf0;
+    }
+    .fill-table tbody td.editable-cell:focus {
+      background: #fff;
+      box-shadow: inset 0 0 0 2px #38bdf8;
+    }
+    .bloc-reponse-label {
+      margin: 0.85rem 0 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #0c4a6e;
+    }
+    .editable-area.bloc-notes-editable {
+      min-height: 4rem;
+      padding: 0.6rem 0.75rem;
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      border-radius: 6px;
+      margin-bottom: 0.25rem;
+    }
+    .editable-area.bloc-notes-editable:focus {
+      border-style: solid;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+    .notes-globales {
+      margin: 1rem 0 1.5rem;
+      padding: 0.75rem 1rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    .notes-globales h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+    .checklist-notes {
+      margin-top: 0.75rem;
+      min-height: 3rem;
+    }
+    .rappel-label {
+      margin: 0.35rem 0 0.25rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .rappel-contexte {
+      margin: 0 0 0.65rem;
+      padding: 0.65rem 0.85rem;
+      min-height: 4.5rem;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      cursor: text;
+    }
+    .rappel-contexte:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px #38bdf8;
+      border-color: #7dd3fc;
+    }
+    .rappel-contexte p { margin: 0.35rem 0; }
+    .rappel-contexte p:first-child { margin-top: 0; }
+    .sub-label-questions {
+      margin: 0.65rem 0 0.35rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+    .fill-table thead th.editable-header {
+      background: #e8f4fc;
+      cursor: text;
+    }
+    .fill-table thead th.editable-header:focus {
+      box-shadow: inset 0 0 0 2px #38bdf8;
+    }
+    .bloc-questions-qcm { margin: 0 0 0.25rem; padding: 0.5rem 0.65rem; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .qcm-list { margin: 0; padding-left: 1.25rem; list-style: decimal; }
+    .qcm-item { margin: 1rem 0; padding-bottom: 0.75rem; border-bottom: 1px solid #e2e8f0; }
+    .qcm-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .qcm-stem { margin: 0 0 0.5rem; font-weight: 600; color: #1e293b; line-height: 1.45; }
+    .qcm-options { margin: 0.25rem 0 0; padding-left: 0; list-style: none; }
+    .qcm-options > li { margin: 0.35rem 0; }
+    .qcm-opt { cursor: pointer; display: inline-flex; align-items: flex-start; gap: 0.4rem; line-height: 1.4; }
+    .qcm-opt input { margin-top: 0.2rem; flex-shrink: 0; }
+    .qcm-autre-row { margin-top: 0.45rem; }
+    .qcm-autre-input {
+      min-width: min(100%, 18rem);
+      padding: 0.25rem 0.45rem;
+      border: 1px solid #94a3b8;
+      border-radius: 4px;
+      font: inherit;
+    }
+    .qcm-autre-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+    .doc-context-block {
+      margin: 1.25rem 0 1.75rem;
+      padding: 1rem 1.15rem;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+    .doc-context-block h2 { margin-top: 0; font-size: 1.15rem; color: #0c4a6e; }
+    .doc-context-block h3 { font-size: 1rem; margin: 1rem 0 0.35rem; color: #334155; }
+    .doc-context-block ul { margin: 0.35rem 0; padding-left: 1.25rem; }
+    .doc-context-block li { margin: 0.25rem 0; }
+    .schema-sequence {
+      margin: 0.65rem 0;
+      padding: 0.65rem 0.85rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .embed-raci {
+      margin: 0.75rem 0 1rem;
+      padding: 0.65rem 0.75rem;
+      background: #fff;
+      border: 1px dashed #94a3b8;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .embed-caption {
+      margin: 0.5rem 0 0.25rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #475569;
+    }
+    .embed-raci .embed-caption {
+      margin: 0 0 0.5rem;
+    }
+    .embed-raci table { font-size: 0.72rem; margin: 0; }
+    .embed-raci th, .embed-raci td { padding: 0.25rem 0.35rem; }
+    .tier-flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0.5rem;
+      margin: 0.65rem 0;
+      justify-content: flex-start;
+    }
+    .tier-flow .tier-box {
+      flex: 1 1 8rem;
+      min-width: 7rem;
+      padding: 0.5rem 0.55rem;
+      border-radius: 8px;
+      border: 2px solid #64748b;
+      text-align: center;
+      font-size: 0.82rem;
+      line-height: 1.35;
+    }
+    .tier-flow .tier-box strong { display: block; font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .tier-flow .tier-0 { border-color: #2563eb; background: #eff6ff; }
+    .tier-flow .tier-1 { border-color: #7c3aed; background: #f5f3ff; }
+    .tier-flow .tier-2 { border-color: #c2410c; background: #fff7ed; }
+    .tier-flow .tier-3 { border-color: #b91c1c; background: #fef2f2; }
+    .tier-flow .tier-arrow {
+      align-self: center;
+      font-size: 1.1rem;
+      color: #64748b;
+      font-weight: 700;
+    }
+    .validation-grid {
+      margin: 0.65rem 0 0;
+      font-size: 0.88rem;
+    }
+    .validation-grid table { font-size: 0.85rem; margin: 0.5rem 0 0; }
+    .validation-grid th { background: #e0f2fe; }
+    @media print {
+      .gov-q-nav { break-inside: avoid; }
+      .bloc-q { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<h1>Banque de questions et tableaux — gouvernance FH</h1>
+<p><strong>Usage :</strong> facilitation des ateliers <strong>GV1</strong> (validation du modèle de gouvernance : rôles, décision par tiers T0–T3, cadence des réunions, Code of Conduct) et <strong>GV2</strong> (contribution, standards de code, architecture du dépôt, communication, onboarding, Open Science, templates GitHub). Possibilité d’une <strong>session unique d’environ 90 minutes</strong> combinant les deux volets. <strong>Partie A :</strong> pour chaque question, cocher <strong>une</strong> réponse (QCM) ; le nombre d’options varie selon les vrais choix possibles. <strong>Autre</strong> + champ libre si aucune proposition ne convient. Rappels et tableaux restent éditables. Le contexte (calendrier, périmètres, matrice RACI, schéma des tiers, grille de validation V0–V3) est rappelé ci-dessous — aucun document externe n’est nécessaire.</p>
+
+<div class="notes-globales">
+  <h2>Notes globales (réunion, date, lien visio…)</h2>
+  <div class="editable-area bloc-notes-editable" contenteditable="true" role="textbox" aria-label="Notes globales" id="notes-globales"></div>
+</div>
+
+<div class="doc-context-block" id="contexte-projet">
+  <h2>Contexte — séquence indicative et périmètres GV1 / GV2</h2>
+  <p>Ordre chronologique type (mars–mai 2026, à adapter) :</p>
+  <pre class="schema-sequence" role="img" aria-label="Séquence des réunions">(1) Discussion → propriétaires de tâches et priorisation.
+(2) R0 lancement → décisions bloquantes.
+(3) R1 → jalons MS1.
+(4) GV1 → modèle de gouvernance validé.
+(5) R2 → jalons MS2.
+(6) GV2 → processus de contribution et standards validés.
+(7) R3 → jalons MS3 (documentation + gouvernance complète).
+(8) R4 → MS4.
+(9) Fenêtre tampon agence.</pre>
+  <h3>Périmètre GV1 (fichiers cibles à l’issue)</h3>
+  <ul>
+    <li><code>GOVERNANCE.md</code> — structure, rôles, processus de décision (tiers 0–3), cadence des réunions.</li>
+  </ul>
+  <h3>Périmètre GV2 (fichiers cibles à l’issue)</h3>
+  <ul>
+    <li><code>CONTRIBUTING.md</code> (+ guide éventuel) — workflow Git, MR/PR, DCO.</li>
+    <li><code>CODE_STANDARDS.md</code>, <code>ARCHITECTURE.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>COMMUNICATION.md</code>, <code>GETTING_STARTED.md</code>.</li>
+    <li>Documentation Open Science sous <code>docs/open_science/</code> — niveaux V0–V3, soumission d’algorithmes, ateliers et calendrier.</li>
+    <li><code>.github/</code> — modèles d’issues et de PR (bug, proposition d’algorithme, demande de validation, etc.).</li>
+  </ul>
+  <h3>Grille de validation scientifique (V0–V3) — rappel</h3>
+  <div class="validation-grid">
+    <p>L’alignement avec les <strong>tiers de décision</strong> et la CI est indicatif : V0 = fondations CI ; V1 = validation avec données synthétiques en dépôt ; V2 = niveau intermédiaire (intégration / preuves renforcées selon ce que vous publiez) ; V3 = régression scientifique complète avec jeux de référence et baselines « golden » (souvent post–MS4 si données publiques indisponibles).</p>
+    <table>
+      <thead>
+        <tr><th>Niveau</th><th>Contenu typique (FH)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>V0</strong></td><td>Tests unitaires, invariants — CI « Tier 0 ».</td></tr>
+        <tr><td><strong>V1</strong></td><td>Validation Tier 0/1 avec fichiers XML de test synthétiques embarqués dans le dépôt (sans dépendance à des données mission réelles).</td></tr>
+        <tr><td><strong>V2</strong></td><td>Preuves intermédiaires (intégration, rapports partiels) — à définir précisément dans la doc.</td></tr>
+        <tr><td><strong>V3</strong></td><td>Régression scientifique Tier 2 avec jeux de référence et baselines « golden » — report possible après la première sortie publique si les données ne sont pas disponibles.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Labels GitHub proposés (à créer sur le dépôt)</h3>
+  <p style="margin:0.35rem 0 0;font-size:0.88rem;">Exemples : <code>good first issue</code>, <code>type:bug</code>, <code>type:enhancement</code>, <code>type:docs</code>, <code>type:algorithm</code>, <code>type:validation</code>, <code>tier:0</code> … <code>tier:3</code>, <code>validation:V1</code> … <code>validation:V3</code>, <code>needs-validation</code>, <code>security</code>.</p>
+</div>
+
+<div class="gov-q-nav">
+  <h2>Index — Partie A (questions)</h2>
+  <ul>
+    <li><a href="#bloc-a1">A1 — Rôles et structure</a></li>
+    <li><a href="#bloc-a2">A2 — Tiers 0 à 3</a></li>
+    <li><a href="#bloc-a3">A3 — Code of Conduct</a></li>
+    <li><a href="#bloc-a4">A4 — Cadence des réunions</a></li>
+    <li><a href="#bloc-a5">A5 — Contribution et DCO</a></li>
+    <li><a href="#bloc-a6">A6 — Standards et CI</a></li>
+    <li><a href="#bloc-a7">A7 — Architecture dépôt</a></li>
+    <li><a href="#bloc-a8">A8 — Canaux de communication</a></li>
+    <li><a href="#bloc-a9">A9 — Onboarding</a></li>
+    <li><a href="#bloc-a10">A10 — Open Science</a></li>
+    <li><a href="#bloc-a11">A11 — Templates et labels GitHub</a></li>
+    <li><a href="#bloc-a12">A12 — Mainteneurs et multi-organisation</a></li>
+    <li><a href="#bloc-a13">A13 — Sécurité (SECURITY.md)</a></li>
+  </ul>
+  <p style="margin:0.75rem 0 0;font-size:0.92rem;"><a href="#contexte-projet">Contexte calendrier &amp; périmètres</a> · <a href="#partie-b">Partie B — Tableaux à remplir</a> · <a href="#checklist-cloture">Checklist de clôture GV1/GV2</a></p>
+</div>
+
+<h2 class="section-part">Partie A — Banque de questions</h2>
+
+<div class="bloc-q" id="bloc-a1">
+  <h3>A1 — Rôles et structure</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A1">
+    <p><strong>De quoi on parle :</strong> qui fait quoi dans le projet <strong>public</strong> (ESA, responsable scientifique, mainteneurs du dépôt, contributeurs, partenaires). On fixe les <strong>intitulés de rôles</strong>, les <strong>contacts nommés</strong>, l’<strong>escalade</strong> en cas de désaccord, et la cohérence avec la <strong>matrice RACI</strong> (ci-dessous) et la section Roles de <code>GOVERNANCE.md</code>. <strong>Scientific Lead</strong> (programme) se mappe en général à <strong>ModuleExpert</strong> dans <code>GOVERNANCE.md</code> lorsque ce rôle existe.</p>
+  </div>
+  <div class="embed-raci">
+    <p class="embed-caption">Matrice RACI synthétique (R = réalise, A = accountable, C = consulté, I = informé) — valeurs par défaut à confirmer</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Domaine de tâches</th>
+          <th>Tech. Lead</th>
+          <th>Scientific Lead</th>
+          <th>Tech. Officer</th>
+          <th>OSPO</th>
+          <th>Ext. maint.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A — Code / packaging</td><td>RA</td><td>C</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>B — Doc utilisateur</td><td>R</td><td>C</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>B — Définitions produit</td><td>R</td><td>C</td><td>A</td><td>I</td><td>I</td></tr>
+        <tr><td>C — Dépôt GitHub &amp; labels</td><td>RA</td><td>I</td><td>C</td><td>C</td><td>C</td></tr>
+        <tr><td>C — Gouvernance (structure)</td><td>R</td><td>C</td><td>C</td><td>A</td><td>C</td></tr>
+        <tr><td>C — 2ᵉ mainteneur</td><td>RA</td><td>I</td><td>C</td><td>C</td><td>C</td></tr>
+        <tr><td>E — CI Tier 0 et 1</td><td>RA</td><td>C</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>E — CI Tier 2</td><td>R</td><td>RA</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>G — Tests unitaires / intégration</td><td>RA</td><td>C</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>G — Données test / golden</td><td>R</td><td>RA</td><td>C</td><td>I</td><td>C</td></tr>
+        <tr><td>G — Validation scientifique</td><td>C</td><td>RA</td><td>C</td><td>C</td><td>C</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub-label-questions">Questions — QCM (une réponse par ligne) + <strong>Autre</strong> si besoin :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Les rôles listés (ESA, Open Science Lead, Core Maintainers, partenaires industriels, contributeurs) sont-ils <strong>tous</strong> pertinents pour BPS / Forest Height ?</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q1" value="tous" /> Oui — tous conservés tels quels dans <code>GOVERNANCE.md</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q1" value="ajust" /> Non — au moins un rôle à retirer, renommer ou fusionner.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q1_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Pour chaque rôle public, le <strong>contact nommé</strong> (personne ou équipe) côté FH sera :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q2" value="liste" /> Renseigné nominalement dans <code>MAINTAINERS.md</code> / <code>GOVERNANCE.md</code> avant publication.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q2" value="partiel" /> Partiellement défini — certains rôles encore « TBD » avec échéance.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q2_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Scientific Lead (programme FH) et <strong>ModuleExpert</strong> (<code>GOVERNANCE.md</code>) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q3" value="aligne" /> Alignés — même périmètre scientifique FH (même personne ou lien explicite dans le doc).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q3" value="distinct" /> Distinction volontaire — deux rôles avec périmètres différents (à documenter).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q3_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">En cas de désaccord mainteneur / ModuleExpert sur une PR scientifique (Tier 1), l’escalade préférée est :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q4" value="tech_then_esa" /> Technical Lead puis ESA Technical Officer si blocage persistant.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q4" value="pair" /> Médiation pair (deux pairs désignés) avant toute escalade hiérarchique.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q4_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q4" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Les <strong>partenaires industriels</strong> dans la gouvernance publique :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q5" value="distinct" /> Rôle distinct listé dans <code>GOVERNANCE.md</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q5" value="absorbe" /> Pas de rôle séparé — couverts comme contributeurs / mainteneurs.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q5" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q5_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q5" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Pour les décisions produit FH vis-à-vis des contributeurs externes, la lecture « accountable » entre Technical Lead et ESA Technical Officer sera :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a1q6" value="esa" /> ESA TO accountable alignement mission/produit ; Technical Lead accountable exécution technique du dépôt.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a1q6" value="co" /> Co-responsabilité explicite (phrase unique dans <code>GOVERNANCE.md</code>).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a1q6" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a1q6_autre" placeholder="Précisez…" size="46" aria-label="Autre réponse A1 Q6" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a2">
+  <h3>A2 — Tiers de décision 0 à 3</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A2">
+    <p><strong>De quoi on parle :</strong> les <strong>tiers 0 à 3</strong> classent la « gravité » d’un changement : du correctif / maintenance peu risquée (Tier 0) jusqu’aux décisions de <strong>politique, release ou gouvernance</strong> (Tier 3). Ils se relient aux <strong>niveaux de validation scientifique V0–V3</strong> (voir encadré « Grille de validation » dans le <a href="#contexte-projet">contexte</a>). Les formulations ci-dessous sont des <strong>propositions</strong> : modifiez-les pendant l’atelier pour refléter ce que vous publierez dans <code>GOVERNANCE.md</code>.</p>
+  </div>
+  <p class="embed-caption">Schéma indicatif des tiers (à affiner)</p>
+  <div class="tier-flow" role="img" aria-label="Tiers 0 à 3">
+    <div class="tier-box tier-0"><strong>Tier 0</strong>Maintenance, docs, risque faible</div>
+    <span class="tier-arrow" aria-hidden="true">→</span>
+    <div class="tier-box tier-1"><strong>Tier 1</strong>Changements mineurs, V1 typique</div>
+    <span class="tier-arrow" aria-hidden="true">→</span>
+    <div class="tier-box tier-2"><strong>Tier 2</strong>Changements algorithmiques majeurs</div>
+    <span class="tier-arrow" aria-hidden="true">→</span>
+    <div class="tier-box tier-3"><strong>Tier 3</strong>Releases, politique, gouvernance</div>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tier 0</strong> — périmètre et merge :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q1" value="large" /> Docs, typo, dép. mineures ; 1 approveur maintainer ; merge par maintainer désigné.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q1" value="strict" /> Périmètre plus étroit (ex. documentation uniquement) — pas de changement de code applicatif en Tier 0.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tier 1</strong> — preuves V1 et approbateurs :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q2" value="v1_mexp_core" /> V1 obligatoire ; approbation ModuleExpert puis CoreMaintainer (ordre ou parallèle comme défini au doc).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q2" value="v1_mexp_seul" /> V1 + approbation scientifique requise ; merge après validation technique allégée.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tier 2</strong> — sortie du Tier 1 et issue « algorithm proposal » :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q3" value="issue_oblig" /> Oui — issue proposal obligatoire avant grosse PR / changement algo majeur.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q3" value="souplesse" /> Souplesse — issue recommandée mais pas systématique selon critères publiés.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tier2ReviewBoard</strong> (ou équivalent) pour FH :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q4" value="formelle" /> Instance formelle — composition, cadence et décision écrite décrites dans <code>GOVERNANCE.md</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q4" value="ad_hoc" /> Pas de board permanente — revue ad hoc + critères d’activation.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q4" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tier 3</strong> — sujets et instance de décision :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q5" value="esa_gov" /> Réunion gouvernance ESA / parties prenantes avec décision enregistrée.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q5" value="mixte" /> Mixte — selon sujet : TO, OSPO ou instance nommée au cas par cas.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q5" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q5_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q5" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Délais cibles</strong> de triage / première réponse maintainer :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q6" value="1_3j" /> 1–3 jours ouvrés en général ; préciser par tier dans le doc.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q6" value="best_effort" /> Best effort — pas de SLA chiffré publiquement.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q6" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q6_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q6" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">PR mal étiqueté (tier trop bas) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a2q7" value="maint_reroute" /> Maintainer reroute — commentaire + changement de labels / demande de complément.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a2q7" value="ferme_reouvre" /> Fermeture avec consigne pour rouvrir une issue au bon tier.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a2q7" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a2q7_autre" placeholder="Précisez…" size="46" aria-label="Autre A2 Q7" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a3">
+  <h3>A3 — Code of Conduct</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A3">
+    <p><strong>De quoi on parle :</strong> les <strong>règles de comportement</strong> dans la communauté du dépôt (respect, harcèlement, conflits) et le <strong>canal de signalement</strong>. Le même esprit doit apparaître dans <code>GOVERNANCE.md</code> (rappel court) et dans <code>CODE_OF_CONDUCT.md</code> à la racine (texte détaillé, ex. Contributor Covenant).</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Contributor Covenant — cohérence entre <code>GOVERNANCE.md</code> et <code>CODE_OF_CONDUCT.md</code> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a3q1" value="ok" /> Même version / même esprit — pas de contradiction.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a3q1" value="ajust" /> Ajustements nécessaires avant publication.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a3q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a3q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A3 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Canal de <strong>signalement</strong> (email / formulaire) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a3q2" value="valide" /> Validé — boîte ou liste surveillée, publiable.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a3q2" value="a_definir" /> Pas encore choisi — action avant MS3.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a3q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a3q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A3 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Champ d’application du CoC :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a3q3" value="large" /> GitHub + réunions + événements projet — explicite dans le doc.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a3q3" value="gh_seul" /> Principalement espaces GitHub — réunions couvertes par règles ESA séparées.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a3q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a3q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A3 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Traitement d’un signalement :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a3q4" value="petit_groupe" /> Petit groupe nommé + délai de premier accusé réception défini (ex. 72 h).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a3q4" value="referent" /> Référent unique désigné + escalade documentée.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a3q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a3q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A3 Q4" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Conséquences possibles (avertissement, exclusion, etc.) dans le doc :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a3q5" value="suffisant" /> Suffisamment référencées — pas de sur-réglementation.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a3q5" value="completer" /> À compléter / adoucir avant publication.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a3q5" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a3q5_autre" placeholder="Précisez…" size="46" aria-label="Autre A3 Q5" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a4">
+  <h3>A4 — Cadence des réunions</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A4">
+    <p><strong>De quoi on parle :</strong> à quelle fréquence l’équipe et les parties prenantes se <strong>réunissent</strong> (suivi technique, arbitrages de gouvernance, ouverture à la communauté). À relier aux <strong>décisions Tier 3</strong> qui ne peuvent pas toujours être tranchées de façon asynchrone.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Réunions <strong>techniques</strong> post–MS4 :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a4q1" value="bim" /> Bi-mensuel conservé.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a4q1" value="mensuel" /> Mensuel ou autre fréquence (voir Autre).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a4q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a4q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A4 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Réunions de <strong>gouvernance</strong> (Tier 3, arbitrages) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a4q2" value="trim" /> Trimestriel suffit.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a4q2" value="plus" /> Plus fréquent ou créneaux d’urgence nécessaires.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a4q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a4q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A4 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Réunions <strong>communauté</strong> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a4q3" value="public" /> Publiques ou ouvertes avec enregistrement optionnel — langue(s) fixée(s) au doc.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a4q3" value="restreint" /> Format restreint ou interne d’abord.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a4q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a4q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A4 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Tier 3 / revue scientifique lourde — calendrier :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a4q4" value="calé" /> Calé sur une réunion de gouvernance planifiée.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a4q4" value="ad_hoc" /> Ad hoc selon urgence — pas d’alignement fixe.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a4q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a4q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A4 Q4" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a5">
+  <h3>A5 — Contribution et DCO</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A5">
+    <p><strong>De quoi on parle :</strong> le <strong>parcours contributeur</strong> : cloner le dépôt, créer une branche ou fork, ouvrir une PR, signer les commits (<strong>DCO</strong>), répondre aux revues. C’est ce qui sera décrit dans <code>CONTRIBUTING.md</code> et les protections de branche GitHub.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Modèle de branches</strong> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a5q1" value="trunk" /> Trunk-based / branches courtes + protection <code>main</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a5q1" value="gitflow" /> GitFlow léger ou branches de release nommées.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a5q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a5q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A5 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>DCO</strong> (<code>Signed-off-by</code>) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a5q2" value="oblig" /> Obligatoire pour toute contribution — co-auteurs avec lignes multiples.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a5q2" value="souplesse" /> Obligatoire avec exceptions documentées (ex. typo mineure via suggestion).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a5q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a5q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A5 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Template MR/PR — tier + validation V0–V3 :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a5q3" value="oui" /> Oui — champs obligatoires dans le template.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a5q3" value="reco" /> Recommandés — pas bloquants à la création de la PR.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a5q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a5q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A5 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Où un externe pose une <strong>question</strong> vs bug / feature :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a5q4" value="disc" /> GitHub Discussions pour Q&amp;A ; issues pour bug/feature.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a5q4" value="issues" /> Issues uniquement avec labels « question ».</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a5q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a5q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A5 Q4" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Nombre minimum d’approvals (hors bots) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a5q5" value="par_tier" /> Défini par tier dans <code>GOVERNANCE.md</code> (ex. 1 pour T0, 2 pour T1…).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a5q5" value="uniforme" /> Règle uniforme pour tous les tiers (préciser).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a5q5" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a5q5_autre" placeholder="Précisez…" size="46" aria-label="Autre A5 Q5" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a6">
+  <h3>A6 — Standards de code et CI</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A6">
+    <p><strong>De quoi on parle :</strong> les <strong>règles de style</strong> (formatage, lint, types), les <strong>tests</strong> attendus et ce que la <strong>CI</strong> impose avant merge — pour que les revues humaines se concentrent sur le fond.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Formatage</strong> (<code>black</code> / <code>ruff</code>) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a6q1" value="fige" /> Versions figées dans le dépôt (fichiers de config + CI).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a6q1" value="recommande" /> Recommandé localement — CI comme garde-fou minimal.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a6q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a6q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A6 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Typing</strong> (annotations de types) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a6q2" value="oblig" /> Obligatoire pour le nouveau code FH.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a6q2" value="progressif" /> Progressif — pas bloquant sur l’existant.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a6q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a6q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A6 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Tests</strong> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a6q3" value="module" /> Tests obligatoires pour tout module / chemin modifié.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a6q3" value="couverture" /> Seuil de couverture global + exceptions documentées.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a6q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a6q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A6 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">CI bloquante sur lint + tests pour Tier 0/1 :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a6q4" value="oui" /> Oui — merge impossible si rouge.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a6q4" value="souplesse" /> Exceptions possibles avec label / accord mainteneur (documenté).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a6q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a6q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A6 Q4" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a7">
+  <h3>A7 — Architecture du dépôt</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A7">
+    <p><strong>De quoi on parle :</strong> l’<strong>organisation des dossiers</strong> du monorepo BPS : où se trouve le processeur Forest Height, les tests, la doc, les données ou notebooks de validation. Document cible : <code>ARCHITECTURE.md</code>.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Layout <code>src/</code> et emplacement du code FH dans <code>ARCHITECTURE.md</code> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a7q1" value="clair" /> Suffisamment clair pour un externe (&lt; 15 min pour localiser le paquet).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a7q1" value="ameliorer" /> À améliorer avant publication — écarts listés en notes.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a7q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a7q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A7 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><code>tests/</code>, <code>docs/</code>, <code>validation/</code>, <code>notebooks/</code> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a7q2" value="ok" /> Conventions et artefacts FH alignés avec les cibles BPS / Forest Height — OK.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a7q2" value="revoir" /> À revoir — renommages ou arborescence à ajuster.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a7q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a7q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A7 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Interfaces BioPAL / FH dans le doc :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a7q3" value="bon" /> Bon niveau de détail pour contributeurs.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a7q3" value="trop" /> Trop / trop peu — à simplifier ou approfondir.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a7q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a7q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A7 Q3" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a8">
+  <h3>A8 — Canaux de communication</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A8">
+    <p><strong>De quoi on parle :</strong> où les <strong>utilisateurs et contributeurs</strong> posent des questions, suivent les annonces et distinguent bug / discussion générale. Lié à <code>COMMUNICATION.md</code> et à l’activation de GitHub Discussions.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Canal Q&amp;A public principal :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a8q1" value="disc" /> GitHub Discussions activé et lié depuis le README.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a8q1" value="autre_canal" /> Autre canal principal (liste, forum…) — pas Discussions.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a8q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a8q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A8 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Liste / annonces :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a8q2" value="oui" /> Oui — liste ou canal d’annonces avec modérateur désigné.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a8q2" value="non" /> Non prévu à court terme — uniquement GitHub.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a8q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a8q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A8 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Labels issues (bug / doc / algorithme / validation) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a8q3" value="jeu" /> Jeu de labels aligné sur la liste proposée dans le <a href="#contexte-projet">contexte</a> — à créer sur le dépôt.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a8q3" value="minimal" /> Sous-ensemble minimal au début — extension progressive.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a8q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a8q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A8 Q3" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a9">
+  <h3>A9 — Onboarding</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A9">
+    <p><strong>De quoi on parle :</strong> le parcours <strong>« premier jour »</strong> d’un développeur externe : installer les dépendances, lancer les tests, objectif <strong>&lt; 1 h</strong> pour être opérationnel. Document cible : <code>GETTING_STARTED.md</code>.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Objectif &lt; 1 h pour environnement + tests verts (<code>GETTING_STARTED.md</code>) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a9q1" value="atteint" /> Atteignable avec la doc actuelle ou après micro-ajustements.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a9q1" value="non" /> Pas encore — écarts majeurs (prérequis, données, secrets).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a9q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a9q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A9 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Si écarts : priorité de correction :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a9q2" value="prereq" /> Prérequis et installation d’abord.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a9q2" value="donnees" /> Données de test / secrets / CI locale.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a9q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a9q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A9 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Validation du guide avant MS3 :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a9q3" value="externe" /> Test par une personne externe au cœur technique — date fixée.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a9q3" value="interne" /> Validation interne seule pour MS3 — test externe après.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a9q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a9q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A9 Q3" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a10">
+  <h3>A10 — Open Science (validation et algorithmes)</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A10">
+    <p><strong>De quoi on parle :</strong> les <strong>niveaux de validation scientifique V0–V3</strong> (quels artefacts, quand) — rappel dans l’encadré <a href="#contexte-projet">Contexte — grille V0–V3</a> ; le parcours de <strong>soumission d’algorithme</strong> (issue → proposition → PR → validation → décision) ; et le calendrier d’<strong>ateliers</strong> décisionnels — alignés avec les tiers et la mission BIOMASS. Les fichiers cibles sous <code>docs/open_science/</code> reprendront ces décisions.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Niveaux <strong>V0 à V3</strong> pour FH :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a10q1" value="tels_quels" /> Adoptés tels que la grille V0–V3 de l’encadré <a href="#contexte-projet">Contexte</a> (affiner dans la doc du dépôt).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a10q1" value="sous_ensemble" /> Sous-ensemble ou adaptations FH — listées dans le doc.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a10q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a10q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A10 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Gate <strong>avant merge</strong> vs <strong>avant release</strong> pour les preuves scientifiques :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a10q2" value="doc" /> Décrit clairement dans les docs Open Science — pas d’ambiguïté.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a10q2" value="ajuster" /> À ajuster — certains artefacts seulement avant release.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a10q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a10q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A10 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Parcours <strong>issue → proposition → PR → validation → décision</strong> (nouvel algorithme) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a10q3" value="ok" /> Acceptable pour ESA et l’équipe scientifique telle quelle.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a10q3" value="allonger" /> À alléger ou raccourcir — points listés en notes.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a10q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a10q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A10 Q3" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Ateliers et calendrier (document Open Science « ateliers &amp; calendrier » dans le dépôt) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a10q4" value="realiste" /> Charges réalistes pour l’équipe FH.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a10q4" value="lourd" /> Trop lourd — à alléger ou étaler.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a10q4" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a10q4_autre" placeholder="Précisez…" size="46" aria-label="Autre A10 Q4" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a11">
+  <h3>A11 — Templates GitHub et labels</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A11">
+    <p><strong>De quoi on parle :</strong> les <strong>modèles d’issues et de PR</strong> sur GitHub pour guider les contributeurs (bug, proposition d’algorithme, demande de validation) et les <strong>labels</strong> (<code>tier:</code>, <code>validation:</code>, etc.) pour le triage.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Templates <strong>algorithm_proposal</strong> et <strong>validation_request</strong> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a11q1" value="ok" /> Champs suffisants (contexte, risque, tier cible) — OK.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a11q1" value="completer" /> À compléter avant publication.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a11q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a11q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A11 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Template <strong>PR</strong> — <code>tier:</code> et <code>validation:</code> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a11q2" value="oblig" /> Obligatoires dans le template.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a11q2" value="reco" /> Recommandés seulement.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a11q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a11q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A11 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Liste des <strong>labels</strong> (voir encadré contexte) sur le dépôt public :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a11q3" value="plein" /> Créer telle quelle (<code>tier:0</code>…<code>tier:3</code>, <code>validation:V*</code>, etc.).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a11q3" value="reduit" /> Sous-ensemble initial — extension plus tard.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a11q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a11q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A11 Q3" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a12">
+  <h3>A12 — Mainteneurs et multi-organisation</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A12">
+    <p><strong>De quoi on parle :</strong> qui a le <strong>droit de merger</strong>, qui porte quelle zone du code, et l’objectif <strong>d’au moins deux organisations</strong> dans la liste des mainteneurs — ou une <strong>dérogation écrite</strong> si ce n’est pas possible (réduction du risque « bus factor » / dépendance à une seule entité).</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Mainteneur <strong>hors organisation principale</strong> (≥ 2 orgs) :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a12q1" value="oui" /> Oui — candidat identifié ou en cours d’engagement.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a12q1" value="non" /> Pas pour MS4 — dérogation / waiver prévue.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a12q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a12q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A12 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Si pas de 2ᵉ org : <strong>waiver</strong> et mitigation bus factor :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a12q2" value="waiver" /> Waiver datée dans <code>MAINTAINERS.md</code> + mesures (backup interne, documentation).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a12q2" value="reporter" /> Reporter la décision écrite après la revue documentation &amp; jalons MS3 / appel à contributions public.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a12q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a12q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A12 Q2" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem"><strong>Zones de responsabilité</strong> par mainteneur :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a12q3" value="par_domaine" /> Par domaine (FH / BioPAL cœur / packaging) — tableau dans <code>MAINTAINERS.md</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a12q3" value="rotatif" /> Complétude équipe — pas de découpage strict par zone.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a12q3" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a12q3_autre" placeholder="Précisez…" size="46" aria-label="Autre A12 Q3" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<div class="bloc-q" id="bloc-a13">
+  <h3>A13 — Sécurité (<code>SECURITY.md</code>)</h3>
+  <p class="rappel-label">Rappel — de quoi on parle</p>
+  <div class="rappel-contexte editable-area" contenteditable="true" spellcheck="true" role="textbox" aria-label="Rappel contexte A13">
+    <p><strong>De quoi on parle :</strong> comment signaler une <strong>vulnérabilité</strong> sans l’exposer publiquement tout de suite (divulgation responsable), délais de réponse, canal privé — fichier <code>SECURITY.md</code> et éventuellement GitHub Security Advisories.</p>
+    <p><em>Note :</em> la rédaction finale peut être reportée si un avis juridique est nécessaire.</p>
+  </div>
+  <p class="sub-label-questions">Questions — QCM + Autre :</p>
+  <div class="bloc-questions-qcm">
+  <ol class="qcm-list">
+    <li class="qcm-item">
+      <p class="qcm-stem">Canal <strong>privé</strong> pour signalement de vulnérabilités :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a13q1" value="ghsa" /> GitHub Security Advisories + processus dans <code>SECURITY.md</code>.</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a13q1" value="email" /> Email dédié + procédure écrite (délais, embargo).</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a13q1" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a13q1_autre" placeholder="Précisez…" size="46" aria-label="Autre A13 Q1" /></li>
+      </ul>
+    </li>
+    <li class="qcm-item">
+      <p class="qcm-stem">Finalisation <code>SECURITY.md</code> :</p>
+      <ul class="qcm-options">
+        <li><label class="qcm-opt"><input type="radio" name="a13q2" value="atelier" /> Statuer en partie lors de cet atelier (grandes lignes).</label></li>
+        <li><label class="qcm-opt"><input type="radio" name="a13q2" value="reporter" /> Reporter à la revue documentation &amp; jalons MS3 ou à l’équipe juridique — owner + date notés.</label></li>
+        <li class="qcm-autre-row"><label class="qcm-opt"><input type="radio" name="a13q2" value="autre" /> Autre :</label> <input type="text" class="qcm-autre-input" name="a13q2_autre" placeholder="Précisez…" size="46" aria-label="Autre A13 Q2" /></li>
+      </ul>
+    </li>
+  </ol>
+  </div>
+</div>
+
+<h2 class="section-part" id="partie-b">Partie B — Tableaux à remplir (fin de réunion)</h2>
+<p><strong>En-têtes de colonnes et cellules</strong> sont modifiables (y compris titres comme « Tier », « Définition », « Rôle ») si vous voulez renommer pour votre atelier. Copier-coller vers les comptes-rendus / issues si besoin.</p>
+
+<h3 id="table-b1">B1 — Synthèse des décisions par thème</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Thème</th>
+      <th>Décision</th>
+      <th>Responsable</th>
+      <th>Échéance</th>
+      <th>Fichier(s) / PR</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>A1 Rôles</td><td class="cell-tall"></td><td></td><td></td><td><code>GOVERNANCE.md</code></td><td></td></tr>
+    <tr><td>A2 Tiers</td><td class="cell-tall"></td><td></td><td></td><td><code>GOVERNANCE.md</code></td><td></td></tr>
+    <tr><td>A3 CoC</td><td class="cell-tall"></td><td></td><td></td><td><code>GOVERNANCE.md</code>, <code>CODE_OF_CONDUCT.md</code></td><td></td></tr>
+    <tr><td>A4 Réunions</td><td class="cell-tall"></td><td></td><td></td><td><code>GOVERNANCE.md</code></td><td></td></tr>
+    <tr><td>A5 Contribution</td><td class="cell-tall"></td><td></td><td></td><td><code>CONTRIBUTING.md</code></td><td></td></tr>
+    <tr><td>A6 Standards</td><td class="cell-tall"></td><td></td><td></td><td><code>CODE_STANDARDS.md</code></td><td></td></tr>
+    <tr><td>A7 Architecture</td><td class="cell-tall"></td><td></td><td></td><td><code>ARCHITECTURE.md</code></td><td></td></tr>
+    <tr><td>A8 Canaux</td><td class="cell-tall"></td><td></td><td></td><td><code>COMMUNICATION.md</code></td><td></td></tr>
+    <tr><td>A9 Onboarding</td><td class="cell-tall"></td><td></td><td></td><td><code>GETTING_STARTED.md</code></td><td></td></tr>
+    <tr><td>A10 Open Science</td><td class="cell-tall"></td><td></td><td></td><td><code>docs/open_science/</code> (validation, soumission d’algorithmes, ateliers)</td><td></td></tr>
+    <tr><td>A11 Templates / labels</td><td class="cell-tall"></td><td></td><td></td><td><code>.github/</code></td><td></td></tr>
+    <tr><td>A12 Mainteneurs</td><td class="cell-tall"></td><td></td><td></td><td><code>MAINTAINERS.md</code></td><td></td></tr>
+    <tr><td>A13 Sécurité</td><td class="cell-tall"></td><td></td><td></td><td><code>SECURITY.md</code></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b2">B2 — Matrice des tiers</h3>
+<div class="fill-table-wrap">
+<table class="fill-table tier-matrix">
+  <thead>
+    <tr>
+      <th>Tier</th>
+      <th>Définition (types de changements)</th>
+      <th>Approbateurs min.</th>
+      <th>Preuves / validation (V0–V3)</th>
+      <th>Délai cible de triage / revue</th>
+      <th>Labels GitHub associés</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td class="cell-tall"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>1</td><td class="cell-tall"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td class="cell-tall"></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td class="cell-tall"></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b3">B3 — Rôles nommés</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Rôle (gouvernance)</th>
+      <th>Personne ou équipe</th>
+      <th>Visible dans quel fichier</th>
+      <th>Suppléant / backup</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Technical Lead</td><td></td><td></td><td></td></tr>
+    <tr><td>Scientific Lead / ModuleExpert</td><td></td><td></td><td></td></tr>
+    <tr><td>ESA Technical Officer</td><td></td><td></td><td></td></tr>
+    <tr><td>ESA OSPO / Open Source</td><td></td><td></td><td></td></tr>
+    <tr><td>Core maintainer(s)</td><td></td><td></td><td></td></tr>
+    <tr><td>External maintainer</td><td></td><td></td><td></td></tr>
+    <tr><td>Point de contact CoC</td><td></td><td></td><td></td></tr>
+    <tr><td>Autre</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b4">B4 — Processus contribution (chemin nominal)</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Étape</th>
+      <th>Acteur</th>
+      <th>Sortie / critère</th>
+      <th>Outil (issue, label, PR)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1. Idée / bug</td><td></td><td></td><td></td></tr>
+    <tr><td>2. Triage</td><td></td><td></td><td></td></tr>
+    <tr><td>3. Implémentation</td><td></td><td></td><td></td></tr>
+    <tr><td>4. Revues</td><td></td><td></td><td></td></tr>
+    <tr><td>5. CI / validation</td><td></td><td></td><td></td></tr>
+    <tr><td>6. Merge</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b5">B5 — Open Science et algorithmes (FH)</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Niveau</th>
+      <th>Exigence pour FH (artefacts, seuil)</th>
+      <th>Gate avant merge / avant release</th>
+      <th>Fichier cible (dépôt)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>V0</td><td></td><td></td><td></td></tr>
+    <tr><td>V1</td><td></td><td></td><td></td></tr>
+    <tr><td>V2</td><td></td><td></td><td></td></tr>
+    <tr><td>V3</td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b6">B6 — Communication et signalement</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Sujet</th>
+      <th>Canal ou processus retenu</th>
+      <th>Responsable</th>
+      <th>Fichier / note</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Q&amp;A public (non-bug)</td><td></td><td></td><td></td></tr>
+    <tr><td>Annonces</td><td></td><td></td><td></td></tr>
+    <tr><td>Signalement CoC</td><td></td><td></td><td></td></tr>
+    <tr><td>Vulnérabilités (SECURITY)</td><td></td><td></td><td><code>SECURITY.md</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b7">B7 — Écarts et adaptations avant MS3</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Écart identifié</th>
+      <th>Action</th>
+      <th>Owner</th>
+      <th>Date cible</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td class="cell-tall"></td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td class="cell-tall"></td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td class="cell-tall"></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td class="cell-tall"></td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td class="cell-tall"></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3 id="table-b8">B8 — Actions immédiates (plan)</h3>
+<div class="fill-table-wrap">
+<table class="fill-table">
+  <thead>
+    <tr>
+      <th>Tâche</th>
+      <th>Description</th>
+      <th>Qui ouvre la PR / action</th>
+      <th>Lien issue ou PR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>B5</strong></td><td>Texte de gouvernance (<code>GOVERNANCE.md</code>) aligné sur l’atelier</td><td></td><td></td></tr>
+    <tr><td><strong>C3</strong></td><td>Appliquer les décisions aux fichiers policy (liste du périmètre GV1/GV2 dans l’encadré contexte)</td><td></td><td></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 class="section-part" id="checklist-cloture">Checklist de clôture — critères de sortie GV1 et GV2</h2>
+<p>Indiquer le statut (OK / report) et notes dans les zones ci-dessous. « Report » = propriétaire + date.</p>
+
+<p><strong>GV1</strong></p>
+<ul class="checklist-closure">
+  <li>Rôles validés ou amendements listés</li>
+  <li>Processus par tiers validé ou amendements listés</li>
+  <li>Code of Conduct validé</li>
+  <li>Cadence des réunions validée</li>
+  <li>Liste d’adaptations pour <code>GOVERNANCE.md</code> avant MS3</li>
+</ul>
+<p class="bloc-reponse-label">Statut et notes GV1 :</p>
+<div class="editable-area checklist-notes" contenteditable="true" role="textbox" aria-label="Statut checklist GV1" id="checklist-gv1-notes"></div>
+
+<p><strong>GV2</strong></p>
+<ul class="checklist-closure">
+  <li>Processus de contribution (MR/PR) validé ou amendements listés</li>
+  <li>Standards de code validés ou amendements listés</li>
+  <li>Structure du dépôt validée</li>
+  <li><code>CODE_OF_CONDUCT.md</code> validé (email de signalement confirmé)</li>
+  <li>Canaux de communication validés</li>
+  <li><code>GETTING_STARTED.md</code> jugé suffisant ou points d’amélioration listés</li>
+  <li>Liste consolidée d’adaptations avant MS3</li>
+</ul>
+<p class="bloc-reponse-label">Statut et notes GV2 :</p>
+<div class="editable-area checklist-notes" contenteditable="true" role="textbox" aria-label="Statut checklist GV2" id="checklist-gv2-notes"></div>
+
+<p class="workshop-meta" style="margin-top:1.5rem;"><strong>SPDX-License-Identifier:</strong> MIT — document de facilitation BIOMASS FH / BPS.</p>
+
+<script>
+(function () {
+  function markEditableCells() {
+    document.querySelectorAll('.fill-table tbody td').forEach(function (td) {
+      td.setAttribute('contenteditable', 'true');
+      td.setAttribute('spellcheck', 'true');
+      td.classList.add('editable-cell');
+      td.setAttribute('tabindex', '0');
+    });
+  }
+  function markEditableHeaders() {
+    document.querySelectorAll('.fill-table thead th').forEach(function (th) {
+      th.setAttribute('contenteditable', 'true');
+      th.setAttribute('spellcheck', 'true');
+      th.classList.add('editable-header');
+      th.setAttribute('tabindex', '0');
+    });
+  }
+  function addBlocNotes() {
+    document.querySelectorAll('.bloc-q').forEach(function (bloc) {
+      if (bloc.querySelector('.reponses-notes-fin')) return;
+      var h = bloc.querySelector('h3');
+      var label = document.createElement('p');
+      label.className = 'bloc-reponse-label';
+      label.textContent = 'Réponses / notes complémentaires :';
+      var div = document.createElement('div');
+      div.className = 'editable-area bloc-notes-editable reponses-notes-fin';
+      div.setAttribute('contenteditable', 'true');
+      div.setAttribute('role', 'textbox');
+      div.setAttribute('spellcheck', 'true');
+      div.setAttribute('aria-label', 'Notes fin de bloc : ' + (h ? h.textContent : 'bloc'));
+      bloc.appendChild(label);
+      bloc.appendChild(div);
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      markEditableCells();
+      markEditableHeaders();
+      addBlocNotes();
+    });
+  } else {
+    markEditableCells();
+    markEditableHeaders();
+    addBlocNotes();
+  }
+})();
+</script>
+
+</body>
+</html>

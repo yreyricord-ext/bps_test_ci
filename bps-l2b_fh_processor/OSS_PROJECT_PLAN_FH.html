@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Project Plan - Open-Sourcing the Forest Height (FH) Processor</title>
+<link href="docs_assets/oss_plan_fh.css" rel="stylesheet"/>
+</head>
+<body>
+<p class="local-links-note">Note: links to other repository files use relative paths; they work when this HTML file sits in the same tree as the rest of the checkout (e.g. opening via <code>file://</code> from a local clone).</p>
+<h1 id="project-plan-open-sourcing-the-forest-height-fh-processor">Project Plan - Open-Sourcing the Forest Height (FH) Processor</h1>
+<!-- SPDX-License-Identifier: MIT -->
+<p><strong>Version:</strong> 1.11<br/>
+<strong>Date:</strong> 26 March 2026<br/>
+<strong>Status:</strong> In progress - Phase 1 start<br/>
+<strong>Recipients:</strong> ARESYS S.r.l. (technical and legal teams), ESA Technical Officer, ESA OSPO</p>
+<blockquote>
+<p><strong>Note:</strong> This document is <strong>self-contained</strong>. It does not reference any external SOW.
+All requirements to be satisfied are listed explicitly in Section 2.
+In the HTML build, use <strong>Do it?</strong>, per-row <strong>Priority</strong> (Low / Normal / High), and <strong>Who (tracker)</strong> on task tables, plus the fillable fields for <strong>TBD</strong> / <strong>To be assigned</strong> / <strong>To be decided</strong> cells (saved in the browser).</p>
+</blockquote>
+<hr/>
+<h2>Table of Contents</h2>
+<div class="toc">
+<ul>
+<li><a href="#project-plan-open-sourcing-the-forest-height-fh-processor">Project Plan - Open-Sourcing the Forest Height (FH) Processor</a><ul>
+<li><a href="#1-executive-summary">1. Executive Summary</a><ul>
+<li><a href="#context">Context</a></li>
+<li><a href="#state-of-the-main-branch-starting-point-6-april-2026">State of the main branch - starting point (6 April 2026)</a></li>
+<li><a href="#what-needs-to-be-done-summary">What needs to be done - summary</a></li>
+<li><a href="#critical-blocker">Critical blocker</a></li>
+</ul>
+</li>
+<li><a href="#2-full-requirements-catalogue">2. Full Requirements Catalogue</a><ul>
+<li><a href="#21-open-source-accessibility">2.1 Open Source &amp; Accessibility</a></li>
+<li><a href="#22-licences-legal-compliance">2.2 Licences &amp; Legal Compliance</a></li>
+<li><a href="#23-python-packaging">2.3 Python &amp; Packaging</a></li>
+<li><a href="#24-tests">2.4 Tests</a></li>
+<li><a href="#25-documentation">2.5 Documentation</a></li>
+<li><a href="#26-cicd-infrastructure">2.6 CI/CD &amp; Infrastructure</a></li>
+<li><a href="#27-packaging-distribution">2.7 Packaging &amp; Distribution</a></li>
+<li><a href="#28-governance">2.8 Governance</a></li>
+<li><a href="#29-xsd-schemas">2.9 XSD Schemas</a></li>
+<li><a href="#210-environment-reproducibility">2.10 Environment &amp; Reproducibility</a></li>
+</ul>
+</li>
+<li><a href="#3-scope-and-assumptions">3. Scope and Assumptions</a><ul>
+<li><a href="#scope">Scope</a></li>
+<li><a href="#working-assumptions">Working Assumptions</a></li>
+</ul>
+</li>
+<li><a href="#4-task-list-by-category">4. Task List by Category</a><ul>
+<li><a href="#category-a-code-packaging">Category A - Code / Packaging</a></li>
+<li><a href="#category-b-documentation">Category B - Documentation</a></li>
+<li><a href="#category-c-open-source-governance">Category C - Open Source Governance</a></li>
+<li><a href="#category-d-licences-legal">Category D - Licences / Legal</a></li>
+<li><a href="#category-e-cicd-infrastructure">Category E - CI/CD Infrastructure</a></li>
+<li><a href="#category-f-communication-adoption">Category F - Communication / Adoption</a></li>
+<li><a href="#category-g-quality-tests">Category G - Quality / Tests</a></li>
+</ul>
+</li>
+<li><a href="#5-roles-and-responsibilities-raci">5. Roles and Responsibilities (RACI)</a><ul>
+<li><a href="#people-to-be-assigned-per-role">People to be assigned per role</a></li>
+<li><a href="#responsibility-matrix">Responsibility matrix</a></li>
+</ul>
+</li>
+<li><a href="#6-meetings-and-governance-workshops">6. Meetings and Governance Workshops</a><ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#62-governance-document-validation-meetings">§6.2 - Governance Document Validation Meetings</a></li>
+<li><a href="#r0-launch-meeting">R0 - Launch Meeting</a></li>
+<li><a href="#r1-licences-legal-review">R1 - Licences &amp; Legal Review</a></li>
+<li><a href="#r2-technical-cicd-review">R2 - Technical CI/CD Review</a></li>
+<li><a href="#r3-documentation-governance-review">R3 - Documentation &amp; Governance Review</a></li>
+<li><a href="#r4-release-candidate-acceptance-ms4">R4 - Release Candidate Acceptance (MS4)</a></li>
+</ul>
+</li>
+<li><a href="#7-timeline-and-milestones">7. Timeline and Milestones</a><ul>
+<li><a href="#calendar">Calendar</a></li>
+<li><a href="#milestone-table">Milestone Table</a></li>
+<li><a href="#critical-path">Critical Path</a></li>
+</ul>
+</li>
+<li><a href="#8-risk-register">8. Risk Register</a></li>
+<li><a href="#9-acceptance-criteria-definition-of-done-per-milestone">9. Acceptance Criteria - Definition of Done per Milestone</a><ul>
+<li><a href="#ms1-licences-reuse-baseline">MS1 - Licences &amp; REUSE baseline</a></li>
+<li><a href="#ms2-green-tier-0-ci">MS2 - Green Tier 0 CI</a></li>
+<li><a href="#ms3-complete-documentation">MS3 - Complete Documentation</a></li>
+<li><a href="#ms4-release-candidate">MS4 - Release Candidate</a></li>
+</ul>
+</li>
+<li><a href="#10-immediate-actions-next-steps">10. Immediate Actions - Next Steps</a></li>
+<li><a href="#annex-documents-to-be-produced-under-this-plan">Annex - Documents to be produced under this plan</a></li>
+<li><a href="#annex-open-science-process-schemas-cadence">Annex - Open Science process (schemas + cadence)</a><ul>
+<li><a href="#a1-classification-inventaire-et-parcours-distincts-tier-0-tier-1">A1. Classification, inventaire et parcours distincts (Tier 0 ≠ Tier 1)</a></li>
+<li><a href="#a2-tier-classification-decision-tree-what-kind-of-pr-is-this">A2. Tier classification decision tree (what kind of PR is this?)</a></li>
+<li><a href="#a3-validation-levels-v0v3-and-gates-before-merge-vs-before-release">A3. Validation levels (V0–V3) and gates (before merge vs before release)</a></li>
+<li><a href="#a4-roles-and-approvals-per-tier-who-decides">A4. Roles and approvals per tier (who decides?)</a></li>
+<li><a href="#a5-cadence-and-timelines-targets-not-hard-deadlines">A5. Cadence and timelines (targets, not hard deadlines)</a></li>
+<li><a href="#a6-meeting-model-how-workshops-connect-to-decisions">A6. Meeting model (how workshops connect to decisions)</a></li>
+<li><a href="#a7-waiting-points-where-time-is-spent-deux-pistes">A7. Waiting points (where time is spent) — deux pistes</a></li>
+</ul>
+</li>
+<li><a href="#annex-scientific-breakpoint-forest-height-pilot">Annex - Scientific Breakpoint (Forest Height pilot)</a></li>
+<li><a href="#annex-engineering-practices-reference-detail">Annex - Engineering practices (reference detail)</a><ul>
+<li><a href="#code-improvement-and-change-best-practices">Code improvement and change (best practices)</a></li>
+<li><a href="#logging-best-practices">Logging (best practices)</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+<hr/>
+<h2 id="1-executive-summary">1. Executive Summary</h2>
+<h3 id="context">Context</h3>
+<p>The <strong>Forest Height (FH)</strong> processor is part of the <strong>BIOMASS Processing Suite (BPS)</strong>,
+developed by ARESYS S.r.l. under contract with ESA. As part of the BIOMASS mission's
+open science commitments, this processor must be brought into compliance with
+community and legal open source standards before its public release.</p>
+<p><strong>Objective:</strong> deliver the FH processor as an open source package on GitHub
+by <strong>May 2026</strong>, installable by external users, compliant with software industry
+best practices and validated by all stakeholders.</p>
+<h3 id="state-of-the-main-branch-starting-point-6-april-2026">State of the <code>main</code> branch - starting point (6 April 2026)</h3>
+<p>The repository currently contains the following elements, present before any open-sourcing work:</p>
+<table>
+<thead>
+<tr>
+<th>What exists</th>
+<th>What is missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LICENSE.txt</code> (MIT)</td>
+<td>Tests (<code>tests/</code> does not exist)</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code> (PEP 517/518, minimal)</td>
+<td>CI/CD (no GitHub Actions workflow)</td>
+</tr>
+<tr>
+<td><code>setup.cfg</code> with <code>python_requires &gt;= 3.12</code></td>
+<td><code>README.md</code> (contains only <code># BPS</code>)</td>
+</tr>
+<tr>
+<td><code>recipe/meta.yaml</code> conda (source as local <code>file://</code>)</td>
+<td>Documentation (<code>docs/</code> does not exist)</td>
+</tr>
+<tr>
+<td>SPDX headers on <code>.py</code> files</td>
+<td><code>CHANGELOG.md</code>, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code></td>
+</tr>
+<tr>
+<td><code>MANIFEST.in</code> (partial)</td>
+<td><code>SECURITY.md</code>, <code>MAINTAINERS.md</code>, <code>NOTICE</code>, <code>CITATION.cff</code></td>
+</tr>
+<tr>
+<td>Declared console script entry point</td>
+<td>Missing dependencies in <code>install_requires</code> (scipy, xsdata, netcdf4)</td>
+</tr>
+<tr>
+<td></td>
+<td>src-layout (currently flat layout <code>bps/l2b_fh_processor/</code>)</td>
+</tr>
+<tr>
+<td></td>
+<td>REUSE / SBOM / <code>LICENSES/</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-needs-to-be-done-summary">What needs to be done - summary</h3>
+<pre><code>Critical (blocking MS4)      : arepytools public availability on PyPI + licence clearance
+                               + CI-validated public installation (blocks public installation,
+                               free redistribution and publication on PyPI/conda),
+                               src-layout, BioPAL/BPS repository configuration, all
+                               governance files, full CI/CD (Tier 0/1), REUSE audit,
+                               SBOM, ESA XSD licences, 60% coverage
+
+Important (required before MS4) : product_definitions, stub data for CI Tier 0/1, GOVERNANCE.md,
+                               public conda URL, Zenodo DOI, 2nd maintainer,
+                               Sphinx build + linkcheck CI
+
+Optional (post-MS4)          : Tier 2 CI with real data (TDS), notebooks, devcontainer, community metrics
+</code></pre>
+<h3 id="critical-blocker">Critical blocker</h3>
+<blockquote>
+<p><strong><code>arepytools</code></strong> (ARESYS) is a dependency of <code>bps.common</code>. It was previously
+bundled inside the legacy <code>biopal</code> PyPI package (archived), where it was
+described as an I/O library that would <em>"be turned to an independent library
+in the future"</em>. ARESYS has confirmed they are opening a PyPI registration
+request for <code>arepytools</code> as a standalone package - this is the most likely
+resolution path (option a). <strong>This must be confirmed and tracked before MS1.</strong>
+See Section 8 - Risk R1 for remaining options and fallbacks.</p>
+</blockquote>
+<hr/>
+<h2 id="2-full-requirements-catalogue">2. Full Requirements Catalogue</h2>
+<blockquote>
+<p>This section lists <strong>all requirements</strong> to be satisfied for the open-sourcing of
+the FH processor. It starts from the state of the <code>main</code> branch <strong>before any modifications</strong>
+and describes for each requirement the concrete work to be done.</p>
+<p><strong>Status legend:</strong>
+- [OK] <strong>Present</strong> - already existed in the original repository
+- [To do] <strong>To do</strong> - absent or insufficient, work described in the next column
+- [Blocked] <strong>Blocked</strong> - cannot be done until an external decision is made</p>
+</blockquote>
+<hr/>
+<h3 id="21-open-source-accessibility">2.1 Open Source &amp; Accessibility</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OSS-01</td>
+<td>Source code must be published under an OSI-approved open source licence</td>
+<td>[OK] MIT <code>LICENSE.txt</code> present</td>
+<td>-</td>
+</tr>
+<tr>
+<td>OSS-02</td>
+<td>The repository must be publicly accessible (GitHub or equivalent) without authentication</td>
+<td>[OK] <code>https://github.com/BioPAL/BPS</code></td>
+<td>Configure branch protection settings and mandatory PR reviews on the existing repository</td>
+</tr>
+<tr>
+<td>OSS-03</td>
+<td>The repository must contain no secrets, credentials or sensitive operational data</td>
+<td>[To do]</td>
+<td>Configure <code>detect-secrets</code> as a pre-commit hook, add a CI scan job, and perform a manual audit before the first public push</td>
+</tr>
+<tr>
+<td>OSS-04</td>
+<td>A standard citation file (<code>CITATION.cff</code>) must be present at the root</td>
+<td>[To do]</td>
+<td>Create the <code>CITATION.cff</code> file with project metadata (authors, title, version, DOI to be filled after release)</td>
+</tr>
+<tr>
+<td>OSS-05</td>
+<td>The processor must be installable and runnable from scratch in a clean environment without private dependencies</td>
+<td>[Pending]</td>
+<td><code>arepytools</code> PyPI publication in progress (ARESYS confirmed) - to be confirmed and validated before MS1</td>
+</tr>
+<tr>
+<td>OSS-06</td>
+<td>A <code>NOTICE</code> file listing all attributions (ESA, ARESYS, third-party components) must be present</td>
+<td>[To do]</td>
+<td>Write the <code>NOTICE</code> file by inventorying all required attributions (ESA, ARESYS, scipy, xsdata, etc.)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="22-licences-legal-compliance">2.2 Licences &amp; Legal Compliance</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LIC-01</td>
+<td>The licence decision must be formally documented in a <code>LICENSING.md</code> file</td>
+<td>[To do]</td>
+<td>Write <code>LICENSING.md</code>: MIT decision recorded, mixed-licence policy, <code>arepytools</code> status, DCO mechanism - to be validated by ESA OSPO at R1</td>
+</tr>
+<tr>
+<td>LIC-02</td>
+<td>All third-party components must be inventoried with their licence and provenance in <code>CREDITS.md</code></td>
+<td>[To do]</td>
+<td>Create <code>CREDITS.md</code> (Software Reuse File): list all components (scipy, xsdata, netcdf4, arepytools, ESA XSD schemas) with licence, copyright and source URL</td>
+</tr>
+<tr>
+<td>LIC-03</td>
+<td>A Software Bill of Materials (SBOM) in SPDX or CycloneDX format must be generated at each release</td>
+<td>[To do]</td>
+<td>Configure automatic generation of a CycloneDX JSON SBOM in the release workflow (<code>release.yml</code>)</td>
+</tr>
+<tr>
+<td>LIC-04</td>
+<td>Users must be able to use the software without unpublished licence constraints</td>
+<td>[Pending]</td>
+<td>Likely unblocked once <code>arepytools</code> is published on PyPI (in progress) - confirm licence of the standalone package</td>
+</tr>
+<tr>
+<td>LIC-05</td>
+<td>Users must be able to redistribute the software in accordance with the MIT licence</td>
+<td>[Pending]</td>
+<td>Likely unblocked once <code>arepytools</code> is published on PyPI (in progress) - confirm its licence is compatible with MIT</td>
+</tr>
+<tr>
+<td>LIC-06</td>
+<td>A <code>LICENSES/</code> directory containing the full licence text must be present</td>
+<td>[To do]</td>
+<td>Create the <code>LICENSES/</code> directory and place the full MIT licence text there (<code>LICENSES/MIT.txt</code>)</td>
+</tr>
+<tr>
+<td>LIC-07</td>
+<td>Documentation must itself be licenced and indicate this explicitly</td>
+<td>[To do]</td>
+<td>Add SPDX headers to all <code>.md</code>, <code>.rst</code> files in the <code>docs/</code> directory</td>
+</tr>
+<tr>
+<td>LIC-08</td>
+<td>All components must have an explicit Copyright (ARESYS, ESA)</td>
+<td>[To do]</td>
+<td>Check and complete copyright headers on all files: <code>.py</code> (partially present), <code>.xsd</code>, <code>.yaml</code>, <code>.cfg</code>, <code>.toml</code></td>
+</tr>
+<tr>
+<td>LIC-09</td>
+<td>A DCO (Developer Certificate of Origin) or CLA mechanism must be in place for contributions</td>
+<td>[To do]</td>
+<td>Create the GitHub Actions workflow <code>dco.yml</code> verifying the presence of <code>Signed-off-by</code> on each commit in PRs</td>
+</tr>
+<tr>
+<td>LIC-10</td>
+<td>All source files (<code>.py</code>, <code>.xsd</code>, <code>.yaml</code>, <code>.cfg</code>, <code>.toml</code>) must carry an SPDX header</td>
+<td>[To do]</td>
+<td>Run a <code>reuse lint</code> audit on the entire repository and fix all files that do not carry a valid SPDX header</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="23-python-packaging">2.3 Python &amp; Packaging</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PY-01</td>
+<td>The package must require Python ≥ 3.12</td>
+<td>[OK] Present in <code>setup.cfg</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td>PY-02</td>
+<td>The package must use PEP 517/518 (<code>pyproject.toml</code>)</td>
+<td>[OK] <code>pyproject.toml</code> present</td>
+<td>-</td>
+</tr>
+<tr>
+<td>PY-03</td>
+<td>The package must use a src-layout (<code>src/bps/...</code>)</td>
+<td>[To do]</td>
+<td>Move <code>bps/l2b_fh_processor/</code> to <code>src/bps/l2b_fh_processor/</code>, update <code>setup.cfg</code> (<code>package_dir</code>, <code>where = src</code>), <code>setup.py</code> (XSD copy path), and <code>MANIFEST.in</code></td>
+</tr>
+<tr>
+<td>PY-04</td>
+<td>Pre-commit hooks must be configured: <code>black</code>, <code>ruff</code>, <code>mypy</code>, <code>detect-secrets</code>, <code>reuse</code></td>
+<td>[To do]</td>
+<td>Create <code>.pre-commit-config.yaml</code> with the 5 hooks and document installation in <code>CONTRIBUTING.md</code></td>
+</tr>
+<tr>
+<td>PY-05</td>
+<td>All production dependencies must be declared in <code>install_requires</code></td>
+<td>[To do]</td>
+<td>Add missing dependencies in <code>setup.cfg</code>: <code>scipy</code>, <code>xsdata</code>, <code>netcdf4</code> (present in <code>recipe/meta.yaml</code> but absent from <code>install_requires</code>)</td>
+</tr>
+<tr>
+<td>PY-06</td>
+<td>Access to embedded resources (XSD schemas) must use <code>importlib.resources</code></td>
+<td>[To do]</td>
+<td>After src-layout migration, verify the code uses <code>importlib.resources</code> to access XSD and not an absolute or relative path</td>
+</tr>
+<tr>
+<td>PY-07</td>
+<td>No backup files (<code>*.bak</code>, <code>*.orig</code>) or secrets must be present in the repository</td>
+<td>[To do]</td>
+<td>Configure <code>detect-secrets</code> in pre-commit and add a CI check for unwanted files</td>
+</tr>
+<tr>
+<td>PY-08</td>
+<td>PyPI classifiers must be complete</td>
+<td>[To do]</td>
+<td>Update <code>setup.cfg</code>: add missing classifiers (<code>Development Status</code>, <code>Intended Audience :: Science/Research</code>, <code>Topic :: Scientific/Engineering</code>, supported Python versions)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="24-tests">2.4 Tests</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TST-01</td>
+<td>A structured test tree must exist: <code>tests/unit/</code>, <code>tests/integration/</code>, <code>tests/scientific_regression/</code>, <code>tests/e2e/</code></td>
+<td>[To do]</td>
+<td>Create the <code>tests/</code> tree with the 4 subdirectories, a <code>conftest.py</code> with pytest markers, and an <code>__init__.py</code> per directory</td>
+</tr>
+<tr>
+<td>TST-02</td>
+<td>Unit tests must cover the critical modules: parsing, job order, XSD validation, smoke</td>
+<td>[To do]</td>
+<td>Write unit tests for: <code>test_parsing.py</code>, <code>test_translate_job_order.py</code>, <code>test_smoke.py</code>, <code>test_package_metadata.py</code></td>
+</tr>
+<tr>
+<td>TST-03</td>
+<td>Code coverage must be measured with a minimum threshold of 60%</td>
+<td>[To do]</td>
+<td>Configure <code>pytest-cov</code> in <code>pyproject.toml</code>, set the threshold to 60% and integrate it into the Tier 0 CI pipeline</td>
+</tr>
+<tr>
+<td>TST-04</td>
+<td>CI Tier 0/1 tests must rely on synthetic stub data embedded in the repository, with no external dependency</td>
+<td>[To do]</td>
+<td>Create small XML stub files reproducing the format of real inputs (Job Order, AUX PP2 FH) but with fake values, sufficient to verify that the code executes without error</td>
+</tr>
+<tr>
+<td>TST-05</td>
+<td>Scientific regression tests with a golden baseline are desirable but depend on real data not yet available</td>
+<td>[Blocked]</td>
+<td>Depends on the availability of real reference data (TDS) - to be planned in the next phase after MS4</td>
+</tr>
+<tr>
+<td>TST-06</td>
+<td>A test guide must be documented in the developer guide</td>
+<td>[To do]</td>
+<td>Write <code>docs/developer_guide/testing.md</code>: test types, commands, pytest markers, adding new tests</td>
+</tr>
+<tr>
+<td>TST-07</td>
+<td>Large test data (Tier 2) is not available for May 2026</td>
+<td>[Blocked]</td>
+<td>Deferred to the next phase - depends on the availability of a public endpoint for reference data validated by ESA TO</td>
+</tr>
+<tr>
+<td>TST-08</td>
+<td>Scientific regression tests (Tier 2) must produce an HTML report</td>
+<td>[Blocked]</td>
+<td>Depends on TST-05 and TST-07 - to be implemented in the next phase once real data is available</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Open Science validation mapping (V0–V3):</strong></p>
+<ul>
+<li><strong>V0</strong> corresponds to Tier 0 CI fundamentals: unit tests + invariants (TST-02, TST-03).</li>
+<li><strong>V1</strong> corresponds to Tier 0/1 validation using synthetic stub data embedded in the repository (TST-04).</li>
+<li><strong>V3</strong> corresponds to Tier 2 scientific regression with curated reference datasets + golden baselines (TST-05, TST-07, TST-08), deferred post-MS4.</li>
+</ul>
+<hr/>
+<h3 id="25-documentation">2.5 Documentation</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DOC-01</td>
+<td>A complete <code>README.md</code> must be present: description, CI badges, installation, CLI usage, doc links</td>
+<td>[To do]</td>
+<td>Completely rewrite the <code>README.md</code> (currently near-empty): badges, TOC, overview, installation, CLI usage, architecture, links to full docs, citation</td>
+</tr>
+<tr>
+<td>DOC-02</td>
+<td>The README must include: overview, prerequisites, installation, usage example, link to docs</td>
+<td>[To do]</td>
+<td>Included in DOC-01</td>
+</tr>
+<tr>
+<td>DOC-03</td>
+<td>A <code>docs/</code> tree must contain: <code>user_guide/</code>, <code>developer_guide/</code>, <code>product_definitions/</code>, <code>api/</code></td>
+<td>[To do]</td>
+<td>Create the <code>docs/</code> tree with the 4 subdirectories and place content files within them</td>
+</tr>
+<tr>
+<td>DOC-04</td>
+<td>API documentation must be generated via Sphinx with NumPy-style docstrings</td>
+<td>[To do]</td>
+<td>Adapt the existing Sphinx configuration (<code>BioPAL/doc/conf.py</code>, <code>api.rst</code>, etc.) to the BPS/FH repository, verify existing docstrings, integrate <code>sphinx-build</code> and <code>linkcheck</code> in CI</td>
+</tr>
+<tr>
+<td>DOC-05</td>
+<td>Output product definitions (L2b FH/TFH NetCDF formats, AUX PP2 FH schema) must be documented</td>
+<td>[To do]</td>
+<td>Write <code>docs/product_definitions/</code> with format descriptions (to be validated by ESA TO)</td>
+</tr>
+<tr>
+<td>DOC-06</td>
+<td>A quick-start guide (<code>GETTING_STARTED.md</code>) must allow a new developer to be up and running</td>
+<td>[To do]</td>
+<td>Adapt the existing <code>GETTING_STARTED.md</code> (<code>BioPAL/doc/GETTING_STARTED.md</code>) to the BPS/FH context and have it tested by someone external to the team - to be validated at GV2</td>
+</tr>
+<tr>
+<td>DOC-07</td>
+<td>XSD schemas must be documented with their provenance (author, version, licence)</td>
+<td>[To do]</td>
+<td>Create <code>BPS/xsd/biomass-xsd/README.md</code> documenting the origin, version and licence of each XSD schema (to be confirmed with ESA TO)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="26-cicd-infrastructure">2.6 CI/CD &amp; Infrastructure</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CICD-01</td>
+<td>A Tier 0 CI pipeline must run on every PR: lint + format + typing + unit tests</td>
+<td>[To do]</td>
+<td>Create <code>.github/workflows/ci.yml</code> with jobs: reuse-lint, pre-commit, bandit, build, unit-tests, docs-build</td>
+</tr>
+<tr>
+<td>CICD-02</td>
+<td>The Tier 0 CI pipeline must block PR merge on failure</td>
+<td>[To do]</td>
+<td>Configure branch protection rules on the GitHub repository (required status checks)</td>
+</tr>
+<tr>
+<td>CICD-03</td>
+<td>A release pipeline must automate: sdist/wheel build + SBOM + GitHub Release</td>
+<td>[To do]</td>
+<td>Create <code>.github/workflows/release.yml</code> triggered on <code>v*</code> tags</td>
+</tr>
+<tr>
+<td>CICD-04</td>
+<td>REUSE verification must be integrated into the CI pipeline</td>
+<td>[To do]</td>
+<td>Add the <code>reuse lint</code> job in <code>ci.yml</code></td>
+</tr>
+<tr>
+<td>CICD-05</td>
+<td>Security scan (<code>bandit</code>) must be integrated into the CI pipeline</td>
+<td>[To do]</td>
+<td>Add the <code>bandit -r src/</code> job in <code>ci.yml</code></td>
+</tr>
+<tr>
+<td>CICD-06</td>
+<td>A Tier 1 CI pipeline (smoke + integration) must run periodically</td>
+<td>[To do]</td>
+<td>Create <code>.github/workflows/tier1.yml</code> with scheduled trigger (e.g. nightly)</td>
+</tr>
+<tr>
+<td>CICD-07</td>
+<td>A Tier 2 CI pipeline (scientific regression) must run on release branches</td>
+<td>[Blocked]</td>
+<td>Depends on real reference data (TDS) - defer to the next phase after MS4; Tier 0/1 CI uses embedded stub data</td>
+</tr>
+<tr>
+<td>CICD-08</td>
+<td>The Tier 2 pipeline must produce a viewable HTML regression report</td>
+<td>[To do]</td>
+<td>Configure the generation and upload of the HTML report as a CI artifact</td>
+</tr>
+<tr>
+<td>CICD-09</td>
+<td>Dependencies must be automatically monitored (Dependabot)</td>
+<td>[To do]</td>
+<td>Create <code>.github/dependabot.yml</code> for pip and GitHub Actions</td>
+</tr>
+<tr>
+<td>CICD-10</td>
+<td>PyPI publication must use GitHub trusted publishing (no stored token)</td>
+<td>[To do]</td>
+<td>Configure PyPI trusted publishing in <code>release.yml</code> and in the PyPI account settings</td>
+</tr>
+<tr>
+<td>CICD-11</td>
+<td>Sphinx linkcheck must be integrated into the CI pipeline</td>
+<td>[To do]</td>
+<td>Add the <code>sphinx-build -b linkcheck</code> job in <code>ci.yml</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="27-packaging-distribution">2.7 Packaging &amp; Distribution</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PKG-01</td>
+<td>A <code>CHANGELOG.md</code> in Keep a Changelog format must be maintained</td>
+<td>[To do]</td>
+<td>Create <code>CHANGELOG.md</code> with the <code>[Unreleased]</code> section and document all changes accumulated since the beginning</td>
+</tr>
+<tr>
+<td>PKG-02</td>
+<td>The project's public URLs must be set in <code>setup.cfg</code> (<code>project_urls</code>)</td>
+<td>[To do]</td>
+<td>Fill in all <code>project_urls</code> in <code>setup.cfg</code>: <code>https://github.com/BioPAL/BPS</code> (Repository), Homepage, Docs, Issues, Changelog</td>
+</tr>
+<tr>
+<td>PKG-03</td>
+<td>The conda recipe must point to a public source (GitHub Release URL + SHA256)</td>
+<td>[To do]</td>
+<td>Replace <code>file://</code> in <code>recipe/meta.yaml</code> with the GitHub Release URL and fill in the sdist SHA256 (after first release)</td>
+</tr>
+<tr>
+<td>PKG-04</td>
+<td>The package must be publishable on PyPI and/or conda-forge</td>
+<td>[Pending]</td>
+<td>Pending confirmation of <code>arepytools</code> PyPI publication and simultaneous publication of <code>bps-common</code> and <code>bps-transcoder</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="28-governance">2.8 Governance</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GOV-01</td>
+<td>A <code>CONTRIBUTING.md</code> must document how to contribute (bugs, features, setup, standards, tests, DCO)</td>
+<td>[To do]</td>
+<td>Adapt the existing <code>CONTRIBUTING.md</code> (<code>BioPAL/doc/CONTRIBUTING.md</code>) to the BPS/FH context: verify the presence of DCO rules and code standards - to be validated at GV2</td>
+</tr>
+<tr>
+<td>GOV-02</td>
+<td>A <code>CODE_OF_CONDUCT.md</code> based on the Contributor Covenant must be present with a reporting channel</td>
+<td>[To do]</td>
+<td>Adapt the existing <code>CODE_OF_CONDUCT.md</code> (<code>BioPAL/doc/CODE_OF_CONDUCT.md</code>): verify the reporting email address and validate at GV2</td>
+</tr>
+<tr>
+<td>GOV-03</td>
+<td>A <code>SECURITY.md</code> must define the private reporting process (5-day acknowledgement, 15-day fix, embargo)</td>
+<td>[To do]</td>
+<td>Write <code>SECURITY.md</code> with response deadlines, private reporting channel (e.g. GitHub Security Advisories) and embargo policy</td>
+</tr>
+<tr>
+<td>GOV-04</td>
+<td>A <code>MAINTAINERS.md</code> must list maintainers with their responsibilities</td>
+<td>[To do]</td>
+<td>Create <code>MAINTAINERS.md</code> listing maintainers, their areas of responsibility and maintainership rules</td>
+</tr>
+<tr>
+<td>GOV-05</td>
+<td>GitHub templates must exist for issues and PRs</td>
+<td>[To do]</td>
+<td>Create <code>.github/ISSUE_TEMPLATE/bug_report.md</code>, <code>.github/ISSUE_TEMPLATE/feature_request.md</code>, <code>.github/ISSUE_TEMPLATE/algorithm_proposal.md</code>, <code>.github/ISSUE_TEMPLATE/validation_request.md</code>, and <code>.github/PULL_REQUEST_TEMPLATE.md</code> (tier + scientific validation level V0–V3)</td>
+</tr>
+<tr>
+<td>GOV-06</td>
+<td>At least two different organisations must be represented among the maintainers</td>
+<td>[To do]</td>
+<td>Identify and engage a maintainer from an organisation other than ARESYS, or document a formally signed waiver</td>
+</tr>
+<tr>
+<td>GOV-07</td>
+<td>A <code>PUBLIC_MODE.md</code> document must define which processors are included in public mode</td>
+<td>[To do]</td>
+<td>Create <code>PUBLIC_MODE.md</code> listing included processors, features available in public mode and associated acceptance tests</td>
+</tr>
+<tr>
+<td>GOV-08</td>
+<td>A <code>GOVERNANCE.md</code> must document the public decision process (roadmap, votes, releases)</td>
+<td>[To do]</td>
+<td>Adapt the existing <code>GOVERNANCE.md</code> (<code>BioPAL/doc/GOVERNANCE.md</code>) to the BPS/FH context: release cycle, maintainer management - to be validated at GV1</td>
+</tr>
+<tr>
+<td>GOV-09</td>
+<td>Standard GitHub labels must be configured on the public repository</td>
+<td>[To do]</td>
+<td>Configure labels on the GitHub repository: <code>good first issue</code>, <code>type:bug</code>, <code>type:enhancement</code>, <code>type:docs</code>, <code>type:algorithm</code>, <code>type:validation</code>, <code>tier:0</code>, <code>tier:1</code>, <code>tier:2</code>, <code>tier:3</code>, <code>validation:V1</code>, <code>validation:V2</code>, <code>validation:V3</code>, <code>needs-validation</code>, <code>security</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="29-xsd-schemas">2.9 XSD Schemas</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>XSD-01</td>
+<td>Embedded XSD schemas must be distributed under an MIT-compatible licence</td>
+<td>[Blocked]</td>
+<td>Confirm with ESA OSPO the distribution licence for <code>bio-aux-pp2_fh.xsd</code> and <code>bio-common-types.xsd</code> schemas (to be addressed at R1)</td>
+</tr>
+<tr>
+<td>XSD-02</td>
+<td>Runtime access to XSD must use <code>importlib.resources</code> (no absolute path)</td>
+<td>[To do]</td>
+<td>After migration to src-layout, verify the code accesses XSD via <code>importlib.resources</code> and not via relative or absolute paths</td>
+</tr>
+<tr>
+<td>XSD-03</td>
+<td>XSD files must carry SPDX and copyright headers</td>
+<td>[To do]</td>
+<td>Add SPDX and ESA/ARESYS copyright headers to each <code>.xsd</code> file (subject to confirmation of XSD-01 licence)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="210-environment-reproducibility">2.10 Environment &amp; Reproducibility</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Requirement</th>
+<th>Status</th>
+<th>Work to be done</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ENV-01</td>
+<td>An <code>environment.yml</code> or <code>devcontainer.json</code> must allow the dev environment to be reproduced</td>
+<td>[To do]</td>
+<td>Create <code>environment.yml</code> (conda) or <code>devcontainer.json</code> (VS Code Dev Containers) with all development dependencies <em>(optional)</em></td>
+</tr>
+<tr>
+<td>ENV-02</td>
+<td><code>GETTING_STARTED.md</code> must enable a non-expert to be operational in under one hour</td>
+<td>[To do]</td>
+<td>Adapt and test the existing <code>GETTING_STARTED.md</code> (<code>BioPAL/doc/GETTING_STARTED.md</code>) with someone external to the team - included in DOC-06</td>
+</tr>
+<tr>
+<td>ENV-03</td>
+<td>Dependency updates must be automated and documented</td>
+<td>[To do]</td>
+<td>Included in CICD-09 (Dependabot)</td>
+</tr>
+<tr>
+<td>ENV-04</td>
+<td>The repository must be archived on Zenodo with a permanent DOI referenced in <code>CITATION.cff</code></td>
+<td>[To do]</td>
+<td>After the first public release: activate the Zenodo integration, trigger archiving and fill in the DOI in <code>CITATION.cff</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="3-scope-and-assumptions">3. Scope and Assumptions</h2>
+<h3 id="scope">Scope</h3>
+<table>
+<thead>
+<tr>
+<th>Included</th>
+<th>Excluded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bps-l2b_fh_processor</code> (FH processor) as the <strong>first deliverable</strong></td>
+<td>Other BPS processors (l2b_fd, l2b_agb, l1, etc.)</td>
+</tr>
+<tr>
+<td>BPS monorepo structure as <strong>context</strong> (tree, root docs)</td>
+<td>Algorithmic refactoring / scientific improvement</td>
+</tr>
+<tr>
+<td>BPS-level files required for FH compliance (CONTRIBUTING, CoC, etc.)</td>
+<td>Performance optimisations</td>
+</tr>
+<tr>
+<td>Publication on GitHub public + public Python index</td>
+<td>Migration of ESA internal infrastructure</td>
+</tr>
+</tbody>
+</table>
+<h3 id="working-assumptions">Working Assumptions</h3>
+<table>
+<thead>
+<tr>
+<th>Assumption</th>
+<th>Status</th>
+<th>Impact if invalid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Licence decision: <strong>MIT</strong> (consistent with existing <code>LICENSE.txt</code>)</td>
+<td>Agreed (only thing already present)</td>
+<td>All LIC-* work to redo</td>
+</tr>
+<tr>
+<td>Hosting: <strong>GitHub public</strong> (GitHub Actions for CI)</td>
+<td>To confirm at R0</td>
+<td>All CICD-* workflows to adapt</td>
+</tr>
+<tr>
+<td><code>bps-common</code> and <code>bps-transcoder</code> will be published <strong>simultaneously</strong> with FH</td>
+<td>To confirm</td>
+<td>Blocks any third-party installation of FH</td>
+</tr>
+<tr>
+<td><code>arepytools</code>: PyPI registration in progress (ARESYS confirmed) - publication date and licence to be confirmed before MS1</td>
+<td><strong>Pending - to be tracked</strong></td>
+<td>See §8 Risk R1</td>
+</tr>
+<tr>
+<td>ESA XSD schemas can be distributed under an MIT-compatible licence</td>
+<td>To confirm at R1</td>
+<td>XSD-01 unsatisfiable - distribution impossible</td>
+</tr>
+<tr>
+<td>Real reference data (TDS) is available for a public CI</td>
+<td>Not available for May 2026</td>
+<td>Tier 2 CI (scientific regression) deferred to the next phase; Tier 0/1 CI uses embedded synthetic stub data</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="4-task-list-by-category">4. Task List by Category</h2>
+<blockquote>
+<p><strong>Open Science — <code>[A]</code> automation (HTML):</strong> In <a href="OSS_PROJECT_PLAN_FH.html"><code>OSS_PROJECT_PLAN_FH.html</code></a>, tasks that build or feed <strong>GitHub Actions</strong> and <strong>PR merge gates</strong> are listed <strong>first</strong> within each category; the <strong><code>[A]</code></strong> badge appears in the <strong>#</strong> column beside those task ids (no row background). Other rows show the id only. The five Open Science business scenarios assume <strong>green CI</strong> on pull requests before merge; these tasks are the plan-side prerequisites. Narrative: <a href="docs_assets/OPEN_SCIENCE_SCENARIOS_SCHEMA.md"><code>OPEN_SCIENCE_SCENARIOS_SCHEMA.md</code></a>; diagrams: <a href="OSS_PROJECT_PLAN_FH_BRIEF.html"><code>OSS_PROJECT_PLAN_FH_BRIEF.html</code></a> ch. 5.</p>
+</blockquote>
+<hr/>
+<h3 id="category-a-code-packaging">Category A - Code / Packaging</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td><strong>Remove legacy package tree:</strong> Move the package from root <code>bps/l2b_fh_processor/</code> to <code>src/bps/l2b_fh_processor/</code>, set packaging to use <code>src</code> as the package root (<code>where = src</code> / <code>package_dir</code> in <code>setup.cfg</code> or <code>pyproject.toml</code>), and fix <code>MANIFEST.in</code>, XSD bundling, and any paths that still assume the old tree. Delete root <code>bps/</code> only after local <code>pip install -e .</code>, imports, and tests succeed without it. <strong>Why:</strong> One src-layout avoids duplicate trees that break packaging and reviews. <strong>Done:</strong> No top-level <code>bps/</code>; local install, imports, and tests pass.</td>
+<td>Local install + tests pass</td><td class="plan-task-track-td"><input aria-label="Task A1: include or done" class="plan-task-select" data-task-id="A1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A1" class="plan-task-who-input" data-task-id="A1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A7</td>
+<td><strong>Enable trusted publishing to PyPI:</strong> In <code>.github/workflows/release.yml</code>, enable the block that uses GitHub–PyPI trusted publishing (OpenID Connect) so wheels upload without long-lived API tokens on maintainers’ laptops. <strong>Why:</strong> Reduces secret leakage; matches current PyPI guidance. <strong>Done:</strong> Configuration matches the PyPI project’s trusted-publisher settings; release path tested with admins.</td>
+<td>PyPI account + permissions</td><td class="plan-task-track-td"><input aria-label="Task A7: include or done" class="plan-task-select" data-task-id="A7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A7" class="plan-task-who-input" data-task-id="A7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A8</td>
+<td><strong>Load XSD from installed package:</strong> Ensure code reads schema files via Python <code>importlib.resources</code> (or equivalent) from inside the installed package namespace, not hard-coded paths that only work in a git clone. <strong>Why:</strong> Wheels do not preserve repository directory layout; validation must still find XSD after <code>pip install</code>. <strong>Done:</strong> Review and tests show schemas load from the installed package.</td>
+<td>src-layout finalised</td><td class="plan-task-track-td"><input aria-label="Task A8: include or done" class="plan-task-select" data-task-id="A8" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A8" class="plan-task-who-input" data-task-id="A8" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A10</td>
+<td><strong>Scientific Breakpoint (pilot):</strong> Maintain a registry of Forest Height pipeline stages; read per-stage flags from YAML so operators can optionally write intermediate scientific artefacts (intermediate rasters, diagnostics, etc.) for debugging and deeper validation; default is off to limit disk and runtime. Implement hooks in code that honour those flags. <strong>Why:</strong> Supports transparent science and future validation without always dumping large intermediates. <strong>Done:</strong> Config drives behaviour; toggling flags changes outputs predictably. Longer narrative design may remain in the plan annex but is not required to use the feature.</td>
+<td>src-layout stabilised</td><td class="plan-task-track-td"><input aria-label="Task A10: include or done" class="plan-task-select" data-task-id="A10" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A10" class="plan-task-who-input" data-task-id="A10" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A11</td>
+<td><strong>Container image for reproducible runs:</strong> Add a <code>Dockerfile</code> (aligned with <code>.devcontainer</code> / <code>environment.yml</code> from task A9 where practical) that installs the FH processor and declared dependencies for a minimal runnable image; document <code>docker build</code> / <code>docker run</code> in the README and point to the public registry from task E8 once publishing exists. <strong>Why:</strong> Same reproducibility story as conda/devcontainer without making the container the only install path—PyPI/conda stay primary for open science. <strong>Done:</strong> Image builds from a clean context; README states purpose and pull instructions when E8 is live.</td>
+<td>A9</td><td class="plan-task-track-td"><input aria-label="Task A11: include or done" class="plan-task-select" data-task-id="A11" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A11" class="plan-task-who-input" data-task-id="A11" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A2</td>
+<td><strong>Verify editable install from monorepo root:</strong> From the BioPAL repository root, run <code>pip install -e .</code> for the Forest Height processor package; confirm imports work and XML schema (XSD) files inside the built wheel or sdist are found at runtime—not only when running from a raw checkout. <strong>Why:</strong> Users install artefacts; paths must work after <code>pip install</code>, not only for developers. <strong>Done:</strong> Check matches what CI asserts for install.</td>
+<td>GitHub monorepo available</td><td class="plan-task-track-td"><input aria-label="Task A2: include or done" class="plan-task-select" data-task-id="A2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A2" class="plan-task-who-input" data-task-id="A2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A3</td>
+<td><strong>Public URL in conda recipe:</strong> In <code>recipe/meta.yaml</code>, set the source to the HTTPS URL of the GitHub Release source tarball for <code>bps-l2b_fh_processor</code> and remove any <code>file://</code> path. <strong>Why:</strong> Public conda builds must fetch sources from the network; local paths break automation and reviewers. <strong>Done:</strong> Recipe builds from the URL alone.</td>
+<td>First tagged release</td><td class="plan-task-track-td"><input aria-label="Task A3: include or done" class="plan-task-select" data-task-id="A3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A3" class="plan-task-who-input" data-task-id="A3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A4</td>
+<td><strong>Pin sdist checksum:</strong> Compute SHA-256 of the published sdist and record it in <code>recipe/meta.yaml</code> where conda verifies downloads. <strong>Why:</strong> Ensures every build uses the exact same bytes. <strong>Done:</strong> Checksum matches the release artefact.</td>
+<td>Release build available</td><td class="plan-task-track-td"><input aria-label="Task A4: include or done" class="plan-task-select" data-task-id="A4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A4" class="plan-task-who-input" data-task-id="A4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A5</td>
+<td><strong>Co-release library dependencies:</strong> Publish <code>bps-common</code> and <code>bps-transcoder</code> on the same public index (PyPI or conda-forge) as the FH processor, with version or tag alignment agreed at the launch meeting. <strong>Why:</strong> FH declares those libraries; if they are missing or wrong-version, <code>pip install</code> fails for external users. <strong>Done:</strong> Installing FH pulls compatible published versions from the chosen index.</td>
+<td>Index decision (R0)</td><td class="plan-task-track-td"><input aria-label="Task A5: include or done" class="plan-task-select" data-task-id="A5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A5" class="plan-task-who-input" data-task-id="A5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A6</td>
+<td><strong>Close the arepytools dependency:</strong> <code>arepytools</code> is an ARESYS support library the stack may need. After the launch meeting records a decision, either depend on it normally from PyPI in <code>pyproject.toml</code> under an acceptable open licence, or implement the chosen fallback (compatibility shim or documented private install path). Record the final story in <code>CREDITS.md</code>. <strong>Why:</strong> Unpublished or incompatible dependencies block open installation and legal sign-off. <strong>Done:</strong> Declared dependencies match install instructions and CI.</td>
+<td>R0 decision</td><td class="plan-task-track-td"><input aria-label="Task A6: include or done" class="plan-task-select" data-task-id="A6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A6" class="plan-task-who-input" data-task-id="A6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>A9</td>
+<td><strong>Reproducible dev environment:</strong> Add <code>environment.yml</code> (Conda) and/or <code>.devcontainer/devcontainer.json</code> listing Python version, linters, test runner, and doc tools so a new contributor can create the environment in one documented command. <strong>Why:</strong> Cuts onboarding time and avoids undocumented local setups. <strong>Done:</strong> Fresh environment runs tests and builds docs per README.</td>
+<td>-</td><td class="plan-task-track-td"><input aria-label="Task A9: include or done" class="plan-task-select" data-task-id="A9" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task A9" class="plan-task-who-input" data-task-id="A9" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-b-documentation">Category B - Documentation</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B4</td>
+<td><strong>Documentation build and links:</strong> Run Sphinx locally (<code>sphinx-build</code>) and ensure the CI documentation job’s link-check passes with zero broken internal or external links. <strong>Why:</strong> Published docs must not point readers to dead URLs. <strong>Done:</strong> Local and CI linkcheck green.</td>
+<td>src-layout finalised</td><td class="plan-task-track-td"><input aria-label="Task B4: include or done" class="plan-task-select" data-task-id="B4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B4" class="plan-task-who-input" data-task-id="B4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B1</td>
+<td><strong>Product format documentation:</strong> Fill <code>docs/product_definitions/</code> with descriptions an external reviewer can approve: L2b Forest Height and Terrain Forest Height <strong>NetCDF</strong> outputs (dimensions, variables, naming), and how auxiliary AUX PP2 FH inputs relate to the XML schema. <strong>Why:</strong> Mission stakeholders must agree what the open package claims about products. <strong>Done:</strong> Text is consistent and ready for formal technical review.</td>
+<td>ESA format validation</td><td class="plan-task-track-td"><input aria-label="Task B1: include or done" class="plan-task-select" data-task-id="B1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B1" class="plan-task-who-input" data-task-id="B1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B2</td>
+<td><strong>Schema provenance:</strong> In <code>BPS/xsd/biomass-xsd/README.md</code>, document origin (supplier, version), which BIOMASS products the XSD files support, and the licence under which they may be redistributed in the open repository. <strong>Why:</strong> Legal and technical traceability for every shipped schema file. <strong>Done:</strong> README matches the agreed redistribution terms.</td>
+<td>XSD licence confirmation (R1)</td><td class="plan-task-track-td"><input aria-label="Task B2: include or done" class="plan-task-select" data-task-id="B2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B2" class="plan-task-who-input" data-task-id="B2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B3</td>
+<td><strong>AUX PP2 FH user example:</strong> Expand <code>docs/user_guide/aux_pp2_fh.md</code> with a field-by-field annotated example AUX PP2 FH file using only non-sensitive dummy values. <strong>Why:</strong> Users must configure auxiliary inputs correctly without publishing classified examples. <strong>Done:</strong> Example validates against the public XSD where applicable.</td>
+<td>ESA validation (data sensitivity)</td><td class="plan-task-track-td"><input aria-label="Task B3: include or done" class="plan-task-select" data-task-id="B3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B3" class="plan-task-who-input" data-task-id="B3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B5</td>
+<td><strong>Governance text for this programme:</strong> Update root <code>GOVERNANCE.md</code> so maintainer roles, escalation paths, decision levels (small fixes vs algorithmic change), and meeting cadence match the Forest Height open-source effort, not only generic BioPAL wording. Workshop participants in the two governance validation meetings review and approve the changes. <strong>Why:</strong> New contributors read governance first; it must match reality. <strong>Done:</strong> Merged text reflects workshop outcomes.</td>
+<td>Meetings GV1, GV2</td><td class="plan-task-track-td"><input aria-label="Task B5: include or done" class="plan-task-select" data-task-id="B5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B5" class="plan-task-who-input" data-task-id="B5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B6</td>
+<td><strong>Where to talk to the project:</strong> Update <code>BioPAL/doc/COMMUNICATION.md</code> (or the merged canonical copy) with the real public channels: bug tracker, discussion forum, mailing lists, security reporting path, and expected response etiquette for BPS/FH. <strong>Why:</strong> Users need one clear map of how to participate safely. <strong>Done:</strong> Document matches live GitHub settings.</td>
+<td>GitHub repository created</td><td class="plan-task-track-td"><input aria-label="Task B6: include or done" class="plan-task-select" data-task-id="B6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B6" class="plan-task-who-input" data-task-id="B6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B7</td>
+<td><strong>Tutorial notebook:</strong> Add <code>notebooks/tutorials/</code> content that walks through a minimal Forest Height workflow on synthetic or public-safe inputs with explanatory markdown cells. <strong>Why:</strong> Lowers the barrier for scientists evaluating the code. <strong>Done:</strong> Notebook runs top-to-bottom from a clean environment with documented prerequisites.</td>
+<td>Public data available</td><td class="plan-task-track-td"><input aria-label="Task B7: include or done" class="plan-task-select" data-task-id="B7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B7" class="plan-task-who-input" data-task-id="B7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B8</td>
+<td><strong>Validation case-study notebooks:</strong> Add <code>notebooks/validation_case_studies/</code> notebooks that demonstrate full validation workflows when real or cleared data is available. <strong>Why:</strong> Shows end-to-end scientific credibility to external reviewers. <strong>Done:</strong> Notebooks documented; may ship after public release if data policy delays inputs.</td>
+<td>Real data available (post-MS4)</td><td class="plan-task-track-td"><input aria-label="Task B8: include or done" class="plan-task-select" data-task-id="B8" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B8" class="plan-task-who-input" data-task-id="B8" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>B9</td>
+<td><strong>Operator guide for Scientific Breakpoint:</strong> In user-facing documentation, explain that intermediate scientific outputs are <strong>off by default</strong>, how to enable them, expected disk and runtime impact, and how that relates to light vs heavy validation checks (levels V0–V3: smoke through full scientific regression). <strong>Why:</strong> Prevents operators from filling disks or slowing runs by accident. <strong>Done:</strong> Published alongside the pilot implementation; no annex read required to operate the flags.</td>
+<td>A10 draft</td><td class="plan-task-track-td"><input aria-label="Task B9: include or done" class="plan-task-select" data-task-id="B9" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task B9" class="plan-task-who-input" data-task-id="B9" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-c-open-source-governance">Category C - Open Source Governance</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td><strong>Protect the default branch:</strong> On <code>https://github.com/BioPAL/BPS</code>, turn on branch protection for the main branch: require pull requests, at least one approving review, disallow force-push, and use squash merge if that is the team convention. <strong>Why:</strong> Once the repo is public, unreviewed direct pushes are a security and quality risk. <strong>Done:</strong> GitHub settings match the agreed policy and are active before wide announcement.</td>
+<td>ESA agreement (R0)</td><td class="plan-task-track-td"><input aria-label="Task C1: include or done" class="plan-task-select" data-task-id="C1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C1" class="plan-task-who-input" data-task-id="C1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C2</td>
+<td><strong>Diversify maintainers or document waiver:</strong> Either add a named co-maintainer from an organisation other than the primary contractor and list them in <code>MAINTAINERS.md</code>, or add a signed, dated waiver in that file explaining why a single-organisation maintainer list is accepted and how bus-factor risk is mitigated. <strong>Why:</strong> Open-source norms expect shared stewardship; exceptions must be explicit. <strong>Done:</strong> File reflects one of the two paths and is reviewed before release.</td>
+<td>Meeting R3</td><td class="plan-task-track-td"><input aria-label="Task C2: include or done" class="plan-task-select" data-task-id="C2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C2" class="plan-task-who-input" data-task-id="C2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C3</td>
+<td><strong>Apply workshop decisions to policy files:</strong> After the governance and contribution validation meetings, merge agreed edits into the existing files (<code>GOVERNANCE.md</code>, <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>COMMUNICATION.md</code>, <code>GETTING_STARTED.md</code>, <code>CODE_STANDARDS.md</code>, <code>ARCHITECTURE.md</code>) so branching, review tiers, and directory layout describe BPS/FH as shipped—without rewriting from scratch. <strong>Why:</strong> The repo root must not contradict how work actually happens. <strong>Done:</strong> Pull requests merged; workshop exit criteria satisfied.</td>
+<td>Meetings GV1, GV2</td><td class="plan-task-track-td"><input aria-label="Task C3: include or done" class="plan-task-select" data-task-id="C3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C3" class="plan-task-who-input" data-task-id="C3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C4</td>
+<td><strong>One communication source of truth:</strong> Reconcile <code>COMMUNICATION.md</code> with the live public repository URLs, issue templates, and support expectations (same intent as task B6—avoid two conflicting descriptions). <strong>Why:</strong> Contributors should not see different instructions in two places. <strong>Done:</strong> Single canonical path agreed with the B6 owner.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task C4: include or done" class="plan-task-select" data-task-id="C4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C4" class="plan-task-who-input" data-task-id="C4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C5</td>
+<td><strong>Standard GitHub labels:</strong> Create labels such as <code>good first issue</code>, <code>bug</code>, <code>enhancement</code>, <code>tier-0</code>, <code>tier-1</code>, <code>tier-2</code>, <code>security</code>, <code>docs</code> with short descriptions so triage is consistent. <strong>Why:</strong> Labels signal severity and help new contributors find suitable work. <strong>Done:</strong> Label set exists on the public repo.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task C5: include or done" class="plan-task-select" data-task-id="C5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C5" class="plan-task-who-input" data-task-id="C5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C6</td>
+<td><strong>Label starter issues:</strong> Mark an initial batch of issues with <code>good first issue</code> where scope is small (documentation typos, isolated tests, developer-experience fixes). <strong>Why:</strong> Improves first-time contribution success rate. <strong>Done:</strong> Several open issues carry the label.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task C6: include or done" class="plan-task-select" data-task-id="C6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C6" class="plan-task-who-input" data-task-id="C6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>C7</td>
+<td><strong>Community health metrics:</strong> Document which metrics the project tracks (e.g. contributor count, median time to first maintainer response, open vs closed issues) and how often maintainers review them. <strong>Why:</strong> Supports transparency after public release. <strong>Done:</strong> Short section merged to an agreed doc post-milestone.</td>
+<td>Post-MS4</td><td class="plan-task-track-td"><input aria-label="Task C7: include or done" class="plan-task-select" data-task-id="C7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task C7" class="plan-task-who-input" data-task-id="C7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-d-licences-legal">Category D - Licences / Legal</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D3</td>
+<td><strong>REUSE lint clean tree-wide:</strong> Run the FSFE REUSE tool (<code>reuse lint</code>) on the entire repository and fix every reported issue (missing SPDX tags, wrong licence files, copyright lines) until the command exits with no errors. <strong>Why:</strong> Provides machine-checkable open-source compliance for every path. <strong>Done:</strong> Local and CI runs report zero REUSE violations.</td>
+<td>src-layout finalised</td><td class="plan-task-track-td"><input aria-label="Task D3: include or done" class="plan-task-select" data-task-id="D3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D3" class="plan-task-who-input" data-task-id="D3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D4</td>
+<td><strong>SPDX headers on non-Python files:</strong> Add SPDX licence identifiers and copyright notices to XSD and other configuration files flagged by REUSE. <strong>Why:</strong> Python-only compliance is insufficient when schemas ship to users. <strong>Done:</strong> REUSE no longer reports those paths.</td>
+<td>D3</td><td class="plan-task-track-td"><input aria-label="Task D4: include or done" class="plan-task-select" data-task-id="D4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D4" class="plan-task-who-input" data-task-id="D4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D8</td>
+<td><strong>Developer Certificate of Origin:</strong> Ensure the default-branch history satisfies the DCO rule enforced in GitHub Actions (each commit has sign-off, or exceptions are documented under a written process). <strong>Why:</strong> Proves contributors grant licence to their patches. <strong>Done:</strong> DCO workflow green; any history rewrite exceptions noted for auditors.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task D8: include or done" class="plan-task-select" data-task-id="D8" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D8" class="plan-task-who-input" data-task-id="D8" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D1</td>
+<td><strong>arepytools licence and availability:</strong> Confirm when <code>arepytools</code> will appear on PyPI, under which open-source licence, and whether the Forest Height processor may declare it as a normal <code>install_requires</code> entry in <code>pyproject.toml</code>. If publication slips, record the fallback chosen at the launch meeting (e.g. optional shim or install-from-private instructions) in both <code>pyproject.toml</code> and <code>CREDITS.md</code>. <strong>Why:</strong> Uncertain dependencies block legal clearance and user installs. <strong>Done:</strong> Declared dependencies and docs match the real install path.</td>
+<td>Meeting R0</td><td class="plan-task-track-td"><input aria-label="Task D1: include or done" class="plan-task-select" data-task-id="D1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D1" class="plan-task-who-input" data-task-id="D1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D2</td>
+<td><strong>XSD redistribution permission:</strong> Obtain written agreement from the mission technical authority that the files <code>bio-aux-pp2_fh.xsd</code> and <code>bio-common-types.xsd</code> may be distributed inside the public GitHub repository under the project’s chosen licence. <strong>Why:</strong> XML schemas are mission artefacts; shipping them without permission creates legal exposure. <strong>Done:</strong> Decision recorded in licensing documentation and the XSD README.</td>
+<td>Meeting R1</td><td class="plan-task-track-td"><input aria-label="Task D2: include or done" class="plan-task-select" data-task-id="D2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D2" class="plan-task-who-input" data-task-id="D2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D5</td>
+<td><strong>Ship a real SBOM:</strong> Produce a Software Bill of Materials as SPDX <strong>or</strong> CycloneDX JSON listing direct dependencies and agreed transitive components; commit the file or attach it as a release artefact from CI—not only YAML that might generate an SBOM later. <strong>Why:</strong> Security and licence audits require an actual inventory file. <strong>Done:</strong> File matches resolved dependencies for a tagged build.</td>
+<td>All public dependencies</td><td class="plan-task-track-td"><input aria-label="Task D5: include or done" class="plan-task-select" data-task-id="D5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D5" class="plan-task-who-input" data-task-id="D5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D6</td>
+<td><strong>OSPO review:</strong> Submit the SBOM to ESA’s Open Source Programme Office as part of the formal software licence audit (review of third-party components for allowed use and attribution). <strong>Why:</strong> Agency gate before declaring the release compliant. <strong>Done:</strong> Feedback addressed or written approval stored with release records.</td>
+<td>D5</td><td class="plan-task-track-td"><input aria-label="Task D6: include or done" class="plan-task-select" data-task-id="D6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D6" class="plan-task-who-input" data-task-id="D6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D7</td>
+<td><strong>Credits match reality:</strong> Update <code>CREDITS.md</code> so every significant component, including <code>arepytools</code> and documentation bundles, lists the correct licence and note as shipped. <strong>Why:</strong> Users and auditors rely on a single attribution file. <strong>Done:</strong> File aligns with SBOM and dependency declarations.</td>
+<td>D1</td><td class="plan-task-track-td"><input aria-label="Task D7: include or done" class="plan-task-select" data-task-id="D7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D7" class="plan-task-who-input" data-task-id="D7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>D9</td>
+<td><strong>Zenodo archive and citation:</strong> After the first public GitHub release, create a Zenodo record for the same source snapshot, copy the issued DOI into <code>CITATION.cff</code>, and verify metadata (title, version, authors). <strong>Why:</strong> Gives researchers a stable citeable artefact alongside the moving Git tag. <strong>Done:</strong> DOI resolves and matches the release.</td>
+<td>First public release</td><td class="plan-task-track-td"><input aria-label="Task D9: include or done" class="plan-task-select" data-task-id="D9" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task D9" class="plan-task-who-input" data-task-id="D9" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-e-cicd-infrastructure">Category E - CI/CD Infrastructure</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td><strong>Green Tier 0 pipeline on GitHub:</strong> Land the open-source work on the <code>BioPAL/BPS</code> default branch and confirm every <strong>Tier 0</strong> job in GitHub Actions (<code>ci.yml</code>) succeeds on the server—linting, REUSE, security scanners, unit tests, documentation build, and any other “every push” checks configured for this repo. <strong>Why:</strong> Tier 0 is the always-on quality gate; a red default branch blocks trust and releases. <strong>Done:</strong> Latest default-branch workflow run is all green.</td>
+<td>C1, A5, A6</td><td class="plan-task-track-td"><input aria-label="Task E1: include or done" class="plan-task-select" data-task-id="E1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E1" class="plan-task-who-input" data-task-id="E1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E2</td>
+<td><strong>Dry-run release automation:</strong> Push a non-production tag such as <code>bps-l2b_fh_processor-4.4.0-rc1</code> and verify <code>.github/workflows/release.yml</code> builds sdist/wheel, runs release checks, and completes without manual fixes. <strong>Why:</strong> Surfaces packaging bugs before the real release tag. <strong>Done:</strong> Workflow log archived; defects filed or fixed.</td>
+<td>E1</td><td class="plan-task-track-td"><input aria-label="Task E2: include or done" class="plan-task-select" data-task-id="E2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E2" class="plan-task-who-input" data-task-id="E2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E3</td>
+<td><strong>REUSE in CI:</strong> After the tree passes <code>reuse lint</code> locally (task D3), confirm the CI job that runs the same check stays green on every push. <strong>Why:</strong> Prevents licence metadata from regressing. <strong>Done:</strong> Job green on default branch.</td>
+<td>D3</td><td class="plan-task-track-td"><input aria-label="Task E3: include or done" class="plan-task-select" data-task-id="E3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E3" class="plan-task-who-input" data-task-id="E3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E4</td>
+<td><strong>Docs job in CI:</strong> Confirm the CI job that builds Sphinx documentation and runs linkcheck passes on GitHub runners using the same sources validated locally (task B4). <strong>Why:</strong> Catches doc breakages that only appear in clean environments. <strong>Done:</strong> Job green.</td>
+<td>B4</td><td class="plan-task-track-td"><input aria-label="Task E4: include or done" class="plan-task-select" data-task-id="E4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E4" class="plan-task-who-input" data-task-id="E4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E5</td>
+<td><strong>Tier 2 scientific regression workflow:</strong> When real or cleared mission-grade test data and golden reference outputs exist, add a GitHub Actions workflow that runs <strong>Tier 2</strong> checks—compare new processor outputs to stored golden results and fail on numerical or structural divergence beyond agreed tolerance. <strong>Why:</strong> Unit tests alone do not catch scientific regressions. <strong>Done:</strong> Workflow merged; can remain skipped or manual until data arrives if policy requires.</td>
+<td>Post-MS4, real data available</td><td class="plan-task-track-td"><input aria-label="Task E5: include or done" class="plan-task-select" data-task-id="E5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E5" class="plan-task-who-input" data-task-id="E5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E6</td>
+<td><strong>Human-readable Tier 2 report:</strong> Ensure the Tier 2 workflow publishes an HTML summary (tables, diff highlights, links to artefacts) so scientists can review failures without reading raw logs only. <strong>Why:</strong> Speeds triage when golden comparisons fail. <strong>Done:</strong> Report downloadable or browsable from CI output.</td>
+<td>E5</td><td class="plan-task-track-td"><input aria-label="Task E6: include or done" class="plan-task-select" data-task-id="E6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E6" class="plan-task-who-input" data-task-id="E6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E7</td>
+<td><strong>Notify on CI failure:</strong> Configure <strong>email</strong> (e.g. GitHub notifications to a team alias, mailing list, or on-call rotation inbox) so failed workflows on the default branch alert the maintainer list. <strong>Why:</strong> Reduces time-to-fix for broken public CI. <strong>Done:</strong> Test notification received from a deliberate or sandbox failure.</td>
+<td>Team agreement</td><td class="plan-task-track-td"><input aria-label="Task E7: include or done" class="plan-task-select" data-task-id="E7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E7" class="plan-task-who-input" data-task-id="E7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E8</td>
+<td><strong>CI: build and publish container image:</strong> Add a GitHub Actions workflow that builds the <code>Dockerfile</code> (task A11), tags the image with the git SHA (and release tags when applicable), and pushes to a <strong>public</strong> registry (e.g. GitHub Container Registry, <code>ghcr.io</code>) so external users and reviewers can pull the same artefact CI used. If agency policy requires a corporate hub, mirror or additionally publish via an approved path (e.g. JFrog Artifactory) <strong>without replacing</strong> the public image for open science. <strong>Why:</strong> Automates reproducible environments and links image provenance to the branch. <strong>Done:</strong> Default-branch workflow publishes a tagged image; README documents pull/run.</td>
+<td>A11, E1</td><td class="plan-task-track-td"><input aria-label="Task E8: include or done" class="plan-task-select" data-task-id="E8" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E8" class="plan-task-who-input" data-task-id="E8" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>E9</td>
+<td><strong>CI: Xray on image and SonarQube gate:</strong> After the image build (task E8), run <strong>JFrog Xray</strong> (or the programme-approved equivalent) against the <strong>built image</strong> for vulnerabilities and licence policy. In the <strong>same pipeline</strong>, run <strong>SonarQube</strong> analysis on the <strong>repository</strong> (standard SonarQube applies to source; keep it in one workflow so image + code quality gates align with merge policy). <strong>Why:</strong> Surfaces layer and dependency risk beyond application-only linters; ties security and quality to the artefact CI ships. <strong>Done:</strong> CI fails or warns per agreed thresholds; maintainer dashboard links recorded.</td>
+<td>E8, E1</td><td class="plan-task-track-td"><input aria-label="Task E9: include or done" class="plan-task-select" data-task-id="E9" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task E9" class="plan-task-who-input" data-task-id="E9" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-f-communication-adoption">Category F - Communication / Adoption</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td><strong>Package metadata links:</strong> In <code>setup.cfg</code>, fill <code>project_urls</code> (Homepage, Documentation, Repository, Issue tracker, Changelog) with the final public HTTPS URLs users will click from PyPI. <strong>Why:</strong> Broken links from the package index damage credibility and support load. <strong>Done:</strong> Each URL returns 200 and points to the intended destination.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task F1: include or done" class="plan-task-select" data-task-id="F1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task F1" class="plan-task-who-input" data-task-id="F1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>F2</td>
+<td><strong>Publish to a package index:</strong> Upload <code>bps-l2b_fh_processor</code> to PyPI and/or conda-forge per the index choice from the launch meeting, after sibling packages and Tier 0 CI are healthy. <strong>Why:</strong> Most users install via <code>pip</code>/<code>conda</code>, not only from Git clones. <strong>Done:</strong> Current version visible on the chosen index with correct metadata.</td>
+<td>A5, A6, E1</td><td class="plan-task-track-td"><input aria-label="Task F2: include or done" class="plan-task-select" data-task-id="F2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task F2" class="plan-task-who-input" data-task-id="F2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>F3</td>
+<td><strong>Announce the release:</strong> After formal acceptance of the release milestone (MS4), publish a short news item on <code>biomass-disc.info</code>, announce on the ESA BIOMASS community mailing list, and post to at least one additional science-facing channel (user mailing list or workshop announcement). <strong>Why:</strong> Informs the community that the software is available under open terms. <strong>Done:</strong> Links or copies of announcements archived for the record.</td>
+<td>MS4 reached</td><td class="plan-task-track-td"><input aria-label="Task F3: include or done" class="plan-task-select" data-task-id="F3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task F3" class="plan-task-who-input" data-task-id="F3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>F4</td>
+<td><strong>Public Q&amp;A channel:</strong> Enable GitHub Discussions (or agree and document another public forum) and add a pinned welcome thread explaining how to ask questions vs file bugs. <strong>Why:</strong> Separates general support from the issue tracker. <strong>Done:</strong> Feature on; README links to it.</td>
+<td>C1</td><td class="plan-task-track-td"><input aria-label="Task F4: include or done" class="plan-task-select" data-task-id="F4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task F4" class="plan-task-who-input" data-task-id="F4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h3 id="category-g-quality-tests">Category G - Quality / Tests</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Task</th>
+<th>Dependency</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Do it?</th>
+<th class="plan-task-track-th" title="Stored in browser localStorage">Who (tracker)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td><strong>Integration tests without arepytools:</strong> Add tests under <code>tests/integration/</code> that drive parsing and thin pipeline boundaries using synthetic XML from <code>tests/fixtures/</code> and <strong>do not</strong> import <code>arepytools</code>, so CI remains meaningful if that library is optional or delayed. <strong>Why:</strong> Avoids a single third-party package blocking all integration coverage. <strong>Done:</strong> Tests pass on default branch under the agreed dependency set.</td>
+<td>A6</td><td class="plan-task-track-td"><input aria-label="Task G1: include or done" class="plan-task-select" data-task-id="G1" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G1" class="plan-task-who-input" data-task-id="G1" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G2</td>
+<td><strong>Stub inputs for fast CI:</strong> Commit small Job Order and AUX PP2 FH XML files with fake but schema-shaped content under <code>tests/fixtures/</code> for Tier 0/1 automated runs without real mission data. <strong>Why:</strong> Real test-dataset (TDS) data is often unavailable early; stubs still exercise I/O and validation. <strong>Done:</strong> Fixtures referenced by unit and integration tests.</td>
+<td>-</td><td class="plan-task-track-td"><input aria-label="Task G2: include or done" class="plan-task-select" data-task-id="G2" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G2" class="plan-task-who-input" data-task-id="G2" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G4</td>
+<td><strong>Coverage gate:</strong> Ensure measured Python coverage in the Tier 0 CI job meets or exceeds the project threshold (e.g. 60% lines or branches as configured). <strong>Why:</strong> Prevents large untested refactors before release. <strong>Done:</strong> CI coverage report shows compliance.</td>
+<td>E1</td><td class="plan-task-track-td"><input aria-label="Task G4: include or done" class="plan-task-select" data-task-id="G4" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G4" class="plan-task-who-input" data-task-id="G4" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G5</td>
+<td><strong>End-to-end Tier 2 validation job:</strong> Implement or complete the automated workflow that runs scientific regression against golden outputs and emits the HTML report described in tasks E5–E6. <strong>Why:</strong> Single umbrella task for “regression plus report” from a quality perspective. <strong>Done:</strong> Workflow and report validated on sample or real data per programme rules.</td>
+<td>Post-MS4, real data available</td><td class="plan-task-track-td"><input aria-label="Task G5: include or done" class="plan-task-select" data-task-id="G5" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G5" class="plan-task-who-input" data-task-id="G5" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G6</td>
+<td><strong>Explain the fixtures:</strong> Maintain <code>tests/fixtures/README.md</code> describing each stub file’s format, fake field meanings, and which tests consume it. <strong>Why:</strong> Prevents accidental deletion or misuse that would break CI silently. <strong>Done:</strong> README matches files on disk.</td>
+<td>G2</td><td class="plan-task-track-td"><input aria-label="Task G6: include or done" class="plan-task-select" data-task-id="G6" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G6" class="plan-task-who-input" data-task-id="G6" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G8</td>
+<td><strong>CI exercises Scientific Breakpoint:</strong> Add a job that runs at least one Forest Height pipeline stage on stub data with intermediate-output mode enabled and asserts the extra artefacts appear where the YAML config says they should. <strong>Why:</strong> Proves the optional diagnostic path works in automation, not only on a developer laptop. <strong>Done:</strong> Job passes on default branch alongside other Tier 0 checks.</td>
+<td>A10, G2</td><td class="plan-task-track-td"><input aria-label="Task G8: include or done" class="plan-task-select" data-task-id="G8" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G8" class="plan-task-who-input" data-task-id="G8" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G3</td>
+<td><strong>Plan for real TDS and golden outputs:</strong> Write a short design note describing how real reference data could be sourced, cleared for public use (if ever), and how <strong>Tier 2</strong> golden-reference baselines would be captured and updated—execution deferred until after public release when policy allows. <strong>Why:</strong> Sets expectations; avoids claiming Tier 2 exists before data does. <strong>Done:</strong> Document merged where the programme stores technical plans.</td>
+<td>Post-MS4, real data available</td><td class="plan-task-track-td"><input aria-label="Task G3: include or done" class="plan-task-select" data-task-id="G3" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G3" class="plan-task-who-input" data-task-id="G3" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+<tr>
+<td>G7</td>
+<td><strong>Example validation reports:</strong> For each template in <code>validation/reports_templates/</code>, add a filled anonymised example (fake run ID, metrics, pass/fail wording) covering the intent of validation levels V0 (smoke) through V3 (full scientific check). <strong>Why:</strong> Aligns reviewers and authors on expected report structure. <strong>Done:</strong> Examples live beside templates.</td>
+<td>G5</td><td class="plan-task-track-td"><input aria-label="Task G7: include or done" class="plan-task-select" data-task-id="G7" title="Include this task / mark done" type="checkbox"/></td><td class="plan-task-track-td"><input aria-label="Who does task G7" class="plan-task-who-input" data-task-id="G7" placeholder="Name / team" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="5-roles-and-responsibilities-raci">5. Roles and Responsibilities (RACI)</h2>
+<blockquote>
+<p>Fill <strong>R/A/C/I</strong> in the HTML plan (text fields replace <em>TBD</em> / <em>To be assigned</em> / <em>To be decided</em>). Legend: <strong>R</strong> = Responsible | <strong>A</strong> = Accountable | <strong>C</strong> = Consulted | <strong>I</strong> = Informed. <strong>Scientific Lead</strong> is the named owner for scientific quality (validation, baselines, algorithmic changes); map to <strong>ModuleExpert</strong> in <code>GOVERNANCE.md</code> where that role exists.</p>
+</blockquote>
+<h3 id="people-to-be-assigned-per-role">People to be assigned per role</h3>
+<p>Named <strong>people</strong> for each role are still tracked with <strong>Who (tracker)</strong> on task tables and in meeting minutes; this table fixes <strong>organisation</strong> and <strong>scope of duty</strong> for the RACI columns.</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Organisation</th>
+<th>Area of responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Technical Lead</td>
+<td class="plan-tbd-td"><input aria-label="Fill: TBD" class="plan-tbd-input" data-tbd-id="tbd-0001" placeholder="TBD" size="14" type="text"/></td>
+<td>Delivery of the FH processor open-source package: code, packaging, src-layout, CI/CD integration, engineering coordination with the monorepo (<code>BioPAL/BPS</code>).</td>
+</tr>
+<tr>
+<td>Scientific Lead</td>
+<td class="plan-tbd-td"><input aria-label="Fill: TBD" class="plan-tbd-input" data-tbd-id="tbd-0002" placeholder="TBD" size="14" type="text"/></td>
+<td>Scientific quality for FH: validation levels (V0–V3), regression / golden baselines, algorithmic changes, <a href="#annex-scientific-breakpoint-forest-height-pilot">Scientific Breakpoint</a> (Annex in this document); aligns with <strong>ModuleExpert</strong> in <code>GOVERNANCE.md</code>. ESA TO consulted on mission product fit.</td>
+</tr>
+
+<tr>
+<td>Technical Officer</td>
+<td class="plan-tbd-td"><input aria-label="Fill: TBD" class="plan-tbd-input" data-tbd-id="tbd-0004" placeholder="TBD" size="14" type="text"/></td>
+<td>Mission and product technical authority: requirements fit, acceptance, product definitions (L2b FH/TFH), technical risk and sign-off alignment.</td>
+</tr>
+<tr>
+<td>Open Source Office</td>
+<td class="plan-tbd-td"><input aria-label="Fill: TBD" class="plan-tbd-input" data-tbd-id="tbd-0005" placeholder="TBD" size="14" type="text"/></td>
+<td>Agency open-source policy: publication approval, mixed-licence rules, security/disclosure expectations, SWLA process with industry partners.</td>
+</tr>
+<tr>
+<td>External Maintainer</td>
+<td class="plan-tbd-td"><input aria-label="Fill: TBD" class="plan-tbd-input" data-tbd-id="tbd-0006" placeholder="TBD" size="14" type="text"/></td>
+<td>Independent maintainer outside ARESYS: shared review/merge/release responsibility and long-term sustainability per governance (goal ≥2 orgs in <code>MAINTAINERS.md</code>; target identification from R3).</td>
+</tr>
+</tbody>
+</table>
+<h3 id="responsibility-matrix">Responsibility matrix</h3>
+<blockquote>
+<p><strong>Draft defaults</strong> for the matrix below reflect a typical industrial contractor + agency split; <strong>organisation</strong> in the table above is <em>TBD</em> until filled in HTML. Confirm or edit at the discussion meeting and R0. In <a href="OSS_PROJECT_PLAN_FH.html"><code>OSS_PROJECT_PLAN_FH.html</code></a>, each RACI cell is a <strong>prefilled editable field</strong> (saved in the browser like other plan inputs); combined letters such as <strong>RA</strong> mean one role is both responsible and accountable. The pipe table here is the same default letter set for reference.</p>
+</blockquote>
+<p>Columns match People to be assigned per role (left to right): Technical Lead, Scientific Lead, Technical Officer, Open Source Office, External Maintainer. Enter R, A, C, or I per cell in the HTML build.</p>
+<table>
+<thead>
+<tr>
+<th>Task domain</th>
+<th>Technical Lead</th>
+<th>Scientific Lead</th>
+
+<th>Technical Officer</th>
+<th>Open Source Office</th>
+<th>External Maintainer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A - Code / Packaging</td>
+<td>RA</td>
+<td>C</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>B - User documentation</td>
+<td>R</td>
+<td>C</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>B - Product definitions</td>
+<td>R</td>
+<td>C</td>
+
+<td>A</td>
+<td>I</td>
+<td>I</td>
+</tr>
+<tr>
+<td>C - GitHub repository &amp; labels</td>
+<td>RA</td>
+<td>I</td>
+
+<td>C</td>
+<td>C</td>
+<td>C</td>
+</tr>
+<tr>
+<td>C - Governance (structure)</td>
+<td>R</td>
+<td>C</td>
+
+<td>C</td>
+<td>A</td>
+<td>C</td>
+</tr>
+<tr>
+<td>C - 2nd maintainer</td>
+<td>RA</td>
+<td>I</td>
+
+<td>C</td>
+<td>C</td>
+<td>C</td>
+</tr>
+<tr>
+<td>D - <code>arepytools</code> PyPI publication + licence confirmation</td>
+<td>RA</td>
+<td>I</td>
+
+<td>C</td>
+<td>C</td>
+<td>I</td>
+</tr>
+<tr>
+<td>D - ESA XSD schema licence</td>
+<td>R</td>
+<td>C</td>
+
+<td>A</td>
+<td>C</td>
+<td>I</td>
+</tr>
+<tr>
+<td>D - REUSE / SBOM / CREDITS</td>
+<td>R</td>
+<td>I</td>
+
+<td>I</td>
+<td>A</td>
+<td>I</td>
+</tr>
+<tr>
+<td>D - Licence audit (SWLA)</td>
+<td>C</td>
+<td>I</td>
+
+<td>C</td>
+<td>A</td>
+<td>I</td>
+</tr>
+<tr>
+<td>E - CI/CD Tier 0 and 1</td>
+<td>RA</td>
+<td>C</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>E - CI/CD Tier 2</td>
+<td>R</td>
+<td>RA</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>F - GitHub publication</td>
+<td>R</td>
+<td>I</td>
+
+<td>C</td>
+<td>A</td>
+<td>C</td>
+</tr>
+<tr>
+<td>F - Public announcement</td>
+<td>R</td>
+<td>C</td>
+
+<td>A</td>
+<td>C</td>
+<td>I</td>
+</tr>
+<tr>
+<td>G - Unit / integration tests</td>
+<td>RA</td>
+<td>C</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>G - Test data / golden baseline</td>
+<td>R</td>
+<td>RA</td>
+
+<td>C</td>
+<td>I</td>
+<td>C</td>
+</tr>
+<tr>
+<td>G - Scientific validation</td>
+<td>C</td>
+<td>RA</td>
+
+<td>C</td>
+<td>C</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="6-meetings-and-governance-workshops">6. Meetings and Governance Workshops</h2>
+<h3 id="overview">Overview</h3>
+<p>Chronological flow (Mar–May 2026). For a <strong>styled vertical timeline</strong> (CSS, works offline and in print), open <a href="OSS_PROJECT_PLAN_FH.html#overview">OSS_PROJECT_PLAN_FH.html#overview</a>.</p>
+<pre><code class="language-mermaid">flowchart TD
+  step_disc["Discussion meeting (27 Mar 2026)&lt;br/&gt;Owners, Do it?, Priority agreed"] --&gt; step_r0
+  step_r0["R0 Launch (6–7 Apr 2026)&lt;br/&gt;Blocking decisions agreed"] --&gt; step_r1
+  step_r1["R1 Licences review (14 Apr)&lt;br/&gt;MS1 validated (17 Apr)"] --&gt; step_gv1
+  step_gv1["GV1 Governance validation (15 Apr)&lt;br/&gt;Governance model agreed"] --&gt; step_r2
+  step_r2["R2 Technical CI/CD (22 Apr)&lt;br/&gt;MS2 validated (24 Apr)"] --&gt; step_gv2
+  step_gv2["GV2 Contribution process (23 Apr)&lt;br/&gt;Standards and processes agreed"] --&gt; step_r3
+  step_r3["R3 Docs and governance (29 Apr)&lt;br/&gt;MS3 validated (2 May)"] --&gt; step_r4
+  step_r4["R4 Acceptance (6 May)&lt;br/&gt;MS4 sign-off (8 May)"] --&gt; step_buf
+  step_buf["ESA buffer (9–15 May)&lt;br/&gt;Agency review window (10 wd)"]
+</code></pre>
+<p><strong>Plain sequence (if Mermaid is not rendered):</strong> (1) Discussion 27 Mar → task owners and meeting triage (Who, Do it?, Priority). (2) R0 6–7 Apr → blocking decisions. (3) R1 14 Apr → MS1 17 Apr. (4) GV1 15 Apr → governance model. (5) R2 22 Apr → MS2 24 Apr. (6) GV2 23 Apr → contribution standards. (7) R3 29 Apr → MS3 2 May. (8) R4 6 May → MS4 8 May. (9) ESA buffer 9–15 May.</p>
+<hr/>
+<h3 id="62-governance-document-validation-meetings">§6.2 - Governance Document Validation Meetings</h3>
+<blockquote>
+<p>The documents below <strong>already exist</strong> (at the project root or in <code>BioPAL/doc/</code>). None need to be produced from scratch.</p>
+<p><strong>GV1 scope:</strong>
+- <code>GOVERNANCE.md</code> - Governance structure, roles, decision process (Tier 0-3), meeting cadence</p>
+<p><strong>GV2 scope:</strong>
+- <code>CONTRIBUTING.md</code> + <code>CONTRIBUTING_GUIDE.md</code> - Contribution process, Git workflow, MR templates
+- <code>CODE_STANDARDS.md</code> - Naming conventions, formatting, type hints, test standards
+- <code>ARCHITECTURE.md</code> - Repository structure, module interfaces, development patterns
+- <code>CODE_OF_CONDUCT.md</code> - Contributor Covenant Code of Conduct
+- <code>COMMUNICATION.md</code> - Communication channels, GitHub Discussions, mailing list
+- <code>GETTING_STARTED.md</code> - Onboarding guide for new developers
+- <code>docs/open_science/scientific_validation_levels.md</code> - scientific validation levels V0–V3 (what is required, artifacts, before-merge vs before-release gates)
+- <code>docs/open_science/algorithm_submission.md</code> - algorithm proposal workflow (issue → proposal → PR → validation → decision)
+- <code>docs/open_science/workshops_and_timeline.md</code> - workshop cadence and decision outputs (not-too-restrictive timelines)
+- <code>.github/ISSUE_TEMPLATE/algorithm_proposal.md</code>, <code>.github/ISSUE_TEMPLATE/validation_request.md</code>, <code>.github/PULL_REQUEST_TEMPLATE.md</code> - issue/PR templates reflecting tiers and validation levels
+- <code>conf.py</code>, <code>api.rst</code>, <code>index.rst</code>, <code>overview.rst</code>, <code>tutorials.rst</code> - Existing Sphinx configuration and structure</p>
+<p>The objective of these two meetings is to <strong>collectively decide</strong> on the applicability of each document to the BPS/FH project, and to list only the adaptations needed before publication.</p>
+</blockquote>
+<p><strong>Workshop facilitation (GV1/GV2):</strong> A French-language question bank and fill-in HTML tables (decision synthesis, tier matrix, roles, closure checklist aligned with GV1/GV2 exit criteria) are in <a href="GOVERNANCE_ATELIER_QUESTIONS_TABLEAUX_FH.html"><code>GOVERNANCE_ATELIER_QUESTIONS_TABLEAUX_FH.html</code></a>. Use it with <a href="WORKSHOP_GOVERNANCE_FH_90MIN.html"><code>WORKSHOP_GOVERNANCE_FH_90MIN.html</code></a> for a single 90-minute combined session.</p>
+<hr/>
+<h4 id="gv1-governance-model-validation">GV1 - Governance Model Validation</h4>
+<p><strong>Objective:</strong> Walk through <code>GOVERNANCE.md</code> together, validate the roles, the tiered decision process and the meeting cadence.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 1h30 | <strong>Format:</strong> Video conference<br/>
+<strong>Timing:</strong> 15 April 2026 (after R1)</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+<th>Reference document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Validation of governance structure: roles (ESA, Open Science Lead, Core Maintainers, Industrial Partners, Contributors) - are they suited to the BPS/FH context?</td>
+<td><code>GOVERNANCE.md</code> §Roles</td>
+</tr>
+<tr>
+<td>25 min</td>
+<td>Validation of the tiered decision process: Tier 0 (maintenance), Tier 1 (minor changes), Tier 2 (major algorithmic changes), Tier 3 (releases/policy) - timelines and approvals OK?</td>
+<td><code>GOVERNANCE.md</code> §Decision Tiers</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Code of Conduct validation: expected behaviours, reporting process, consequences</td>
+<td><code>GOVERNANCE.md</code> §Code of Conduct</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Validation of the proposed meeting cadence: bi-monthly technical meetings, quarterly governance meetings, quarterly community meetings</td>
+<td><code>GOVERNANCE.md</code> §Meetings</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Identification of necessary adaptations and next steps</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exit criteria:</strong>
+- [ ] Roles validated or amendments listed
+- [ ] Tiered decision process validated or amendments listed
+- [ ] Code of Conduct validated
+- [ ] Meeting cadence validated
+- [ ] List of adaptations to integrate into <code>GOVERNANCE.md</code> before MS3</p>
+<hr/>
+<h4 id="gv2-contribution-process-and-technical-standards-validation">GV2 - Contribution Process and Technical Standards Validation</h4>
+<p><strong>Objective:</strong> Walk through the existing documents (<code>BioPAL/doc/</code>) together, validate that their content suits all parties for the BPS/FH project, and identify any necessary adaptations.</p>
+<blockquote>
+<p>All documents below <strong>already exist</strong> in <code>BioPAL/doc/</code>. The objective is to collectively decide on their applicability, not to rewrite them.</p>
+</blockquote>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 1h30 | <strong>Format:</strong> Video conference with screen sharing<br/>
+<strong>Timing:</strong> 23 April 2026 (after R2)</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+<th>Reference document</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 min</td>
+<td>Contribution process validation: environment setup, branch workflow, MR/PR submission, responding to reviews</td>
+<td><code>CONTRIBUTING.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Code standards validation: naming conventions, formatting (<code>black</code>, <code>ruff</code>), type hints, error handling</td>
+<td><code>CODE_STANDARDS.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Repository architecture and structure validation: <code>src-layout</code>, directories <code>tests/</code>, <code>docs/</code>, <code>validation/</code>, <code>notebooks/</code></td>
+<td><code>ARCHITECTURE.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Code of Conduct validation: expected behaviours, reporting channel (email address to confirm)</td>
+<td><code>CODE_OF_CONDUCT.md</code></td>
+</tr>
+<tr>
+<td>10 min</td>
+<td>Communication channels validation: GitHub Discussions, mailing list, public tracker</td>
+<td><code>COMMUNICATION.md</code></td>
+</tr>
+<tr>
+<td>10 min</td>
+<td>Onboarding guide validation: is it sufficient for a non-expert to be operational in under one hour?</td>
+<td><code>GETTING_STARTED.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Identification of all necessary adaptations before MS3</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Exit criteria:</strong>
+- [ ] Contribution process (MR/PR) validated or amendments listed
+- [ ] Code standards validated or amendments listed
+- [ ] Repository structure validated
+- [ ] Code of Conduct validated (reporting email address confirmed)
+- [ ] Communication channels validated
+- [ ] <code>GETTING_STARTED.md</code> deemed sufficient or improvement points listed
+- [ ] Consolidated list of adaptations to make before MS3</p>
+<hr/>
+<h3 id="r0-launch-meeting">R0 - Launch Meeting</h3>
+<p><strong>Objective:</strong> Align all stakeholders, activate blocking decisions and confirm the roles assigned at the 27 March meeting.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 2 hours | <strong>Format:</strong> In-person or video conference<br/>
+<strong>Timing:</strong> 6-7 April 2026</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 min</td>
+<td>Presentation of the plan (<code>OSS_PROJECT_PLAN_FH.md</code>) and initial state of the repository</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td><strong><code>arepytools</code> status update</strong>: ARESYS to confirm PyPI publication timeline and licence of the standalone package; agree on fallback plan if delayed</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>GitHub hosting confirmation (<code>BioPAL/BPS</code>) and branch protection settings</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>MIT licence and DCO mechanism validation</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td><strong>Role confirmation</strong>: roles assigned on Mar. 27 - any corrections</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>MS1→MS4 calendar and R1→R4 dates confirmation</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Questions / identified blockers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input documents:</strong> <code>OSS_PROJECT_PLAN_FH.md</code></p>
+<p><strong>Exit criteria:</strong>
+- [ ] <code>arepytools</code> publication on PyPI + licence status recorded in writing (including the chosen fallback if delayed)
+- [ ] RACI confirmed: §5 role organisation/area + matrix R/A/C/I filled in the HTML plan (Who tracker and fillable cells)
+- [ ] MS1→MS4 calendar validated with actual dates
+- [ ] GitHub repository name confirmed</p>
+<hr/>
+<h3 id="r1-licences-legal-review">R1 - Licences &amp; Legal Review</h3>
+<p><strong>Objective:</strong> Validate legal compliance, lift legal blockers before MS1.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 1h30 | <strong>Format:</strong> Video conference<br/>
+<strong>Timing:</strong> 14 April 2026</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Review of <code>LICENSING.md</code> and <code>CREDITS.md</code></td>
+</tr>
+<tr>
+<td>20 min</td>
+<td><code>arepytools</code> status: R0 decision implemented? <code>CREDITS.md</code> updated?</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>ESA XSD schema distribution licence</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>REUSE audit: <code>reuse lint</code> results</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>SBOM baseline: SPDX or CycloneDX format validation</td>
+</tr>
+<tr>
+<td>5 min</td>
+<td>DCO check: verification on Git history</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input documents:</strong> <code>LICENSING.md</code>, <code>CREDITS.md</code>, <code>NOTICE</code>, <code>reuse lint</code> results, SBOM baseline</p>
+<p><strong>Exit criteria (go/no-go MS1):</strong>
+- [ ] <code>LICENSING.md</code> validated by ESA OSPO
+- [ ] <code>arepytools</code> status resolved (or plan B documented)
+- [ ] ESA XSD licence confirmed and documented
+- [ ] <code>reuse lint</code> passes without error
+- [ ] SBOM baseline accepted</p>
+<hr/>
+<h3 id="r2-technical-cicd-review">R2 - Technical CI/CD Review</h3>
+<p><strong>Objective:</strong> Validate the green Tier 0 CI pipeline and the testing strategy with stub data.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 1h30 | <strong>Format:</strong> Video conference with screen sharing<br/>
+<strong>Timing:</strong> 22 April 2026</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Tier 0 pipeline green demo on the public GitHub repository</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Pre-commit review (<code>black</code>, <code>ruff</code>, <code>mypy</code>, <code>reuse</code>)</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Unit and integration test strategy</td>
+</tr>
+<tr>
+<td>20 min</td>
+<td><strong>Stub data validation</strong>: chosen XML format, test case coverage (valid Job Order, invalid Job Order, minimal AUX PP2 FH), embedded in <code>tests/fixtures/</code></td>
+</tr>
+<tr>
+<td>10 min</td>
+<td>Tier 2 strategy: noting that real data is not available for May - confirm deferral to next phase</td>
+</tr>
+<tr>
+<td>10 min</td>
+<td>Remaining CI/CD blockers</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input documents:</strong> Link to public GitHub CI + <code>docs/developer_guide/testing.md</code> + stub data examples <code>tests/fixtures/</code></p>
+<p><strong>Exit criteria (go/no-go MS2):</strong>
+- [ ] Tier 0 pipeline green in public CI
+- [ ] Pre-commit operational locally
+- [ ] Stub data created in <code>tests/fixtures/</code> and documented in <code>tests/fixtures/README.md</code>
+- [ ] Unit test coverage ≥ 60%</p>
+<hr/>
+<h3 id="r3-documentation-governance-review">R3 - Documentation &amp; Governance Review</h3>
+<p><strong>Objective:</strong> Validate the completeness of the documentation and governance artefacts.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 2 hours | <strong>Format:</strong> Video conference<br/>
+<strong>Timing:</strong> 29 April 2026</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Review <code>README.md</code> and <code>docs/user_guide/</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Review <code>docs/product_definitions/</code>: L2b FH/TFH formats</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Review <code>CONTRIBUTING.md</code>, <code>CODE_OF_CONDUCT.md</code>, <code>SECURITY.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Review <code>GOVERNANCE.md</code> and <code>MAINTAINERS.md</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td><strong>Identification of the 2nd maintainer</strong></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Simulated onboarding test: <code>GETTING_STARTED.md</code></td>
+</tr>
+<tr>
+<td>5 min</td>
+<td>MS4 actions: public smoke test, conda release</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input documents:</strong> <code>README.md</code> + complete <code>docs/</code> + <code>GOVERNANCE.md</code> draft + <code>MAINTAINERS.md</code></p>
+<p><strong>Exit criteria (go/no-go MS3):</strong>
+- [ ] <code>README.md</code> complete with all functional badges
+- [ ] <code>docs/</code> complete (user_guide, developer_guide, product_definitions, api)
+- [ ] <code>GOVERNANCE.md</code> validated
+- [ ] <code>MAINTAINERS.md</code> with ≥2 organisations or formal waiver
+- [ ] <code>GETTING_STARTED.md</code> tested by a non-expert</p>
+<hr/>
+<h3 id="r4-release-candidate-acceptance-ms4">R4 - Release Candidate Acceptance (MS4)</h3>
+<p><strong>Objective:</strong> Final formal review - sign off MS4 and authorise public release.</p>
+<p><strong>Participants:</strong> <em>To be assigned</em><br/>
+<strong>Duration:</strong> 2 hours | <strong>Format:</strong> Formal video conference (minutes required)<br/>
+<strong>Timing:</strong> 6 May 2026</p>
+<table>
+<thead>
+<tr>
+<th>Duration</th>
+<th>Agenda item</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 min</td>
+<td>Smoke test demo in a clean environment</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Final SBOM and <code>NOTICE</code> review</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td><code>CHANGELOG.md</code> version 4.4.0 review</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Full Section 2 requirements check - 0 requirements in [To do] or [Blocked] status</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Installation test from conda recipe with public URL</td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Zenodo archiving - DOI in <code>CITATION.cff</code></td>
+</tr>
+<tr>
+<td>15 min</td>
+<td>Deliberation and formal sign-off</td>
+</tr>
+<tr>
+<td>10 min</td>
+<td>Post-MS4 actions: public announcement, next processors</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Input documents:</strong> Tagged RC + green CI Tier 0/1 + SBOM + REUSE report (<code>reuse lint</code>: 0 errors) + updated <code>OPEN_SOURCE_CHANGES.md</code></p>
+<p><strong>Exit criteria (MS4 sign-off):</strong>
+- [ ] Smoke test in clean environment passed (without private dependencies if decision D1 enacted)
+- [ ] <code>reuse lint</code>: 0 errors
+- [ ] CI Tier 0 pipeline green on public GitHub
+- [ ] SBOM present in release artefacts
+- [ ] <code>CHANGELOG.md</code> section <code>[4.4.0]</code> complete
+- [ ] <code>NOTICE</code> up to date
+- [ ] Zenodo DOI in <code>CITATION.cff</code>
+- [ ] <code>MAINTAINERS.md</code> with ≥2 organisations (or signed waiver)
+- [ ] All Section 2 requirements in [OK] status (or justified)
+- [ ] R4 minutes signed by ESA TO and ESA OSPO</p>
+<hr/>
+<h2 id="7-timeline-and-milestones">7. Timeline and Milestones</h2>
+<h3 id="calendar">Calendar</h3>
+<p>HTML build: <strong>CSS Gantt</strong> (no Mermaid — works offline and prints). Scale <strong>24 Mar – 18 May 2026</strong>; dates match the milestone table. Phase rows are <strong>non-overlapping</strong> slices (Licences → CI → Docs → RC → buffer) for readability; reviews and MS dates are exact. After MS4, a <strong>first development meeting</strong> is placed <strong>after 13 May</strong>, followed by an <strong>Open Science scenario test</strong> (walkthrough of the five scenario pipelines).</p>
+<div aria-label="Forest Height open-source plan timeline March to May 2026, including post-MS4 dev meeting and scenario test" class="plan-fh-gantt" role="region">
+<p class="plan-fh-gantt-lead" id="plan-fh-gantt-caption"><strong>Interactive-style timeline</strong> — reviews (R), governance validation (GV), milestones (MS), ESA buffer, then <strong>1st dev meeting</strong> (after 13 May) and <strong>scenario test</strong>.</p>
+<div class="plan-fh-gantt-scroll">
+<div aria-hidden="true" class="plan-fh-gantt-axis">
+<span class="plan-fh-gantt-tick" style="left:0%">24 Mar</span>
+<span class="plan-fh-gantt-tick" style="left:14.55%">1 Apr</span>
+<span class="plan-fh-gantt-tick" style="left:27.27%">8 Apr</span>
+<span class="plan-fh-gantt-tick" style="left:40%">15 Apr</span>
+<span class="plan-fh-gantt-tick" style="left:52.73%">22 Apr</span>
+<span class="plan-fh-gantt-tick" style="left:65.45%">29 Apr</span>
+<span class="plan-fh-gantt-tick" style="left:78.18%">6 May</span>
+<span class="plan-fh-gantt-tick" style="left:90.91%">13 May</span>
+<span class="plan-fh-gantt-tick" style="left:100%">18 May</span>
+</div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">Discussion</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--disc" style="left:5.45%; width:2.5%;" title="Discussion meeting — 27 Mar 2026"></span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">R0</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--r0" style="left:23.64%; width:3.64%;" title="R0 Launch — 6–7 Apr 2026"></span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">R1 / GV1 / MS1</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--review" style="left:38.18%; width:2.2%;" title="R1 — 14 Apr 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--gv" style="left:40%; width:2.2%;" title="GV1 — 15 Apr 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--ms" style="left:43.64%; width:2.2%;" title="MS1 — 17 Apr 2026"></span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">R2 / GV2 / MS2</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--review" style="left:52.73%; width:2.2%;" title="R2 — 22 Apr 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--gv" style="left:54.55%; width:2.2%;" title="GV2 — 23 Apr 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--ms" style="left:56.36%; width:2.2%;" title="MS2 — 24 Apr 2026"></span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">R3 / MS3</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--review" style="left:65.45%; width:2.2%;" title="R3 — 29 Apr 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--ms" style="left:70.91%; width:2.2%;" title="MS3 — 2 May 2026"></span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">R4 / MS4</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--review" style="left:78.18%; width:2.2%;" title="R4 — 6 May 2026"></span><span class="plan-fh-gantt-bar plan-fh-gantt-bar--ms" style="left:81.82%; width:2.2%;" title="MS4 — 8 May 2026"></span></div></div>
+<div class="plan-fh-gantt-row plan-fh-gantt-row--phase"><span class="plan-fh-gantt-label">Phase 1</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase" style="left:23.64%; width:21.82%;" title="Phase 1 — Licences &amp; REUSE (6–17 Apr)">Licences &amp; REUSE</span></div></div>
+<div class="plan-fh-gantt-row plan-fh-gantt-row--phase"><span class="plan-fh-gantt-label">Phase 2</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase" style="left:45.45%; width:12.73%;" title="Phase 2 — CI/CD &amp; tests (18–24 Apr)">CI/CD &amp; tests</span></div></div>
+<div class="plan-fh-gantt-row plan-fh-gantt-row--phase"><span class="plan-fh-gantt-label">Phase 3</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase" style="left:58.18%; width:14.55%;" title="Phase 3 — Docs &amp; governance (25 Apr – 2 May)">Docs &amp; governance</span></div></div>
+<div class="plan-fh-gantt-row plan-fh-gantt-row--phase"><span class="plan-fh-gantt-label">Phase 4</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase" style="left:74.55%; width:9.09%;" title="Phase 4 — Release candidate (4–8 May)">Release candidate</span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">ESA buffer</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase plan-fh-gantt-phase--buffer" style="left:83.64%; width:12.73%;" title="ESA review buffer — 9–15 May 2026">10 wd buffer</span></div></div>
+<div class="plan-fh-gantt-row"><span class="plan-fh-gantt-label">1st dev meeting</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-bar plan-fh-gantt-bar--devmtg" style="left:92.73%; width:2.2%;" title="First development meeting — 14 May 2026 (after 13 May)"></span></div></div>
+<div class="plan-fh-gantt-row plan-fh-gantt-row--phase"><span class="plan-fh-gantt-label">Scenario test</span><div class="plan-fh-gantt-track"><span class="plan-fh-gantt-phase plan-fh-gantt-phase--scenario" style="left:94.55%; width:5.45%;" title="Open Science scenario test — 15–17 May 2026 (five pipelines)">Open Science</span></div></div>
+</div>
+<ul aria-describedby="plan-fh-gantt-caption" class="plan-fh-gantt-legend">
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--disc"></span> Discussion</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--r0"></span> R0</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--review"></span> R1–R4</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--gv"></span> GV1–GV2</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--ms"></span> MS1–MS4</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--phase"></span> Phase focus</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--buffer"></span> Buffer</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--devmtg"></span> 1st dev meeting</li>
+<li><span class="plan-fh-gantt-swatch plan-fh-gantt-swatch--scenario"></span> Scenario test</li>
+</ul>
+</div>
+<h3 id="milestone-table">Milestone Table</h3>
+<table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Description</th>
+<th>Status</th>
+<th>Target date</th>
+<th>Condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Discussion meeting</strong></td>
+<td>Nominal assignment via <strong>Who (tracker)</strong> on section 4 tasks and section 5 RACI (HTML)</td>
+<td>To prepare</td>
+<td>27 Mar. 2026</td>
+<td>This document distributed beforehand</td>
+</tr>
+<tr>
+<td><strong>R0</strong></td>
+<td>Launch meeting - blocking decisions + role confirmation</td>
+<td>To schedule</td>
+<td>Apr. 6-7, 2026</td>
+<td>Mar. 27 meeting held</td>
+</tr>
+<tr>
+<td><strong>MS1</strong></td>
+<td>Licences &amp; REUSE baseline complete</td>
+<td>To start</td>
+<td>Apr. 17, 2026</td>
+<td><code>arepytools</code> PyPI publication + licence status confirmed (R0)</td>
+</tr>
+<tr>
+<td><strong>R1</strong></td>
+<td>Licences &amp; legal review</td>
+<td>To schedule</td>
+<td>Apr. 14, 2026</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0007" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>GV1</strong></td>
+<td>Governance model validation (<code>GOVERNANCE.md</code>)</td>
+<td>To schedule</td>
+<td>Apr. 15, 2026</td>
+<td>R1 held</td>
+</tr>
+<tr>
+<td><strong>MS2</strong></td>
+<td>Tier 0 CI green on <code>BioPAL/BPS</code></td>
+<td>To start</td>
+<td>Apr. 24, 2026</td>
+<td>Repository settings configured (C1)</td>
+</tr>
+<tr>
+<td><strong>R2</strong></td>
+<td>Technical CI/CD review</td>
+<td>To schedule</td>
+<td>Apr. 22, 2026</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0008" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>GV2</strong></td>
+<td>Contribution process and standards validation (<code>CONTRIBUTING.md</code>, <code>CODE_STANDARDS.md</code>, <code>ARCHITECTURE.md</code>)</td>
+<td>To schedule</td>
+<td>Apr. 23, 2026</td>
+<td>R2 held</td>
+</tr>
+<tr>
+<td><strong>MS3</strong></td>
+<td>Complete documentation + governance</td>
+<td>To start</td>
+<td>May 2, 2026</td>
+<td>MS2 partial + GV1 + GV2</td>
+</tr>
+<tr>
+<td><strong>R3</strong></td>
+<td>Docs &amp; governance review</td>
+<td>To schedule</td>
+<td>Apr. 29, 2026</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0009" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>MS4</strong></td>
+<td>Public release candidate</td>
+<td>To start</td>
+<td>May 8, 2026</td>
+<td>MS1 + MS2 + MS3</td>
+</tr>
+<tr>
+<td><strong>R4</strong></td>
+<td>Formal acceptance - sign-off</td>
+<td>To schedule</td>
+<td>May 6, 2026</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0010" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>Buffer</strong></td>
+<td>ESA review (10 working days)</td>
+<td>To plan</td>
+<td>May 9-15, 2026</td>
+<td>R4 completed</td>
+</tr>
+<tr>
+<td><strong>1st dev meeting</strong></td>
+<td>First development meeting — Open Science process alignment with maintainers and ESA (not a formal R/GV gate)</td>
+<td>To schedule</td>
+<td>May 14, 2026</td>
+<td>Target <strong>after 13 May</strong>; MS4 signed off; may overlap ESA buffer window</td>
+</tr>
+<tr>
+<td><strong>Scenario test</strong></td>
+<td>Walkthrough / table-top of the five Open Science scenario pipelines (<code>docs_assets/open_science_scenarios/</code>)</td>
+<td>To plan</td>
+<td>May 15–17, 2026</td>
+<td>1st dev meeting held</td>
+</tr>
+</tbody>
+</table>
+<h3 id="critical-path">Critical Path</h3>
+<pre><code>R0 ──► D1 (arepytools PyPI publication + licence confirmation)
+           └──► MS1 (licences)
+                     └──► MS4
+                           └──► R4 (sign-off)
+
+C1 (GitHub repository configured) ───────────────────────────► MS4
+MS2 (green CI) ──────────────────────────────────────────────► MS4
+MS3 (docs) ───────────────────────────────────────────────────► MS4
+</code></pre>
+<p>MS1, MS2, MS3 can progress <strong>in parallel</strong> once R0 is complete.</p>
+<hr/>
+<h2 id="8-risk-register">8. Risk Register</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Risk</th>
+<th>Prob.</th>
+<th>Impact</th>
+<th>Criticality</th>
+<th>Mitigation plan</th>
+<th>Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1</strong></td>
+<td><code>arepytools</code> PyPI publication delayed or licence incompatible - prevents any third-party installation</td>
+<td>Medium</td>
+<td>High</td>
+<td><strong>IMPORTANT</strong></td>
+<td>ARESYS has confirmed PyPI registration is in progress (most likely path). Track publication date and confirm open-source licence. Fallback: (b) abstraction layer in degraded mode; (c) documented private dependency. Status to be confirmed at R0.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0011" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R2</strong></td>
+<td><code>bps-common</code>/<code>bps-transcoder</code> not published simultaneously - FH cannot be installed</td>
+<td>Medium</td>
+<td>Critical</td>
+<td><strong>CRITICAL</strong></td>
+<td>Plan the coordinated release of the 3 packages on the same tag and the same index.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0012" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R3</strong></td>
+<td>Real reference data (TDS) not available - Tier 2 CI impossible before MS4</td>
+<td>Certain</td>
+<td>Low</td>
+<td><strong>LOW</strong></td>
+<td>Tier 0/1 CI uses synthetic stub data embedded in <code>tests/fixtures/</code> (no external dependency). Tier 2 CI is explicitly deferred to the next phase.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0013" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R4</strong></td>
+<td>ESA refuses publication of product formats - <code>docs/product_definitions/</code> unpublishable</td>
+<td>Low</td>
+<td>Important</td>
+<td><strong>IMPORTANT</strong></td>
+<td>Prepare a redacted version without classified parameters; confirm the publishable scope at R1.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0014" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R5</strong></td>
+<td>No external 2nd maintainer - single-organisation governance</td>
+<td>Medium</td>
+<td>Moderate</td>
+<td><strong>IMPORTANT</strong></td>
+<td>Formalise a waiver in <code>MAINTAINERS.md</code> and plan a call for contributions during the public announcement (F3).</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0015" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R6</strong></td>
+<td><code>arepytools</code> PyPI publication delayed beyond MS1 - schedule drift</td>
+<td>Low</td>
+<td>High</td>
+<td><strong>IMPORTANT</strong></td>
+<td>PyPI registration already initiated by ARESYS. Monitor status; if not published before MS1, apply option (c) documented private dependency by default to avoid blocking.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0016" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+<tr>
+<td><strong>R7</strong></td>
+<td>Sensitive data leak in the public repository before publication</td>
+<td>Low</td>
+<td>Critical</td>
+<td><strong>IMPORTANT</strong></td>
+<td><code>detect-secrets</code> in pre-commit + dedicated CI job + mandatory human review before the first public <code>git push</code>.</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0017" placeholder="To be assigned" size="14" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="9-acceptance-criteria-definition-of-done-per-milestone">9. Acceptance Criteria - Definition of Done per Milestone</h2>
+<h3 id="ms1-licences-reuse-baseline">MS1 - Licences &amp; REUSE baseline</h3>
+<ul>
+<li>[ ] <code>reuse lint</code> passes without error on the entire repository</li>
+<li>[ ] <code>LICENSING.md</code> validated by ESA OSPO (<code>arepytools</code> PyPI publication + licence status reflected)</li>
+<li>[ ] <code>CREDITS.md</code> complete: all components listed with licence, copyright and provenance</li>
+<li>[ ] <code>NOTICE</code> up to date: ESA, ARESYS and third-party component attributions</li>
+<li>[ ] SBOM baseline produced in CycloneDX JSON format</li>
+<li>[ ] DCO applied to all commits (<code>dco.yml</code> workflow green)</li>
+<li>[ ] ESA XSD schema licence documented</li>
+</ul>
+<h3 id="ms2-green-tier-0-ci">MS2 - Green Tier 0 CI</h3>
+<ul>
+<li>[ ] Public GitHub repository created with protected branches and mandatory PR reviews</li>
+<li>[ ] Tier 0 CI pipeline green: REUSE + pre-commit + bandit + build + unit tests + docs</li>
+<li>[ ] Unit test coverage ≥ 60% measured in CI</li>
+<li>[ ] <code>pip install .</code> works from the monorepo root in CI</li>
+<li>[ ] <code>bps/</code> directory (flat layout) removed - only <code>src/</code> remains</li>
+<li>[ ] <code>setup.cfg</code> <code>project_urls</code> filled in with actual public URLs</li>
+</ul>
+<h3 id="ms3-complete-documentation">MS3 - Complete Documentation</h3>
+<ul>
+<li>[ ] <code>README.md</code>: all badges green, functional TOC, all links verified</li>
+<li>[ ] <code>docs/user_guide/</code>: installation, CLI, job order, AUX PP2 FH complete</li>
+<li>[ ] <code>docs/developer_guide/</code>: architecture and test guide complete</li>
+<li>[ ] <code>docs/product_definitions/</code>: L2b FH/TFH formats validated by ESA TO</li>
+<li>[ ] Sphinx <code>sphinx-build</code> works; CI linkcheck passes</li>
+<li>[ ] <code>GOVERNANCE.md</code> written and validated</li>
+<li>[ ] <code>MAINTAINERS.md</code> with ≥2 organisations or formally signed waiver</li>
+<li>[ ] <code>GETTING_STARTED.md</code> tested by someone external to the development team</li>
+</ul>
+<h3 id="ms4-release-candidate">MS4 - Release Candidate</h3>
+<ul>
+<li>[ ] Tag <code>bps-l2b_fh_processor-4.4.0</code> created on GitHub</li>
+<li>[ ] <code>release.yml</code> pipeline green: sdist + wheel + final SBOM + GitHub Release created</li>
+<li>[ ] Smoke test in clean environment passed</li>
+<li>[ ] Tier 1 CI pipeline green (smoke + integration)</li>
+<li>[ ] <code>CHANGELOG.md</code> section <code>[4.4.0]</code> complete and compliant with Keep a Changelog</li>
+<li>[ ] <code>recipe/meta.yaml</code>: public source URL + SHA256 filled in</li>
+<li>[ ] Zenodo DOI in <code>CITATION.cff</code></li>
+<li>[ ] All Section 2 requirements in [OK] status (or justified with ESA OSPO agreement)</li>
+<li>[ ] Written sign-off from ESA TO and ESA OSPO (R4 minutes)</li>
+</ul>
+<hr/>
+<h2 id="10-immediate-actions-next-steps">10. Immediate Actions - Next Steps</h2>
+<p>In <strong><code>OSS_PROJECT_PLAN_FH.html</code></strong>, this section also has interactive <strong>Do it?</strong>, <strong>Priority</strong> (Low / Normal / High), and <strong>Who</strong> columns (saved in the browser).</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Action</th>
+<th>Role</th>
+<th>Deadline</th>
+<th>Blocks</th>
+<th class="plan-task-track-th">Do it?</th>
+<th class="plan-task-track-th">Who</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>Distribute this document</strong> to ARESYS Legal + ESA TO + ESA OSPO before the 27 March meeting</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0018" placeholder="To be assigned" size="14" type="text"/></td>
+<td>24 Mar. 2026</td>
+<td>27 March meeting</td><td class="plan-task-track-td"><input aria-label="Immediate action 1" class="plan-ia-select" data-ia-id="IA1" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA1" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>27 March meeting</strong>: confirm <strong>Who (tracker)</strong>, <strong>Do it?</strong>, and <strong>Priority</strong> per section 4 task (HTML)</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0019" placeholder="To be assigned" size="14" type="text"/></td>
+<td>27 Mar. 2026</td>
+<td>All tasks</td><td class="plan-task-track-td"><input aria-label="Immediate action 2" class="plan-ia-select" data-ia-id="IA2" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA2" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>Track <code>arepytools</code> PyPI publication</strong>: confirm with ARESYS the expected publication date and the open-source licence of the standalone package; prepare fallback options in case of delay</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0020" placeholder="To be assigned" size="14" type="text"/></td>
+<td>4 Apr. 2026</td>
+<td>D1, R0</td><td class="plan-task-track-td"><input aria-label="Immediate action 3" class="plan-ia-select" data-ia-id="IA3" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA3" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Contact ESA TO to confirm the XSD schema distribution licence</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0021" placeholder="To be assigned" size="14" type="text"/></td>
+<td>7 Apr. 2026</td>
+<td>D2, XSD-01</td><td class="plan-task-track-td"><input aria-label="Immediate action 4" class="plan-ia-select" data-ia-id="IA4" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA4" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Configure branch protection settings on <code>https://github.com/BioPAL/BPS</code> (mandatory PR reviews, squash merge)</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0022" placeholder="To be assigned" size="14" type="text"/></td>
+<td>10 Apr. 2026</td>
+<td>C1, E1</td><td class="plan-task-track-td"><input aria-label="Immediate action 5" class="plan-ia-select" data-ia-id="IA5" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA5" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Push the code to a <code>feat/oss-compliance</code> branch and verify the Tier 0 CI pipeline</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0023" placeholder="To be assigned" size="14" type="text"/></td>
+<td>14 Apr. 2026</td>
+<td>E1</td><td class="plan-task-track-td"><input aria-label="Immediate action 6" class="plan-ia-select" data-ia-id="IA6" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA6" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Run <code>reuse lint</code> locally and fix all reported errors</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0024" placeholder="To be assigned" size="14" type="text"/></td>
+<td>11 Apr. 2026</td>
+<td>D3, MS1</td><td class="plan-task-track-td"><input aria-label="Immediate action 7" class="plan-ia-select" data-ia-id="IA7" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA7" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Verify that <code>pip install -e .</code> works from the monorepo root with XSD copy</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0025" placeholder="To be assigned" size="14" type="text"/></td>
+<td>11 Apr. 2026</td>
+<td>A2</td><td class="plan-task-track-td"><input aria-label="Immediate action 8" class="plan-ia-select" data-ia-id="IA8" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA8" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Contact ESA OSPO to initiate the SWLA process (<code>arepytools</code> + third-party dependencies)</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0026" placeholder="To be assigned" size="14" type="text"/></td>
+<td>11 Apr. 2026</td>
+<td>D6</td><td class="plan-task-track-td"><input aria-label="Immediate action 9" class="plan-ia-select" data-ia-id="IA9" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA9" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Identify a candidate for the external 2nd maintainer role and submit the proposal at R3</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0027" placeholder="To be assigned" size="14" type="text"/></td>
+<td>25 Apr. 2026</td>
+<td>C2, GOV-06</td><td class="plan-task-track-td"><input aria-label="Immediate action 10" class="plan-ia-select" data-ia-id="IA10" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA10" placeholder="Who" size="12" type="text"/></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Migrate the code to src-layout and remove the old <code>bps/</code> directory</td>
+<td class="plan-tbd-td"><input aria-label="Fill: To be assigned" class="plan-tbd-input" data-tbd-id="tbd-0028" placeholder="To be assigned" size="14" type="text"/></td>
+<td>14 Apr. 2026</td>
+<td>A1, A3, PY-03</td><td class="plan-task-track-td"><input aria-label="Immediate action 11" class="plan-ia-select" data-ia-id="IA11" title="Do this action" type="checkbox"/></td><td class="plan-task-track-td"><input class="plan-ia-who-input" data-ia-id="IA11" placeholder="Who" size="12" type="text"/></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="annex-documents-to-be-produced-under-this-plan">Annex - Documents to be produced under this plan</h2>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Role</th>
+<th>Primary audience</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OSS_PROJECT_PLAN_FH.md</code> <em>(this file)</em></td>
+<td>Project plan - requirements, tasks, roles, meetings</td>
+<td>Project lead, all stakeholders</td>
+<td>[OK] Present</td>
+</tr>
+<tr>
+<td><code>LICENSING.md</code></td>
+<td>Formal licence decision and mixed-licence policy</td>
+<td>Legal, contributors</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>CREDITS.md</code></td>
+<td>Inventory of all third-party components (SRF)</td>
+<td>ESA OSPO, auditors</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>NOTICE</code></td>
+<td>ESA, ARESYS and third-party component attributions</td>
+<td>Users, auditors</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>CITATION.cff</code></td>
+<td>Standard citation metadata</td>
+<td>Scientific community</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>CONTRIBUTING.md</code></td>
+<td>Contribution guide</td>
+<td>External contributors</td>
+<td>[To do] Exists at project root - to adapt after GV2</td>
+</tr>
+<tr>
+<td><code>CODE_OF_CONDUCT.md</code></td>
+<td>Contributor Covenant Code of Conduct</td>
+<td>Community</td>
+<td>[To do] Exists (<code>BioPAL/doc/CODE_OF_CONDUCT.md</code>) - to adapt after GV2</td>
+</tr>
+<tr>
+<td><code>SECURITY.md</code></td>
+<td>Private vulnerability reporting process</td>
+<td>Community, security team</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>MAINTAINERS.md</code></td>
+<td>List of maintainers and responsibilities</td>
+<td>Community, ESA</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>GOVERNANCE.md</code></td>
+<td>Public decision process, release cycle</td>
+<td>Community, ESA</td>
+<td>[To do] Exists at project root - to adapt after GV1</td>
+</tr>
+<tr>
+<td><code>PUBLIC_MODE.md</code></td>
+<td>Definition of the "public mode" scope</td>
+<td>ESA, users</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>GETTING_STARTED.md</code></td>
+<td>Onboarding guide for new developers</td>
+<td>External developers</td>
+<td>[To do] Exists (<code>BioPAL/doc/GETTING_STARTED.md</code>) - to adapt after GV2</td>
+</tr>
+<tr>
+<td><code>CHANGELOG.md</code></td>
+<td>Version history (Keep a Changelog)</td>
+<td>Users, contributors</td>
+<td>[To do] To create</td>
+</tr>
+<tr>
+<td><code>scientific_breakpoints.yaml</code> <em>(name TBD)</em></td>
+<td>Per-stage intermediate output toggles for Forest Height — <a href="#annex-scientific-breakpoint-forest-height-pilot">Annex - Scientific Breakpoint (Forest Height pilot)</a> in this document</td>
+<td>Developers, validation</td>
+<td>[To do] To create</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<p><em>Document maintained by ARESYS S.r.l. - to be updated after each governance meeting.</em><br/>
+<em>Next revision: after R0 (Apr. 6-7, 2026) — confirm </em><em>Who (tracker)</em><em> / RACI fields in the HTML plan and confirm dates.</em></p>
+<hr/>
+<h2 id="annex-open-science-process-schemas-cadence">Annex - Open Science process (schemas + cadence)</h2>
+<p>This annex complements the open-sourcing plan with an <strong>Open Science contribution process</strong>: how new algorithms are proposed, reviewed, validated, and accepted given limited resources.</p>
+<p><strong>Alignment:</strong> tier rules and MR-kind mapping match <a href="../../../GOVERNANCE.md">GOVERNANCE.md</a> (Decision Tiers). Validation levels <strong>V0–V3</strong> match <a href="../../../docs/open_science/scientific_validation_levels.md">docs/open_science/scientific_validation_levels.md</a>.</p>
+<h3 id="a1-classification-inventaire-et-parcours-distincts-tier-0-tier-1">A1. Classification, inventaire et parcours distincts (Tier 0 ≠ Tier 1)</h3>
+<p>Tier <strong>0</strong> and Tier <strong>1</strong> do <strong>not</strong> follow the same path: Tier 0 has <strong>no mandatory scientific reviewer</strong> and <strong>no ESA / Open Science</strong> gate; Tier 1 requires <strong>V1-level evidence</strong> and <strong>ModuleExpert + CoreMaintainer</strong> approval. Tier <strong>2</strong> typically starts from an <strong>Algorithm proposal</strong> issue before heavy implementation.</p>
+<p><strong>Entrées possibles (au choix du contributeur, sauf contraintes Tier 2/3) :</strong></p>
+<ul>
+<li><strong>Issue d’abord</strong> (templates GitHub déjà prévus : bug, feature, <em>algorithm proposal</em>, <em>validation request</em>) : permet le <strong>triage</strong>, l’<strong>orientation</strong> (tier, faisabilité) et évite du travail inutile en PR. <strong>Recommandé pour les nouveaux contributeurs</strong> et pour toute idée encore floue.</li>
+<li><strong>PR directe</strong> : acceptable pour des changements <strong>petits et clairs</strong> (surtout Tier 0, parfois Tier 1 si le périmètre et la validation V1 sont déjà évidents). Les mainteneurs peuvent demander de <strong>revenir par une issue</strong> si le périmètre ou le tier n’est pas clair.</li>
+</ul>
+<h4 id="a11-inventaire-etapes-methodes-acteurs-duree-tbd">A1.1 Inventaire — étapes, méthodes, acteurs, durée (TBD)</h4>
+<table>
+<thead>
+<tr>
+<th>Tier</th>
+<th>Étape</th>
+<th>Méthode / lieu</th>
+<th>Acteur principal</th>
+<th>Durée</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>—</strong></td>
+<td><em>(Recommandé nouveau contributeur)</em> Ouvrir une <strong>issue</strong> (bug / feature / question)</td>
+<td><code>ISSUE_TEMPLATE</code> GitHub</td>
+<td>Contributeur</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>—</strong></td>
+<td>Triage / orientation issue</td>
+<td>Commentaires issue + labels</td>
+<td><strong>CoreMaintainer</strong> (± ModuleExpert si scientifique)</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td>Ouvrir une PR <em>(avec ou sans issue amont)</em></td>
+<td>GitHub PR + template</td>
+<td>Contributeur</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td>CI automatique (V0)</td>
+<td>GitHub Actions</td>
+<td>CI</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td>Revue code / conformité</td>
+<td>Commentaires PR</td>
+<td><strong>1 CoreMaintainer</strong></td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>0</strong></td>
+<td>Merge</td>
+<td>Branche protégée</td>
+<td>CoreMaintainer</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Ouvrir une <strong>issue</strong> <em>(recommandé si idée / périmètre à valider)</em> puis PR</td>
+<td>Issue puis PR liée</td>
+<td>Contributeur + <strong>Maintainer triage</strong></td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Ouvrir une PR <em>(issue optionnelle si changement déjà cadré)</em></td>
+<td>GitHub PR + template</td>
+<td>Contributeur</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>CI automatique (V0)</td>
+<td>GitHub Actions</td>
+<td>CI</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Validation légère <strong>V1</strong></td>
+<td>Résumé métriques / fixtures dans la PR</td>
+<td>Contributeur + relecture expert</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Approbation scientifique</td>
+<td>PR approved</td>
+<td><strong>ScientificModuleExpert</strong></td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Approbation technique</td>
+<td>PR approved</td>
+<td><strong>CoreMaintainer</strong></td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>1</strong></td>
+<td>Merge</td>
+<td>Branche protégée</td>
+<td>CoreMaintainer</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Proposition d’algorithme</td>
+<td>Issue <code>Algorithm proposal</code></td>
+<td>Contributeur</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Triage + plan de validation</td>
+<td>Issue + labels ; réunion clinic <strong>optionnelle</strong></td>
+<td>CoreMaintainers + ModuleExpert</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Implémentation</td>
+<td>PR liée à l’issue</td>
+<td>Contributeur</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>CI (V0, V1 selon cas)</td>
+<td>GitHub Actions</td>
+<td>CI</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Validation étendue <strong>V3</strong></td>
+<td>Issue <code>Validation request</code> + exécution</td>
+<td>Mainteneurs / délégués</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Revues + board</td>
+<td>PR + <strong>Tier2ReviewBoard</strong> (cadence TBD)</td>
+<td>ModuleExpert + OpenScienceLead + ESA rep + CoreMaintainer</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Décision</td>
+<td>Merge / experimental / defer / reject</td>
+<td>Collège ci-dessus</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Proposition politique / release</td>
+<td>Issue gouvernance ou doc</td>
+<td>ESA / Open Science Lead / maintainers</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Réunion gouvernance</td>
+<td>Meeting cadence TBD ou ad hoc</td>
+<td><strong>ESA</strong> (décision finale) + parties prenantes</td>
+<td>TBD</td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td>Mise en œuvre</td>
+<td>PR / release / communication</td>
+<td>Selon décision</td>
+<td>TBD</td>
+</tr>
+</tbody>
+</table>
+<h4 id="a11a-state-and-scenario-diagrams-outside-this-plan">A1.1a State and scenario diagrams (outside this plan)</h4>
+<p><strong>This plan HTML does not embed Mermaid.</strong> Diagrams and long prose tables are maintained as separate assets in the same repository:</p>
+<table>
+<thead>
+<tr>
+<th>Asset</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="docs_assets/OPEN_SCIENCE_SCENARIOS_MERMAID.html">docs_assets/OPEN_SCIENCE_SCENARIOS_MERMAID.html</a></td>
+<td>Bundled page: global state machine + five scenario zooms</td>
+</tr>
+<tr>
+<td><a href="docs_assets/open_science_scenarios/open_science_scenarios_global_state.mmd">docs_assets/open_science_scenarios/open_science_scenarios_global_state.mmd</a></td>
+<td>Global machine (Mermaid source)</td>
+</tr>
+<tr>
+<td><a href="docs_assets/open_science_master_state_en.mmd">docs_assets/open_science_master_state_en.mmd</a></td>
+<td>Master state diagram (English, Mermaid source)</td>
+</tr>
+<tr>
+<td><a href="docs_assets/oss_open_science_master.html">docs_assets/oss_open_science_master.html</a></td>
+<td>Full master page: <strong>embedded Mermaid</strong> (chronological + referential) and expandable prose (tiers, A–E, waits, roles, V-table)</td>
+</tr>
+<tr>
+<td><a href="docs_assets/OPEN_SCIENCE_SCENARIOS_SCHEMA.md">docs_assets/OPEN_SCIENCE_SCENARIOS_SCHEMA.md</a></td>
+<td>Five business scenarios (narrative)</td>
+</tr>
+</tbody>
+</table>
+<p>Regenerate the scenarios HTML/Markdown bundle: <code>python3 scripts/render_open_science_scenarios_mermaid_html.py</code>.</p>
+<h4 id="a12-schema-types-dentree-et-renvoi-vers-les-parcours">A1.2 Schéma — types d’entrée et renvoi vers les parcours</h4>
+<ul>
+<li><strong>Chronological state machine</strong> (idea → entries → ready to classify → <strong>A–E</strong> → Tier 0–3 to merge / decision / implementation): Mermaid and cross-links in <a href="docs_assets/oss_open_science_master.html#uf-state-global">docs_assets/oss_open_science_master.html#uf-state-global</a>. Equivalent global topology (enriched labels): section <code>open_science_scenarios_global_state.mmd</code> in <a href="docs_assets/OPEN_SCIENCE_SCENARIOS_MERMAID.html">docs_assets/OPEN_SCIENCE_SCENARIOS_MERMAID.html</a>.</li>
+<li><strong>Referential</strong> (V grid, tier barriers, <strong>M</strong> channels): <a href="docs_assets/oss_open_science_master.html#uf-state-referential">docs_assets/oss_open_science_master.html#uf-state-referential</a>. Beginner-oriented explanation: <a href="docs_assets/oss_open_science_master.html#uf-referential-for-beginners">docs_assets/oss_open_science_master.html#uf-referential-for-beginners</a>. Simplified workflows by tier: <a href="docs_assets/oss_open_science_master.html#uf-state-workflows-by-tier">docs_assets/oss_open_science_master.html#uf-state-workflows-by-tier</a>. Transversal help: <a href="docs_assets/oss_open_science_master.html#uf-state-transversal-help">docs_assets/oss_open_science_master.html#uf-state-transversal-help</a>.</li>
+<li><strong>Tags [A]/[H]/[M]</strong> and <strong>BLOCKING</strong> semantics (global diagram): <a href="docs_assets/open_science_scenarios/README_SCENARIOS_STATE.md">docs_assets/open_science_scenarios/README_SCENARIOS_STATE.md</a>.</li>
+<li><strong>Wait profiles</strong> (copyable mega-section): <a href="docs_assets/oss_open_science_master.html#master-prose-mega">docs_assets/oss_open_science_master.html#master-prose-mega</a> ; indicative wait table: <a href="docs_assets/oss_open_science_master.html#master-prose-waits-table">docs_assets/oss_open_science_master.html#master-prose-waits-table</a>.</li>
+</ul>
+<p>Guide <strong>5 scénarios</strong> (documentation, bug without output impact, minor output change, major algorithm / TDS, governance): <a href="docs_assets/OPEN_SCIENCE_SCENARIOS_SCHEMA.md">docs_assets/OPEN_SCIENCE_SCENARIOS_SCHEMA.md</a>.</p>
+<h4 id="a13-parcours-tier-0-sans-revue-scientifique-obligatoire-sans-esa">A1.3 Parcours Tier 0 (sans revue scientifique obligatoire, sans ESA)</h4>
+<p>Detailed step list: <a href="docs_assets/oss_open_science_master.html#master-prose-tier0">docs_assets/oss_open_science_master.html#master-prose-tier0</a>.</p>
+<h4 id="a14-parcours-tier-1-v1-moduleexpert-coremaintainer-pas-esa-open-science-obligatoires">A1.4 Parcours Tier 1 (V1 + ModuleExpert + CoreMaintainer ; pas ESA / Open Science obligatoires)</h4>
+<p>Detailed step list: <a href="docs_assets/oss_open_science_master.html#master-prose-tier1">docs_assets/oss_open_science_master.html#master-prose-tier1</a>.</p>
+<h4 id="a15-parcours-tier-2-proposal-plan-pr-v3-board-decision">A1.5 Parcours Tier 2 (proposal → plan → PR → V3 → board → décision)</h4>
+<p>Detailed step list: <a href="docs_assets/oss_open_science_master.html#master-prose-tier2">docs_assets/oss_open_science_master.html#master-prose-tier2</a>.</p>
+<h4 id="a16-parcours-tier-3-gouvernance-release-decision-esa">A1.6 Parcours Tier 3 (gouvernance / release — décision ESA)</h4>
+<p>Detailed step list: <a href="docs_assets/oss_open_science_master.html#master-prose-tier3">docs_assets/oss_open_science_master.html#master-prose-tier3</a>.</p>
+<h3 id="a2-tier-classification-decision-tree-what-kind-of-pr-is-this">A2. Tier classification decision tree (what kind of PR is this?)</h3>
+<p>A–E tree summary: <a href="docs_assets/oss_open_science_master.html#master-prose-tree">docs_assets/oss_open_science_master.html#master-prose-tree</a>.</p>
+<h3 id="a3-validation-levels-v0v3-and-gates-before-merge-vs-before-release">A3. Validation levels (V0–V3) and gates (before merge vs before release)</h3>
+<p>Referential diagram: <a href="docs_assets/oss_open_science_master.html#uf-state-referential">docs_assets/oss_open_science_master.html#uf-state-referential</a>. V0–V3 table: <a href="docs_assets/oss_open_science_master.html#master-prose-vtable">docs_assets/oss_open_science_master.html#master-prose-vtable</a>.</p>
+<h3 id="a4-roles-and-approvals-per-tier-who-decides">A4. Roles and approvals per tier (who decides?)</h3>
+<p>Role definitions: <a href="docs_assets/oss_open_science_master.html#master-prose-roles">docs_assets/oss_open_science_master.html#master-prose-roles</a>.</p>
+<h3 id="a5-cadence-and-timelines-targets-not-hard-deadlines">A5. Cadence and timelines (targets, not hard deadlines)</h3>
+<p><strong>Submission window:</strong> proposals and PRs can be opened <strong>any time</strong>.</p>
+<p><strong>Triage target:</strong> maintainers acknowledge and assign Tier + owners + requested validation level within <strong>TBD</strong>.</p>
+<p><strong>Tier review cadence:</strong></p>
+<ul>
+<li><strong>Tier 0:</strong> asynchronous review by <strong>one CoreMaintainer</strong> only (no scientific module expert required, no meeting required). Target response time <strong>TBD</strong>.</li>
+<li><strong>Tier 1:</strong> asynchronous review by <strong>ScientificModuleExpert</strong> then <strong>CoreMaintainer</strong>; <strong>V1</strong> evidence in the PR. No meeting required (optional clinic if contributors request alignment). Target response time <strong>TBD</strong>.</li>
+<li><strong>Tier 2:</strong> formal <strong>Tier2ReviewBoard</strong> slot <strong>cadence TBD</strong> (can be accelerated if needed by ESA/maintainers). The goal is to avoid blocking contributors while keeping scientific decisions consistent.</li>
+<li><strong>Tier 3:</strong> handled in a <strong>governance meeting cadence TBD</strong> or in a dedicated <strong>release/policy decision meeting</strong> when urgent (ESA final decision).</li>
+</ul>
+<p><strong>Who participates:</strong></p>
+<ul>
+<li><strong>Tier 2 review board (cadence TBD):</strong></li>
+<li>ESA Technical Officer representative (decision input)</li>
+<li>Open Science Lead (FAIR / process)</li>
+<li>Scientific Module Expert(s) for the impacted domain(s)</li>
+<li>Core Maintainer(s) (integration and code quality)</li>
+<li>Industrial partner(s) when operational constraints are relevant</li>
+<li><strong>Tier 3 (policy/release):</strong></li>
+<li>ESA TO + ESA OSPO (as needed for compliance)</li>
+<li>Open Science Lead</li>
+<li>Core Maintainers</li>
+<li>Scientific experts (as needed)</li>
+</ul>
+<p><strong>Resource-aware rule (not too restrictive):</strong></p>
+<ul>
+<li>If <strong>V3 extended validation</strong> cannot run immediately, the PR may still merge <strong>only if defaults are unchanged</strong> (experimental/optional mode) and a <code>Validation request (V3)</code> issue is opened with a tracked timeline.</li>
+</ul>
+<h3 id="a6-meeting-model-how-workshops-connect-to-decisions">A6. Meeting model (how workshops connect to decisions)</h3>
+<p><strong>M</strong> channels (optional, no fixed order): referential diagram and Tier 2 path in <a href="docs_assets/oss_open_science_master.html">docs_assets/oss_open_science_master.html</a> ; prose: <a href="docs_assets/oss_open_science_master.html#master-prose-meetings">docs_assets/oss_open_science_master.html#master-prose-meetings</a>.</p>
+<h3 id="a7-waiting-points-where-time-is-spent-deux-pistes">A7. Waiting points (where time is spent) — deux pistes</h3>
+<p><strong>Piste A (Tier 0 et Tier 1)</strong> : pas de réunion obligatoire ; attentes = <strong>issue + triage (TBD)</strong> si le contributeur passe par une issue d’abord, puis revue async sur la PR (maintainer et/ou expert).</p>
+<p><strong>Piste B (Tier 2 et Tier 3)</strong> : attentes liées au <strong>clinic / board / gouvernance</strong> et à la <strong>file V3</strong> le cas échéant.</p>
+<p>Wait profiles (T0/T1 mostly async GitHub ; T2/T3 <strong>M</strong> + <strong>H</strong> queues): <a href="docs_assets/oss_open_science_master.html#master-prose-waits">docs_assets/oss_open_science_master.html#master-prose-waits</a> and table <a href="docs_assets/oss_open_science_master.html#master-prose-waits-table">docs_assets/oss_open_science_master.html#master-prose-waits-table</a>.</p>
+<hr/>
+<h2 id="annex-scientific-breakpoint-forest-height-pilot">Annex - Scientific Breakpoint (Forest Height pilot)</h2>
+<p>This annex defines a <strong>cross-processor design intent</strong> for BIOMASS/BPS: a single, declarative way to choose, per <strong>scientific stage</strong>, whether the stack <strong>writes intermediate scientific products</strong> to disk (or equivalent). <strong>Only Forest Height (FH)</strong> is in scope for specification and delivery in this document; other processors are expected to <strong>reuse the same config contract and naming discipline</strong> later, without being specified here.</p>
+<h4 id="purpose">Purpose</h4>
+<ul>
+<li>Enable <strong>operators, developers, and validation</strong> to turn <strong>intermediate outputs</strong> on or off at named scientific steps (debugging, <strong>V1/V3</strong> evidence, regression artefacts) <strong>without</strong> forking algorithm code—only via <strong>I/O hooks</strong> driven by configuration.</li>
+<li>Keep <strong>default behaviour safe for open/public runs</strong>: intermediates <strong>off</strong> unless explicitly enabled (disk, sensitivity, reproducibility).</li>
+</ul>
+<h4 id="universal-contract-bps-wide-intent">Universal contract (BPS-wide intent)</h4>
+<ul>
+<li>One <strong>declarative file</strong> (format <strong>TBD</strong>; <strong>YAML</strong> recommended for readability), validated against a <strong>versioned schema</strong>.</li>
+<li>Keys are <strong>stable scientific function / stage identifiers</strong> (<code>snake_case</code>), unique within a processor and documented in a <strong>stage registry</strong> (code or generated list). The same <strong>top-level schema</strong> and key semantics are intended for <strong>all</strong> BPS processors; FH is the <strong>first implementation</strong>.</li>
+<li>Each stage entry includes at least:</li>
+<li><strong><code>intermediate</code></strong>: <code>false</code> | <code>true</code>, or an enum such as <code>off</code> | <code>minimal</code> | <code>full</code> if finer granularity is needed later.</li>
+</ul>
+<p>Non-normative example:</p>
+<pre><code class="language-yaml"># scientific_breakpoints.yaml (conceptual — FH pilot)
+version: 1
+processor: bps.l2b_fh_processor
+breakpoints:
+  geocoding_or_mosaic: { intermediate: false }
+  height_estimation_step_x: { intermediate: true }
+</code></pre>
+<p>Exact IDs must match the <strong>FH stage registry</strong> defined during implementation (task <strong>A10</strong>).</p>
+<h4 id="forest-height-scope-this-plan-only">Forest Height scope (this plan only)</h4>
+<ul>
+<li><strong>Inventory</strong> FH pipeline stages → assign <strong>stable IDs</strong> ; document them next to the config file.</li>
+<li><strong>Where the file is read</strong>: CLI flag / default path under package or user config (to be decided); must be <strong>deterministic</strong> for CI.</li>
+<li><strong>Output layout</strong>: directory root, naming pattern, and formats (e.g. NetCDF slices, rasters) — documented so Tier 0/1 stub runs stay <strong>bounded</strong> in size.</li>
+<li><strong>CI</strong>: at least one stage with <code>intermediate: true</code> on <strong>stub data</strong> (task <strong>G8</strong>).</li>
+</ul>
+<h4 id="non-goals-in-this-document">Non-goals (in this document)</h4>
+<ul>
+<li>Full stage lists or file formats for <strong>other</strong> BPS processors.</li>
+<li>Replacing <strong>Open Science</strong> tier gates (Annex Open Science): breakpoints are a <strong>technical observability</strong> tool, not a merge approval mechanism.</li>
+</ul>
+<h4 id="governance-and-open-source">Governance and open source</h4>
+<ul>
+<li>Intermediate products can be <strong>large</strong> or <strong>operationally sensitive</strong>; defaults and warnings belong in <strong><code>docs/</code></strong>, <strong>CONTRIBUTING</strong>, and operator-facing guides (<strong>B9</strong>).</li>
+<li>Optional use for <strong>scientific validation</strong> (e.g. attaching artefacts to PRs) must follow tier rules in <a href="../../../GOVERNANCE.md">GOVERNANCE.md</a> and validation level definitions in <code>docs/open_science/scientific_validation_levels.md</code> at the BIOMASS repo root—<strong>not</strong> duplicated here.</li>
+</ul>
+<h4 id="deliverables-summary">Deliverables (summary)</h4>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Task / doc</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Schema + default config</td>
+<td><strong>A10</strong></td>
+</tr>
+<tr>
+<td>Operator documentation</td>
+<td><strong>B9</strong></td>
+</tr>
+<tr>
+<td>CI path with one stage emitting intermediates on stubs</td>
+<td><strong>G8</strong></td>
+</tr>
+<tr>
+<td>Product table row</td>
+<td>Documents annex (<code>scientific_breakpoints.yaml</code>)</td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="annex-engineering-practices-reference-detail">Annex - Engineering practices (reference detail)</h2>
+<p>Reference material for implementers (not required during the short scope meeting). Frames <strong>Category A–G</strong> work: maintainable, reviewable, operable code—<strong>not</strong> mission algorithm changes (still out of scope per §3).</p>
+<h3 id="code-improvement-and-change-best-practices">Code improvement and change (best practices)</h3>
+<ul>
+<li><strong>Small, reviewable PRs</strong> with a clear intent (docs, CI, refactor, bugfix); link issues where useful.</li>
+<li><strong>Prefer local clarity</strong> over drive-by rewrites: match existing patterns in the package you touch; avoid mixing unrelated changes in one PR.</li>
+<li><strong>Typing and public APIs:</strong> add or preserve type hints on new/changed functions; keep public entry points documented in Sphinx where applicable.</li>
+<li><strong>Dependencies:</strong> declare everything in <code>pyproject.toml</code> / metadata; no undeclared optional imports in default code paths.</li>
+<li><strong>Resource and packaging hygiene:</strong> use <code>importlib.resources</code> (or agreed pattern) for XSD and packaged data; avoid hard-coded absolute paths.</li>
+<li><strong>Security:</strong> no secrets or operational credentials in code, tests, or logs; follow <code>SECURITY.md</code> once published.</li>
+<li><strong>Scientific / intermediate outputs:</strong> use the <strong>Scientific Breakpoint</strong> config — see <a href="#annex-scientific-breakpoint-forest-height-pilot">Annex - Scientific Breakpoint (Forest Height pilot)</a> in this document — for optional intermediates; default remains <strong>off</strong> for public and CI stub runs unless a task explicitly enables them.</li>
+</ul>
+<h3 id="logging-best-practices">Logging (best practices)</h3>
+<ul>
+<li><strong>Library / processor code:</strong> use the standard library <strong><code>logging</code></strong> (or a thin project wrapper) with <strong>named loggers</strong> per module (<code>logging.getLogger(__name__)</code>). Avoid <code>print</code> for diagnostic information in library paths.</li>
+<li><strong>Levels:</strong> <code>DEBUG</code> for verbose developer detail, <code>INFO</code> for high-level progress (job start/end, major step), <code>WARNING</code> for recoverable issues, <code>ERROR</code> for failures that may still allow teardown, <code>CRITICAL</code> sparingly. Default runtime level should be <strong><code>INFO</code></strong> for operators unless debugging.</li>
+<li><strong>No sensitive data:</strong> do not log full filesystem paths to user home directories, tokens, credentials, or raw mission identifiers if policy restricts them. Prefer opaque IDs or hashes when traceability is needed.</li>
+<li><strong>Structure:</strong> where helpful, use <strong>key=value</strong> or JSON-style messages for machine parsing; keep human-readable first sentence for operators.</li>
+<li><strong>Execution context:</strong> include a <strong>run or job identifier</strong> when the processor is driven by batch/CI so logs from parallel runs can be correlated (exact field name to align with existing BPS conventions when implementing).</li>
+<li><strong>Tests:</strong> assert on log records only when behaviour under test requires it; avoid noisy logs in default unit test runs (cap log level in fixtures if needed).</li>
+</ul>
+<script>
+/* oss_plan_fh_interactive_v1 */
+(function () {
+  var KEYS = { task: "oss_plan_fh_task_tracker_v1", tbd: "oss_plan_fh_tbd_v1", ia: "oss_plan_fh_ia_v1", raci: "oss_plan_fh_raci_v1" };
+  function load(key) {
+    try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch (e) { return {}; }
+  }
+  function save(key, data) {
+    try { localStorage.setItem(key, JSON.stringify(data)); } catch (e) {}
+  }
+  function persistAll() {
+    var td = load(KEYS.task);
+    document.querySelectorAll("input.plan-task-select").forEach(function (cb) {
+      var id = cb.getAttribute("data-task-id");
+      if (!id) return;
+      if (!td[id]) td[id] = {};
+      td[id].selected = cb.checked;
+    });
+    document.querySelectorAll("input.plan-task-who-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-task-id");
+      if (!id) return;
+      if (!td[id]) td[id] = {};
+      td[id].who = inp.value;
+    });
+    save(KEYS.task, td);
+    var tb = load(KEYS.tbd);
+    document.querySelectorAll("input.plan-tbd-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-tbd-id");
+      if (id) tb[id] = inp.value;
+    });
+    save(KEYS.tbd, tb);
+    var ia = load(KEYS.ia);
+    document.querySelectorAll("input.plan-ia-select").forEach(function (cb) {
+      var id = cb.getAttribute("data-ia-id");
+      if (!id) return;
+      if (!ia[id]) ia[id] = {};
+      ia[id].selected = cb.checked;
+    });
+    document.querySelectorAll("input.plan-ia-who-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-ia-id");
+      if (!id) return;
+      if (!ia[id]) ia[id] = {};
+      ia[id].who = inp.value;
+    });
+    save(KEYS.ia, ia);
+    var rc = load(KEYS.raci);
+    document.querySelectorAll("input.plan-raci-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-raci-id");
+      if (id) rc[id] = inp.value;
+    });
+    save(KEYS.raci, rc);
+  }
+  function hydrate() {
+    var td = load(KEYS.task);
+    document.querySelectorAll("input.plan-task-select").forEach(function (cb) {
+      var id = cb.getAttribute("data-task-id");
+      if (id && td[id] && td[id].selected) cb.checked = true;
+      cb.addEventListener('change', persistAll);
+    });
+    document.querySelectorAll("input.plan-task-who-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-task-id");
+      if (id && td[id] && td[id].who) inp.value = td[id].who;
+      inp.addEventListener('input', persistAll);
+    });
+    var tb = load(KEYS.tbd);
+    document.querySelectorAll("input.plan-tbd-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-tbd-id");
+      if (id && tb[id]) inp.value = tb[id];
+      inp.addEventListener('input', persistAll);
+    });
+    var ia = load(KEYS.ia);
+    document.querySelectorAll("input.plan-ia-select").forEach(function (cb) {
+      var id = cb.getAttribute("data-ia-id");
+      if (id && ia[id] && ia[id].selected) cb.checked = true;
+      cb.addEventListener('change', persistAll);
+    });
+    document.querySelectorAll("input.plan-ia-who-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-ia-id");
+      if (id && ia[id] && ia[id].who) inp.value = ia[id].who;
+      inp.addEventListener('input', persistAll);
+    });
+    var rc = load(KEYS.raci);
+    document.querySelectorAll("input.plan-raci-input").forEach(function (inp) {
+      var id = inp.getAttribute("data-raci-id");
+      if (id && Object.prototype.hasOwnProperty.call(rc, id)) inp.value = rc[id];
+      inp.addEventListener('input', persistAll);
+    });
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', hydrate);
+  else
+    hydrate();
+})();
+</script>
+</body>
+</html>

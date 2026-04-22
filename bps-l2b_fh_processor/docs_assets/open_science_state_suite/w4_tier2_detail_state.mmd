@@ -1,0 +1,51 @@
+%% W4 — Tier 2 execution (detail)
+stateDiagram-v2
+  direction TB
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef merM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+
+  state "T2_entry [H]" as e0
+  state "Proposal_issue [H]" as eP
+  state "Workshop [M]" as mW
+  state "Triage_plan [H]" as eT
+  state "Clinic [M]" as mC
+  state "Plan_OK [H]" as eOK
+  state "PR_linked [H]" as ePR
+  state "CI [A]" as aCI
+  state "CI_red [A]" as aR
+  state "V3_package [H]" as eV3
+  state "Board [M]" as mB
+  state "Decision [H]" as eD
+  state "Outcome_merge [H]" as oM
+  state "Outcome_experimental [H]" as oE
+  state "Outcome_defer [H]" as oF
+  state "Outcome_reject [H]" as oX
+
+  [*] --> e0
+  e0 --> eP
+  eP --> mW : optional
+  eP --> eT : skip
+  mW --> eT
+  eT --> mC : needs_clinic
+  eT --> eOK : no_clinic
+  mC --> eOK
+  eOK --> ePR
+  ePR --> aCI
+  aCI --> eV3 : green
+  aCI --> aR : red
+  aR --> ePR : fix
+  eV3 --> mB
+  mB --> eD
+  eD --> oM : merge_std
+  eD --> oE : experimental
+  eD --> oF : defer
+  eD --> oX : reject
+  oM --> [*]
+  oE --> [*]
+  oF --> [*]
+  oX --> [*]
+
+  class aCI,aR merA
+  class e0,eP,eT,eOK,ePR,eV3,eD,oM,oE,oF,oX merH
+  class mW,mC,mB merM

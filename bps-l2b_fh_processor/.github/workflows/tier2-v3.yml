@@ -1,0 +1,157 @@
+# SPDX-License-Identifier: MIT
+# Tier 2 / V2–V3 — Scientific regression & full non-regression (workshop A10, V2/V3).
+# NOT required for standard PRs. Runs on:
+#   - workflow_dispatch (manual, with optional TDS path)
+#   - push of version tags (v*) => pre-release gate V3
+#   - weekly schedule (optional smoke of regression suite)
+#
+# Jobs use continue-on-error: true and stub markers while golden TDS data is
+# not yet available, ensuring the workflow is traceable from day one.
+---
+name: CI — Tier 2 · V2 / V3 (scientific regression)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tds_path:
+        description: "Path or URL to TDS golden dataset (leave blank to run stubs)"
+        required: false
+        default: ""
+      tier:
+        description: "Validation tier to run: v2 or v3"
+        required: false
+        default: "v2"
+  push:
+    tags:
+      - "v*"
+  schedule:
+    # Weekly regression smoke every Sunday at 02:00 UTC
+    - cron: "0 2 * * 0"
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # V2 — Scientific regression tests
+  # pytest tests/scientific_regression/ with the "regression" marker.
+  # Skipped gracefully if TDS data is absent (continue-on-error: true).
+  # ---------------------------------------------------------------------------
+  scientific-regression:
+    name: V2 · Scientific regression tests
+    runs-on: ubuntu-latest
+    continue-on-error: true   # Non-blocking until TDS is available
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click || true
+
+      - name: Check TDS availability
+        id: tds-check
+        env:
+          TDS_PATH: ${{ github.event.inputs.tds_path || '' }}
+        run: |
+          if [ -n "$TDS_PATH" ] && [ -e "$TDS_PATH" ]; then
+            echo "tds_available=true"  >> "$GITHUB_OUTPUT"
+            echo "TDS found at $TDS_PATH"
+          else
+            echo "tds_available=false" >> "$GITHUB_OUTPUT"
+            echo "No TDS path provided or path does not exist — regression tests will be stubbed."
+          fi
+
+      - name: Run scientific regression tests (with TDS)
+        if: steps.tds-check.outputs.tds_available == 'true'
+        env:
+          BPS_TDS_PATH: ${{ github.event.inputs.tds_path }}
+        run: |
+          pytest tests/scientific_regression/ -v -m "regression" \
+            --tb=short \
+            --junitxml=regression-results.xml \
+            --cov=bps.l2b_fh_processor \
+            --cov-report=xml:coverage-regression.xml
+
+      - name: Stub run — no TDS available
+        if: steps.tds-check.outputs.tds_available != 'true'
+        run: |
+          echo "SKIPPED: scientific regression tests require TDS golden data."
+          echo "Provide 'tds_path' input via workflow_dispatch to run real tests."
+          echo "Stub exit 0 — traceability preserved, blocking not yet active."
+
+      - name: Upload regression results
+        if: steps.tds-check.outputs.tds_available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-results
+          path: |
+            regression-results.xml
+            coverage-regression.xml
+
+  # ---------------------------------------------------------------------------
+  # V3 — Full non-regression (pre-release gate, tag-triggered or manual)
+  # Runs the complete test suite including e2e and all regression markers.
+  # ---------------------------------------------------------------------------
+  full-non-regression:
+    name: V3 · Full non-regression (pre-release)
+    needs: scientific-regression
+    runs-on: ubuntu-latest
+    continue-on-error: true   # Non-blocking until V3 policy is enforced
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click || true
+
+      - name: Check TDS availability
+        id: tds-check-v3
+        env:
+          TDS_PATH: ${{ github.event.inputs.tds_path || '' }}
+        run: |
+          if [ -n "$TDS_PATH" ] && [ -e "$TDS_PATH" ]; then
+            echo "tds_available=true"  >> "$GITHUB_OUTPUT"
+          else
+            echo "tds_available=false" >> "$GITHUB_OUTPUT"
+            echo "No TDS — V3 full non-regression stubbed."
+          fi
+
+      - name: Run full non-regression suite (with TDS)
+        if: steps.tds-check-v3.outputs.tds_available == 'true'
+        env:
+          BPS_TDS_PATH: ${{ github.event.inputs.tds_path }}
+        run: |
+          pytest tests/ -v \
+            -m "unit or smoke or integration or regression or e2e" \
+            --tb=short \
+            --junitxml=full-regression-results.xml \
+            --cov=bps.l2b_fh_processor \
+            --cov-report=html:htmlcov-v3 \
+            --cov-report=xml:coverage-v3.xml \
+            --cov-fail-under=60
+
+      - name: Stub run — no TDS available
+        if: steps.tds-check-v3.outputs.tds_available != 'true'
+        run: |
+          echo "SKIPPED: V3 full non-regression requires TDS golden data."
+          echo "Stub exit 0 — workflow traceable, not yet blocking."
+
+      - name: Upload V3 results
+        if: steps.tds-check-v3.outputs.tds_available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: v3-full-regression-results
+          path: |
+            full-regression-results.xml
+            htmlcov-v3/
+            coverage-v3.xml

@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: >
+  If you use this software in your research, please cite it using the
+  metadata below.
+title: "BIOMASS Processing Suite — L2b Forest Height (FH) Processor"
+version: "4.4.0"
+date-released: "2026-02-11"
+license: MIT
+repository-code: "https://github.com/biomass-disc/bps"
+url: "https://biomass-disc.info"
+abstract: >
+  The BPS L2b Forest Height (FH) Processor is part of the BIOMASS
+  Processing Suite developed by ARESYS S.r.l. under contract with the
+  European Space Agency (ESA).  It derives forest height estimates from
+  BIOMASS L2a products using tomographic SAR inversion algorithms.
+keywords:
+  - BIOMASS
+  - SAR
+  - forest height
+  - remote sensing
+  - ESA
+  - synthetic aperture radar
+  - tomography
+authors:
+  - name: "ARESYS S.r.l."
+    email: info@aresys.it
+    website: "https://www.aresys.it"
+  - name: "European Space Agency (ESA)"
+    website: "https://www.esa.int"
+contact:
+  - name: "ARESYS S.r.l."
+    email: info@aresys.it
+identifiers:
+  - type: url
+    value: "https://github.com/biomass-disc/bps"
+    description: Source code repository
+# doi: "10.5281/zenodo.XXXXXXXX"   # Uncomment and fill after first Zenodo release (REQ-ENV-04)

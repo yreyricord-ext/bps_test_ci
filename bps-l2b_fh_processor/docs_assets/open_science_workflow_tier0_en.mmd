@@ -1,0 +1,9 @@
+%% Simplified Tier 0 workflow (English) — docs or fix without product output impact
+flowchart TB
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  w0a["Open GitHub PR [H]<br>Project template<br>Wait: contributor"] --> w0b["CI V0 [A]<br>Tests + invariants<br>Wait: min to ~1 h TBD"]
+  w0b --> w0c["1 CoreMaintainer review [H]<br>Async on GitHub<br>Wait: 1-5 business days TBD"]
+  w0c --> w0d["Merge protected branch [H]<br>After green CI + approval<br>End"]
+  class w0b merA
+  class w0a,w0c,w0d merH

@@ -1,0 +1,174 @@
+# SPDX-License-Identifier: MIT
+# =============================================================================
+# Tier 1 — Extended Pipeline (V1)  —  ci-cd-pipeline.d2 · `tiers.tier1` cluster
+# Maximum duration target: < 30 calendar days (includes manual SME review).
+# Activation:
+#   · PR label: validation:V1 | tier:1 | run-tier1
+#   · Scheduled run (configurable cadence)
+#   · Manual workflow_dispatch (optional TDS path)
+# Pipeline: smoke → integration → V1 HTML validation report [BLOCKING]
+# =============================================================================
+---
+name: CI · Tier 1 · V1 Extended Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      tds_path:
+        description: "Optional path/URL to Tier 1 reference dataset"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1"   # Monday 03:00 UTC — configurable cadence
+  pull_request:
+    types: [labeled]
+    branches: ["develop"]
+
+permissions:
+  contents: read
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Smoke tests — first stage of the Tier 1 pipeline
+  # ---------------------------------------------------------------------------
+  smoke-test:
+    name: V1 · Smoke Test (pytest -m smoke)
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1' ||
+        github.event.label.name == 'run-tier1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install pytest
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click || true
+      - name: Run smoke tests
+        run: pytest tests/ -v -m "smoke" --tb=short
+
+  # ---------------------------------------------------------------------------
+  # Integration tests — needs smoke-test to pass
+  # ---------------------------------------------------------------------------
+  integration-tests:
+    name: V1 · Integration Tests (pytest -m integration)
+    needs: smoke-test
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1' ||
+        github.event.label.name == 'run-tier1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click || true
+      - name: Run integration tests
+        run: |
+          pytest tests/integration/ -v -m "integration" \
+            --tb=short \
+            --junitxml=integration-results.xml
+      - name: Upload integration JUnit
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-junit
+          path: integration-results.xml
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # V1 validation report  [BLOCKING]
+  # HTML artifact — non-regression evidence before SME review
+  # ---------------------------------------------------------------------------
+  v1-report:
+    name: V1 · Validation Report [BLOCKING] (HTML artifact)
+    needs: integration-tests
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1' ||
+        github.event.label.name == 'run-tier1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Generate V1 HTML validation report
+        env:
+          GIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          mkdir -p reports
+          python - <<'PY_EOF'
+          import datetime, os, pathlib
+          sha    = os.environ.get("GIT_SHA",  "unknown")[:8]
+          runid  = os.environ.get("RUN_ID",   "unknown")
+          ref    = os.environ.get("REF_NAME", "unknown")
+          now    = datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"
+          html = f"""<!DOCTYPE html>
+          <html lang="en"><head><meta charset="UTF-8">
+          <title>BIOMASS BPS — V1 Validation Report</title>
+          <style>
+            body {{ font-family: sans-serif; margin: 2em; color: #00204A; }}
+            h1 {{ color: #002664; }}
+            table {{ border-collapse: collapse; width: 100%; }}
+            th, td {{ border: 1px solid #8FA8C4; padding: .5em 1em; text-align: left; }}
+            th {{ background: #002664; color: #F5F9FF; }}
+            .pass {{ color: #008542; font-weight: bold; }}
+            .stub {{ color: #8A9DB5; font-style: italic; }}
+          </style></head><body>
+          <h1>V1 Validation Report — BIOMASS BPS</h1>
+          <p><strong>Generated:</strong> {now}</p>
+          <p><strong>Commit:</strong> {sha} &nbsp;
+             <strong>Ref:</strong> {ref} &nbsp;
+             <strong>Run:</strong> {runid}</p>
+          <h2>Validation tiers completed</h2>
+          <table>
+            <tr><th>Tier</th><th>Job</th><th>Status</th><th>Notes</th></tr>
+            <tr><td>V0</td><td>Mandatory CI Gate</td>
+                <td class="pass">PASS (prerequisite)</td>
+                <td>v0-gate-success required</td></tr>
+            <tr><td>V1</td><td>Smoke Tests</td>
+                <td class="pass">PASS</td><td>pytest -m smoke</td></tr>
+            <tr><td>V1</td><td>Integration Tests</td>
+                <td class="pass">PASS</td><td>pytest -m integration</td></tr>
+            <tr><td>V2</td><td>Scientific Regression</td>
+                <td class="stub">NOT RUN</td>
+                <td>Requires TDS — trigger tier2-v3.yml</td></tr>
+            <tr><td>V3</td><td>Full Non-Regression</td>
+                <td class="stub">NOT RUN</td>
+                <td>Pre-release only</td></tr>
+          </table>
+          <p class="stub">Enriched metrics appear once TDS golden data is wired up.</p>
+          </body></html>"""
+          pathlib.Path("reports/v1-report.html").write_text(html)
+          print("V1 report written to reports/v1-report.html")
+          PY_EOF
+      - name: Upload V1 validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-validation-report
+          path: reports/v1-report.html
+          if-no-files-found: error

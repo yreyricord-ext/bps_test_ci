@@ -1,0 +1,7 @@
+%% W2 — Tier 0 timeline
+flowchart TB
+  s1[Open_PR] --> s2[CI_minutes_to_hour]
+  s2 -->|fail| s3[Fix_commits]
+  s3 --> s1
+  s2 -->|pass| s4[CoreM_async_days]
+  s4 --> s5[Merge]

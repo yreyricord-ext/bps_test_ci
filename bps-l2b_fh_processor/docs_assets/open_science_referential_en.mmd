@@ -1,0 +1,45 @@
+%% Referential chart (English) — self-contained for beginners
+%% This is a MAP, not the timeline. Read top to bottom as three bands of meaning.
+%% Import: draw.io Insert > Advanced > Mermaid
+
+flowchart TB
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef merM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+
+  TITRO["Referential reading<br>MAP not movie<br>Three bands top to bottom"]
+
+  subgraph VGRID["Band 1 - How strong must scientific evidence be? V0 to V3"]
+    direction TB
+    N0["V0 [A] Minimum machine proof<br>Tests + invariants in GitHub CI<br>Wait typ. minutes to ~1 h TBD<br>Analogy: automated MOT check"]
+    N1["V1 [H] Light human proof in the PR<br>Text + fixtures + short metrics<br>Wait: PR writing time<br>For: changes that affect outputs"]
+    N2["V2 [H] Compare to a public reference<br>Representative behaviour<br>Wait: days TBD"]
+    N3["V3 [H] Extended validation + report + artefacts<br>Often TDS / dossier per plan<br>Wait: weeks TBD<br>For: major algo Tier 2"]
+  end
+
+  subgraph BARR["Band 2 - Before merge (or before T3 policy decision) what is REQUIRED?"]
+    direction TB
+    B0["Tier 0 [A+H]<br>Green V0 + 1 CoreMaintainer async<br>No meeting required"]
+    B1["Tier 1 [A+H]<br>Green V0 + V1 visible in PR<br>ScientificModuleExpert then CoreMaintainer async"]
+    B2["Tier 2 [A+H+M]<br>V3 ready + Tier2ReviewBoard<br>Written decision merge / experimental / defer / reject"]
+    B3["Tier 3 [M+H]<br>ESA governance instance<br>Then PR / release / comms per decision"]
+  end
+
+  subgraph MHUB["Band 3 - Where to get help or a calendar decision? M"]
+    direction TB
+    M1["Office hours [M]<br>Install / reproduction help<br>Calendar slot TBD<br>Optional"]
+    M2["Open Science clinic [M]<br>Discuss algo tier target V<br>Optional"]
+    M3["Validation workshop [M]<br>Align test sets / baselines<br>Optional"]
+    M4["Tier2ReviewBoard [M]<br>Formal Tier 2 decision<br>Required for standard T2 merge path"]
+  end
+
+  TITRO --> VGRID
+  VGRID --> BARR
+  BARR --> MHUB
+
+  class N0 merA
+  class N1,N2,N3 merH
+  class B0,B1 merH
+  class B2,B3 merM
+  class M1,M2,M3,M4 merM
+  class TITRO merH

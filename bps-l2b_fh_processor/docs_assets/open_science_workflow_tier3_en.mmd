@@ -1,0 +1,9 @@
+%% Simplified Tier 3 workflow (English) — policy / release / ESA governance
+flowchart TB
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef merM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+  w3a["Proposal issue or doc [H]<br>Material for instance<br>Wait: weeks prep TBD"] --> w3b["Governance meeting [M]<br>ESA + stakeholders<br>Wait: next instance TBD"]
+  w3b --> w3c["Recorded ESA decision [H]<br>Post-meeting TBD"]
+  w3c --> w3d["Implementation PR / release / comms [H]<br>Per decision<br>End T3 path"]
+  class w3a,w3c,w3d merH
+  class w3b merM

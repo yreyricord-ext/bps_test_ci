@@ -1,0 +1,85 @@
+%% Case 4 — Tier 2: major algorithm / V3 / Tier2ReviewBoard
+%% classDef / class / labels synced with open_science_scenarios_global_state.mmd as of 2026-03-27
+
+stateDiagram-v2
+  direction TB
+
+  classDef merA fill:#ccfbf1,stroke:#0f766e,stroke-width:2px,color:#134e4a
+  classDef merH fill:#e0f2fe,stroke:#0369a1,stroke-width:2px,color:#0c4a6e
+  classDef merM fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px,color:#4c1d95
+  classDef merBlockA fill:#99f6e4,stroke:#0d9488,stroke-width:3px,color:#042f2e
+  classDef merBlockH fill:#bae6fd,stroke:#1d4ed8,stroke-width:3px,color:#0c4a6e
+  classDef merBlockM fill:#ddd6fe,stroke:#5b21b6,stroke-width:3px,color:#3b0764
+  classDef tierRegion fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+
+  state "Contribution [H]<br>Purpose: idea, fix, or evolution recorded<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: choose issue-first or direct PR" as H_Contrib
+  state "Entry choice [H]<br>Purpose: pick intake path<br>Who: contributor<br>Wait: immediate choice<br>Next: open issue OR open direct PR" as H_Entrees
+  state "Issue [H]<br>Purpose: GitHub issue (bug, feature, question, templates)<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: triage by maintainers" as H_Issue
+  state "Issue triage [H]<br>Purpose: scope, labels, readiness to classify<br>Who: CoreMaintainer ± ScientificModuleExpert<br>BLOCKING: human-async — maintainer queue (typ. 1–5 business days TBD)<br>Gate: intent clarified before A–E<br>Next: ready to classify" as H_Triage
+  state "Ready to classify [H]<br>Purpose: stable intent on issue or PR<br>Who: team + contributor<br>Wait: immediate before A–E<br>Next: run A–E classification tree" as H_ReadyClass
+  state "A–E tree [H]<br>Purpose: map change to Tier 0–3<br>Who: contributor / maintainer (answers)<br>Wait: minutes to days (classification)<br>Next: Q_A then branches; does not replace merge gates" as H_ArbreT
+  state "Q_A [H]<br>Purpose: docs or CI config only?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 path OR continue to Q_B" as H_QA
+  state "Q_B [H]<br>Purpose: refactor/bugfix with no default output impact?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 OR Q_C" as H_QB
+  state "Q_C [H]<br>Purpose: default outputs / product meaning affected?<br>Who: classifier<br>Wait: short<br>Next: Tier 2 OR Q_D" as H_QC
+  state "Q_D [H]<br>Purpose: new algorithm?<br>Who: classifier<br>Wait: short<br>Next: Q_D2 OR Q_E" as H_QD
+  state "Q_D2 [H]<br>Purpose: experimental path, defaults unchanged?<br>Who: classifier<br>Wait: short<br>Next: Tier 1 OR Tier 2 full" as H_QD2
+
+  state S_T2 {
+    direction TB
+    state "Tier 2 entry [H]<br>Purpose: major algo / V3 / formal board track<br>Who: contributor + maintainers<br>Wait: immediate at tier boundary<br>Next: algorithm proposal issue" as H_T2_Entry
+    state "Algorithm proposal issue [H]<br>Purpose: scope topic and intent<br>Who: contributor<br>Wait: contributor drafting (weeks TBD)<br>Next: optional workshop OR triage/plan" as H_T2_Proposal
+    state "Workshop [M]<br>Purpose: optional alignment / datasets<br>Who: project calendar<br>BLOCKING: meeting — next slot TBD<br>Next: triage + validation plan" as M_T2_Optional
+    state "Triage + validation plan [H]<br>Purpose: labels, plan on issue<br>Who: maintainers / OS lead<br>BLOCKING: human-async — typ. 3–15 business days TBD<br>Next: optional clinic OR agreed plan" as H_T2_TriagePlan
+    state "Open Science clinic [M]<br>Purpose: optional algo/tier/V discussion<br>Who: project calendar<br>BLOCKING: meeting — next slot TBD<br>Next: agreed plan" as M_T2_Clinic
+    state "Agreed plan [H]<br>Purpose: frozen plan tracked on issue<br>Who: team<br>Wait: short handoff<br>Next: linked PR" as H_T2_PlanOK
+    state "PR linked to issue [H]<br>Purpose: explicit PR–issue link<br>Who: contributor<br>Wait: contributor<br>Next: CI" as H_T2_PRlink
+    state "CI [A]<br>Purpose: V0/V1 checks as required by plan<br>Who: automation<br>BLOCKING: CI — typ. minutes to ~1 h TBD<br>Next: V3 work OR fix loop" as A_T2_CI
+    state "CI red [A]<br>Purpose: failing checks on Tier 2 PR<br>Who: contributor<br>BLOCKING: CI — until green<br>Next: back to linked PR" as H_T2_CIrouge
+    state "V3 package [H]<br>Purpose: extended justification, report, artefacts, TDS if required<br>Who: contributor + maintainers<br>BLOCKING: human-async — days to weeks TBD<br>Gate: before board<br>Next: Tier2ReviewBoard" as H_T2_V3work
+    state "Tier2ReviewBoard [M]<br>Purpose: formal scientific decision instance<br>Who: board + ESA/OS/ModExp/CoreM (per governance)<br>BLOCKING: meeting — board cadence TBD<br>Next: written decision" as M_T2_Board
+    state "Written decision [H]<br>Purpose: publish merge / experimental / defer / reject<br>Who: board secretariat / maintainers<br>BLOCKING: human-async — post-meeting write-up TBD<br>Next: end Tier 2 path" as H_T2_Decision
+    H_T2_Entry --> H_T2_Proposal
+    H_T2_Proposal --> M_T2_Optional : optional_workshop
+    H_T2_Proposal --> H_T2_TriagePlan : skip_workshop
+    M_T2_Optional --> H_T2_TriagePlan
+    H_T2_TriagePlan --> M_T2_Clinic : needs_clinic
+    H_T2_TriagePlan --> H_T2_PlanOK : no_clinic
+    M_T2_Clinic --> H_T2_PlanOK
+    H_T2_PlanOK --> H_T2_PRlink
+    H_T2_PRlink --> A_T2_CI
+    A_T2_CI --> H_T2_V3work : ci_green
+    A_T2_CI --> H_T2_CIrouge : ci_red
+    H_T2_CIrouge --> H_T2_PRlink : push_fix
+    H_T2_V3work --> M_T2_Board
+    M_T2_Board --> H_T2_Decision
+  }
+
+  [*] --> H_Contrib
+  H_Contrib --> H_Entrees
+  H_Entrees --> H_Issue
+  H_Issue --> H_Triage
+  H_Triage --> H_ReadyClass
+  H_ReadyClass --> H_ArbreT
+  H_ArbreT --> H_QA
+  H_QA --> H_QB : not_doc_ci_only
+  H_QB --> H_QC : output_may_change
+  H_QC --> H_T2_Entry : guard_output_impact
+  H_QC --> H_QD : no_output_impact_continue
+  H_QD --> H_QD2 : new_algo_yes
+  H_QD2 --> H_T2_Entry : full_T2_required
+  H_T2_Decision --> [*]
+
+  note right of H_T2_Decision
+    Typical board outcomes: merge, experimental under conditions,
+    defer, reject — see plan A5 and decision issue.
+  end note
+
+  class H_Contrib,H_Entrees,H_Issue,H_ReadyClass,H_ArbreT merH
+  class H_QA,H_QB,H_QC,H_QD,H_QD2 merH
+  class H_Triage merBlockH
+  class H_T2_Entry,H_T2_Proposal,H_T2_PlanOK,H_T2_PRlink merH
+  class H_T2_TriagePlan,H_T2_V3work,H_T2_Decision merBlockH
+  class A_T2_CI merBlockA
+  class H_T2_CIrouge merBlockA
+  class M_T2_Optional,M_T2_Clinic,M_T2_Board merBlockM
+  class S_T2 tierRegion

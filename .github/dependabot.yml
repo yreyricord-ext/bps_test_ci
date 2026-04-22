@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: MIT
+# =============================================================================
+# Dependabot — Dependency monitoring (ci-cd-pipeline.d2 · ci.j8 node)
+# Opens PRs weekly to bump outdated dependencies. Every PR runs the full
+# V0 mandatory CI gate, so Dependabot PRs are gated like any other change.
+# =============================================================================
+---
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    target-branch: "develop"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "python"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    target-branch: "develop"
+    commit-message:
+      prefix: "chore(ci)"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"

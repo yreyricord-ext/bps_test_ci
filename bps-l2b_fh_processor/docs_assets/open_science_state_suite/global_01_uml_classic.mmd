@@ -1,0 +1,147 @@
+%% Global state machine — classic UML-style regions (aligned with open_science_master_state_en.mmd)
+%% Legend: [A] automation, [H] human async, [M] meeting / calendar
+
+stateDiagram-v2
+  direction TB
+
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef merM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+
+  state "Contribution [H]" as H_Contrib
+  state "EntryChoice [H]" as H_Entrees
+  state "Issue [H]" as H_Issue
+  state "DirectPR [H]" as H_PRdir
+  state "IssueTriage [H]" as H_Triage
+  state "PRTierLabel [H]" as H_ClassPR
+  state "RerouteProposalOrGov [H]" as H_Renvoi
+  state "ReadyToClassify [H]" as H_ReadyClass
+  state "ClassificationTree [H]" as H_ArbreT
+  state "Q_A_docsOrCIOnly [H]" as H_QA
+  state "Q_B_noOutputImpact [H]" as H_QB
+  state "Q_C_outputImpact [H]" as H_QC
+  state "Q_D_newAlgorithm [H]" as H_QD
+  state "Q_D2_experimentalScope [H]" as H_QD2
+  state "Q_E_parametricOrPolicy [H]" as H_QE
+
+  state S_T0 {
+    direction TB
+    state "T0_Entry [H]" as H_T0_Entry
+    state "T0_OptionalIssue [H]" as H_T0_IssueOpt
+    state "T0_PROpen [H]" as H_T0_PROpen
+    state "T0_CI [A]" as A_T0_CI
+    state "T0_CIRed [A]" as H_T0_CIrouge
+    state "T0_CoreMReview [H]" as H_T0_CoreM
+    state "T0_Merge [H]" as H_T0_Merge
+    H_T0_Entry --> H_T0_IssueOpt
+    H_T0_IssueOpt --> H_T0_PROpen
+    H_T0_PROpen --> A_T0_CI
+    A_T0_CI --> H_T0_CoreM : ci_green
+    A_T0_CI --> H_T0_CIrouge : ci_red
+    H_T0_CIrouge --> H_T0_PROpen : push_fix
+    H_T0_CoreM --> H_T0_Merge
+  }
+
+  state S_T1 {
+    direction TB
+    state "T1_Entry [H]" as H_T1_Entry
+    state "T1_OptionalIssue [H]" as H_T1_IssueOpt
+    state "T1_PROpen [H]" as H_T1_PROpen
+    state "T1_CI [A]" as A_T1_CI
+    state "T1_CIRed [A]" as H_T1_CIrouge
+    state "T1_V1 [H]" as H_T1_V1
+    state "T1_ModExp [H]" as H_T1_ModX
+    state "T1_CoreM [H]" as H_T1_CoreM
+    state "T1_Merge [H]" as H_T1_Merge
+    H_T1_Entry --> H_T1_IssueOpt
+    H_T1_IssueOpt --> H_T1_PROpen
+    H_T1_PROpen --> A_T1_CI
+    A_T1_CI --> H_T1_V1 : ci_green
+    A_T1_CI --> H_T1_CIrouge : ci_red
+    H_T1_CIrouge --> H_T1_PROpen : push_fix
+    H_T1_V1 --> H_T1_ModX
+    H_T1_ModX --> H_T1_CoreM
+    H_T1_CoreM --> H_T1_Merge
+  }
+
+  state S_T2 {
+    direction TB
+    state "T2_Entry [H]" as H_T2_Entry
+    state "T2_Proposal [H]" as H_T2_Proposal
+    state "T2_Workshop [M]" as M_T2_Optional
+    state "T2_TriagePlan [H]" as H_T2_TriagePlan
+    state "T2_Clinic [M]" as M_T2_Clinic
+    state "T2_PlanOK [H]" as H_T2_PlanOK
+    state "T2_PRlinked [H]" as H_T2_PRlink
+    state "T2_CI [A]" as A_T2_CI
+    state "T2_CIRed [A]" as H_T2_CIrouge
+    state "T2_V3 [H]" as H_T2_V3work
+    state "T2_Board [M]" as M_T2_Board
+    state "T2_Decision [H]" as H_T2_Decision
+    H_T2_Entry --> H_T2_Proposal
+    H_T2_Proposal --> M_T2_Optional : optional_workshop
+    H_T2_Proposal --> H_T2_TriagePlan : skip_workshop
+    M_T2_Optional --> H_T2_TriagePlan
+    H_T2_TriagePlan --> M_T2_Clinic : needs_clinic
+    H_T2_TriagePlan --> H_T2_PlanOK : no_clinic
+    M_T2_Clinic --> H_T2_PlanOK
+    H_T2_PlanOK --> H_T2_PRlink
+    H_T2_PRlink --> A_T2_CI
+    A_T2_CI --> H_T2_V3work : ci_green
+    A_T2_CI --> H_T2_CIrouge : ci_red
+    H_T2_CIrouge --> H_T2_PRlink : push_fix
+    H_T2_V3work --> M_T2_Board
+    M_T2_Board --> H_T2_Decision
+  }
+
+  state S_T3 {
+    direction TB
+    state "T3_Entry [H]" as H_T3_Entry
+    state "T3_ProposalDoc [H]" as H_T3_Prop
+    state "T3_Governance [M]" as M_T3_Gov
+    state "T3_ESADecision [H]" as H_T3_ESA
+    state "T3_Implementation [H]" as H_T3_Impl
+    H_T3_Entry --> H_T3_Prop
+    H_T3_Prop --> M_T3_Gov
+    M_T3_Gov --> H_T3_ESA
+    H_T3_ESA --> H_T3_Impl
+  }
+
+  [*] --> H_Contrib
+  H_Contrib --> H_Entrees
+  H_Entrees --> H_Issue
+  H_Entrees --> H_PRdir
+  H_Issue --> H_Triage
+  H_Triage --> H_ReadyClass
+  H_PRdir --> H_ClassPR
+  H_ClassPR --> H_Renvoi : algo_or_policy_on_PR
+  H_ClassPR --> H_ReadyClass : labeled_ok
+  H_Renvoi --> H_Issue
+  H_ReadyClass --> H_ArbreT
+  H_ArbreT --> H_QA
+  H_QA --> H_QB : not_doc_ci_only
+  H_QA --> H_T0_Entry : guard_doc_ci_only
+  H_QB --> H_T0_Entry : guard_no_output_impact
+  H_QB --> H_QC : output_may_change
+  H_QC --> H_T2_Entry : guard_output_impact
+  H_QC --> H_QD : no_output_impact_continue
+  H_QD --> H_QD2 : new_algo_yes
+  H_QD --> H_QE : new_algo_no
+  H_QD2 --> H_T1_Entry : experimental_ok_T1
+  H_QD2 --> H_T2_Entry : full_T2_required
+  H_QE --> H_T1_Entry : parametric_T1
+  H_QE --> H_T3_Entry : policy_governance_T3
+
+  H_T0_Merge --> [*]
+  H_T1_Merge --> [*]
+  H_T2_Decision --> [*]
+  H_T3_Impl --> [*]
+
+  class H_Contrib,H_Entrees,H_Issue,H_PRdir,H_Triage,H_ClassPR,H_Renvoi,H_ReadyClass,H_ArbreT merH
+  class H_QA,H_QB,H_QC,H_QD,H_QD2,H_QE merH
+  class H_T0_Entry,H_T0_IssueOpt,H_T0_PROpen,H_T0_CoreM,H_T0_Merge,H_T0_CIrouge merH
+  class H_T1_Entry,H_T1_IssueOpt,H_T1_PROpen,H_T1_V1,H_T1_ModX,H_T1_CoreM,H_T1_Merge,H_T1_CIrouge merH
+  class H_T2_Entry,H_T2_Proposal,H_T2_TriagePlan,H_T2_PlanOK,H_T2_PRlink,H_T2_V3work,H_T2_Decision,H_T2_CIrouge merH
+  class H_T3_Entry,H_T3_Prop,H_T3_ESA,H_T3_Impl merH
+  class A_T0_CI,A_T1_CI,A_T2_CI merA
+  class M_T2_Optional,M_T2_Clinic,M_T2_Board,M_T3_Gov merM

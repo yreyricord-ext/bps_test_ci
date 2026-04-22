@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: MIT
+# DCO (Developer Certificate of Origin) check.
+# Every commit on a PR must carry a "Signed-off-by:" trailer.
+# Developers: run `git commit --signoff` (or -s) to add it automatically.
+---
+name: DCO
+
+on:
+  pull_request:
+    branches: ["main", "develop"]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  dco:
+    name: DCO check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check DCO sign-off
+        uses: github/dco-action@v1

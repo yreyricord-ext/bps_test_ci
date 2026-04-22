@@ -1,0 +1,13 @@
+%% W4 — Tier 2 abstract
+stateDiagram-v2
+  direction TB
+  [*] --> Plan
+  Plan --> PR_CI
+  PR_CI --> V3
+  V3 --> Board
+  Board --> Decision
+  Decision --> [*]
+  note right of PR_CI
+    CI_red loops
+    to PR fixes
+  end note

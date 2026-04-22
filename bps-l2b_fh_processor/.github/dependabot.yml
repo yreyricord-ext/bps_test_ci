@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+# Dependabot configuration (REQ-ENV-03)
+# Automates dependency update PRs for GitHub Actions and pip.
+---
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions:
+        patterns:
+          - "*"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    ignore:
+      # Pin bps-common and bps-transcoder — they must be updated in lock-step
+      - dependency-name: "bps-common"
+      - dependency-name: "bps-transcoder"
+    labels:
+      - "dependencies"
+      - "python"
+    open-pull-requests-limit: 5

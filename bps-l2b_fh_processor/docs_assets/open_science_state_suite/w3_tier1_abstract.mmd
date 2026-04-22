@@ -1,0 +1,12 @@
+%% W3 — Tier 1 abstract
+stateDiagram-v2
+  direction LR
+  [*] --> PRplusV1
+  PRplusV1 --> CI
+  CI --> SciThenCore : green
+  CI --> PRplusV1 : red_loop
+  note right of CI
+    Red CI returns to PR
+  end note
+  SciThenCore --> Merge
+  Merge --> [*]

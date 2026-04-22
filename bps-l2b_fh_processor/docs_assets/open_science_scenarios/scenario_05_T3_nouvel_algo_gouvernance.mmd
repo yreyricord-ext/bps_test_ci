@@ -1,0 +1,99 @@
+%% Case 5 — Tier 3 zoom: policy_governance_T3 (governance / policy / release track)
+%% Filename retains "nouvel_algo" for history; this diagram is the Q_E → policy_governance_T3 entry.
+%% classDef / class / labels synced with open_science_scenarios_global_state.mmd as of 2026-03-27
+
+stateDiagram-v2
+  direction TB
+
+  classDef merA fill:#ccfbf1,stroke:#0f766e,stroke-width:2px,color:#134e4a
+  classDef merH fill:#e0f2fe,stroke:#0369a1,stroke-width:2px,color:#0c4a6e
+  classDef merM fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px,color:#4c1d95
+  classDef merBlockA fill:#99f6e4,stroke:#0d9488,stroke-width:3px,color:#042f2e
+  classDef merBlockH fill:#bae6fd,stroke:#1d4ed8,stroke-width:3px,color:#0c4a6e
+  classDef merBlockM fill:#ddd6fe,stroke:#5b21b6,stroke-width:3px,color:#3b0764
+  classDef tierRegion fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+
+  state "Contribution [H]<br>Purpose: idea, fix, or evolution recorded<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: choose issue-first or direct PR" as H_Contrib
+  state "Entry choice [H]<br>Purpose: pick intake path<br>Who: contributor<br>Wait: immediate choice<br>Next: open issue OR open direct PR" as H_Entrees
+  state "Issue [H]<br>Purpose: GitHub issue (bug, feature, question, templates)<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: triage by maintainers" as H_Issue
+  state "Issue triage [H]<br>Purpose: scope, labels, readiness to classify<br>Who: CoreMaintainer ± ScientificModuleExpert<br>BLOCKING: human-async — maintainer queue (typ. 1–5 business days TBD)<br>Gate: intent clarified before A–E<br>Next: ready to classify" as H_Triage
+  state "Ready to classify [H]<br>Purpose: stable intent on issue or PR<br>Who: team + contributor<br>Wait: immediate before A–E<br>Next: run A–E classification tree" as H_ReadyClass
+  state "A–E tree [H]<br>Purpose: map change to Tier 0–3<br>Who: contributor / maintainer (answers)<br>Wait: minutes to days (classification)<br>Next: Q_A then branches; does not replace merge gates" as H_ArbreT
+  state "Q_A [H]<br>Purpose: docs or CI config only?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 path OR continue to Q_B" as H_QA
+  state "Q_B [H]<br>Purpose: refactor/bugfix with no default output impact?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 OR Q_C" as H_QB
+  state "Q_C [H]<br>Purpose: default outputs / product meaning affected?<br>Who: classifier<br>Wait: short<br>Next: Tier 2 OR Q_D" as H_QC
+  state "Q_D [H]<br>Purpose: new algorithm?<br>Who: classifier<br>Wait: short<br>Next: Q_D2 OR Q_E" as H_QD
+  state "Q_E [H]<br>Purpose: parametric bounded change OR release/policy governance?<br>Who: classifier<br>Wait: short<br>Next: Tier 1 OR Tier 3" as H_QE
+
+  state S_T3 {
+    direction TB
+    state "Tier 3 entry [H]<br>Purpose: governance / policy / release track<br>Who: contributor / program<br>Wait: immediate at tier boundary<br>Next: proposal material" as H_T3_Entry
+    state "Proposal doc / issue [H]<br>Purpose: pack for governance instance<br>Who: contributors / ESA TO<br>Wait: drafting (weeks TBD)<br>Next: governance meeting" as H_T3_Prop
+    state "Governance instance [M]<br>Purpose: formal ESA governance decision forum<br>Who: ESA + stakeholders<br>BLOCKING: meeting — cadence or ad hoc TBD<br>Next: recorded decision" as M_T3_Gov
+    state "Recorded ESA decision [H]<br>Purpose: written record of outcome<br>Who: ESA / secretariat<br>BLOCKING: human-async — post-meeting TBD<br>Gate: if yes → implementation chain<br>Next: implementation PR (if approved)" as H_T3_ESA
+    state "Implementation PR [H]<br>Purpose: branch / PR / release work per decision<br>Who: contributor + maintainers<br>Wait: contributor/engineering<br>Next: CI (Tier-2-class gate)" as H_T3_ImplPR
+    state "CI [A]<br>Purpose: same class of gate as Tier 2 on implementation<br>Who: automation<br>BLOCKING: CI — typ. minutes to ~1 h TBD<br>Next: Tier 2 parity checks OR fix loop" as A_T3_CI
+    state "CI red [A]<br>Purpose: fix implementation PR until green<br>Who: contributor<br>BLOCKING: CI — until green<br>Next: back to implementation PR" as H_T3_CIrouge
+    state "Tier 2 equivalent bar [H]<br>Purpose: meet at least Tier 2 evidence (V3 parity, traceability, board outcomes as required)<br>Who: maintainers / reviewers per decision<br>BLOCKING: human-async — until sign-off TBD<br>Next: ESA extra tests" as H_T3_T2Equivalent
+    state "ESA extra tests [H]<br>Purpose: validation/tests explicitly agreed in ESA decision<br>Who: project + ESA as applicable<br>BLOCKING: human-async or CI sub-loop per decision TBD<br>Next: complete (merge/release)" as H_T3_ESAExtraTests
+    state "Complete [H]<br>Purpose: merge, release, comms per decision<br>Who: maintainer / release manager<br>BLOCKING: human-async — final actions TBD<br>Next: end Tier 3 path" as H_T3_Complete
+    H_T3_Entry --> H_T3_Prop
+    H_T3_Prop --> M_T3_Gov
+    M_T3_Gov --> H_T3_ESA
+    H_T3_ESA --> H_T3_ImplPR : esa_approval_yes
+    H_T3_ImplPR --> A_T3_CI
+    A_T3_CI --> H_T3_T2Equivalent : ci_green
+    A_T3_CI --> H_T3_CIrouge : ci_red
+    H_T3_CIrouge --> H_T3_ImplPR : push_fix
+    H_T3_T2Equivalent --> H_T3_ESAExtraTests
+    H_T3_ESAExtraTests --> H_T3_Complete
+  }
+
+  note right of S_T3
+    After esa_approval_yes: CI loop, Tier 2 equivalent bar,
+    then ESA-agreed extra tests before complete.
+    If ESA does not approve, stop or replan (not shown).
+  end note
+
+  note right of H_T3_T2Equivalent
+    At least Tier 2 parity: CI green, V3-level evidence,
+    board traceability as recorded in the ESA decision.
+  end note
+
+  note right of H_T3_ESAExtraTests
+    Plus tests / checks explicitly agreed with ESA
+    (may include automated and human steps).
+  end note
+
+  note right of M_T3_Gov
+    Scientific dossier and Tier 2 board often precede
+    or accompany the policy decision.
+  end note
+
+  note left of H_QE
+    Other Q_E exit: parametric_T1 → Tier 1 (case 3), not shown here.
+  end note
+
+  [*] --> H_Contrib
+  H_Contrib --> H_Entrees
+  H_Entrees --> H_Issue
+  H_Issue --> H_Triage
+  H_Triage --> H_ReadyClass
+  H_ReadyClass --> H_ArbreT
+  H_ArbreT --> H_QA
+  H_QA --> H_QB : not_doc_ci_only
+  H_QB --> H_QC : output_may_change
+  H_QC --> H_QD : no_output_impact_continue
+  H_QD --> H_QE : new_algo_no
+  H_QE --> H_T3_Entry : policy_governance_T3
+  H_T3_Complete --> [*]
+
+  class H_Contrib,H_Entrees,H_Issue,H_ReadyClass,H_ArbreT merH
+  class H_QA,H_QB,H_QC,H_QD,H_QE merH
+  class H_Triage merBlockH
+  class H_T3_Entry,H_T3_Prop,H_T3_ImplPR merH
+  class H_T3_ESA,H_T3_T2Equivalent,H_T3_ESAExtraTests,H_T3_Complete merBlockH
+  class M_T3_Gov merBlockM
+  class A_T3_CI merBlockA
+  class H_T3_CIrouge merBlockA
+  class S_T3 tierRegion

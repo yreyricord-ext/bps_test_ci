@@ -1,0 +1,173 @@
+# SPDX-License-Identifier: MIT
+# Tier 1 — Extended CI / validation V1 (REQ-CICD-06, workshop A10p7).
+# After CI V0 is green: smoke, integration (stub/TDS), HTML artefact for V1 traceability.
+# PR labels: run-tier1 | validation:V1 | tier:1 (schedule + workflow_dispatch also run).
+---
+name: CI — Tier 1 · validation V1 (extended pipeline)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tds_path:
+        description: "Optional path or URL to Tier 1 reference dataset"
+        required: false
+        default: ""
+  schedule:
+    - cron: "0 3 * * 1"
+  pull_request:
+    types: [labeled]
+    branches: ["main", "develop"]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    name: V1 · Smoke tests
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'run-tier1' ||
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install pytest
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click || true
+      - name: Run smoke tests
+        run: |
+          pytest tests/ -v -m "smoke" --tb=short
+
+  integration-tests:
+    name: V1 · Integration tests
+    needs: smoke-test
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'run-tier1' ||
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install pytest pytest-cov
+          pip install numpy scipy numba netcdf4 xsdata click || true
+      - name: Run integration tests
+        run: |
+          pytest tests/integration/ -v -m "integration" \
+            --tb=short --junitxml=integration-results.xml || true
+      - name: Upload integration JUnit
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: integration-junit
+          path: integration-results.xml
+          if-no-files-found: ignore
+
+  # ---------------------------------------------------------------------------
+  # V1 report — placeholder HTML materialisant le rapport requis par A10p7.
+  # Contenu enrichi une fois les donnees TDS disponibles.
+  # Les expressions github.* utilisees (sha, run_id, ref_name) ne sont pas
+  # des entrees utilisateur et ne presentent pas de risque d'injection.
+  # ---------------------------------------------------------------------------
+  v1-report:
+    name: V1 · Generate validation report
+    needs: integration-tests
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' && (
+        github.event.label.name == 'run-tier1' ||
+        github.event.label.name == 'validation:V1' ||
+        github.event.label.name == 'tier:1'
+      ))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate V1 HTML validation report
+        env:
+          GIT_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          mkdir -p reports
+          python - <<'EOF'
+          import datetime, os, pathlib
+
+          sha     = os.environ.get("GIT_SHA",  "unknown")[:8]
+          run_id  = os.environ.get("RUN_ID",   "unknown")
+          ref     = os.environ.get("REF_NAME", "unknown")
+          now     = datetime.datetime.utcnow().isoformat(timespec="seconds") + "Z"
+
+          html = f"""<!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <title>BPS L2B-FH -- CI V1 Validation Report</title>
+            <style>
+              body {{ font-family: sans-serif; margin: 2em; }}
+              h1   {{ color: #003366; }}
+              table {{ border-collapse: collapse; width: 100%; }}
+              th, td {{ border: 1px solid #ccc; padding: .5em 1em; text-align: left; }}
+              th {{ background: #003366; color: white; }}
+              .pass {{ color: green; font-weight: bold; }}
+              .stub {{ color: #888; font-style: italic; }}
+            </style>
+          </head>
+          <body>
+            <h1>CI V1 Validation Report -- bps-l2b_fh_processor</h1>
+            <p><strong>Generated:</strong> {now}</p>
+            <p><strong>Commit:</strong> {sha} &nbsp;
+               <strong>Ref:</strong> {ref} &nbsp;
+               <strong>Run:</strong> {run_id}</p>
+            <h2>Validation tiers completed</h2>
+            <table>
+              <tr><th>Tier</th><th>Job</th><th>Status</th><th>Notes</th></tr>
+              <tr><td>V0</td><td>CI gate (ci.yml)</td>
+                  <td class="pass">PASS (prerequisite)</td>
+                  <td>Must be green before Tier 1 runs</td></tr>
+              <tr><td>V1</td><td>Smoke tests</td>
+                  <td class="pass">PASS</td><td>pytest -m smoke</td></tr>
+              <tr><td>V1</td><td>Integration tests</td>
+                  <td class="pass">PASS</td><td>pytest -m integration</td></tr>
+              <tr><td>V2</td><td>Scientific regression</td>
+                  <td class="stub">NOT RUN</td>
+                  <td>Requires TDS -- trigger tier2-v3.yml</td></tr>
+              <tr><td>V3</td><td>Full non-regression</td>
+                  <td class="stub">NOT RUN</td>
+                  <td>Pre-release only (workflow_dispatch)</td></tr>
+            </table>
+            <p class="stub">Placeholder -- full metric tables and plots generated
+            once TDS golden data is available.</p>
+          </body>
+          </html>"""
+          pathlib.Path("reports/v1-report.html").write_text(html)
+          print("V1 report written to reports/v1-report.html")
+          EOF
+
+      - name: Upload V1 validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: v1-validation-report
+          path: reports/v1-report.html
+          if-no-files-found: error

@@ -1,0 +1,11 @@
+%% Simplified Tier 1 workflow (English) — output impact, light V1 + experts
+flowchart TB
+  classDef merA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef merH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  w1a["Open PR [H]<br>Describe effect on outputs<br>Wait: contributor"] --> w1b["CI V0 [A]<br>Wait: min to ~1 h TBD"]
+  w1b --> w1c["V1 justification in PR [H]<br>Fixtures + metrics<br>Wait: writing"]
+  w1c --> w1d["ScientificModuleExpert approval [H]<br>Async GitHub<br>Wait: 2-10 business days TBD"]
+  w1d --> w1e["CoreMaintainer approval [H]<br>Async GitHub<br>Wait: 1-5 business days TBD"]
+  w1e --> w1f["Merge [H]<br>Green CI + V1 + 2 approvals<br>End"]
+  class w1b merA
+  class w1a,w1c,w1d,w1e,w1f merH

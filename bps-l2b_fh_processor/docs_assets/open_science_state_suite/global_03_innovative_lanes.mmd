@@ -1,0 +1,60 @@
+%% Innovative global view — flowchart with parallel reading lanes [A] [H] [M]
+%% Read left-to-right within a row where edges connect across lanes
+
+flowchart TB
+  subgraph laneH1 [H - Intake and decisions]
+    direction TB
+    n0[Contribution] --> n1{Issue_first_or_direct_PR}
+    n1 -->|issue| n2[Issue_triage_CoreM]
+    n1 -->|pr| n3[PR_tier_label]
+    n3 -->|algo_or_policy| nReroute[Reroute_new_issue]
+    nReroute --> n2
+    n3 -->|ok| n4[Ready_to_classify]
+    n2 --> n4
+    n4 --> n5[Tree_QA_to_QE]
+  end
+
+  subgraph laneH2 [H - Tier entry after tree]
+    direction TB
+    n5 --> t0e[T0_entry]
+    n5 --> t1e[T1_entry]
+    n5 --> t2e[T2_entry]
+    n5 --> t3e[T3_entry]
+  end
+
+  subgraph laneA [A - CI automation loop]
+    direction TB
+    ci0[PR_open] --> ci1[CI_run]
+    ci1 -->|green| ci2[Proceed_human_gates]
+    ci1 -->|red| ci3[Fix_commits]
+    ci3 --> ci0
+  end
+
+  subgraph laneM [M - Calendar instances]
+    direction TB
+    m1[Optional_workshop_T2]
+    m2[Optional_clinic_T2]
+    m3[Board_T2]
+    m4[Governance_T3]
+  end
+
+  t2e --> m1
+  m1 -.-> m2
+  m2 -.-> m3
+  t3e --> m4
+
+  t0e --> ci0
+  t1e --> ci0
+  t2e --> ci0
+
+  ci2 --> hClose[Async_approvals_or_board_writeup]
+  m3 --> hClose
+  m4 --> hClose
+  hClose --> endNode([Done_merge_or_decision])
+
+  classDef clsH fill:#d4e8ff,stroke:#7eb3e8,stroke-width:2px,color:#0f172a
+  classDef clsA fill:#cfe8f6,stroke:#6ba3c7,stroke-width:2px,color:#0f172a
+  classDef clsM fill:#ead9f5,stroke:#b590d6,stroke-width:2px,color:#3b0764
+  class n0,n1,n2,n3,n4,n5,nReroute,t0e,t1e,t2e,t3e,hClose clsH
+  class ci0,ci1,ci2,ci3 clsA
+  class m1,m2,m3,m4 clsM

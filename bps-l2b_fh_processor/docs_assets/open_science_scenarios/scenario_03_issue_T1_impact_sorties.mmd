@@ -1,0 +1,86 @@
+%% Case 3 — Tier 1: output impact / V1 (parametric_T1 or experimental_ok_T1)
+%% classDef / class / labels synced with open_science_scenarios_global_state.mmd as of 2026-03-27
+
+stateDiagram-v2
+  direction TB
+
+  classDef merA fill:#ccfbf1,stroke:#0f766e,stroke-width:2px,color:#134e4a
+  classDef merH fill:#e0f2fe,stroke:#0369a1,stroke-width:2px,color:#0c4a6e
+  classDef merM fill:#f5f3ff,stroke:#6d28d9,stroke-width:2px,color:#4c1d95
+  classDef merBlockA fill:#99f6e4,stroke:#0d9488,stroke-width:3px,color:#042f2e
+  classDef merBlockH fill:#bae6fd,stroke:#1d4ed8,stroke-width:3px,color:#0c4a6e
+  classDef merBlockM fill:#ddd6fe,stroke:#5b21b6,stroke-width:3px,color:#3b0764
+  classDef tierRegion fill:#f8fafc,stroke:#64748b,stroke-width:2px,color:#334155
+
+  state "Contribution [H]<br>Purpose: idea, fix, or evolution recorded<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: choose issue-first or direct PR" as H_Contrib
+  state "Entry choice [H]<br>Purpose: pick intake path<br>Who: contributor<br>Wait: immediate choice<br>Next: open issue OR open direct PR" as H_Entrees
+  state "Issue [H]<br>Purpose: GitHub issue (bug, feature, question, templates)<br>Who: contributor<br>Wait: contributor (no external queue)<br>Next: triage by maintainers" as H_Issue
+  state "Issue triage [H]<br>Purpose: scope, labels, readiness to classify<br>Who: CoreMaintainer ± ScientificModuleExpert<br>BLOCKING: human-async — maintainer queue (typ. 1–5 business days TBD)<br>Gate: intent clarified before A–E<br>Next: ready to classify" as H_Triage
+  state "Ready to classify [H]<br>Purpose: stable intent on issue or PR<br>Who: team + contributor<br>Wait: immediate before A–E<br>Next: run A–E classification tree" as H_ReadyClass
+  state "A–E tree [H]<br>Purpose: map change to Tier 0–3<br>Who: contributor / maintainer (answers)<br>Wait: minutes to days (classification)<br>Next: Q_A then branches; does not replace merge gates" as H_ArbreT
+  state "Q_A [H]<br>Purpose: docs or CI config only?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 path OR continue to Q_B" as H_QA
+  state "Q_B [H]<br>Purpose: refactor/bugfix with no default output impact?<br>Who: classifier<br>Wait: short<br>Next: Tier 0 OR Q_C" as H_QB
+  state "Q_C [H]<br>Purpose: default outputs / product meaning affected?<br>Who: classifier<br>Wait: short<br>Next: Tier 2 OR Q_D" as H_QC
+  state "Q_D [H]<br>Purpose: new algorithm?<br>Who: classifier<br>Wait: short<br>Next: Q_D2 OR Q_E" as H_QD
+  state "Q_D2 [H]<br>Purpose: experimental path, defaults unchanged?<br>Who: classifier<br>Wait: short<br>Next: Tier 1 OR Tier 2 full" as H_QD2
+  state "Q_E [H]<br>Purpose: parametric bounded change OR release/policy governance?<br>Who: classifier<br>Wait: short<br>Next: Tier 1 OR Tier 3" as H_QE
+
+  state S_T1 {
+    direction TB
+    state "Tier 1 entry [H]<br>Purpose: light scientific path (V1 in PR)<br>Who: contributor<br>Wait: immediate<br>Next: optional issue or PR" as H_T1_Entry
+    state "Optional issue [H]<br>Purpose: repo optional issue<br>Who: contributor<br>Wait: 0 if skipped<br>Next: open PR" as H_T1_IssueOpt
+    state "Open PR [H]<br>Purpose: PR with space for V1 evidence<br>Who: contributor<br>Wait: contributor<br>Next: CI then V1 text" as H_T1_PROpen
+    state "CI V0 [A]<br>Purpose: same automation gate as Tier 0<br>Who: automation<br>BLOCKING: CI — typ. minutes to ~1 h TBD<br>Next: V1 justification OR fix loop" as A_T1_CI
+    state "CI red [A]<br>Purpose: failing checks<br>Who: contributor<br>BLOCKING: CI — until green<br>Next: back to PR" as H_T1_CIrouge
+    state "V1 justification [H]<br>Purpose: effect on outputs, fixtures, metrics in PR<br>Who: contributor<br>Wait: contributor writing (days TBD)<br>Gate: before ModExp approval<br>Next: ModuleExpert review" as H_T1_V1
+    state "ModuleExpert review [H]<br>Purpose: async scientific review on GitHub<br>Who: ScientificModuleExpert<br>BLOCKING: human-async — typ. 2–10 business days TBD<br>Next: CoreMaintainer approval" as H_T1_ModX
+    state "CoreMaintainer approval [H]<br>Purpose: final human gate on PR<br>Who: CoreMaintainer<br>BLOCKING: human-async — typ. 1–5 business days TBD<br>Next: merge" as H_T1_CoreM
+    state "Merge [H]<br>Purpose: integrate when green + V1 + approvals<br>Who: maintainer<br>BLOCKING: human-async — maintainer action<br>Next: end Tier 1 path" as H_T1_Merge
+    H_T1_Entry --> H_T1_IssueOpt
+    H_T1_IssueOpt --> H_T1_PROpen
+    H_T1_PROpen --> A_T1_CI
+    A_T1_CI --> H_T1_V1 : ci_green
+    A_T1_CI --> H_T1_CIrouge : ci_red
+    H_T1_CIrouge --> H_T1_PROpen : push_fix
+    H_T1_V1 --> H_T1_ModX
+    H_T1_ModX --> H_T1_CoreM
+    H_T1_CoreM --> H_T1_Merge
+  }
+
+  note right of H_QC
+    guard_output_impact → Tier 2 entry (case 4) on
+    open_science_scenarios_global_state.mmd — not shown in this zoom.
+  end note
+
+  note right of S_T1
+    V1 may iterate (draft / review) without changing global topology.
+  end note
+
+  note right of H_QE
+    policy_governance_T3 → Tier 3 (case 5), not shown here.
+  end note
+
+  [*] --> H_Contrib
+  H_Contrib --> H_Entrees
+  H_Entrees --> H_Issue
+  H_Issue --> H_Triage
+  H_Triage --> H_ReadyClass
+  H_ReadyClass --> H_ArbreT
+  H_ArbreT --> H_QA
+  H_QA --> H_QB : not_doc_ci_only
+  H_QB --> H_QC : output_may_change
+  H_QC --> H_QD : no_output_impact_continue
+  H_QD --> H_QD2 : new_algo_yes
+  H_QD --> H_QE : new_algo_no
+  H_QD2 --> H_T1_Entry : experimental_ok_T1
+  H_QE --> H_T1_Entry : parametric_T1
+  H_T1_Merge --> [*]
+
+  class H_Contrib,H_Entrees,H_Issue,H_ReadyClass,H_ArbreT merH
+  class H_QA,H_QB,H_QC,H_QD,H_QD2,H_QE merH
+  class H_Triage merBlockH
+  class H_T1_Entry,H_T1_IssueOpt,H_T1_PROpen,H_T1_V1 merH
+  class H_T1_ModX,H_T1_CoreM,H_T1_Merge merBlockH
+  class A_T1_CI merBlockA
+  class H_T1_CIrouge merBlockA
+  class S_T1 tierRegion
