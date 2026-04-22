@@ -12,7 +12,11 @@ from pathlib import Path
 
 from bps.common.io.parsing import serialize
 from bps.transcoder.io import overlay
-from bps.transcoder.utils.product_name import parse_l1product_name, parse_l2aproduct_name, parse_l2bproduct_name
+from bps.transcoder.utils.product_name import (
+    parse_l1product_name,
+    parse_l2aproduct_name,
+    parse_l2bproduct_name,
+)
 from bps.transcoder.utils.production_model_utils import encode_product_name_id_value
 
 
@@ -43,7 +47,9 @@ def crosses_antimeridian(footprint: list[tuple[float, float]]) -> bool:
     return any(abs(lon1 - lon2) > 180 for lon1, lon2 in zip(longitudes, longitudes[1:]))
 
 
-def normalize_longitudes(footprint: list[tuple[float, float]]) -> list[tuple[float, float]]:
+def normalize_longitudes(
+    footprint: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
     "Normalize footprint longitude coordinates if it crosses antimeridian"
     return [(lat, lon if lon >= 0 else lon + 360) for lat, lon in footprint]
 
@@ -55,10 +61,14 @@ def translate_overlay_file(overlay_info: Overlay) -> overlay.Kml:
         """Convert datetime to string in ISO format"""
         return dt.strftime("%Y-%m-%dT%H:%M:%S")
 
-    def footprint_to_str(footprint: list[tuple[float, float]], add_zero_height: bool = False) -> str:
+    def footprint_to_str(
+        footprint: list[tuple[float, float]], add_zero_height: bool = False
+    ) -> str:
         """Convert footprint to string"""
         height_string = ",0" if add_zero_height else ""
-        return " ".join(f"{lon:.6f},{lat:.6f}" + height_string for lat, lon in footprint)
+        return " ".join(
+            f"{lon:.6f},{lat:.6f}" + height_string for lat, lon in footprint
+        )
 
     product_duration = overlay_info.product_stop_time - overlay_info.product_start_time
     product_mid_time = overlay_info.product_start_time + product_duration / 2
@@ -70,7 +80,9 @@ def translate_overlay_file(overlay_info: Overlay) -> overlay.Kml:
         visibility=1,
         time_stamp=time_stamp,
         icon=overlay.IconType(href=overlay_info.quicklook_file_name),
-        lat_lon_quad=overlay.LatLonQuad(coordinates=footprint_to_str(overlay_info.footprint)),
+        lat_lon_quad=overlay.LatLonQuad(
+            coordinates=footprint_to_str(overlay_info.footprint)
+        ),
     )
 
     placemark = overlay.PlacemarkType(
@@ -85,13 +97,30 @@ def translate_overlay_file(overlay_info: Overlay) -> overlay.Kml:
             data=[
                 overlay.DataType(value=overlay_info.product_name, name="Product Name"),
                 overlay.DataType(value=overlay_info.product_type, name="Product Type"),
-                overlay.DataType(value=datetime_to_str(overlay_info.product_start_time), name="Start Date and Time"),
-                overlay.DataType(value=datetime_to_str(overlay_info.product_stop_time), name="Stop Date and Time"),
-                overlay.DataType(value=str(int(product_duration.total_seconds())), name="Duration [s]"),
-                overlay.DataType(value=overlay_info.mission_phase_id, name="Mission Phase ID"),
-                overlay.DataType(value=overlay_info.global_coverage_id, name="Global Coverage ID"),
-                overlay.DataType(value=overlay_info.major_cycle_id, name="Major Cycle ID"),
-                overlay.DataType(value=overlay_info.repeat_cycle_id, name="Repeat Cycle ID"),
+                overlay.DataType(
+                    value=datetime_to_str(overlay_info.product_start_time),
+                    name="Start Date and Time",
+                ),
+                overlay.DataType(
+                    value=datetime_to_str(overlay_info.product_stop_time),
+                    name="Stop Date and Time",
+                ),
+                overlay.DataType(
+                    value=str(int(product_duration.total_seconds())),
+                    name="Duration [s]",
+                ),
+                overlay.DataType(
+                    value=overlay_info.mission_phase_id, name="Mission Phase ID"
+                ),
+                overlay.DataType(
+                    value=overlay_info.global_coverage_id, name="Global Coverage ID"
+                ),
+                overlay.DataType(
+                    value=overlay_info.major_cycle_id, name="Major Cycle ID"
+                ),
+                overlay.DataType(
+                    value=overlay_info.repeat_cycle_id, name="Repeat Cycle ID"
+                ),
                 overlay.DataType(value=overlay_info.track_number, name="Track Number"),
                 overlay.DataType(value=overlay_info.frame_number, name="Frame Number"),
                 overlay.DataType(value=overlay_info.baseline_id, name="Baseline ID"),
@@ -103,7 +132,8 @@ def translate_overlay_file(overlay_info: Overlay) -> overlay.Kml:
             outer_boundary_is=overlay.OuterBoundaryIsType(
                 linear_ring=overlay.LinearRingType(
                     coordinates=footprint_to_str(
-                        [*overlay_info.footprint, overlay_info.footprint[0]], add_zero_height=True
+                        [*overlay_info.footprint, overlay_info.footprint[0]],
+                        add_zero_height=True,
                     )
                 )
             ),
@@ -153,21 +183,37 @@ def write_overlay_file(
         overlay_file_name=overlay_file.name,
         quicklook_file_name=quicklook_file.name,
         product_name=product_name,
-        footprint=footprint if not crosses_antimeridian(footprint) else normalize_longitudes(footprint),
+        footprint=(
+            footprint
+            if not crosses_antimeridian(footprint)
+            else normalize_longitudes(footprint)
+        ),
         document_description=description,
         product_type=product_info.product_type,
         product_start_time=datetime.strptime(utc_start_time, "%Y%m%dT%H%M%S"),
         product_stop_time=datetime.strptime(utc_stop_time, "%Y%m%dT%H%M%S"),
         mission_phase_id=product_info.mission_id,
         global_coverage_id=encode_product_name_id_value(product_info.coverage, npad=2),
-        major_cycle_id="-1"
-        if "L2B" in product_name
-        else encode_product_name_id_value(product_info.major_cycle, npad=2),
-        repeat_cycle_id="-1"
-        if "L2B" in product_name
-        else encode_product_name_id_value(product_info.repeat_cycle, npad=2),
-        track_number="-1" if "L2B" in product_name else encode_product_name_id_value(product_info.track_number, npad=3),
-        frame_number="-1" if "L2B" in product_name else encode_product_name_id_value(product_info.frame_number, npad=3),
+        major_cycle_id=(
+            "-1"
+            if "L2B" in product_name
+            else encode_product_name_id_value(product_info.major_cycle, npad=2)
+        ),
+        repeat_cycle_id=(
+            "-1"
+            if "L2B" in product_name
+            else encode_product_name_id_value(product_info.repeat_cycle, npad=2)
+        ),
+        track_number=(
+            "-1"
+            if "L2B" in product_name
+            else encode_product_name_id_value(product_info.track_number, npad=3)
+        ),
+        frame_number=(
+            "-1"
+            if "L2B" in product_name
+            else encode_product_name_id_value(product_info.frame_number, npad=3)
+        ),
         baseline_id=f"{product_info.baseline}".rjust(2, "0"),
     )
 

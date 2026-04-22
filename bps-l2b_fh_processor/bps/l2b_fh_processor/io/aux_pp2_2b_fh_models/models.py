@@ -270,7 +270,12 @@ class AuxiliaryL2BFhprocessingParametersType:
         },
     )
     forest_masking_flag: str = field(
-        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "forestMaskingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     roll_off_factor_azimuth: float = field(
         metadata={

@@ -105,13 +105,17 @@ def write_core_auxiliary_input_products(
     )
 
     aux_ins_parameters = (
-        parse_aux_ins(aux_ins_product.instrument_file.read_text(encoding="utf-8")) if aux_ins_parsing_required else None
+        parse_aux_ins(aux_ins_product.instrument_file.read_text(encoding="utf-8"))
+        if aux_ins_parsing_required
+        else None
     )
 
     if requested_products.amp_phase_drift_product is not None:
         assert aux_ins_parameters is not None
 
-        reference_drifts = retrieve_reference_drifts(aux_ins_parameters, acquisition_mode)
+        reference_drifts = retrieve_reference_drifts(
+            aux_ins_parameters, acquisition_mode
+        )
 
         normalize_drift_product(
             requested_products.amp_phase_drift_product.absolute(),
@@ -121,9 +125,13 @@ def write_core_auxiliary_input_products(
     if requested_products.tx_power_tracking_product is not None:
         assert aux_ins_parameters is not None
 
-        bps_logger.info("Antenna excitation coefficients retrieved from AUX INS product")
+        bps_logger.info(
+            "Antenna excitation coefficients retrieved from AUX INS product"
+        )
 
-        reference_coefficients = retrieve_tx_power_tracking(aux_ins_parameters, acquisition_mode)
+        reference_coefficients = retrieve_tx_power_tracking(
+            aux_ins_parameters, acquisition_mode
+        )
 
         write_excitation_coefficient_product(
             extracted_raw_product,
@@ -136,7 +144,9 @@ def write_core_auxiliary_input_products(
 
         bps_logger.info("Noise power retrieved from AUX INS product")
 
-        reference_noise_power = retrieve_noise_power(aux_ins_parameters, acquisition_mode)
+        reference_noise_power = retrieve_noise_power(
+            aux_ins_parameters, acquisition_mode
+        )
 
         write_estimated_noise_product(
             extracted_raw_product,

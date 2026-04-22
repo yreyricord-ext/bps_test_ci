@@ -91,7 +91,13 @@ def compute_critical_baseline(
 
     range_resolution = 0.5 * sp.constants.speed_of_light / range_bandwidth
     wavelength = sp.constants.speed_of_light / central_frequency
-    return 0.5 * wavelength * absolute_distance * np.tan(incidence_angle) / range_resolution
+    return (
+        0.5
+        * wavelength
+        * absolute_distance
+        * np.tan(incidence_angle)
+        / range_resolution
+    )
 
 
 def compute_spatial_baselines(
@@ -193,7 +199,10 @@ def compute_temporal_baselines(
         baselines wrt the median baseline.
 
     """
-    temporal_baselines = tuple(np.float64(start_time - reference_start_time) for start_time in stack_start_times)
+    temporal_baselines = tuple(
+        np.float64(start_time - reference_start_time)
+        for start_time in stack_start_times
+    )
     return (
         temporal_baselines,
         sort_from_pivot(temporal_baselines, pivot_fn=pivot_fn),
@@ -302,10 +311,15 @@ def compute_coreg_primary_image_index(
         )
 
     if job_order_primary_image is not None:
-        raise StackPreProcessorRuntimeError("Selected coreg primary image from job order %s is not in the stack")
+        raise StackPreProcessorRuntimeError(
+            "Selected coreg primary image from job order %s is not in the stack"
+        )
 
     # Use the geometric selection criterion as first choice.
-    if config.primary_image_selection_information is common.PrimaryImageSelectionInformationType.GEOMETRY:
+    if (
+        config.primary_image_selection_information
+        is common.PrimaryImageSelectionInformationType.GEOMETRY
+    ):
         coreg_primary_image_index = stack_spatial_ordering[0]
         bps_logger.info(
             "Selected coreg primary image index %s using geometry (index=%d)",
@@ -318,7 +332,10 @@ def compute_coreg_primary_image_index(
         )
 
     # Use temporal baseline as secondary option.
-    if config.primary_image_selection_information is common.PrimaryImageSelectionInformationType.TEMPORAL_BASELINE:
+    if (
+        config.primary_image_selection_information
+        is common.PrimaryImageSelectionInformationType.TEMPORAL_BASELINE
+    ):
         coreg_primary_image_index = stack_temporal_ordering[0]
         bps_logger.info(
             "Selected coreg primary image index %s using temporal baseline (index=%d)",
@@ -338,7 +355,10 @@ def compute_coreg_primary_image_index(
 
     faraday_validity = np.full((len(faraday_decorrelation_indices),), True)
     if faraday_flag:
-        faraday_validity = np.asarray(faraday_decorrelation_indices) >= config.faraday_decorrelation_threshold
+        faraday_validity = (
+            np.asarray(faraday_decorrelation_indices)
+            >= config.faraday_decorrelation_threshold
+        )
         bps_logger.info(
             "Valid images according to Faraday Rotation quality (threshold: %f): %s",
             config.faraday_decorrelation_threshold,
@@ -352,7 +372,12 @@ def compute_coreg_primary_image_index(
     rfi_validity = np.full((len(rfi_coherence_degradation_indices),), True)
     if rfi_flag:
         rfi_validity = (
-            np.asarray([rfi[reference_polarization] for rfi in rfi_coherence_degradation_indices])
+            np.asarray(
+                [
+                    rfi[reference_polarization]
+                    for rfi in rfi_coherence_degradation_indices
+                ]
+            )
             >= config.rfi_decorrelation_threshold
         )
         bps_logger.info(
@@ -381,7 +406,9 @@ def compute_coreg_primary_image_index(
     )
 
     # We take the spatially best that is also valid.
-    valid_image_indices = [index for index in stack_spatial_ordering if combined_validity[index]]
+    valid_image_indices = [
+        index for index in stack_spatial_ordering if combined_validity[index]
+    ]
     if len(valid_image_indices) == 0:
         raise StackPreProcessorRuntimeError("Image selection failed")
 
@@ -430,11 +457,15 @@ def prepare_stack_data(
 
     """
     if any(p.value not in polarization_list for p in common_polarizations):
-        raise StackPreProcessorRuntimeError(f"{common_polarizations} are not all available in the stack")
+        raise StackPreProcessorRuntimeError(
+            f"{common_polarizations} are not all available in the stack"
+        )
     if len(data_list) > 0 and len(data_list) != len(polarization_list):
         raise StackPreProcessorRuntimeError("Data and polarizations are inconsistent")
     if any(len(m) != len(polarization_list) for m in metadata_list):
-        raise StackPreProcessorRuntimeError("Metadata and polarizations are inconsistent")
+        raise StackPreProcessorRuntimeError(
+            "Metadata and polarizations are inconsistent"
+        )
 
     # The permutation that reorders the stack.
     reordering = [polarization_list.index(p.value) for p in common_polarizations]

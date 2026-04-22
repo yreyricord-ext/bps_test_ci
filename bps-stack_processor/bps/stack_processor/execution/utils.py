@@ -17,7 +17,9 @@ from bps.common import bps_logger
 from bps.stack_processor import BPS_STACK_COREG_PROC_EXE_NAME
 
 
-def setup_coreg_processor_env(working_dir: Path, num_omp_threads: int = 1) -> tuple[Environment, str]:
+def setup_coreg_processor_env(
+    working_dir: Path, num_omp_threads: int = 1
+) -> tuple[Environment, str]:
     """
     Utility to setup the BPS environment to execute the coregistration binary.
 

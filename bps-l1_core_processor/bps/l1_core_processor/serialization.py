@@ -54,7 +54,9 @@ def serialize_bps_l1_core_processor_processing_options(
     str
         serialized processing option file content
     """
-    model = translate_bps_l1_core_processor_processing_options_to_model(processing_options)
+    model = translate_bps_l1_core_processor_processing_options_to_model(
+        processing_options
+    )
     return serialize(model)
 
 

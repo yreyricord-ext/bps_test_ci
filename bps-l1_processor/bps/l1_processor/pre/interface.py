@@ -46,7 +46,9 @@ def product_has_index_files(product: Path) -> bool:
 
 def is_instr_attitude(attitude_content: str) -> bool:
     """Wether given attitude is marked as Instr_Attitude"""
-    attitude_type_str = attitude_content.split("<Attitude_File_Type>")[1].split("</Attitude_File_Type>")[0]
+    attitude_type_str = attitude_content.split("<Attitude_File_Type>")[1].split(
+        "</Attitude_File_Type>"
+    )[0]
     return attitude_type_str == "Instr_Attitude"
 
 
@@ -114,11 +116,17 @@ def fill_l1_preprocessor_input_file(
         L0ImportPreProcessor app input file object
     """
     monitoring = (
-        job_order.io_products.input.input_monitoring if isinstance(job_order.io_products, L1StripmapProducts) else None
+        job_order.io_products.input.input_monitoring
+        if isinstance(job_order.io_products, L1StripmapProducts)
+        else None
     )
 
-    smart_read_enabled = product_has_index_files(job_order.io_products.input.input_standard)
-    smart_read_requested = job_order.processor_configuration.azimuth_interval is not None
+    smart_read_enabled = product_has_index_files(
+        job_order.io_products.input.input_standard
+    )
+    smart_read_requested = (
+        job_order.processor_configuration.azimuth_interval is not None
+    )
 
     if smart_read_requested and not smart_read_enabled:
         bps_logger.warning(
@@ -127,17 +135,25 @@ def fill_l1_preprocessor_input_file(
         )
 
     time_of_interest = (
-        job_order.processor_configuration.azimuth_interval if smart_read_requested and smart_read_enabled else None
+        job_order.processor_configuration.azimuth_interval
+        if smart_read_requested and smart_read_enabled
+        else None
     )
 
-    orbit_file = retrieve_aux_product_data_single_content(job_order.auxiliary_files.orbit)
+    orbit_file = retrieve_aux_product_data_single_content(
+        job_order.auxiliary_files.orbit
+    )
     attitude_file = repaired_attitude_file or retrieve_aux_product_data_single_content(
         job_order.auxiliary_files.attitude
     )
 
-    aux_ins_file = AuxInsProduct.from_product(job_order.auxiliary_files.instrument_parameters).instrument_file
+    aux_ins_file = AuxInsProduct.from_product(
+        job_order.auxiliary_files.instrument_parameters
+    ).instrument_file
 
-    iers_bulletin_optional_file = None if is_instr_attitude(attitude_file.read_text()) else iers_bulletin_file
+    iers_bulletin_optional_file = (
+        None if is_instr_attitude(attitude_file.read_text()) else iers_bulletin_file
+    )
 
     return L1PreProcessorInputFile(
         input_l0s_product=job_order.io_products.input.input_standard,
@@ -188,7 +204,9 @@ def fill_l1_preprocessor_configuration_file(
         and aux_pp1_obj.internal_calibration_correction.delay_correction_flag
     )
 
-    enable_internal_calibration = aux_pp1_obj.l0_product_import.internal_calibration_estimation_flag
+    enable_internal_calibration = (
+        aux_pp1_obj.l0_product_import.internal_calibration_estimation_flag
+    )
 
     configurations = []
     for swath in STRIPMAP_SWATHS + [Swath.RO]:

@@ -98,8 +98,12 @@ def coreg_primary_lut_axes(
     rng_axis = rng_axis[roi[1] : roi[1] + roi[3]]
 
     # Compute the decimation factor.
-    azimuth_decimation_factor = max(round(target_azimuth_step / raster_info.lines_step), 1)
-    range_decimation_factor = max(round(target_range_step / raster_info.samples_step), 1)
+    azimuth_decimation_factor = max(
+        round(target_azimuth_step / raster_info.lines_step), 1
+    )
+    range_decimation_factor = max(
+        round(target_range_step / raster_info.samples_step), 1
+    )
 
     # Subsampled indices.
     azm_indices = np.arange(0, azm_axis.size, azimuth_decimation_factor)

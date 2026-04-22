@@ -136,7 +136,9 @@ def translate_l2b_agb_list_of_inputs(
             raise InvalidL2bAGBJobOrder(f"Unexpected input identifier: {file_id}")
 
     input_l2a_products = input_products.pop(L2A_PRODUCT_GN)
-    input_l2a_products = tuple(Path(input_l2a_path) for input_l2a_path in input_l2a_products)
+    input_l2a_products = tuple(
+        Path(input_l2a_path) for input_l2a_path in input_l2a_products
+    )
 
     input_l2a_mph_files = []
     for input_acquisition in input_l2a_products:
@@ -199,7 +201,9 @@ def retrieve_configuration_files(
 
     for conf_files_id in configuration_files:
         if conf_files_id not in CONFIGURATION_FILES_ID_LIST:
-            raise InvalidL2bAGBJobOrder(f"Unexpected configuration file identifier: {conf_files_id}")
+            raise InvalidL2bAGBJobOrder(
+                f"Unexpected configuration file identifier: {conf_files_id}"
+            )
 
     l2b_p_conf = configuration_files.pop(CONFIGURATION_FILES_L2BAGBPCONF, None)
     if l2b_p_conf is not None:
@@ -214,7 +218,9 @@ def retrieve_configuration_files(
         cal_ab_dir = Path(cal_ab_dir)
 
     if len(configuration_files) > 0:
-        raise InvalidL2bAGBJobOrder(f"Unexpected configuration files: {configuration_files}")
+        raise InvalidL2bAGBJobOrder(
+            f"Unexpected configuration files: {configuration_files}"
+        )
 
     return lcm_dir, cal_ab_dir, l2b_p_conf
 
@@ -243,7 +249,9 @@ def retrieve_l2b_agb_processing_parameters(
 
     for param_id in parameters:
         if param_id not in PROCESSING_PARAMS_ID_LIST:
-            raise InvalidL2bAGBJobOrder(f"Unexpected input processing parameter identifier: {param_id}")
+            raise InvalidL2bAGBJobOrder(
+                f"Unexpected input processing parameter identifier: {param_id}"
+            )
 
     l2b_agb_processing_parameters = L2BAGBProcessingParameters()
 
@@ -278,11 +286,17 @@ def retrieve_l2b_agb_output_directory(
         in case of unexpected output products identifiers, missing required output products or mismatches in the swath
     """
 
-    output_products, output_directory, output_baselines = flatten_output_products(output_products_list)
-    output_baselines = list(np.ones(len(output_products)).astype(int) * int(output_baselines))
+    output_products, output_directory, output_baselines = flatten_output_products(
+        output_products_list
+    )
+    output_baselines = list(
+        np.ones(len(output_products)).astype(int) * int(output_baselines)
+    )
 
     if len(output_products) > 1:
-        raise InvalidL2bAGBJobOrder("Too many output products specified: just one is requested.")
+        raise InvalidL2bAGBJobOrder(
+            "Too many output products specified: just one is requested."
+        )
 
     output_baseline = output_baselines[0]
 
@@ -321,7 +335,9 @@ def translate_model_to_l2b_agb_job_order(
     """
 
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidL2bAGBJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidL2bAGBJobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     processor_configuration = retrieve_configuration_params_l2(
         job_order.processor_configuration,
@@ -343,25 +359,37 @@ def translate_model_to_l2b_agb_job_order(
             found_optional_l2b_agb = True
             optional_l2b_agb_string = "PRESENT"
 
-    if job_order.processor_configuration.processor_name.value == EXPECTED_PROCESSOR_ALIAS_YES_FD_YES_AGB:
+    if (
+        job_order.processor_configuration.processor_name.value
+        == EXPECTED_PROCESSOR_ALIAS_YES_FD_YES_AGB
+    ):
         if not found_optional_l2b_fd or not found_optional_l2b_agb:
             raise InvalidJobOrder(
                 f"Invalid processor name: {job_order.processor_configuration.processor_name.value} when optional L2B FD is '{optional_l2b_fd_string}' and optional L2B AGB is '{optional_l2b_agb_string}'"
             )
 
-    if job_order.processor_configuration.processor_name.value == EXPECTED_PROCESSOR_ALIAS_NO_FD_NO_AGB:
+    if (
+        job_order.processor_configuration.processor_name.value
+        == EXPECTED_PROCESSOR_ALIAS_NO_FD_NO_AGB
+    ):
         if found_optional_l2b_fd or found_optional_l2b_agb:
             raise InvalidJobOrder(
                 f"Invalid processor name: {job_order.processor_configuration.processor_name.value} when optional L2B FD is '{optional_l2b_fd_string}' and optional L2B AGB is '{optional_l2b_agb_string}'"
             )
 
-    if job_order.processor_configuration.processor_name.value == EXPECTED_PROCESSOR_ALIAS_NO_FD_YES_AGB:
+    if (
+        job_order.processor_configuration.processor_name.value
+        == EXPECTED_PROCESSOR_ALIAS_NO_FD_YES_AGB
+    ):
         if found_optional_l2b_fd or not found_optional_l2b_agb:
             raise InvalidJobOrder(
                 f"Invalid processor name: {job_order.processor_configuration.processor_name.value} when optional L2B FD is '{optional_l2b_fd_string}' and optional L2B AGB is '{optional_l2b_agb_string}'"
             )
 
-    if job_order.processor_configuration.processor_name.value == EXPECTED_PROCESSOR_ALIAS_YES_FD_NO_AGB:
+    if (
+        job_order.processor_configuration.processor_name.value
+        == EXPECTED_PROCESSOR_ALIAS_YES_FD_NO_AGB
+    ):
         if not found_optional_l2b_fd or found_optional_l2b_agb:
             raise InvalidJobOrder(
                 f"Invalid processor name: {job_order.processor_configuration.processor_name.value} when optional L2B FD is '{optional_l2b_fd_string}' and optional L2B AGB is '{optional_l2b_agb_string}'"
@@ -369,9 +397,13 @@ def translate_model_to_l2b_agb_job_order(
 
     device_resources = retrieve_device_resources(task)
 
-    l2b_agb_processing_parameters = retrieve_l2b_agb_processing_parameters(task.list_of_proc_parameters.proc_parameter)
+    l2b_agb_processing_parameters = retrieve_l2b_agb_processing_parameters(
+        task.list_of_proc_parameters.proc_parameter
+    )
 
-    lcm_product, cal_ab_product, l2b_agb_p_conf = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
+    lcm_product, cal_ab_product, l2b_agb_p_conf = retrieve_configuration_files(
+        task.list_of_cfg_files.cfg_file
+    )
 
     (
         input_l2a_products,
@@ -399,7 +431,9 @@ def translate_model_to_l2b_agb_job_order(
         processor_configuration,
         l2b_agb_processing_parameters,
         input_l2b_fd_products=input_l2b_fd_products if input_l2b_fd_products else None,
-        input_l2b_agb_products=(input_l2b_agb_products if input_l2b_agb_products else None),
+        input_l2b_agb_products=(
+            input_l2b_agb_products if input_l2b_agb_products else None
+        ),
         l2b_agb_p_conf=l2b_agb_p_conf if l2b_agb_p_conf else None,
         output_baseline=output_baseline,
     )

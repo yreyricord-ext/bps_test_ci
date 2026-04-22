@@ -50,7 +50,9 @@ def translate_model_to_comp_agb_conf(
                 conf.mds.agbstandard_deviation.compression_factor,
                 conf.mds.agbstandard_deviation.max_z_error,
             ),
-            bps_fnf=IntCompressionType(compression_factor=conf.mds.bps_fnf.compression_factor),
+            bps_fnf=IntCompressionType(
+                compression_factor=conf.mds.bps_fnf.compression_factor
+            ),
             heatmap=IntCompressionType(
                 compression_factor=conf.mds.heat_map.compression_factor,
             ),
@@ -70,7 +72,9 @@ def translate_model_to_aux_processing_parameters_l2b_agb(
         model.l2b_agbproduct_doi,
         forest_masking_flag=str_to_bool(model.forest_masking_flag),
         minimumL2acoverage=model.minimum_l2a_coverage,
-        rejected_landcover_classes=[int(value) for value in model.rejected_landcover_classes.value.split()],
+        rejected_landcover_classes=[
+            int(value) for value in model.rejected_landcover_classes.value.split()
+        ],
         backscatterLimits={
             PolarisationType.HH.value: MinMaxType(
                 min=model.backscatter_limits.hh.min, max=model.backscatter_limits.hh.max
@@ -91,7 +95,9 @@ def translate_model_to_aux_processing_parameters_l2b_agb(
         indexingA=model.indexing_a.value,
         indexingN=model.indexing_n.value,
         useConstantN=str_to_bool(model.use_constant_n),
-        valuesConstantN=[float(value) for value in model.values_constant_n.value.split()],
+        valuesConstantN=[
+            float(value) for value in model.values_constant_n.value.split()
+        ],
         regressionSolver=model.regression_solver,
         minimumPercentageOfFillableVoids=model.minimum_percentage_of_fillable_voids,
         compression_options=translate_model_to_comp_agb_conf(model.compression_options),

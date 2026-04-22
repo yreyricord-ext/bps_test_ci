@@ -45,8 +45,12 @@ class BPSL1ProcessorStatusUtilsTest(unittest.TestCase):
 
         self.bps_status = BPSL1ProcessorStatus(
             states=[
-                BPSL1ProcessorStateInfo(completed_step=BPSL1ProcessorStep.PRE_PROCESSOR),
-                BPSL1ProcessorStateInfo(completed_step=BPSL1ProcessorStep.CORE_PROCESSOR),
+                BPSL1ProcessorStateInfo(
+                    completed_step=BPSL1ProcessorStep.PRE_PROCESSOR
+                ),
+                BPSL1ProcessorStateInfo(
+                    completed_step=BPSL1ProcessorStep.CORE_PROCESSOR
+                ),
             ]
         )
 

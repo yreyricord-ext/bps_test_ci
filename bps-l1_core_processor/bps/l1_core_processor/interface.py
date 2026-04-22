@@ -24,12 +24,16 @@ from bps.l1_core_processor.serialization import (
 
 def write_l1_coreproc_input_file(input_file: BPSL1CoreProcessorInputFile, file: Path):
     """Write L1 Core Processor input file"""
-    file.write_text(serialize_bps_l1_core_processor_input_file(input_file), encoding="utf-8")
+    file.write_text(
+        serialize_bps_l1_core_processor_input_file(input_file), encoding="utf-8"
+    )
 
 
 def write_l1_coreproc_options_file(options: BPSL1CoreProcessingOptions, file: Path):
     """Write L1 Core Processor processing options file"""
-    file.write_text(serialize_bps_l1_core_processor_processing_options(options), encoding="utf-8")
+    file.write_text(
+        serialize_bps_l1_core_processor_processing_options(options), encoding="utf-8"
+    )
 
 
 def write_l1_coreproc_parameters_file(params: SarfocProcessingParameters, file: Path):

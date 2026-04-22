@@ -15,7 +15,9 @@ class XsdCopyTest(unittest.TestCase):
         with TemporaryDirectory() as output_dir:
             copy_biomass_xsd_files(Path(output_dir), files)
             self.assertTrue(Path(output_dir).joinpath("bio-common-types.xsd").exists())
-            self.assertTrue(Path(output_dir).joinpath("bio-l2a-fd-main-annotation.xsd").exists())
+            self.assertTrue(
+                Path(output_dir).joinpath("bio-l2a-fd-main-annotation.xsd").exists()
+            )
 
 
 if __name__ == "__main__":

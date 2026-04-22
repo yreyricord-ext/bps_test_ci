@@ -125,7 +125,9 @@ class StackCalProcessorInputManager:
         """
         # We do not accept void data.
         if not 0 <= coreg_primary_image_index < len(stack_input_products):
-            raise InvalidStackCalInputError(f"Invalid coreg primary index={coreg_primary_image_index}")
+            raise InvalidStackCalInputError(
+                f"Invalid coreg primary index={coreg_primary_image_index}"
+            )
         if len(stack_input_products) < 2:
             raise InvalidStackCalInputError(
                 "Need at least 2 image for calibrating the stack",
@@ -139,7 +141,9 @@ class StackCalProcessorInputManager:
         self._coreg_primary_image_index = coreg_primary_image_index
 
         # Store the coregistration methods.
-        self._coreg_methods = tuple(params["coregistration_method"] for params in coreg_actualized_parameters)
+        self._coreg_methods = tuple(
+            params["coregistration_method"] for params in coreg_actualized_parameters
+        )
 
         # Store the polarization map.
         self._polarizations = polarizations
@@ -149,47 +153,56 @@ class StackCalProcessorInputManager:
 
         # Initialize the Coreg product folders.
         self._coreg_products = tuple(
-            _open_product_folder(stack_product.coreg_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.coreg_product)
+            for stack_product in stack_input_products
         )
 
         # Possibly initialize the DSI product folders.
         self._synth_geometry_products = tuple(
-            _open_product_folder(stack_product.synth_geometry_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.synth_geometry_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the L1 phase-screen (LUT) product folders.
         self._l1_iono_phase_screen_products = tuple(
-            _open_product_folder(stack_product.l1_iono_phase_screen_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.l1_iono_phase_screen_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the L1 range-shifts (LUT) product folders.
         self._l1_iono_range_shifts_products = tuple(
-            _open_product_folder(stack_product.l1_iono_range_shifts_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.l1_iono_range_shifts_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the vertical wavenumbers.
         self._vertical_wavenumbers_products = tuple(
-            _open_product_folder(stack_product.vertical_wavenumber_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.vertical_wavenumber_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the azimuth coregistration shifts.
         self._azimuth_coreg_shifts_products = tuple(
-            _open_product_folder(stack_product.azimuth_shifts_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.azimuth_shifts_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the azimuth coregistration shifts from orbit (geometry only).
         self._azimuth_coreg_shifts_geo_products = tuple(
-            _open_product_folder(stack_product.azimuth_geo_shifts_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.azimuth_geo_shifts_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the azimuth coregistration shifts.
         self._range_coreg_shifts_products = tuple(
-            _open_product_folder(stack_product.range_shifts_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.range_shifts_product)
+            for stack_product in stack_input_products
         )
 
         # Initialize the distances.
         self._dist_products = tuple(
-            _open_product_folder(stack_product.dist_product) for stack_product in stack_input_products
+            _open_product_folder(stack_product.dist_product)
+            for stack_product in stack_input_products
         )
 
     def compute_nodata_mask(self) -> npt.NDArray[float]:
@@ -207,7 +220,10 @@ class StackCalProcessorInputManager:
 
         """
         return _compute_nodata_mask(
-            tuple(np.abs(read_productfolder_data(pf, roi=self.roi)) > 0.0 for pf in self._coreg_products)
+            tuple(
+                np.abs(read_productfolder_data(pf, roi=self.roi)) > 0.0
+                for pf in self._coreg_products
+            )
         )
 
     def read_coreg_images(
@@ -236,7 +252,9 @@ class StackCalProcessorInputManager:
         """
         return tuple(
             tuple(
-                read_productfolder_data_by_polarization(pf, polarization=pol, roi=self.roi)
+                read_productfolder_data_by_polarization(
+                    pf, polarization=pol, roi=self.roi
+                )
                 for pol in self._polarizations
             )
             for pf in _select_by_indices(self._coreg_products, image_indices)
@@ -276,7 +294,9 @@ class StackCalProcessorInputManager:
 
         synth_phases = tuple(
             read_productfolder_data(synth_pf, roi=self.roi)
-            for synth_pf in _select_by_indices(self._synth_geometry_products, image_indices)
+            for synth_pf in _select_by_indices(
+                self._synth_geometry_products, image_indices
+            )
         )
 
         # Whether the coregistration primary was already loaded.
@@ -299,7 +319,9 @@ class StackCalProcessorInputManager:
 
         # DSI's for the coregistration primary are always 0.
         if has_coreg_primary:
-            synth_phases[self._coreg_primary_image_index] = np.zeros_like(synth_phases[self._coreg_primary_image_index])
+            synth_phases[self._coreg_primary_image_index] = np.zeros_like(
+                synth_phases[self._coreg_primary_image_index]
+            )
 
         return tuple(synth_phases)
 
@@ -335,7 +357,9 @@ class StackCalProcessorInputManager:
         # case that happens.
         return tuple(
             read_productfolder_data(wvn_pf, roi=self.roi)
-            for wvn_pf in _select_by_indices(self._vertical_wavenumbers_products, image_indices)
+            for wvn_pf in _select_by_indices(
+                self._vertical_wavenumbers_products, image_indices
+            )
         )
 
     def read_range_coreg_shifts(
@@ -378,7 +402,9 @@ class StackCalProcessorInputManager:
         # Read the shifts.
         coreg_rng_shifts = tuple(
             read_productfolder_data(rng_shifts_pf, roi=self.roi)
-            for rng_shifts_pf in _select_by_indices(self._range_coreg_shifts_products, image_indices)
+            for rng_shifts_pf in _select_by_indices(
+                self._range_coreg_shifts_products, image_indices
+            )
         )
 
         # The range shifts bias. 0 by default, unless we require bias
@@ -455,7 +481,9 @@ class StackCalProcessorInputManager:
         # Read the shifts.
         coreg_azm_shifts = tuple(
             read_productfolder_data(azm_shifts_pf, roi=self.roi)
-            for azm_shifts_pf in _select_by_indices(self._azimuth_coreg_shifts_products, image_indices)
+            for azm_shifts_pf in _select_by_indices(
+                self._azimuth_coreg_shifts_products, image_indices
+            )
         )
 
         # The range shifts bias. 0 by default, unless we require bias
@@ -584,8 +612,14 @@ class StackCalProcessorInputManager:
 
         """
         return tuple(
-            read_productfolder_data(iono_pf, roi=self.roi) if iono_pf is not None else None
-            for iono_pf in _select_by_indices(self._l1_iono_phase_screen_products, image_indices)
+            (
+                read_productfolder_data(iono_pf, roi=self.roi)
+                if iono_pf is not None
+                else None
+            )
+            for iono_pf in _select_by_indices(
+                self._l1_iono_phase_screen_products, image_indices
+            )
         )
 
     def read_l1_iono_range_shifts_luts(
@@ -614,8 +648,14 @@ class StackCalProcessorInputManager:
 
         """
         return tuple(
-            read_productfolder_data(iono_pf, roi=self.roi) if iono_pf is not None else None
-            for iono_pf in _select_by_indices(self._l1_iono_range_shifts_products, image_indices)
+            (
+                read_productfolder_data(iono_pf, roi=self.roi)
+                if iono_pf is not None
+                else None
+            )
+            for iono_pf in _select_by_indices(
+                self._l1_iono_range_shifts_products, image_indices
+            )
         )
 
     def doppler_centroids(
@@ -646,7 +686,9 @@ class StackCalProcessorInputManager:
             == len(self._azimuth_coreg_shifts_products)
             == len(self._range_coreg_shifts_products)
         ):
-            raise InvalidStackCalInputError("CSC and Coreg Shift products have mismatching dimensions")
+            raise InvalidStackCalInputError(
+                "CSC and Coreg Shift products have mismatching dimensions"
+            )
 
         doppler_centroids = []
         for coreg_product, azm_shifts_product, rng_shifts_product in zip(
@@ -681,8 +723,12 @@ class StackCalProcessorInputManager:
             raise_if_roi_is_invalid(primary_raster_info, central_azimuth_row)
 
             # Read the coregistration shifts.
-            azimuth_coreg_shifts = read_productfolder_data(azm_shifts_product, roi=central_azimuth_row)
-            range_coreg_shifts = read_productfolder_data(rng_shifts_product, roi=central_azimuth_row)
+            azimuth_coreg_shifts = read_productfolder_data(
+                azm_shifts_product, roi=central_azimuth_row
+            )
+            range_coreg_shifts = read_productfolder_data(
+                rng_shifts_product, roi=central_azimuth_row
+            )
 
             # fmt: off
             assert (
@@ -695,18 +741,28 @@ class StackCalProcessorInputManager:
 
             # The azimuth and range times for the secondary product, associated
             # to the central azimuth row of the primary product.
-            azimuth_times = azimuth_coreg_shifts * secondary_raster_info.lines_step + secondary_raster_info.lines_start
-            range_times = range_coreg_shifts * secondary_raster_info.samples_step + secondary_raster_info.samples_start
+            azimuth_times = (
+                azimuth_coreg_shifts * secondary_raster_info.lines_step
+                + secondary_raster_info.lines_start
+            )
+            range_times = (
+                range_coreg_shifts * secondary_raster_info.samples_step
+                + secondary_raster_info.samples_start
+            )
 
             # The channel associated to the secondary image before coregistration.
             doppler_centroids_product = None
             try:
-                doppler_centroids_poly_vector = metadata.get_doppler_centroid(secondary_metadata_channel)
+                doppler_centroids_poly_vector = metadata.get_doppler_centroid(
+                    secondary_metadata_channel
+                )
                 doppler_centroids_poly = doppler_centroids_poly_vector.get_poly(0)
 
                 doppler_centroids_poly_gen = GenericPoly(
                     (
-                        PreciseDateTime().set_from_utc_string(str(doppler_centroids_poly.t_ref_az)),
+                        PreciseDateTime().set_from_utc_string(
+                            str(doppler_centroids_poly.t_ref_az)
+                        ),
                         doppler_centroids_poly.t_ref_rg,
                     ),
                     doppler_centroids_poly.coefficients,
@@ -726,7 +782,9 @@ class StackCalProcessorInputManager:
                     "Could not initialize the doppler centroids for image '%s'. Setting them to 0's",
                     coreg_product.pf_dir_path,
                 )
-                doppler_centroids_product = np.zeros(primary_raster_info.samples, dtype=np.float32)
+                doppler_centroids_product = np.zeros(
+                    primary_raster_info.samples, dtype=np.float32
+                )
 
             doppler_centroids.append(doppler_centroids_product)
 
@@ -784,11 +842,20 @@ def select_calibration_reference_image(
     # Minimal checks on inputs.
     num_images = len(input_stack_paths)
     if rfi_indices is not None and len(rfi_indices) != num_images:
-        raise InvalidStackCalInputError("RFIs and stack images have mismatching dimensions")
+        raise InvalidStackCalInputError(
+            "RFIs and stack images have mismatching dimensions"
+        )
     if rfi_indices is not None and polarization is None:
-        raise InvalidStackCalInputError("a selected polarization is required when RFIs are provided")
-    if faraday_decorrelation_indices is not None and len(faraday_decorrelation_indices) != num_images:
-        raise InvalidStackCalInputError("Faraday Rotation indices and stack images have mismatching dimensions")
+        raise InvalidStackCalInputError(
+            "a selected polarization is required when RFIs are provided"
+        )
+    if (
+        faraday_decorrelation_indices is not None
+        and len(faraday_decorrelation_indices) != num_images
+    ):
+        raise InvalidStackCalInputError(
+            "Faraday Rotation indices and stack images have mismatching dimensions"
+        )
 
     # If the user has provided a preference, the user rules.
     if reference is not None:
@@ -877,7 +944,9 @@ def _select_by_indices(
     return (collection[i] for i in indices)
 
 
-def _get_raster_shape(pf: ProductFolder2, roi: RegionOfInterest | None) -> tuple[int, int]:
+def _get_raster_shape(
+    pf: ProductFolder2, roi: RegionOfInterest | None
+) -> tuple[int, int]:
     """Get the shape of the raster, with optionally a ROI."""
     if roi is None:
         raster_info = read_raster_info(pf)

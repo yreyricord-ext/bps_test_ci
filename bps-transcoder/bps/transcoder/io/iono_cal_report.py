@@ -55,12 +55,16 @@ def read_iono_cal_report(report: Path) -> IonosphericCalibrationReport:
 
     height_used_str = content.get("HeightUsed")
     height_estimated_str = content.get("HeightEstimated")
-    height_estimation_method_selected_str = content.get("HeightEstimationMethodSelected")
+    height_estimation_method_selected_str = content.get(
+        "HeightEstimationMethodSelected"
+    )
     height_estimation_latitude_value_str = content.get("HeightEstimationLatitudeValue")
     height_estimation_flag_str = content.get("HeightEstimationFlag")
     height_estimation_method_used_str = content.get("HeightEstimationMethodUsed")
     gaussian_filter_computation_flag_str = content.get("GaussianFilterComputationFlag")
-    faraday_rotation_correction_applied_str = content.get("FaradayRotationCorrectionApplied")
+    faraday_rotation_correction_applied_str = content.get(
+        "FaradayRotationCorrectionApplied"
+    )
     phase_screen_correction_applied_str = content.get("PhaseScreenCorrectionApplied")
     group_delay_correction_applied_str = content.get("GroupDelayCorrectionApplied")
     constant_geomagnetic_field_str = content.get("ConstantSignGeomagneticField")
@@ -78,7 +82,9 @@ def read_iono_cal_report(report: Path) -> IonosphericCalibrationReport:
         or group_delay_correction_applied_str is None
         or constant_geomagnetic_field_str is None
     ):
-        raise RuntimeError(f"Missing mandatory field in Ionospheric Calibration report file: {report}")
+        raise RuntimeError(
+            f"Missing mandatory field in Ionospheric Calibration report file: {report}"
+        )
 
     selected_method = _translate_method(height_estimation_method_selected_str)
     method_used = _translate_method(height_estimation_method_used_str)
@@ -97,7 +103,9 @@ def read_iono_cal_report(report: Path) -> IonosphericCalibrationReport:
     # The empty value for the xml report is '0.0' while in the annotation '-1.0' is used.
     empty_float = -1.0
     ionosphere_height_estimated = (
-        float(height_estimated_str) if selected_method != IonosphereHeightEstimationMethodType.NA else empty_float
+        float(height_estimated_str)
+        if selected_method != IonosphereHeightEstimationMethodType.NA
+        else empty_float
     )
 
     return IonosphericCalibrationReport(
@@ -105,14 +113,26 @@ def read_iono_cal_report(report: Path) -> IonosphericCalibrationReport:
             ionosphere_height_used=float(height_used_str),
             ionosphere_height_estimated=ionosphere_height_estimated,
             ionosphere_height_estimation_method_selected=selected_method,
-            ionosphere_height_estimation_latitude_value=float(height_estimation_latitude_value_str),
-            ionosphere_height_estimation_flag=_translate_bool(height_estimation_flag_str),
+            ionosphere_height_estimation_latitude_value=float(
+                height_estimation_latitude_value_str
+            ),
+            ionosphere_height_estimation_flag=_translate_bool(
+                height_estimation_flag_str
+            ),
             ionosphere_height_estimation_method_used=method_used,
-            gaussian_filter_computation_flag=_translate_bool(gaussian_filter_computation_flag_str),
-            faraday_rotation_correction_applied=_translate_bool(faraday_rotation_correction_applied_str),
+            gaussian_filter_computation_flag=_translate_bool(
+                gaussian_filter_computation_flag_str
+            ),
+            faraday_rotation_correction_applied=_translate_bool(
+                faraday_rotation_correction_applied_str
+            ),
             autofocus_shifts_applied=False,
         ),
-        phase_screen_correction_applied=_translate_bool(phase_screen_correction_applied_str),
-        group_delay_correction_applied=_translate_bool(group_delay_correction_applied_str),
+        phase_screen_correction_applied=_translate_bool(
+            phase_screen_correction_applied_str
+        ),
+        group_delay_correction_applied=_translate_bool(
+            group_delay_correction_applied_str
+        ),
         constant_sign_geomagnetic_field=_translate_bool(constant_geomagnetic_field_str),
     )

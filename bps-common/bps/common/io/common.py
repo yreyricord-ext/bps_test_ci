@@ -370,7 +370,9 @@ class LayerType(Enum):
     FLATTENING_PHASE_SCREEN_RAD = "Flattening phase screen [rad]"
     BASELINE_ERROR_PHASE_SCREEN_RAD = "Baseline error phase screen [rad]"
     RESIDUAL_IONOSPHERE_PHASE_SCREEN_RAD = "Residual ionosphere phase screen [rad]"
-    RESIDUAL_IONOSPHERE_PHASE_SCREEN_QUALITY = "Residual ionosphere phase screen quality"
+    RESIDUAL_IONOSPHERE_PHASE_SCREEN_QUALITY = (
+        "Residual ionosphere phase screen quality"
+    )
     SKP_CALIBRATION_PHASE_SCREEN_RAD = "SKP calibration phase screen [rad]"
     SKP_CALIBRATION_PHASE_SCREEN_QUALITY = "SKP calibration phase screen quality"
 

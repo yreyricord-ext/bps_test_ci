@@ -17,12 +17,16 @@ class BPSLoggerTestCase(unittest.TestCase):
         importlib.reload(bps_logger)
         importlib.reload(logging)
 
-        bps_logger.init_logger("PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME")
+        bps_logger.init_logger(
+            "PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME"
+        )
 
     def test_info_log(self):
         stdout_captured = io.StringIO()
         stderr_captured = io.StringIO()
-        bps_logger.enable_console_logging(stream_stdout=stdout_captured, stream_stderr=stderr_captured)
+        bps_logger.enable_console_logging(
+            stream_stdout=stdout_captured, stream_stderr=stderr_captured
+        )
 
         bps_logger.info("INFO_MESSAGE")
 
@@ -51,7 +55,9 @@ class BPSLoggerTestCase(unittest.TestCase):
     def test_debug_log(self):
         stdout_captured = io.StringIO()
         stderr_captured = io.StringIO()
-        bps_logger.enable_console_logging(stream_stdout=stdout_captured, stream_stderr=stderr_captured)
+        bps_logger.enable_console_logging(
+            stream_stdout=stdout_captured, stream_stderr=stderr_captured
+        )
 
         bps_logger.debug("DEBUG_MESSAGE")
 
@@ -80,7 +86,9 @@ class BPSLoggerTestCase(unittest.TestCase):
     def test_error_log(self):
         stdout_captured = io.StringIO()
         stderr_captured = io.StringIO()
-        bps_logger.enable_console_logging(stream_stdout=stdout_captured, stream_stderr=stderr_captured)
+        bps_logger.enable_console_logging(
+            stream_stdout=stdout_captured, stream_stderr=stderr_captured
+        )
 
         bps_logger.error("ERROR_MESSAGE")
 
@@ -116,7 +124,9 @@ class BPSLoggerTestCase(unittest.TestCase):
         )
         stdout_captured = io.StringIO()
         stderr_captured = io.StringIO()
-        bps_logger.enable_console_logging(stream_stdout=stdout_captured, stream_stderr=stderr_captured)
+        bps_logger.enable_console_logging(
+            stream_stdout=stdout_captured, stream_stderr=stderr_captured
+        )
 
         bps_logger.debug("DEBUG_MESSAGE_IGNORED")
 
@@ -209,10 +219,14 @@ class Invalid(unittest.TestCase):
         importlib.reload(logging)
 
     def test_double_initialization(self):
-        bps_logger.init_logger("PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME")
+        bps_logger.init_logger(
+            "PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME"
+        )
 
         with self.assertRaises(RuntimeError):
-            bps_logger.init_logger("PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME")
+            bps_logger.init_logger(
+                "PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME"
+            )
 
     def test_not_initialized(self):
         with self.assertRaises(RuntimeError):
@@ -226,22 +240,34 @@ class Invalid(unittest.TestCase):
 
     def test_invalid_facility_info_fields_on_init(self):
         with self.assertRaises(RuntimeError):
-            bps_logger.init_logger(processor="proc", task="NEW TASK", version="1.0.0", node="node")
+            bps_logger.init_logger(
+                processor="proc", task="NEW TASK", version="1.0.0", node="node"
+            )
 
         with self.assertRaises(RuntimeError):
-            bps_logger.init_logger(processor="proc", task="task", version="1.0.0", node="NEW NODE")
+            bps_logger.init_logger(
+                processor="proc", task="task", version="1.0.0", node="NEW NODE"
+            )
 
         with self.assertRaises(RuntimeError):
-            bps_logger.init_logger(processor="NEW PROCESSOR", task="task", version="1.0.0", node="node")
+            bps_logger.init_logger(
+                processor="NEW PROCESSOR", task="task", version="1.0.0", node="node"
+            )
 
         with self.assertRaises(ValueError):
-            bps_logger.init_logger(processor="proc", task="task", version="v1.0.0", node="node")
+            bps_logger.init_logger(
+                processor="proc", task="task", version="v1.0.0", node="node"
+            )
 
         with self.assertRaises(ValueError):
-            bps_logger.init_logger(processor="proc", task="task", version="100", node="node")
+            bps_logger.init_logger(
+                processor="proc", task="task", version="100", node="node"
+            )
 
     def test_invalid_facility_info_fields_on_update(self):
-        bps_logger.init_logger("PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME")
+        bps_logger.init_logger(
+            "PROC", "TASK", "3.9.5.dev0", loglevel=logging.DEBUG, node="NODENAME"
+        )
 
         with self.assertRaises(RuntimeError):
             bps_logger.update_logger(task="UPDATED TASK")

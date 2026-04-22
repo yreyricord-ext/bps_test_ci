@@ -205,7 +205,12 @@ class IspType:
         },
     )
     repetition_number: int = field(
-        metadata={"name": "repetitionNumber", "type": "Element", "namespace": "", "min_inclusive": -1}
+        metadata={
+            "name": "repetitionNumber",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": -1,
+        }
     )
     return_address_offset: int = field(
         metadata={
@@ -497,7 +502,13 @@ class PolyListType:
 
     polarisation: list[PolyType] = field(
         default_factory=list,
-        metadata={"name": "Polarisation", "type": "Element", "namespace": "", "min_occurs": 2, "max_occurs": 2},
+        metadata={
+            "name": "Polarisation",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 2,
+            "max_occurs": 2,
+        },
     )
     count: int = field(
         metadata={
@@ -521,7 +532,13 @@ class AttenuatorsSettingsType:
 
     stt_setting: list[SttSettingType] = field(
         default_factory=list,
-        metadata={"name": "STT_Setting", "type": "Element", "namespace": "", "min_occurs": 18, "max_occurs": 18},
+        metadata={
+            "name": "STT_Setting",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 18,
+            "max_occurs": 18,
+        },
     )
     count: int = field(
         metadata={
@@ -545,7 +562,13 @@ class IspListType:
         name = "ispListType"
 
     isp: list[IspType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 100}
+        default_factory=list,
+        metadata={
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 100,
+        },
     )
     count: int = field(
         metadata={
@@ -632,7 +655,13 @@ class UnBaqlutlistType:
 
     un_baqlut: list[UnBaqluttype] = field(
         default_factory=list,
-        metadata={"name": "unBAQLUT", "type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
+        metadata={
+            "name": "unBAQLUT",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 3,
+            "max_occurs": 3,
+        },
     )
     count: int = field(
         metadata={
@@ -656,7 +685,13 @@ class UnBaqsmallAsmlutlistType:
 
     un_baqsmall_asmlut: list[UnBaqsmallAsmluttype] = field(
         default_factory=list,
-        metadata={"name": "unBAQSmallASMLUT", "type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
+        metadata={
+            "name": "unBAQSmallASMLUT",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 3,
+            "max_occurs": 3,
+        },
     )
     count: int = field(
         metadata={
@@ -970,7 +1005,12 @@ class SectionType:
         },
     )
     repeat_flag: str = field(
-        metadata={"name": "repeatFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "repeatFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     isp_list: IspListType = field(
         metadata={
@@ -1026,7 +1066,13 @@ class IntCalParametersListType:
 
     int_cal_parameters: list[IntCalParametersType] = field(
         default_factory=list,
-        metadata={"name": "intCalParameters", "type": "Element", "namespace": "", "min_occurs": 4, "max_occurs": 4},
+        metadata={
+            "name": "intCalParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 4,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1705,7 +1751,13 @@ class AcquisitionModeListType:
 
     acquisition_mode: list[AcquisitionModeType] = field(
         default_factory=list,
-        metadata={"name": "acquisitionMode", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 48},
+        metadata={
+            "name": "acquisitionMode",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 48,
+        },
     )
     count: int = field(
         metadata={

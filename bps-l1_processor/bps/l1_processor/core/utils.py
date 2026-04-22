@@ -51,17 +51,23 @@ def update_bps_l1_core_processor_status_file(status_file: Path, curr_param_file:
     if str(previous_param_file) == str(curr_param_file):
         return
 
-    status_file.write_text(status_file.read_text().replace(str(previous_param_file), str(curr_param_file)))
+    status_file.write_text(
+        status_file.read_text().replace(str(previous_param_file), str(curr_param_file))
+    )
 
 
-def save_reference_extracted_raw_annotation(extracted_raw: Path, reference_annotation: Path):
+def save_reference_extracted_raw_annotation(
+    extracted_raw: Path, reference_annotation: Path
+):
     """Copy a reference metadata file from the extracted raw"""
     raw = open_product_folder(extracted_raw)
     reference_metadata = raw.get_channel_metadata(1)
     shutil.copy2(reference_metadata, reference_annotation)
 
 
-def update_bps_l1_pre_processor_report_file_with_chirp_pars(report_file: Path, chirp_product: Path):
+def update_bps_l1_pre_processor_report_file_with_chirp_pars(
+    report_file: Path, chirp_product: Path
+):
     """Update pre-processor report file with chirp replica parameters"""
     try:
         report_model: models.L1PreProcessorAnnotations = parse(
@@ -88,7 +94,9 @@ def update_bps_l1_pre_processor_report_file_with_chirp_pars(report_file: Path, c
     report_file.write_text(report_text, encoding="utf-8")
 
 
-def update_bps_l1_pre_processor_report_file_with_iobpr(report_file: Path, raw_product: Path, obf_file: Path):
+def update_bps_l1_pre_processor_report_file_with_iobpr(
+    report_file: Path, raw_product: Path, obf_file: Path
+):
     """Update pre-processor report file with in/out-of-band power ratio measurements"""
     try:
         report_model: models.L1PreProcessorAnnotations = parse(
@@ -104,7 +112,10 @@ def update_bps_l1_pre_processor_report_file_with_iobpr(report_file: Path, raw_pr
             reference_time=key,
             power_ratios=models.L1PreProcessorAnnotations.InOutBandPowerRatioData.PowerRatios(
                 power_ratio=[
-                    models.PowerRatioType(value=float(val[1]), polarization=models.PolarizationType(val[0]))
+                    models.PowerRatioType(
+                        value=float(val[1]),
+                        polarization=models.PolarizationType(val[0]),
+                    )
                     for val in value
                 ]
             ),

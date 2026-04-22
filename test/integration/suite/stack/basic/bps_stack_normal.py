@@ -40,14 +40,18 @@ WORKER_THREADS = 5
 FRAMES_INT_TEST = 3
 
 # Procuct name L1a frame, used to find TDS in the testplan dataset.
-INT_FRAME_NAME = "BIO_S3_SCS__1S_20170225T015929_20170225T015940_I_G03_M03_C03_T000_F001_01_DNQUD0"
+INT_FRAME_NAME = (
+    "BIO_S3_SCS__1S_20170225T015929_20170225T015940_I_G03_M03_C03_T000_F001_01_DNQUD0"
+)
 
 # Default print formats.
 FAIL_FORMAT_STR = "  [ FAIL ] {:s}"
 PASS_FORMAT_STR = "  [  OK  ] {:s}"
 
 
-def test_bps_sta_001_int_nominal(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_001_int_nominal(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     Stack Processor execution in INT phase with nominal configuration
     on data of size 11k x 900.
@@ -68,7 +72,9 @@ def test_bps_sta_001_int_nominal(session: TestSession, env: Environment, data: D
     _read_l1c(env.root)
 
 
-def test_bps_sta_002_int_no_calibration(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_002_int_no_calibration(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     This tests aims at verifying that the mandatory LUTs are exported even if no
     calibration module is running.
@@ -91,7 +97,9 @@ def test_bps_sta_002_int_no_calibration(session: TestSession, env: Environment, 
     _read_l1c(env.root)
 
 
-def test_bps_sta_003_int_insufficient_RAM(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_003_int_insufficient_RAM(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     This tests aims at verifying that the STA_P stops when not enough
     RAM is allocated by the job order..
@@ -111,7 +119,9 @@ def test_bps_sta_003_int_insufficient_RAM(session: TestSession, env: Environment
     session.expect_run_failure(stack_processor, fatal=True)
 
 
-def test_bps_sta_004_int_insufficient_disk_space(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_004_int_insufficient_disk_space(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     This tests aims at verifying that the STA_P stops when not enough
     disk space is allocated by the job order..
@@ -132,7 +142,9 @@ def test_bps_sta_004_int_insufficient_disk_space(session: TestSession, env: Envi
     session.expect_run_failure(stack_processor, fatal=True)
 
 
-def test_bps_sta_005_int_toi(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_005_int_toi(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     This test verifies the correct execution of a stack task
     on when a TOI is provided in the JobOrder.
@@ -148,7 +160,9 @@ def test_bps_sta_005_int_toi(session: TestSession, env: Environment, data: DataR
     aux_pps.set("//disableMultiSquintIonoCorrectionFlag/text()", "true")
 
     # Retrieve the start/stop time of the primary.
-    l1a_coreg_primary_annot = BIOMASSL1ProductReader(frame_paths[coreg_primary_image_index]).read(annotation_only=True)
+    l1a_coreg_primary_annot = BIOMASSL1ProductReader(
+        frame_paths[coreg_primary_image_index]
+    ).read(annotation_only=True)
 
     _set_toi(
         job_order,
@@ -171,7 +185,9 @@ def test_bps_sta_005_int_toi(session: TestSession, env: Environment, data: DataR
     _read_l1c(env.root)
 
 
-def _initialize_stack_int_nominal_test(data, coreg_primary_index=1, calibration_primary_index=None):
+def _initialize_stack_int_nominal_test(
+    data, coreg_primary_index=1, calibration_primary_index=None
+):
     """Setup INT phase test with nominal configuration on data of size 11k x 900."""
     # Fetch the JobOrder.
     job_order_filename = data.pull("input/sta_int/joborder")
@@ -224,18 +240,30 @@ def _read_l1c(root_path: Path):
             stack_product = BIOMASSStackProductReader(l1c_product_path)
             stack_product.read()
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}")
+            )
             traceback.print_exc()
 
         try:
             luts, *_ = stack_product.read_lut_annotation()
 
-            missing_luts = {lut_name for lut_name in set(REQUIRED_LUT_LAYERS) if lut_name not in luts}
-            missing_luts.discard("coregistrationShiftsQuality")  # This one depends on the config.
+            missing_luts = {
+                lut_name
+                for lut_name in set(REQUIRED_LUT_LAYERS)
+                if lut_name not in luts
+            }
+            missing_luts.discard(
+                "coregistrationShiftsQuality"
+            )  # This one depends on the config.
             if len(missing_luts) > 0:
-                errors.append(FAIL_FORMAT_STR.format(f"Missing mandatory LUTS: {missing_luts}"))
+                errors.append(
+                    FAIL_FORMAT_STR.format(f"Missing mandatory LUTS: {missing_luts}")
+                )
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}")
+            )
             traceback.print_exc()
 
     if errors:
@@ -347,7 +375,9 @@ def _pull_wrap(
     keeping its original name.
     """
     try:
-        frame_path = data.pull(str(frame_list[frame_index]), str(frame_list[frame_index].name))
+        frame_path = data.pull(
+            str(frame_list[frame_index]), str(frame_list[frame_index].name)
+        )
 
     except Exception as ex:
         raise RuntimeError(f"Failed to pull frame (error: {ex})") from ex
@@ -388,7 +418,12 @@ def _get_ci_frame_list(
     """
     try:
         frame_list = sorted(
-            [p for p in data.fetch_data(str(Path(tds_path).joinpath(product_name))).parent.parent.glob("BIO_*")]
+            [
+                p
+                for p in data.fetch_data(
+                    str(Path(tds_path).joinpath(product_name))
+                ).parent.parent.glob("BIO_*")
+            ]
         )
 
     except Exception as ex:
@@ -413,5 +448,7 @@ def _set_toi(
     job_order_xml.add("//TOI", name="Stop")
 
     # Populate the TOI element.
-    job_order_xml.set("//Request/TOI/Start", time_begin.isoformat(timespec="microseconds"))
+    job_order_xml.set(
+        "//Request/TOI/Start", time_begin.isoformat(timespec="microseconds")
+    )
     job_order_xml.set("//Request/TOI/Stop", time_end.isoformat(timespec="microseconds"))

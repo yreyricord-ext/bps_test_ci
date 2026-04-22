@@ -47,7 +47,9 @@ class FolderLayout:
 
     parc_core_processor_outputs: dict[ScatteringResponse, L1CoreProcessorOutputProducts]
     parc_core_processor_files: dict[ScatteringResponse, L1CoreProcessorInterfaceFiles]
-    parc_core_processor_additional_inputs: dict[ScatteringResponse, L1ParcCoreAdditionalInputFiles]
+    parc_core_processor_additional_inputs: dict[
+        ScatteringResponse, L1ParcCoreAdditionalInputFiles
+    ]
 
     @classmethod
     def from_base_dir(cls, base_dir: Path) -> FolderLayout:
@@ -58,7 +60,9 @@ class FolderLayout:
 
         bps_conf_file = base_dir.joinpath(BPS_CONF_FILE_NAME)
 
-        bps_l1_processor_status_file = base_dir.joinpath(BPS_L1_PROCESSOR_STATUS_FILE_NAME)
+        bps_l1_processor_status_file = base_dir.joinpath(
+            BPS_L1_PROCESSOR_STATUS_FILE_NAME
+        )
 
         l1_pre_processor_outputs = L1PreProcessorOutputProducts.from_output_dir(
             base_dir.joinpath(L1_PRE_PROC_OUTPUT_FOLDER)
@@ -75,12 +79,20 @@ class FolderLayout:
         parc_core_processor_files = {}
         parc_core_additional_inputs = {}
         for scattering_response in ScatteringResponse:
-            parc_folder = base_dir.joinpath(L1_PARC_PROC_OUTPUT_FOLDERS[scattering_response])
-            parc_core_processor_outputs[scattering_response] = L1CoreProcessorOutputProducts.from_output_dir(
-                parc_folder.joinpath(L1_CORE_PROC_OUTPUT_FOLDER)
+            parc_folder = base_dir.joinpath(
+                L1_PARC_PROC_OUTPUT_FOLDERS[scattering_response]
             )
-            parc_core_processor_files[scattering_response] = L1CoreProcessorInterfaceFiles.from_base_dir(parc_folder)
-            parc_core_additional_inputs[scattering_response] = L1ParcCoreAdditionalInputFiles.from_base_dir(parc_folder)
+            parc_core_processor_outputs[scattering_response] = (
+                L1CoreProcessorOutputProducts.from_output_dir(
+                    parc_folder.joinpath(L1_CORE_PROC_OUTPUT_FOLDER)
+                )
+            )
+            parc_core_processor_files[scattering_response] = (
+                L1CoreProcessorInterfaceFiles.from_base_dir(parc_folder)
+            )
+            parc_core_additional_inputs[scattering_response] = (
+                L1ParcCoreAdditionalInputFiles.from_base_dir(parc_folder)
+            )
 
         return cls(
             bps_logger_file,

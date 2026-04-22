@@ -27,7 +27,10 @@ from arepytools.io.productfolder2 import (
     rename_product_folder,
 )
 from bps.common import bps_logger
-from bps.common.configuration import fill_bps_configuration_file, write_bps_configuration_file
+from bps.common.configuration import (
+    fill_bps_configuration_file,
+    write_bps_configuration_file,
+)
 from bps.common.io import common
 from bps.common.io.common_types.models import CoregistrationMethodType
 from bps.common.roi_utils import RegionOfInterest, raise_if_roi_is_invalid
@@ -164,9 +167,13 @@ class StackCoregProcessorExecutionManager:
         # Check stop and resume file.
         needs_resume = True
         if (self.breakpoint_dir / STOP_AND_RESUME_PATH).is_file():
-            succeeded, needs_resume = load_stop_and_resume_file(self.breakpoint_dir / STOP_AND_RESUME_PATH)
+            succeeded, needs_resume = load_stop_and_resume_file(
+                self.breakpoint_dir / STOP_AND_RESUME_PATH
+            )
             if not needs_resume:
-                bps_logger.info("Coregistration products already available. Skipping coregistration.")
+                bps_logger.info(
+                    "Coregistration products already available. Skipping coregistration."
+                )
 
         # Run coregistration if there was no stop and resume file or it was
         # made with shift_estimation_only.
@@ -181,18 +188,26 @@ class StackCoregProcessorExecutionManager:
                 stack_pre_proc_output_products=stack_pre_proc_output_products,
                 stack_coreg_proc_output_products=stack_coreg_proc_output_products,
                 l1a_products=stack_pre_proc_exec_products["l1a_product_data"],
-                coreg_primary_image_index=stack_pre_proc_exec_products["coreg_primary_image_index"],
+                coreg_primary_image_index=stack_pre_proc_exec_products[
+                    "coreg_primary_image_index"
+                ],
                 export_distance_product_primary=export_distance_product_primary,
                 num_worker_threads=num_worker_threads,
             )
             if not succeeded[stack_pre_proc_exec_products["coreg_primary_image_index"]]:
-                raise StackCoregProcessorRuntimeError("Failed to coregister primary vs primary.")
+                raise StackCoregProcessorRuntimeError(
+                    "Failed to coregister primary vs primary."
+                )
             if sum(succeeded) < 2:
                 raise StackCoregProcessorRuntimeError("All coregistrations failed.")
             if not all(succeeded):
                 bps_logger.warning(
                     "Coregistration failed for the following products: %s",
-                    [p.name for p, ok in zip(self.job_order.input_stack, succeeded) if not ok],
+                    [
+                        p.name
+                        for p, ok in zip(self.job_order.input_stack, succeeded)
+                        if not ok
+                    ],
                 )
             write_stop_and_resume_file(
                 self.breakpoint_dir / STOP_AND_RESUME_PATH,
@@ -230,7 +245,8 @@ class StackCoregProcessorExecutionManager:
         # The quality bitset. This will be bit #1.
         quality_bitset = np.array(
             [
-                params["quality_coregistration"] < self.aux_pps.coregistration.fitting_quality_threshold
+                params["quality_coregistration"]
+                < self.aux_pps.coregistration.fitting_quality_threshold
                 for params in actualized_coreg_params
             ],
             dtype=np.uint8,
@@ -270,29 +286,50 @@ class StackCoregProcessorExecutionManager:
         """
         # The coregistration primary.
         l1a_product_data = stack_pre_proc_exec_products["l1a_product_data"]
-        coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
-        primary_raster_info = l1a_product_data[coreg_primary_image_index].raster_info_list[0]
+        coreg_primary_image_index = stack_pre_proc_exec_products[
+            "coreg_primary_image_index"
+        ]
+        primary_raster_info = l1a_product_data[
+            coreg_primary_image_index
+        ].raster_info_list[0]
 
-        coreg_primary_products = stack_coreg_proc_output_products[coreg_primary_image_index]
+        coreg_primary_products = stack_coreg_proc_output_products[
+            coreg_primary_image_index
+        ]
 
         # The geometric LUT grid of the primary (we just pick 'latitude')
         l1a_primary_geo_lut_axes = (
-            stack_pre_proc_exec_products["l1a_product_luts_azm_axis"][coreg_primary_image_index]["latitude"],
-            stack_pre_proc_exec_products["l1a_product_luts_rng_axis"][coreg_primary_image_index]["latitude"],
+            stack_pre_proc_exec_products["l1a_product_luts_azm_axis"][
+                coreg_primary_image_index
+            ]["latitude"],
+            stack_pre_proc_exec_products["l1a_product_luts_rng_axis"][
+                coreg_primary_image_index
+            ]["latitude"],
         )
-        if l1a_primary_geo_lut_axes[0].size <= 1 or l1a_primary_geo_lut_axes[1].size <= 1:
-            raise StackCoregProcessorRuntimeError("Duped L1a coreg primary geometric axes")
+        if (
+            l1a_primary_geo_lut_axes[0].size <= 1
+            or l1a_primary_geo_lut_axes[1].size <= 1
+        ):
+            raise StackCoregProcessorRuntimeError(
+                "Duped L1a coreg primary geometric axes"
+            )
 
         # The LUT of the primary, just for some logging later on.
-        l1a_primary_luts = stack_pre_proc_exec_products["l1a_product_luts"][coreg_primary_image_index]
+        l1a_primary_luts = stack_pre_proc_exec_products["l1a_product_luts"][
+            coreg_primary_image_index
+        ]
 
         # Compute the LUT primary grid, this is the output grid of the STA_P
         # LUTs. All LUTs will be stitched onto this grid. lut_azm_indices and
         # lut_rng_indices are wrt the full axes.
         *lut_primary_axes, lut_azm_indices, lut_rng_indices = coreg_primary_lut_axes(
             primary_raster_info,
-            target_azimuth_step=float(np.squeeze(np.diff(l1a_primary_geo_lut_axes[0][:2]))),
-            target_range_step=float(np.squeeze(np.diff(l1a_primary_geo_lut_axes[1][:2]))),
+            target_azimuth_step=float(
+                np.squeeze(np.diff(l1a_primary_geo_lut_axes[0][:2]))
+            ),
+            target_range_step=float(
+                np.squeeze(np.diff(l1a_primary_geo_lut_axes[1][:2]))
+            ),
             roi=stack_pre_proc_exec_products["stack_roi"],
         )
 
@@ -326,12 +363,17 @@ class StackCoregProcessorExecutionManager:
         # upsampling.
         any_coregistration_from_geometry = any(
             p["coregistration_method"] is CoregistrationMethodType.GEOMETRY
-            for p in stack_coreg_proc_exec_products["actualized_coregistration_parameters"]
+            for p in stack_coreg_proc_exec_products[
+                "actualized_coregistration_parameters"
+            ]
         )
 
         azimuth_coreg_shifts_bias = 0
         range_coreg_shifts_bias = 0
-        if self.aux_pps.general.flattening_phase_bias_compensation_flag and any_coregistration_from_geometry:
+        if (
+            self.aux_pps.general.flattening_phase_bias_compensation_flag
+            and any_coregistration_from_geometry
+        ):
             azimuth_coreg_shifts_bias = (
                 read_productfolder_data(
                     open_product_folder(coreg_primary_products.az_shifts_product),
@@ -513,8 +555,12 @@ class StackCoregProcessorExecutionManager:
 
             # Apply the coregistration shifts to the downsampled LUTs.
             bps_logger.debug("Subsampling coregistration shifts")
-            lut_data["azimuthCoregistrationShifts"] = azimuth_coreg_shifts[lut_azm_indices, :][:, lut_rng_indices]
-            lut_data["rangeCoregistrationShifts"] = range_coreg_shifts[lut_azm_indices, :][:, lut_rng_indices]
+            lut_data["azimuthCoregistrationShifts"] = azimuth_coreg_shifts[
+                lut_azm_indices, :
+            ][:, lut_rng_indices]
+            lut_data["rangeCoregistrationShifts"] = range_coreg_shifts[
+                lut_azm_indices, :
+            ][:, lut_rng_indices]
 
             bps_logger.debug("Subsampling coregistration shifts from orbit")
             # fmt: off
@@ -664,7 +710,9 @@ class StackCoregProcessorExecutionManager:
         StackCoregProcessorRuntimeError
 
         """
-        coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
+        coreg_primary_image_index = stack_pre_proc_exec_products[
+            "coreg_primary_image_index"
+        ]
         coreg_primary_raster_info = stack_pre_proc_exec_products["l1a_product_data"][
             coreg_primary_image_index
         ].raster_info_list[0]
@@ -679,11 +727,16 @@ class StackCoregProcessorExecutionManager:
                 "kz_product",
             ]
             if skip_check_products is not None:
-                required_products = list(set(required_products) - set(skip_check_products))
+                required_products = list(
+                    set(required_products) - set(skip_check_products)
+                )
 
             # For the coregistration primary, we expect the vertical
             # wavenumbers (if the export was enabled).
-            if image_index == coreg_primary_image_index and check_distance_product_primary:
+            if (
+                image_index == coreg_primary_image_index
+                and check_distance_product_primary
+            ):
                 required_products.append("distance_product")
 
             # Check that all required products exist.
@@ -728,8 +781,12 @@ class StackCoregProcessorExecutionManager:
             return
 
         # Check that we have all expected products cached in the LUTs.
-        if not stack_coreg_exec_products.are_product_folders(products=expected_lut_brk_products):
-            raise StackCoregProcessorRuntimeError("LUT shifting breakpoints are missing from the working dir")
+        if not stack_coreg_exec_products.are_product_folders(
+            products=expected_lut_brk_products
+        ):
+            raise StackCoregProcessorRuntimeError(
+                "LUT shifting breakpoints are missing from the working dir"
+            )
 
     def __read_actualized_coregistration_parameters(
         self,
@@ -762,7 +819,10 @@ class StackCoregProcessorExecutionManager:
         aux_pps_coreg_method = self.aux_pps.coregistration.coregistration_method
 
         # Under 'Geometry'. There's no actualize coregistration parameters.
-        if aux_pps_coreg_method is common.CoregistrationMethodType.GEOMETRY or is_coreg_primary_image_index:
+        if (
+            aux_pps_coreg_method is common.CoregistrationMethodType.GEOMETRY
+            or is_coreg_primary_image_index
+        ):
             return {
                 "coregistration_method": CoregistrationMethodType.GEOMETRY,
                 "quality_coregistration_azimuth": 1.0,
@@ -772,8 +832,12 @@ class StackCoregProcessorExecutionManager:
                 "common_band_average_bandwidth_ratio": 1.0,
             }
 
-        if not stack_coreg_output_product.actualized_coregistration_parameters_file.exists():
-            raise StackCoregProcessorRuntimeError(f"File {ACTUALIZED_COREGISTRATION_PATH} is missing from coreg cache")
+        if (
+            not stack_coreg_output_product.actualized_coregistration_parameters_file.exists()
+        ):
+            raise StackCoregProcessorRuntimeError(
+                f"File {ACTUALIZED_COREGISTRATION_PATH} is missing from coreg cache"
+            )
         return load_actualized_coregistration_parameters_raise_if_invalid(
             stack_coreg_output_product.actualized_coregistration_parameters_file
         )
@@ -843,7 +907,9 @@ class StackCoregProcessorExecutionManager:
         # NOTE: We populate with NaN's since if no quality shifts are available
         # due to selected coregistration method (aka Geometry), we will report
         # as noDataValue.
-        coreg_shifts_quality = np.full((lut_azm_indices.size, lut_rng_indices.size), np.nan)
+        coreg_shifts_quality = np.full(
+            (lut_azm_indices.size, lut_rng_indices.size), np.nan
+        )
 
         if coregistration_method is CoregistrationMethodType.GEOMETRY_AND_DATA:
             if not is_product_folder(coreg_shifts_quality_product):
@@ -855,7 +921,9 @@ class StackCoregProcessorExecutionManager:
             csa_raster_info = read_raster_info(csa_pf)
 
             if len(ProductFolder2.get_channels_list(csa_pf)) == 0:
-                raise StackCoregProcessorRuntimeError(f"Intermediate {coreg_shifts_quality_product} is empty")
+                raise StackCoregProcessorRuntimeError(
+                    f"Intermediate {coreg_shifts_quality_product} is empty"
+                )
 
             # If we had selected a TOI in the original data, we need to map it
             # onto the corresponding ROI on the CSA product, since the CSA
@@ -881,22 +949,29 @@ class StackCoregProcessorExecutionManager:
             )
 
             # The mask that represents the invalid shifts.
-            invalid_coreg_shifts = coreg_shifts_quality < self.aux_pps.coregistration.residual_shift_quality_threshold
+            invalid_coreg_shifts = (
+                coreg_shifts_quality
+                < self.aux_pps.coregistration.residual_shift_quality_threshold
+            )
             if not np.any(invalid_coreg_shifts):
                 bps_logger.debug("No invalid coreg shifts detected")
             else:
                 bps_logger.warning(
                     "Detected %.1f%s of invalid coreg shifts. They will be ignored.",
-                    100 * np.sum(invalid_coreg_shifts) / max(invalid_coreg_shifts.size, 1),
+                    100
+                    * np.sum(invalid_coreg_shifts)
+                    / max(invalid_coreg_shifts.size, 1),
                     "%",
                 )
 
             # From now on we only care about subsampling on the LUTs.
-            coreg_shifts_quality = coreg_shifts_quality[lut_azm_indices - lut_azm_indices[0], :][
-                :, lut_rng_indices - lut_rng_indices[0]
-            ]
+            coreg_shifts_quality = coreg_shifts_quality[
+                lut_azm_indices - lut_azm_indices[0], :
+            ][:, lut_rng_indices - lut_rng_indices[0]]
         elif not is_coreg_primary:
-            bps_logger.info("No coreg shifts quality available due to selected coreg method")
+            bps_logger.info(
+                "No coreg shifts quality available due to selected coreg method"
+            )
 
         return (
             coreg_shifts_quality,
@@ -953,7 +1028,9 @@ class StackCoregProcessorExecutionManager:
         """
         # We can only coregister data on same DEM.
         if any(d.height_model != l1a_products[0].height_model for d in l1a_products):
-            raise StackCoregProcessorRuntimeError("Can only coregister data with same DEM/Height Model")
+            raise StackCoregProcessorRuntimeError(
+                "Can only coregister data with same DEM/Height Model"
+            )
 
         # Write the BPS configuration file.
         write_bps_configuration_file(
@@ -968,7 +1045,9 @@ class StackCoregProcessorExecutionManager:
         )
 
         # Write processor and coregistration configuration files.
-        stack_coreg_proc_interface_files = StackCoregProcInterfaceFiles.from_base_dir(breakpoint_dir)
+        stack_coreg_proc_interface_files = StackCoregProcInterfaceFiles.from_base_dir(
+            breakpoint_dir
+        )
 
         # Configuration file for the secondaries.
         write_coreg_configuration_file(
@@ -1013,7 +1092,9 @@ class StackCoregProcessorExecutionManager:
             )
         ):
             # The path of the BPSStackProcessor input file .xml
-            stack_coreg_input_paths.append(stack_coreg_proc_interface_files.input_file(index))
+            stack_coreg_input_paths.append(
+                stack_coreg_proc_interface_files.input_file(index)
+            )
             write_coreg_input_file(
                 stack_coreg_input_file,
                 stack_coreg_input_paths[-1],
@@ -1119,19 +1200,29 @@ def _rearrange_stack(
     job_order.input_stack = _select_elements(job_order.input_stack, keep=succeeded_mask)
 
     # Dump the pre-processor products.
-    stack_pre_proc_output_products[:] = _select_elements(stack_pre_proc_output_products, keep=succeeded_mask)
+    stack_pre_proc_output_products[:] = _select_elements(
+        stack_pre_proc_output_products, keep=succeeded_mask
+    )
 
     # Dump the coreg-processor products.
-    stack_coreg_proc_output_products[:] = _select_elements(stack_coreg_proc_output_products, keep=succeeded_mask)
+    stack_coreg_proc_output_products[:] = _select_elements(
+        stack_coreg_proc_output_products, keep=succeeded_mask
+    )
 
     # Find the new index for the coregitration primary.
     # NOTE: At this stage, the coreg primary index should be amongst the
     # succeeded executions.
-    old_coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
+    old_coreg_primary_image_index = stack_pre_proc_exec_products[
+        "coreg_primary_image_index"
+    ]
     new_coreg_primary_image_index = sum(succeeded_mask[0:old_coreg_primary_image_index])
     if old_coreg_primary_image_index != new_coreg_primary_image_index:
-        bps_logger.info("New coreg primary image index: %d", new_coreg_primary_image_index)
-        stack_pre_proc_exec_products["coreg_primary_image_index"] = new_coreg_primary_image_index
+        bps_logger.info(
+            "New coreg primary image index: %d", new_coreg_primary_image_index
+        )
+        stack_pre_proc_exec_products["coreg_primary_image_index"] = (
+            new_coreg_primary_image_index
+        )
 
     # Dump the pre-processor execution products.
     stack_pre_proc_exec_products["l1a_product_data"] = _select_elements(
@@ -1208,7 +1299,9 @@ def _copy_coreg_primary_product(
     )
 
     # Copy the content.
-    stack_coreg_primary_proc_output_products.coreg_product.parent.mkdir(parents=True, exist_ok=True)
+    stack_coreg_primary_proc_output_products.coreg_product.parent.mkdir(
+        parents=True, exist_ok=True
+    )
     copytree(
         stack_pre_proc_coreg_primary_output_product.raw_data_product,
         tmp_coreg_product,
@@ -1242,7 +1335,9 @@ def _get_csa_roi(
     if data_roi is None:
         return None
 
-    data_azm_axis, _ = get_time_axis(data_raster_info, axis=0, roi=data_roi, absolute=True)
+    data_azm_axis, _ = get_time_axis(
+        data_raster_info, axis=0, roi=data_roi, absolute=True
+    )
     csa_azimuth_begin, csa_azimuth_end = toi_to_axis_slice(
         TimeOfInterest(time_begin=data_azm_axis[0], time_end=data_azm_axis[-1]),
         time_axis=get_time_axis(csa_raster_info, axis=0, absolute=True)[0],

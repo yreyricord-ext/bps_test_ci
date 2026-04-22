@@ -19,7 +19,9 @@ from bps.stack_pre_processor.core.utils import StackPreProcessorRuntimeError
 
 def compute_ecef_dem(
     lut_data: dict[str, npt.NDArray[float]],
-    lut_axes: tuple[dict[str, npt.NDArray[PreciseDateTime]], dict[str, npt.NDArray[float]]],
+    lut_axes: tuple[
+        dict[str, npt.NDArray[PreciseDateTime]], dict[str, npt.NDArray[float]]
+    ],
     l1a_data_axes: tuple[npt.NDArray[PreciseDateTime], npt.NDArray[float]],
     *,
     degree_x: int = 1,
@@ -69,9 +71,13 @@ def compute_ecef_dem(
     if any(lut not in lut_data for lut in ("latitude", "longitude", "height")):
         raise StackPreProcessorRuntimeError("Lat/lon/height are missing from LUT data")
     if any(lut not in lut_axes[0] for lut in ("latitude", "longitude", "height")):
-        raise StackPreProcessorRuntimeError("Lat/lon/height are missing from LUT azm axes")
+        raise StackPreProcessorRuntimeError(
+            "Lat/lon/height are missing from LUT azm axes"
+        )
     if any(lut not in lut_axes[1] for lut in ("latitude", "longitude", "height")):
-        raise StackPreProcessorRuntimeError("Lat/lon/height are missing from LUT rng axes")
+        raise StackPreProcessorRuntimeError(
+            "Lat/lon/height are missing from LUT rng axes"
+        )
 
     # NOTE: We first convert LLh to ECEF and then upsample each coordinates. No
     # noticeable difference wrt upsample LLh first and then convert to LLh.
@@ -156,10 +162,14 @@ def llh_to_ecef(
 
     """
     if not latitudes.shape == longitudes.shape == heights.shape:
-        raise StackPreProcessorRuntimeError("Lat/lon/height data have mismatching dimensions")
+        raise StackPreProcessorRuntimeError(
+            "Lat/lon/height data have mismatching dimensions"
+        )
     data_shape = latitudes.shape
 
-    packed_xyz = llh2xyz([latitudes.reshape(-1), longitudes.reshape(-1), heights.reshape(-1)])
+    packed_xyz = llh2xyz(
+        [latitudes.reshape(-1), longitudes.reshape(-1), heights.reshape(-1)]
+    )
     return (
         packed_xyz[0].reshape(*data_shape),
         packed_xyz[1].reshape(*data_shape),

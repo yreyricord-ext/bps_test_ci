@@ -20,7 +20,9 @@ from bps.stack_cal_processor.core.azf.windowing import (
     none_window_bank,
 )
 from bps.stack_cal_processor.core.floating_precision import EstimationDType
-from bps.stack_cal_processor.core.msc.warping import apply_constant_azimuth_shifts_interp_inplace_multithreaded
+from bps.stack_cal_processor.core.msc.warping import (
+    apply_constant_azimuth_shifts_interp_inplace_multithreaded,
+)
 from bps.stack_cal_processor.core.skp.skpdecomposition import skp_processing
 from bps.stack_cal_processor.core.utils import query_grid_mask
 from bps.stack_processor.interface.external.aux_pps import (
@@ -49,13 +51,19 @@ def precompile_numba(aux_pps: AuxiliaryStaprocessingParameters) -> Thread:
 def _precompilation_task(aux_pps: AuxiliaryStaprocessingParameters):
     """The numba precompilation task."""
     _precompile_numba_azf(
-        EstimationDType.from_32bit_flag(use_32bit_flag=aux_pps.azimuth_spectral_filtering.use_32bit_flag),
+        EstimationDType.from_32bit_flag(
+            use_32bit_flag=aux_pps.azimuth_spectral_filtering.use_32bit_flag
+        ),
     )
     _precompile_numba_msc(
-        EstimationDType.from_32bit_flag(use_32bit_flag=aux_pps.multi_squint_calibration.use_32bit_estimation_flag),
+        EstimationDType.from_32bit_flag(
+            use_32bit_flag=aux_pps.multi_squint_calibration.use_32bit_estimation_flag
+        ),
     )
     _precompile_numba_skp(
-        EstimationDType.from_32bit_flag(use_32bit_flag=aux_pps.skp_phase_calibration.use_32bit_flag),
+        EstimationDType.from_32bit_flag(
+            use_32bit_flag=aux_pps.skp_phase_calibration.use_32bit_flag
+        ),
     )
     _precompile_utils()
 

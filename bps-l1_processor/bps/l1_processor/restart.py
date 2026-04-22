@@ -28,7 +28,9 @@ def _move(src_dir: Path, dest_dir: Path):
 
     remaining_content = list(src_dir.iterdir())
     if len(remaining_content) != 0:
-        raise RuntimeError(f"Unexpected content left in recovery dir: {remaining_content}")
+        raise RuntimeError(
+            f"Unexpected content left in recovery dir: {remaining_content}"
+        )
     src_dir.rmdir()
 
 
@@ -56,7 +58,9 @@ def optional_data_recovery(recovery_dir: Path | None, working_dir: Path):
         if recovery_dir.exists():
             bps_logger.info("Recovery folder found: %s", recovery_dir)
             load_recovery_data(recovery_dir, working_dir)
-            bps_logger.info("Recovery folder moved to working_dir: %s and deleted", working_dir)
+            bps_logger.info(
+                "Recovery folder moved to working_dir: %s and deleted", working_dir
+            )
         assert not recovery_dir.exists()
 
         try:

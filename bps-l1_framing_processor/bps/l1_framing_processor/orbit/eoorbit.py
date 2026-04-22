@@ -62,12 +62,16 @@ class EOOrbit(Orbit):
 
         # Read orbit file
         # - Initialize model
-        orbit_model = _PARSER.from_string(Path(self.orbit_file).read_text(), aux_orb_models.EarthObservationFile)
+        orbit_model = _PARSER.from_string(
+            Path(self.orbit_file).read_text(), aux_orb_models.EarthObservationFile
+        )
 
         # - Set orbit metadata
         fixed_header = orbit_model.earth_observation_header.fixed_header
         self.mission = fixed_header.mission
-        self.type = self.orbit_type_dict.get(fixed_header.file_type, EOrbitType.UNKNOWN.value)
+        self.type = self.orbit_type_dict.get(
+            fixed_header.file_type, EOrbitType.UNKNOWN.value
+        )
         self.start_time = PreciseDateTime().set_from_utc_string(
             fixed_header.validity_period.validity_start[4:] + ".000000"
         )
@@ -87,7 +91,12 @@ class EOOrbit(Orbit):
             self.velocity_sv[sv][0] = float(list_of_osvs.osv[sv].vx.value)
             self.velocity_sv[sv][1] = float(list_of_osvs.osv[sv].vy.value)
             self.velocity_sv[sv][2] = float(list_of_osvs.osv[sv].vz.value)
-        self.reference_time = PreciseDateTime().set_from_utc_string(list_of_osvs.osv[0].utc[4:])
-        self.delta_time = PreciseDateTime().set_from_utc_string(list_of_osvs.osv[1].utc[4:]) - self.reference_time
+        self.reference_time = PreciseDateTime().set_from_utc_string(
+            list_of_osvs.osv[0].utc[4:]
+        )
+        self.delta_time = (
+            PreciseDateTime().set_from_utc_string(list_of_osvs.osv[1].utc[4:])
+            - self.reference_time
+        )
 
         return True

@@ -557,7 +557,13 @@ class EstimatedParametersL2BAgb:
     )
     polarisation: list[EstimatedParametersPolarisationType] = field(
         default_factory=list,
-        metadata={"name": "Polarisation", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 3},
+        metadata={
+            "name": "Polarisation",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 3,
+        },
     )
 
 
@@ -631,7 +637,12 @@ class ProcessingParametersL2BType:
         }
     )
     forest_masking_flag: str = field(
-        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "forestMaskingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     minimum_l2a_coverage: float = field(
         metadata={
@@ -711,7 +722,12 @@ class ProcessingParametersL2BType:
         },
     )
     use_constant_n: str = field(
-        metadata={"name": "useConstantN", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "useConstantN",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     values_constant_n: FloatArray = field(
         metadata={
@@ -836,7 +852,12 @@ class ProcessingParametersL2AType:
         },
     )
     compute_gnpower_flag: str = field(
-        metadata={"name": "computeGNPowerFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "computeGNPowerFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     radiometric_calibration_flag: str = field(
         metadata={

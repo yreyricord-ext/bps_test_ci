@@ -18,7 +18,9 @@ from bps.common.joborder import DeviceResources
 def _is_resource_enough(required_mb: int | None, provided_mb: int, tag: str) -> bool:
     if required_mb is not None:
         if provided_mb < required_mb:
-            bps_logger.error(f"Available {tag} ({provided_mb} [MB]) lower than required ({required_mb} [MB])")
+            bps_logger.error(
+                f"Available {tag} ({provided_mb} [MB]) lower than required ({required_mb} [MB])"
+            )
             return False
     return True
 
@@ -41,7 +43,9 @@ class RequiredResources:
                 )
 
     def _is_ram_size_enough(self, provided_ram_size_mb: int) -> bool:
-        return _is_resource_enough(required_mb=self.ram_size_mb, provided_mb=provided_ram_size_mb, tag="RAM")
+        return _is_resource_enough(
+            required_mb=self.ram_size_mb, provided_mb=provided_ram_size_mb, tag="RAM"
+        )
 
     def _is_ramdisk_size_enough(self, provided_ramdisk_size_mb: int) -> bool:
         return _is_resource_enough(
@@ -57,7 +61,9 @@ class RequiredResources:
             tag="disk space",
         )
 
-    def are_provided_resources_enough(self, provided_resources: DeviceResources) -> bool:
+    def are_provided_resources_enough(
+        self, provided_resources: DeviceResources
+    ) -> bool:
         """Wether there are enough resources"""
 
         self._check_suggested_cpu_cores(provided_resources.num_threads)
@@ -70,12 +76,18 @@ class RequiredResources:
             else True
         )
 
-        disk_space_is_enough = self._is_disk_size_enough(provided_resources.available_space)
+        disk_space_is_enough = self._is_disk_size_enough(
+            provided_resources.available_space
+        )
 
         return ram_is_enough and ramdisk_is_enough and disk_space_is_enough
 
 
-def raise_if_resources_are_not_enough(required_resources: RequiredResources, provided_resources: DeviceResources):
+def raise_if_resources_are_not_enough(
+    required_resources: RequiredResources, provided_resources: DeviceResources
+):
     """Raise RunTimeError when device resources are not enough for processing"""
     if not required_resources.are_provided_resources_enough(provided_resources):
-        raise RuntimeError("Cannot proceed, available hardware resources are not enough")
+        raise RuntimeError(
+            "Cannot proceed, available hardware resources are not enough"
+        )

@@ -97,17 +97,26 @@ def run_l1_post_processing_parc(
     )
 
     if parc_core_processor_outputs.main_slc_id is None:
-        raise RuntimeError(f"Main SLC product ID not specified for parc processing {scattering_response}")
+        raise RuntimeError(
+            f"Main SLC product ID not specified for parc processing {scattering_response}"
+        )
 
-    slc_product = parc_core_processor_outputs.output_products.get(parc_core_processor_outputs.main_slc_id)
+    slc_product = parc_core_processor_outputs.output_products.get(
+        parc_core_processor_outputs.main_slc_id
+    )
     assert slc_product
 
-    intermediate_files = {id.name: info.path for id, info in parc_core_processor_outputs.output_products.items()}
+    intermediate_files = {
+        id.name: info.path
+        for id, info in parc_core_processor_outputs.output_products.items()
+    }
 
     auxiliary_files = job_order.auxiliary_files.get_all_aux_products_paths()
 
     rfi_masks_statistics = compute_rfi_masks_statistics(
-        rfi_frequency_mask=intermediate_files.get(IntermediateProductID.RFI_FREQ_MASK.name),
+        rfi_frequency_mask=intermediate_files.get(
+            IntermediateProductID.RFI_FREQ_MASK.name
+        ),
         rfi_time_mask=intermediate_files.get(IntermediateProductID.RFI_TIME_MASK.name),
     )
 
@@ -122,7 +131,9 @@ def run_l1_post_processing_parc(
         add_monitoring_product=False,
         calibration_tag=calibration_tag,
         gdal_num_threads=job_order.device_resources.num_threads,
-        l1_pre_proc_report=parse_annotations(parc_core_processor_outputs.preprocessor_report.read_text()),
+        l1_pre_proc_report=parse_annotations(
+            parc_core_processor_outputs.preprocessor_report.read_text()
+        ),
         rfi_masks_statistics=rfi_masks_statistics,
     )
 
@@ -143,7 +154,9 @@ def run_l1_parc_processing(
 ):
     """Execute L1 PARC processing: Core Processing and Post Processing"""
 
-    bps_logger.info("L1ParcProcessor started for scattering response %s", scattering_response.name)
+    bps_logger.info(
+        "L1ParcProcessor started for scattering response %s", scattering_response.name
+    )
 
     parc_core_processor_outputs.directory.mkdir(parents=True, exist_ok=True)
 
@@ -162,7 +175,11 @@ def run_l1_parc_processing(
     parc_core_processing_steps[BPSL1CoreProcessorStep.DENOISER] = False
 
     parc_core_processor_outputs.update_main_slc_output(
-        bool(parc_core_processing_steps.get(BPSL1CoreProcessorStep.POLARIMETRIC_COMPENSATOR)),
+        bool(
+            parc_core_processing_steps.get(
+                BPSL1CoreProcessorStep.POLARIMETRIC_COMPENSATOR
+            )
+        ),
         parc_aux_pp1.autofocus.autofocus_flag,
     )
     if parc_core_processing_steps.get(BPSL1CoreProcessorStep.SLANT2_GROUND):
@@ -187,7 +204,9 @@ def run_l1_parc_processing(
 
     # Update processing configuration
     if parc_aux_pp1.doppler_estimation.method == DopplerEstimationConf.Method.COMBINED:
-        bps_logger.warning("Doppler estimation method forced to GEOMETRY to process small ROI around PARC")
+        bps_logger.warning(
+            "Doppler estimation method forced to GEOMETRY to process small ROI around PARC"
+        )
         parc_aux_pp1.doppler_estimation.method = DopplerEstimationConf.Method.GEOMETRY
 
     # L1 Core Processor
@@ -232,9 +251,13 @@ def parc_processing_contex(
     scattering_response, parc_delays, parc_processing_roi = response_data
     parc_core_outputs = layout.parc_core_processor_outputs[scattering_response]
     parc_core_files = layout.parc_core_processor_files[scattering_response]
-    parc_core_additional_inputs = layout.parc_core_processor_additional_inputs[scattering_response]
+    parc_core_additional_inputs = layout.parc_core_processor_additional_inputs[
+        scattering_response
+    ]
 
-    parc_job_order = update_job_order_for_parc_processing(deepcopy(job_order), parc_processing_roi)
+    parc_job_order = update_job_order_for_parc_processing(
+        deepcopy(job_order), parc_processing_roi
+    )
     parc_aux_pp1 = update_aux_pp1_for_parc_processing(deepcopy(aux_pp1), parc_delays)
 
     # Ionospheric height model file is taken from the main run
@@ -246,17 +269,25 @@ def parc_processing_contex(
         )
 
     # Apply delay also to intermediate outputs from main run
-    faraday_rotation_product = layout.core_processor_outputs.output_products.get(IntermediateProductID.FR, None)
+    faraday_rotation_product = layout.core_processor_outputs.output_products.get(
+        IntermediateProductID.FR, None
+    )
     if faraday_rotation_product and faraday_rotation_product.path.exists():
         apply_delay_to_product(
-            faraday_rotation_product.path, parc_delays, parc_core_additional_inputs.faraday_rotation_product
+            faraday_rotation_product.path,
+            parc_delays,
+            parc_core_additional_inputs.faraday_rotation_product,
         )
 
     phase_screen_product = layout.core_processor_outputs.output_products.get(
         IntermediateProductID.PHASE_SCREEN_BB, None
     )
     if phase_screen_product and phase_screen_product.path.exists():
-        apply_delay_to_product(phase_screen_product.path, parc_delays, parc_core_additional_inputs.phase_screen_product)
+        apply_delay_to_product(
+            phase_screen_product.path,
+            parc_delays,
+            parc_core_additional_inputs.phase_screen_product,
+        )
 
     yield parc_job_order, parc_aux_pp1, parc_core_files, parc_core_outputs, parc_core_additional_inputs
 
@@ -300,7 +331,13 @@ def run_parc_processing_on_all_responses(
             job_order,
             aux_pp1,
             layout,
-        ) as (parc_job_order, parc_aux_pp1, parc_core_files, parc_core_outputs, parc_core_additional_inputs):
+        ) as (
+            parc_job_order,
+            parc_aux_pp1,
+            parc_core_files,
+            parc_core_outputs,
+            parc_core_additional_inputs,
+        ):
             # L1 PARC processing
             run_l1_parc_processing(
                 parc_job_order=parc_job_order,

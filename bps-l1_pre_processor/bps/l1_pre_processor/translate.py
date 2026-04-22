@@ -23,8 +23,12 @@ def translate_time_of_interest_to_model(
 ) -> aresys_inputfile_models.TimeOfInterestType:
     """Time of interest translate"""
     return aresys_inputfile_models.TimeOfInterestType(
-        start=aresys_inputfile_models.TimeOfInterestType.Start(value=str(time_of_interest[0])),
-        stop=aresys_inputfile_models.TimeOfInterestType.Stop(value=str(time_of_interest[1])),
+        start=aresys_inputfile_models.TimeOfInterestType.Start(
+            value=str(time_of_interest[0])
+        ),
+        stop=aresys_inputfile_models.TimeOfInterestType.Stop(
+            value=str(time_of_interest[1])
+        ),
     )
 
 
@@ -58,22 +62,30 @@ def translate_l1preprocessor_input_file_to_model(
         biomass_step.input_iersbullettin_file = str(input_file.input_iersbullettin_file)
 
     if input_file.time_of_interest is not None:
-        biomass_step.time_of_interest = translate_time_of_interest_to_model(input_file.time_of_interest)
+        biomass_step.time_of_interest = translate_time_of_interest_to_model(
+            input_file.time_of_interest
+        )
 
     if input_file.input_l0m_product:
         biomass_step.input_l0_mproduct = str(input_file.input_l0m_product)
 
     if input_file.intermediate_dyn_cal_product:
-        biomass_step.intermediate_dyn_cal_product = str(input_file.intermediate_dyn_cal_product)
+        biomass_step.intermediate_dyn_cal_product = str(
+            input_file.intermediate_dyn_cal_product
+        )
 
     if input_file.intermediate_pgpproduct:
         biomass_step.intermediate_pgpproduct = str(input_file.intermediate_pgpproduct)
 
     if input_file.output_tx_power_tracking_product:
-        biomass_step.output_tx_power_tracking_product = str(input_file.output_tx_power_tracking_product)
+        biomass_step.output_tx_power_tracking_product = str(
+            input_file.output_tx_power_tracking_product
+        )
 
     if input_file.output_chirp_replica_product:
-        biomass_step.output_chirp_replica_product = str(input_file.output_chirp_replica_product)
+        biomass_step.output_chirp_replica_product = str(
+            input_file.output_chirp_replica_product
+        )
 
     if input_file.output_per_line_correction_factors_product:
         biomass_step.output_per_line_correction_factors_product = str(
@@ -84,15 +96,21 @@ def translate_l1preprocessor_input_file_to_model(
         biomass_step.output_est_noise_product = str(input_file.output_est_noise_product)
 
     if input_file.output_channel_delays_file:
-        biomass_step.output_channel_delays_file = str(input_file.output_channel_delays_file)
+        biomass_step.output_channel_delays_file = str(
+            input_file.output_channel_delays_file
+        )
 
     if input_file.output_channel_imbalance_file:
-        biomass_step.output_channel_imbalance_file = str(input_file.output_channel_imbalance_file)
+        biomass_step.output_channel_imbalance_file = str(
+            input_file.output_channel_imbalance_file
+        )
 
     if input_file.output_ssp_headers_file:
-        biomass_step.output_sspheaders_file = aresys_inputfile_models.OutputSspheadersFileType(
-            value=str(input_file.output_ssp_headers_file),
-            format=aresys_inputfile_models.OutputSspheadersFileTypeFormat.CSV,
+        biomass_step.output_sspheaders_file = (
+            aresys_inputfile_models.OutputSspheadersFileType(
+                value=str(input_file.output_ssp_headers_file),
+                format=aresys_inputfile_models.OutputSspheadersFileTypeFormat.CSV,
+            )
         )
 
     if input_file.output_report_file:
@@ -100,7 +118,9 @@ def translate_l1preprocessor_input_file_to_model(
 
     return aresys_inputfile_models.AresysXmlInput(
         step=[
-            aresys_inputfile_models.AresysXmlInputType.Step(biomass_l0_import_pre_proc=biomass_step, number=1, total=1)
+            aresys_inputfile_models.AresysXmlInputType.Step(
+                biomass_l0_import_pre_proc=biomass_step, number=1, total=1
+            )
         ]
     )
 
@@ -130,11 +150,13 @@ def translate_l1preprocessor_configuration_to_model(
         beam=conf.swath,
     )
 
-    raw_data_corrections_conf = aresys_configuration_models.BiomassRawDataCorrectionsConfType(
-        correct_bias=conf.correct_bias,
-        correct_gain_imbalance=conf.correct_gain_imbalance,
-        correct_non_orthogonality=conf.correct_non_orthogonality,
-        beam=conf.swath,
+    raw_data_corrections_conf = (
+        aresys_configuration_models.BiomassRawDataCorrectionsConfType(
+            correct_bias=conf.correct_bias,
+            correct_gain_imbalance=conf.correct_gain_imbalance,
+            correct_non_orthogonality=conf.correct_non_orthogonality,
+            beam=conf.swath,
+        )
     )
 
     int_cal_conf = aresys_configuration_models.BiomassIntCalConfType(
@@ -174,7 +196,9 @@ def translate_l1preprocessor_configuration_file_to_model(
     aresys_configuration_models.AresysXmlDoc
         configuration file XSD model
     """
-    configurations = [translate_l1preprocessor_configuration_to_model(c) for c in conf.configurations]
+    configurations = [
+        translate_l1preprocessor_configuration_to_model(c) for c in conf.configurations
+    ]
 
     return aresys_configuration_models.AresysXmlDoc(
         number_of_channels=1,

@@ -20,7 +20,9 @@ from bps.l1_processor.aux_tec.ionex_files_reader import (
 )
 
 
-def _update_header(header: list[str], last_map_line: str, num_maps_line: str) -> list[str]:
+def _update_header(
+    header: list[str], last_map_line: str, num_maps_line: str
+) -> list[str]:
     """Update header information"""
     header_out_tmp = copy.copy(header)
     # Update last map time
@@ -72,25 +74,39 @@ def _sort_content(
     return ionex_1, ionex_2
 
 
-def merge_ionex_files_sections(ionex_1: IonexFileSections, ionex_2: IonexFileSections) -> IonexFileSections:
+def merge_ionex_files_sections(
+    ionex_1: IonexFileSections, ionex_2: IonexFileSections
+) -> IonexFileSections:
     """Merge ionex files sections"""
 
     ionex_1, ionex_2 = _sort_content((ionex_1, ionex_2))
 
-    tec_maps_out = ionex_1.tec_maps[0:24] + _update_maps_indexes(ionex_2.tec_maps, len(ionex_1.tec_maps) - 1)
+    tec_maps_out = ionex_1.tec_maps[0:24] + _update_maps_indexes(
+        ionex_2.tec_maps, len(ionex_1.tec_maps) - 1
+    )
 
     rms_maps_out = None
     if ionex_1.rms_maps is not None and ionex_2.rms_maps is not None:
-        rms_maps_out = ionex_1.rms_maps[0:24] + _update_maps_indexes(ionex_2.rms_maps, len(ionex_1.rms_maps) - 1)
+        rms_maps_out = ionex_1.rms_maps[0:24] + _update_maps_indexes(
+            ionex_2.rms_maps, len(ionex_1.rms_maps) - 1
+        )
 
-    updated_last_map_line = ionex_2.header[find_first_line_index(ionex_2.header, "EPOCH OF LAST MAP")]
+    updated_last_map_line = ionex_2.header[
+        find_first_line_index(ionex_2.header, "EPOCH OF LAST MAP")
+    ]
 
     original_num_maps = len(ionex_1.tec_maps)
     updated_num_maps = len(tec_maps_out)
-    original_num_maps_line = ionex_1.header[find_first_line_index(ionex_1.header, "OF MAPS IN FILE")]
-    updated_num_maps_line = original_num_maps_line.replace(str(original_num_maps), str(updated_num_maps))
+    original_num_maps_line = ionex_1.header[
+        find_first_line_index(ionex_1.header, "OF MAPS IN FILE")
+    ]
+    updated_num_maps_line = original_num_maps_line.replace(
+        str(original_num_maps), str(updated_num_maps)
+    )
 
-    header_out = _update_header(ionex_1.header, updated_last_map_line, updated_num_maps_line)
+    header_out = _update_header(
+        ionex_1.header, updated_last_map_line, updated_num_maps_line
+    )
 
     footer_out = ionex_1.footer
 

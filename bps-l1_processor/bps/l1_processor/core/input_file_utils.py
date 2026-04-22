@@ -51,13 +51,19 @@ def _clamp(value: int, v_min: int, v_max: int) -> int:
 
 
 def convert_range_time_interval_to_samples_interval(
-    time_interval: tuple[float, float], raster_info: metadata.RasterInfo, timeline: metadata.AcquisitionTimeLine
+    time_interval: tuple[float, float],
+    raster_info: metadata.RasterInfo,
+    timeline: metadata.AcquisitionTimeLine,
 ) -> tuple[int, int]:
     """Convert range time interval into samples interval"""
     assert isinstance(raster_info.samples_start, float)
     sample_interval = (
-        math.floor((time_interval[0] - raster_info.samples_start) / raster_info.samples_step),
-        math.ceil((time_interval[1] - raster_info.samples_start) / raster_info.samples_step),
+        math.floor(
+            (time_interval[0] - raster_info.samples_start) / raster_info.samples_step
+        ),
+        math.ceil(
+            (time_interval[1] - raster_info.samples_start) / raster_info.samples_step
+        ),
     )
     num_changes, change_times, change_values = timeline.swst_changes
     if num_changes > 1:
@@ -68,7 +74,10 @@ def convert_range_time_interval_to_samples_interval(
         max_decrement = change_values[0] - np.min(change_values)
         max_increment = math.ceil(max_increment / raster_info.samples_step)
         max_decrement = math.ceil(max_decrement / raster_info.samples_step)
-        sample_interval = (sample_interval[0] - max_increment, sample_interval[1] + max_decrement)
+        sample_interval = (
+            sample_interval[0] - max_increment,
+            sample_interval[1] + max_decrement,
+        )
 
     return (
         _clamp(sample_interval[0], 0, raster_info.samples - 1),
@@ -77,7 +86,8 @@ def convert_range_time_interval_to_samples_interval(
 
 
 def convert_azimuth_time_interval_to_lines_interval(
-    time_interval: tuple[PreciseDateTime, PreciseDateTime], raster_info: metadata.RasterInfo
+    time_interval: tuple[PreciseDateTime, PreciseDateTime],
+    raster_info: metadata.RasterInfo,
 ):
     """ "Convert azimuth time interval into lines interval"""
     time_interval_relative = (
@@ -178,7 +188,9 @@ def fill_bps_l1_core_processor_input_file(
     ):
         start = job_order.processor_configuration.azimuth_interval[0]
         duration = job_order.processor_configuration.azimuth_interval[1] - start
-        azimuth_time_interval = PFSelectorAreaTimeCoordinates.AzimuthTimeInterval(start_time=start, duration=duration)
+        azimuth_time_interval = PFSelectorAreaTimeCoordinates.AzimuthTimeInterval(
+            start_time=start, duration=duration
+        )
         area_to_process = PFSelectorAreaTimeCoordinates(
             azimuth_time_interval=azimuth_time_interval, range_time_interval=None
         )
@@ -188,7 +200,9 @@ def fill_bps_l1_core_processor_input_file(
         assert swath is not None
 
         sample_start, sample_stop = convert_range_time_interval_to_samples_interval(
-            job_order.processing_parameters.range_interval, raster_info=raster_info, timeline=timeline
+            job_order.processing_parameters.range_interval,
+            raster_info=raster_info,
+            timeline=timeline,
         )
         length = sample_stop + 1 - sample_start
         samples_interval = IndexInterval(start_index=sample_start, length=length)
@@ -196,7 +210,8 @@ def fill_bps_l1_core_processor_input_file(
         azimuth_time_interval = None
         if job_order.processor_configuration.azimuth_interval is not None:
             line_start, line_stop = convert_azimuth_time_interval_to_lines_interval(
-                job_order.processor_configuration.azimuth_interval, raster_info=raster_info
+                job_order.processor_configuration.azimuth_interval,
+                raster_info=raster_info,
             )
             length = line_stop + 1 - line_start
             azimuth_time_interval = IndexInterval(start_index=line_start, length=length)
@@ -204,7 +219,9 @@ def fill_bps_l1_core_processor_input_file(
         area_to_process = PFSelectorAreaRasterCoordinates(
             swaths=[
                 PFSelectorAreaRasterCoordinates.Swath(
-                    name=swath, samples_interval=samples_interval, lines_interval=azimuth_time_interval
+                    name=swath,
+                    samples_interval=samples_interval,
+                    lines_interval=azimuth_time_interval,
                 ),
             ],
         )

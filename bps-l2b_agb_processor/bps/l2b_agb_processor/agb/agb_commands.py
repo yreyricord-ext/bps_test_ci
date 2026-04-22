@@ -30,8 +30,15 @@ from bps.l2b_agb_processor.core.aux_pp2_2b_agb import AuxProcessingParametersL2B
 from bps.l2b_agb_processor.core.joborder_l2b_agb import L2bAGBJobOrder
 from bps.l2b_agb_processor.core.translate_job_order import L2B_OUTPUT_PRODUCT_AGB
 from bps.l2b_agb_processor.io.aux_pp2_2b_agb_models import AgbIndexingType
-from bps.l2b_agb_processor.l2b_common_functionalities import _check_coverage, _get_l2a_cumulative_footprint, dgg_tiling
-from bps.transcoder.io import common_annotation_models_l2, main_annotation_models_l2b_agb
+from bps.l2b_agb_processor.l2b_common_functionalities import (
+    _check_coverage,
+    _get_l2a_cumulative_footprint,
+    dgg_tiling,
+)
+from bps.transcoder.io import (
+    common_annotation_models_l2,
+    main_annotation_models_l2b_agb,
+)
 from bps.transcoder.sarproduct.biomass_l2aproduct import BIOMASSL2aProductGN
 from bps.transcoder.sarproduct.biomass_l2bagbproduct import (
     BIOMASSL2bAGBMainADSInputInformation,
@@ -51,7 +58,10 @@ from bps.transcoder.sarproduct.biomass_l2bagbproduct_writer import (
     BIOMASSL2bAGBProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_l2bfdproduct import BIOMASSL2bFDProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 
 warnings.filterwarnings("ignore", message="invalid value encountered in divide")
@@ -130,7 +140,9 @@ class AGBL2B:
                     l2a_product.main_ads_input_information.product_type
                 ),
                 overall_products_quality_index=l2a_product.main_ads_input_information.overall_products_quality_index,
-                nominal_stack=str(l2a_product.main_ads_input_information.nominal_stack).lower(),
+                nominal_stack=str(
+                    l2a_product.main_ads_input_information.nominal_stack
+                ).lower(),
                 polarisation_list=l2a_product.main_ads_input_information.polarisation_list,
                 projection=common_annotation_models_l2.ProjectionType(
                     l2a_product.main_ads_input_information.projection
@@ -144,7 +156,9 @@ class AGBL2B:
             l2a_inputs_list.append(
                 common_annotation_models_l2.InputInformationL2BL3ListType.L2AInputs(
                     l2a_product_folder_name=str(self.job_order.input_l2a_products[idx]),
-                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(timespec="microseconds"),
+                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(
+                        timespec="microseconds"
+                    ),
                     l1_inputs=l1_inputs,
                 )
             )
@@ -153,7 +167,10 @@ class AGBL2B:
                 mission_phase_id = l2a_product.main_ads_product.mission_phase_id
                 global_coverage_id = l2a_product.main_ads_product.global_coverage_id
             else:
-                if not mission_phase_id == l2a_product.main_ads_product.mission_phase_id:
+                if (
+                    not mission_phase_id
+                    == l2a_product.main_ads_product.mission_phase_id
+                ):
                     raise ValueError(
                         "Input L2a products should be of the same phase: found some INT and some TOM phase L2a products."
                     )
@@ -212,11 +229,17 @@ class AGBL2B:
         )
 
         # Get the 5x5 and 3x3 grid of Tlie ID names surrounding job order central tile id
-        tiles_ids_5x5_list = get_5x5_tiles_ids(self.job_order.processing_parameters.tile_id)
-        tiles_ids_3x3_list = get_3x3_tiles_ids(self.job_order.processing_parameters.tile_id)
+        tiles_ids_5x5_list = get_5x5_tiles_ids(
+            self.job_order.processing_parameters.tile_id
+        )
+        tiles_ids_3x3_list = get_3x3_tiles_ids(
+            self.job_order.processing_parameters.tile_id
+        )
 
         # Checking optional l2b AGB and FD products
-        bps_logger.info(f"    using AUX PP reference selection option {self.aux_pp2_ab.referenceSelection}")
+        bps_logger.info(
+            f"    using AUX PP reference selection option {self.aux_pp2_ab.referenceSelection}"
+        )
 
         self.regression_matrix_subsampling_factor = 1
         if self.l2b_agb_product_list:
@@ -225,7 +248,10 @@ class AGBL2B:
                 f"    The {len(self.l2b_agb_product_list)} optional L2B AGB products specified in job order, cover following Tiles: {[l2b_agb_product.main_ads_product.tile_id_list[0] for l2b_agb_product in self.l2b_agb_product_list]}"
             )
             for l2b_agb_product in self.l2b_agb_product_list:
-                if l2b_agb_product.main_ads_product.tile_id_list[0] not in tiles_ids_5x5_list:
+                if (
+                    l2b_agb_product.main_ads_product.tile_id_list[0]
+                    not in tiles_ids_5x5_list
+                ):
                     bps_logger.warning(
                         f"        optional L2B AGB covering Tile {l2b_agb_product.main_ads_product.tile_id_list[0]} is not part of the 5x5 tiles neighborhood"
                     )
@@ -233,7 +259,9 @@ class AGBL2B:
                     new_list.append(l2b_agb_product)
 
             if len(new_list) == 0:
-                bps_logger.warning("        Any of the optional L2B AGB products is inside the 5x5 tiles neighborhood")
+                bps_logger.warning(
+                    "        Any of the optional L2B AGB products is inside the 5x5 tiles neighborhood"
+                )
                 self.l2b_agb_product_list = None
             else:
                 self.l2b_agb_product_list = new_list
@@ -263,7 +291,11 @@ class AGBL2B:
         counter_3x3 = 0
         for tile_id in tiles_ids_5x5_list:
             num_l2a_contributing_for_this_tile = [
-                (l2a_input_tiles_dict[tile_id] if tile_id in l2a_input_tiles_dict.keys() else 0)
+                (
+                    l2a_input_tiles_dict[tile_id]
+                    if tile_id in l2a_input_tiles_dict.keys()
+                    else 0
+                )
             ][0]
 
             num_cal_ab_contributing_for_this_tile = 0
@@ -347,8 +379,8 @@ class AGBL2B:
             # because that function skips cal_ab if output of GN coverage
             cal_ab_original_coverage_per_tile = {}
             for tile_id, cal_ab in self.cal_agb_product_dict.items():
-                cal_ab_original_coverage_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                    cal_ab["cal_ab"][:, :, 0]
+                cal_ab_original_coverage_per_tile[tile_id] = (
+                    _compute_coverage_percentage_and_pixels(cal_ab["cal_ab"][:, :, 0])
                 )
 
             # _agb_unit_test_preparation(
@@ -423,9 +455,13 @@ class AGBL2B:
             assert cal_ab_original_coverage_per_tile is not None
             assert gn_coverage_per_tile is not None
             for tile_id in cal_ab_original_coverage_per_tile.keys():
-                cal_ab_coverage_per_tile[tile_id]["original_coverage"] = cal_ab_original_coverage_per_tile[tile_id]
+                cal_ab_coverage_per_tile[tile_id]["original_coverage"] = (
+                    cal_ab_original_coverage_per_tile[tile_id]
+                )
             for tile_id in gn_coverage_per_tile.keys():
-                gn_coverage_per_tile[tile_id]["original_coverage"] = gn_original_coverage_per_tile[tile_id]
+                gn_coverage_per_tile[tile_id]["original_coverage"] = (
+                    gn_original_coverage_per_tile[tile_id]
+                )
 
             # Fill with zeros all the tiles not covered
             for tile_id in tiles_ids_5x5_list:
@@ -461,7 +497,9 @@ class AGBL2B:
                     for gn_product in self.l2a_gn_products_list:
                         name = gn_product.name
 
-                        if name not in list(gn_coverage_per_tile[tile_id][coverage_string].keys()):
+                        if name not in list(
+                            gn_coverage_per_tile[tile_id][coverage_string].keys()
+                        ):
                             gn_coverage_per_tile[tile_id][coverage_string][name] = [
                                 float(0.0),
                                 int(0),
@@ -469,10 +507,14 @@ class AGBL2B:
 
             ################################################
             ### Costruct the input vectors for inversion ###
-            reference_vectors, lcm_absolute_values, lcm_abs_to_rel_indices = build_reference_vectors(data_object_5x5)
+            reference_vectors, lcm_absolute_values, lcm_abs_to_rel_indices = (
+                build_reference_vectors(data_object_5x5)
+            )
 
             if len(reference_vectors["AGB_mean"]) == 0:
-                bps_logger.warning("No valid data/reference pairs found in neighbourhood")
+                bps_logger.warning(
+                    "No valid data/reference pairs found in neighbourhood"
+                )
                 skip_agb_computation = True
 
             if not skip_agb_computation:
@@ -480,14 +522,23 @@ class AGBL2B:
                 ### Inversion preparation ###
 
                 bps_logger.info("AGB inversion")
-                bps_logger.info(f"Using AUX PP regressionSolver: {self.aux_pp2_ab.regressionSolver}")
+                bps_logger.info(
+                    f"Using AUX PP regressionSolver: {self.aux_pp2_ab.regressionSolver}"
+                )
                 bps_logger.info(
                     f"Using AUX PP minimumPercentageOfFillableVoids: {self.aux_pp2_ab.minimumPercentageOfFillableVoids}"
                 )
-                bps_logger.info(f"Using AUX PP use constant N: {self.aux_pp2_ab.useConstantN}")
+                bps_logger.info(
+                    f"Using AUX PP use constant N: {self.aux_pp2_ab.useConstantN}"
+                )
                 if self.aux_pp2_ab.useConstantN:
-                    bps_logger.info(f"Using AUX PP valuesConstantN: {self.aux_pp2_ab.valuesConstantN}")
-                if self.aux_pp2_ab.useConstantN and not self.aux_pp2_ab.indexingN == "p":
+                    bps_logger.info(
+                        f"Using AUX PP valuesConstantN: {self.aux_pp2_ab.valuesConstantN}"
+                    )
+                if (
+                    self.aux_pp2_ab.useConstantN
+                    and not self.aux_pp2_ab.indexingN == "p"
+                ):
                     bps_logger.info(
                         f"    indexingN modified from {self.aux_pp2_ab.indexingN} to 'p', since use constant N is {self.aux_pp2_ab.useConstantN}"
                     )
@@ -507,12 +558,20 @@ class AGBL2B:
 
                 # build mapping volumes for unknowns eq. 4.14
                 n_dates_l2a = len(different_dates_mjd)
-                n_pol = data_object_5x5[next(iter(data_object_5x5))]["data_list"][0]["data"].shape[2]
+                n_pol = data_object_5x5[next(iter(data_object_5x5))]["data_list"][0][
+                    "data"
+                ].shape[2]
                 n_lcm = len(np.unique(lcm_abs_to_rel_indices)) - 1
 
-                M_l, u_l = build_unknowns_matrix(n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingL)
-                M_a, u_a = build_unknowns_matrix(n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingA)
-                M_n, u_n = build_unknowns_matrix(n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingN)
+                M_l, u_l = build_unknowns_matrix(
+                    n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingL
+                )
+                M_a, u_a = build_unknowns_matrix(
+                    n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingA
+                )
+                M_n, u_n = build_unknowns_matrix(
+                    n_pol, n_dates_l2a, n_lcm, self.aux_pp2_ab.indexingN
+                )
 
                 # build regression matrix eq. 4.16
                 bps_logger.info("    Build regression matrix")
@@ -558,15 +617,21 @@ class AGBL2B:
                     (
                         get_size(data_object_5x5)
                         + get_size(reference_vectors)
-                        + get_size(self.l2a_gn_products_list[0].measurement.data_dict) * len(self.l2a_gn_products_list)
+                        + get_size(self.l2a_gn_products_list[0].measurement.data_dict)
+                        * len(self.l2a_gn_products_list)
                     )
                     / 1024
                     / 1024
                 )
                 # Available RAM for regression, basing on input job order available RAM
-                remaining_ram_for_regression_MB = self.job_order.device_resources.available_ram - used_ram_live_MB
+                remaining_ram_for_regression_MB = (
+                    self.job_order.device_resources.available_ram - used_ram_live_MB
+                )
                 used_ram_A_MB = get_size(A) / 1024 / 1024
-                while used_ram_A_MB * 4 / self.regression_matrix_subsampling_factor > remaining_ram_for_regression_MB:
+                while (
+                    used_ram_A_MB * 4 / self.regression_matrix_subsampling_factor
+                    > remaining_ram_for_regression_MB
+                ):
                     self.regression_matrix_subsampling_factor += 1
                     if self.regression_matrix_subsampling_factor >= 8:
                         break
@@ -581,10 +646,18 @@ class AGBL2B:
 
                 u, std = compute_linear_regression(
                     np.copy(
-                        reference_vectors["sigma"][:: self.regression_matrix_subsampling_factor].astype(astype_string)
+                        reference_vectors["sigma"][
+                            :: self.regression_matrix_subsampling_factor
+                        ].astype(astype_string)
                     ),
-                    A[:: self.regression_matrix_subsampling_factor, :].astype(astype_string),
-                    (np.array(self.aux_pp2_ab.valuesConstantN) if self.aux_pp2_ab.useConstantN else None),
+                    A[:: self.regression_matrix_subsampling_factor, :].astype(
+                        astype_string
+                    ),
+                    (
+                        np.array(self.aux_pp2_ab.valuesConstantN)
+                        if self.aux_pp2_ab.useConstantN
+                        else None
+                    ),
                 )
 
                 stop_time = datetime.now()
@@ -628,7 +701,9 @@ class AGBL2B:
 
                 # agb computation is made per output DGG tile
                 # One AGB for each of the 3x3 tiles is produced here
-                bps_logger.info("AGB computation for the available tiles part of the 3x3 grid")
+                bps_logger.info(
+                    "AGB computation for the available tiles part of the 3x3 grid"
+                )
                 start_time = datetime.now()
                 l2b_data_final_per_tile = {}
                 agb_tile_iteration = {}
@@ -647,7 +722,9 @@ class AGBL2B:
                         A2 = np.zeros([num_lat, num_lon], "float32")
 
                         # cycle over each polarization and each L2A_GN input projected onto DGG grid while computing eq. 4.30 4.35 and updating terms of eq 4.36
-                        for list_entry in data_object_5x5[tile_id]["data_list"]:  # Cycling each data in the Tile
+                        for list_entry in data_object_5x5[tile_id][
+                            "data_list"
+                        ]:  # Cycling each data in the Tile
                             for pol_idx in np.arange(list_entry["data"].shape[2]):
                                 W_A2, STD_A2, A2 = compute_agb_jit(
                                     W_A2,
@@ -657,7 +734,9 @@ class AGBL2B:
                                     list_entry["incidence_angle"],
                                     pol_idx,
                                     list_entry["date_idx"],
-                                    lcm_abs_to_rel_indices[data_object_5x5[tile_id]["lcm"]],
+                                    lcm_abs_to_rel_indices[
+                                        data_object_5x5[tile_id]["lcm"]
+                                    ],
                                     L_unknowns,
                                     alfa_unknowns,
                                     n_unknowns,
@@ -681,13 +760,19 @@ class AGBL2B:
                         # Update the AGB estimation, condidering previous cycle AGB from AGB L2B input
                         if data_object_5x5[tile_id]["l2b_agb"] is not None:
                             agb_current_tile = np.where(
-                                np.logical_not(np.isnan(data_object_5x5[tile_id]["l2b_agb"][:, :, 0])),
+                                np.logical_not(
+                                    np.isnan(
+                                        data_object_5x5[tile_id]["l2b_agb"][:, :, 0]
+                                    )
+                                ),
                                 data_object_5x5[tile_id]["l2b_agb"][:, :, 0],
                                 agb_current_tile,
                             )
 
                         # AGB tile iteration to be saved, already updated during data loading:
-                        agb_tile_iteration[tile_id] = data_object_5x5[tile_id]["agb_tile_iteration_updated"]
+                        agb_tile_iteration[tile_id] = data_object_5x5[tile_id][
+                            "agb_tile_iteration_updated"
+                        ]
 
                         # Update the AGB Tile Status:
 
@@ -701,13 +786,24 @@ class AGBL2B:
                             num_nans_out_where_input_exists = (
                                 100
                                 * np.sum(
-                                    np.isnan(agb_current_tile[np.logical_not(data_object_5x5[tile_id]["NANMASK"])])
+                                    np.isnan(
+                                        agb_current_tile[
+                                            np.logical_not(
+                                                data_object_5x5[tile_id]["NANMASK"]
+                                            )
+                                        ]
+                                    )
                                 )
-                                / np.sum(data_object_5x5[tile_id]["NANMASK"] == False)  # noqa: E712
+                                / np.sum(
+                                    data_object_5x5[tile_id]["NANMASK"] == False
+                                )  # noqa: E712
                             )
 
                             # Compute agb_tile_status at first iteration
-                            if num_nans_out_where_input_exists > self.aux_pp2_ab.minimumPercentageOfFillableVoids:
+                            if (
+                                num_nans_out_where_input_exists
+                                > self.aux_pp2_ab.minimumPercentageOfFillableVoids
+                            ):
                                 agb_tile_status[tile_id] = agbTileStatus.PARTIAL
                             elif num_nans_out > 0:
                                 agb_tile_status[tile_id] = agbTileStatus.NOTCOMPLETE
@@ -722,8 +818,12 @@ class AGBL2B:
                                 agb_tile_status[tile_id] = agbTileStatus.NOTCOMPLETE
 
                         bps_logger.info("        after AGB computation:")
-                        bps_logger.info(f"          AGB Tile Iteration: {agb_tile_iteration[tile_id]}")
-                        bps_logger.info(f"          AGB Tile Status: {agb_tile_status[tile_id].value}")
+                        bps_logger.info(
+                            f"          AGB Tile Iteration: {agb_tile_iteration[tile_id]}"
+                        )
+                        bps_logger.info(
+                            f"          AGB Tile Status: {agb_tile_status[tile_id].value}"
+                        )
 
                         # Heat Maps
                         bps_logger.info("        Compute Heat Maps")
@@ -731,7 +831,8 @@ class AGBL2B:
                             lat_n=len(data_object_5x5[tile_id]["latitude_axis"]),
                             lon_n=len(data_object_5x5[tile_id]["longitude_axis"]),
                             input_data_list=[
-                                list_entry["data"] for list_entry in data_object_5x5[tile_id]["data_list"]
+                                list_entry["data"]
+                                for list_entry in data_object_5x5[tile_id]["data_list"]
                             ],
                             denominator_eq_436=A2,
                             agb_estimation_current=agb_current_tile,
@@ -744,17 +845,25 @@ class AGBL2B:
 
                         # Fill final object
                         l2b_data_final_per_tile[tile_id] = {
-                            "dgg_latitude_axis": data_object_5x5[tile_id]["latitude_axis"].astype(np.float32),
-                            "dgg_longitude_axis": data_object_5x5[tile_id]["longitude_axis"].astype(np.float32),
+                            "dgg_latitude_axis": data_object_5x5[tile_id][
+                                "latitude_axis"
+                            ].astype(np.float32),
+                            "dgg_longitude_axis": data_object_5x5[tile_id][
+                                "longitude_axis"
+                            ].astype(np.float32),
                             "agb": agb_current_tile.astype(np.float32),
-                            "agbstandard_deviation": agb_standard_deviation_current_tile.astype(np.float32),
+                            "agbstandard_deviation": agb_standard_deviation_current_tile.astype(
+                                np.float32
+                            ),
                             "heat_map": heat_maps_dict,
                             "acquisition_id_image": acquisition_id_image,
                             "bps_fnf": (
                                 data_object_5x5[tile_id]["bps_fnf"]
                                 if tile_id in list(data_object_5x5.keys())
                                 else np.zeros(
-                                    data_object_5x5[self.job_order.processing_parameters.tile_id]["bps_fnf"].shape,
+                                    data_object_5x5[
+                                        self.job_order.processing_parameters.tile_id
+                                    ]["bps_fnf"].shape,
                                     dtype=np.uint8,
                                 )
                             ),
@@ -771,7 +880,12 @@ class AGBL2B:
                 polarization_names = self._get_polarisation_names()
                 num_pols = len(polarization_names)
 
-                if "j" in self.aux_pp2_ab.indexingL + self.aux_pp2_ab.indexingA + self.aux_pp2_ab.indexingN:
+                if (
+                    "j"
+                    in self.aux_pp2_ab.indexingL
+                    + self.aux_pp2_ab.indexingA
+                    + self.aux_pp2_ab.indexingN
+                ):
                     # At least one parameter depends on date
                     num_dates = L_unknowns.shape[1]
                     dates_values = different_dates_mjd
@@ -783,7 +897,12 @@ class AGBL2B:
                         dates_values += date + " "
                     dates_values = [dates_values[:-1]]
 
-                if "k" in self.aux_pp2_ab.indexingL + self.aux_pp2_ab.indexingA + self.aux_pp2_ab.indexingN:
+                if (
+                    "k"
+                    in self.aux_pp2_ab.indexingL
+                    + self.aux_pp2_ab.indexingA
+                    + self.aux_pp2_ab.indexingN
+                ):
                     # At least one parameter depends on class
                     num_classes = len(lcm_absolute_values)
 
@@ -822,10 +941,14 @@ class AGBL2B:
                     bps_logger.info(f"    Polarisation {polarization_names[pol_idx]}")
 
                     for class_idx in range(num_classes):
-                        bps_logger.info(f"        LCM class {classes_values[class_idx]}")
+                        bps_logger.info(
+                            f"        LCM class {classes_values[class_idx]}"
+                        )
 
                         for date_idx in range(num_dates):
-                            bps_logger.info(f"            Date {dates_values[date_idx]}")
+                            bps_logger.info(
+                                f"            Date {dates_values[date_idx]}"
+                            )
 
                             bps_logger.info(
                                 f"                L mean  {estimated_parameters['L_unknowns'][pol_idx, date_idx, class_idx]}"
@@ -860,7 +983,9 @@ class AGBL2B:
                 main_ads_input_information_l2b = None
                 agb_tile_status = None
                 agb_tile_iteration = {}
-                for tile_id in get_3x3_tiles_ids(self.job_order.processing_parameters.tile_id):
+                for tile_id in get_3x3_tiles_ids(
+                    self.job_order.processing_parameters.tile_id
+                ):
                     agb_tile_iteration[tile_id] = np.uint8(1)
                 estimated_parameters = None
                 cal_ab_coverage_per_tile = None
@@ -876,15 +1001,21 @@ class AGBL2B:
                     if tile_id in list(data_object_5x5.keys()):
                         nan_matrix = (
                             np.ones(
-                                data_object_5x5[tile_id]["data_list"][0]["data"][:, :, 0].shape,
+                                data_object_5x5[tile_id]["data_list"][0]["data"][
+                                    :, :, 0
+                                ].shape,
                                 dtype=np.float32,
                             )
                             * np.nan
                         )
                         # Fill final object
                         l2b_data_final_per_tile[tile_id] = {
-                            "dgg_latitude_axis": data_object_5x5[tile_id]["latitude_axis"].astype(np.float32),
-                            "dgg_longitude_axis": data_object_5x5[tile_id]["longitude_axis"].astype(np.float32),
+                            "dgg_latitude_axis": data_object_5x5[tile_id][
+                                "latitude_axis"
+                            ].astype(np.float32),
+                            "dgg_longitude_axis": data_object_5x5[tile_id][
+                                "longitude_axis"
+                            ].astype(np.float32),
                             "agb": nan_matrix,
                             "agbstandard_deviation": nan_matrix,
                             "heat_map": {
@@ -970,12 +1101,18 @@ class AGBL2B:
                                 0.0,
                                 0,
                             ]
-                            gn_coverage_per_tile[tile_id]["after_global_filtering"][name] = [0.0, 0]
-                            gn_coverage_per_tile[tile_id]["after_sigma_filtering"][name] = [
+                            gn_coverage_per_tile[tile_id]["after_global_filtering"][
+                                name
+                            ] = [0.0, 0]
+                            gn_coverage_per_tile[tile_id]["after_sigma_filtering"][
+                                name
+                            ] = [
                                 0.0,
                                 0,
                             ]
-                            gn_coverage_per_tile[tile_id]["after_angle_filtering"][name] = [
+                            gn_coverage_per_tile[tile_id]["after_angle_filtering"][
+                                name
+                            ] = [
                                 0.0,
                                 0,
                             ]
@@ -983,19 +1120,27 @@ class AGBL2B:
         start_time_l2a = self.l2a_gn_products_list[0].main_ads_product.start_time
         stop_time_l2a = self.l2a_gn_products_list[0].main_ads_product.stop_time
         for l2a_product in self.l2a_gn_products_list:
-            start_time_l2a = min(start_time_l2a, l2a_product.main_ads_product.start_time)
+            start_time_l2a = min(
+                start_time_l2a, l2a_product.main_ads_product.start_time
+            )
             stop_time_l2a = max(stop_time_l2a, l2a_product.main_ads_product.stop_time)
 
         footprint_mask_for_quicklooks = {}
         for tile_id, data_object_1x1 in data_object_5x5.items():
             # Footprint mask for quick looks transparency
             if AVERAGING_FACTOR_QUICKLOOKS > 1:
-                agb_for_footprint = data_object_1x1["data_list"][0]["incidence_angle"].squeeze()[
+                agb_for_footprint = data_object_1x1["data_list"][0][
+                    "incidence_angle"
+                ].squeeze()[
                     ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
                 ]
             else:
-                agb_for_footprint = data_object_1x1["data_list"][0]["incidence_angle"].squeeze()
-            footprint_mask_for_quicklooks[tile_id] = np.logical_not(np.isnan(agb_for_footprint))
+                agb_for_footprint = data_object_1x1["data_list"][0][
+                    "incidence_angle"
+                ].squeeze()
+            footprint_mask_for_quicklooks[tile_id] = np.logical_not(
+                np.isnan(agb_for_footprint)
+            )
 
         return (
             l2b_data_final_per_tile,
@@ -1020,7 +1165,9 @@ class AGBL2B:
         # TEMP = Fill needed fields with dummy values:
         # fixed values (i.e. "mission=BIOMASS") are directly set in _write_to_output function
 
-        meta_data_dict = {}  # one metadata for each tile, and one for each product (agb, agb std, heat_map, acquisition id image)
+        meta_data_dict = (
+            {}
+        )  # one metadata for each tile, and one for each product (agb, agb std, heat_map, acquisition id image)
 
         # fill common fileds
         meta_data_temp = [
@@ -1049,7 +1196,9 @@ class AGBL2B:
             + common_types.PixelRepresentationType.ABOVE_GROUND_BIOMASS_T_HA.value
         )
         meta_data_dict["agb"].bits_per_sample = 32
-        meta_data_dict["agb"].max_z_error = self.aux_pp2_ab.compression_options.mds.AGB.max_z_error
+        meta_data_dict["agb"].max_z_error = (
+            self.aux_pp2_ab.compression_options.mds.AGB.max_z_error
+        )
         meta_data_dict["agb"].sample_format = 3
         meta_data_dict["agb"].gdal_nodata = FLOAT_NODATA_VALUE
 
@@ -1059,20 +1208,24 @@ class AGBL2B:
             + common_types.PixelRepresentationType.ABOVE_GROUND_BIOMASS_QUALITY_T_HA.value
         )
         meta_data_dict["agbstandard_deviation"].bits_per_sample = 32
-        meta_data_dict[
-            "agbstandard_deviation"
-        ].max_z_error = self.aux_pp2_ab.compression_options.mds.AGBstandardDeviation.max_z_error
+        meta_data_dict["agbstandard_deviation"].max_z_error = (
+            self.aux_pp2_ab.compression_options.mds.AGBstandardDeviation.max_z_error
+        )
         meta_data_dict["agbstandard_deviation"].sample_format = 3
         meta_data_dict["agbstandard_deviation"].gdal_nodata = FLOAT_NODATA_VALUE
 
         meta_data_dict["heat_map"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.HEAT_MAP.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.HEAT_MAP.value
         )
         meta_data_dict["heat_map"].bits_per_sample = 8
         meta_data_dict["heat_map"].max_z_error = 0
         meta_data_dict["heat_map"].sample_format = 1
         meta_data_dict["heat_map"].gdal_nodata = INT_NODATA_VALUE
-        meta_data_dict["heat_map"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_dict["heat_map"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         meta_data_dict["acquisition_id_image"].image_description = (
             f"BIOMASS L2b {self.product_type}" + ": " + "acquisition id image"
@@ -1081,12 +1234,18 @@ class AGBL2B:
         meta_data_dict["acquisition_id_image"].max_z_error = 0
         meta_data_dict["acquisition_id_image"].sample_format = 1
         meta_data_dict["acquisition_id_image"].gdal_nodata = INT_NODATA_VALUE
-        meta_data_dict["acquisition_id_image"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_dict["acquisition_id_image"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         meta_data_dict["bps_fnf"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_MASK.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_MASK.value
         )
-        meta_data_dict["bps_fnf"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_dict["bps_fnf"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         return meta_data_dict
 
@@ -1141,30 +1300,52 @@ class AGBL2B:
         list_cal_ab_coverage_per_tile = []
         for cal_ab_tile_id in list(cal_ab_coverage_per_tile):
             cal_ab_original_coverage = common_annotation_models_l2.PercentPixelsType(
-                percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["original_coverage"][0],
+                percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                    "original_coverage"
+                ][0],
                 pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["original_coverage"][1],
             )
 
             cal_ab_filtered_coverage = common_annotation_models_l2.CalAbfilteredCoverageType(
                 after_global_filtering=common_annotation_models_l2.PercentPixelsType(
-                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_global_filtering"][0],
-                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_global_filtering"][1],
+                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_global_filtering"
+                    ][0],
+                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_global_filtering"
+                    ][1],
                 ),
                 after_agbvalue_filtering=common_annotation_models_l2.PercentPixelsType(
-                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbvalue_filtering"][0],
-                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbvalue_filtering"][1],
+                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbvalue_filtering"
+                    ][0],
+                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbvalue_filtering"
+                    ][1],
                 ),
                 after_agbstd_filtering=common_annotation_models_l2.PercentPixelsType(
-                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbstd_filtering"][0],
-                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbstd_filtering"][1],
+                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbstd_filtering"
+                    ][0],
+                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbstd_filtering"
+                    ][1],
                 ),
                 after_agbrelative_std_filtering=common_annotation_models_l2.PercentPixelsType(
-                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbrelative_std_filtering"][0],
-                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_agbrelative_std_filtering"][1],
+                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbrelative_std_filtering"
+                    ][0],
+                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_agbrelative_std_filtering"
+                    ][1],
                 ),
                 after_lcmclass_filtering=common_annotation_models_l2.PercentPixelsType(
-                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_lcmclass_filtering"][0],
-                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id]["after_lcmclass_filtering"][1],
+                    percentage=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_lcmclass_filtering"
+                    ][0],
+                    pixels=cal_ab_coverage_per_tile[cal_ab_tile_id][
+                        "after_lcmclass_filtering"
+                    ][1],
                 ),
             )
 
@@ -1175,8 +1356,10 @@ class AGBL2B:
                     id=cal_ab_tile_id,
                 )
             )
-        cal_ab_coverage_per_tile_obj = common_annotation_models_l2.CalAbcoverageTilesListType(
-            tile=list_cal_ab_coverage_per_tile
+        cal_ab_coverage_per_tile_obj = (
+            common_annotation_models_l2.CalAbcoverageTilesListType(
+                tile=list_cal_ab_coverage_per_tile
+            )
         )
 
         # Fill the gn_coverage_per_tile object with proper types
@@ -1187,22 +1370,38 @@ class AGBL2B:
                 name = gn_product.name
 
                 gn_original_coverage = common_annotation_models_l2.PercentPixelsType(
-                    percentage=gn_coverage_per_tile[gn_coverage_tile_id]["original_coverage"][name][0],
-                    pixels=gn_coverage_per_tile[gn_coverage_tile_id]["original_coverage"][name][1],
+                    percentage=gn_coverage_per_tile[gn_coverage_tile_id][
+                        "original_coverage"
+                    ][name][0],
+                    pixels=gn_coverage_per_tile[gn_coverage_tile_id][
+                        "original_coverage"
+                    ][name][1],
                 )
 
                 gn_filtered_coverage = common_annotation_models_l2.GnfilteredCoverageType(
                     after_global_filtering=common_annotation_models_l2.PercentPixelsType(
-                        percentage=gn_coverage_per_tile[gn_coverage_tile_id]["after_global_filtering"][name][0],
-                        pixels=gn_coverage_per_tile[gn_coverage_tile_id]["after_global_filtering"][name][1],
+                        percentage=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_global_filtering"
+                        ][name][0],
+                        pixels=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_global_filtering"
+                        ][name][1],
                     ),
                     after_sigma_filtering=common_annotation_models_l2.PercentPixelsType(
-                        percentage=gn_coverage_per_tile[gn_coverage_tile_id]["after_sigma_filtering"][name][0],
-                        pixels=gn_coverage_per_tile[gn_coverage_tile_id]["after_sigma_filtering"][name][1],
+                        percentage=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_sigma_filtering"
+                        ][name][0],
+                        pixels=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_sigma_filtering"
+                        ][name][1],
                     ),
                     after_angle_filtering=common_annotation_models_l2.PercentPixelsType(
-                        percentage=gn_coverage_per_tile[gn_coverage_tile_id]["after_angle_filtering"][name][0],
-                        pixels=gn_coverage_per_tile[gn_coverage_tile_id]["after_angle_filtering"][name][1],
+                        percentage=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_angle_filtering"
+                        ][name][0],
+                        pixels=gn_coverage_per_tile[gn_coverage_tile_id][
+                            "after_angle_filtering"
+                        ][name][1],
                     ),
                 )
 
@@ -1214,10 +1413,14 @@ class AGBL2B:
                     )
                 )
             list_gn_coverage_per_tile.append(
-                common_annotation_models_l2.GncoverageListType(gn=list_gn_coverage_one_tile, id=gn_coverage_tile_id)
+                common_annotation_models_l2.GncoverageListType(
+                    gn=list_gn_coverage_one_tile, id=gn_coverage_tile_id
+                )
             )
 
-        gn_coverage_per_tile_obj = common_annotation_models_l2.GncoverageTilesListType(tile=list_gn_coverage_per_tile)
+        gn_coverage_per_tile_obj = common_annotation_models_l2.GncoverageTilesListType(
+            tile=list_gn_coverage_per_tile
+        )
 
         mission = common_annotation_models_l2.MissionType.BIOMASS.value
         sensor_mode = common_annotation_models_l2.SensorModeType.MEASUREMENT.value
@@ -1241,10 +1444,14 @@ class AGBL2B:
         # main_ads_raster_image
         projection = common_annotation_models_l2.ProjectionType.DGG.value
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_d = {
             "agb": common_types.PixelRepresentationType.ABOVE_GROUND_BIOMASS_T_HA,
@@ -1253,16 +1460,22 @@ class AGBL2B:
             "bps_fnf": common_types.PixelRepresentationType.COMPUTED_FOREST_MASK,
             "acquisition_id_image": common_types.PixelRepresentationType.ACQUISITION_ID_IMAGE,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            agb=pixel_representation_d["agb"],
-            agb_standard_deviation=pixel_representation_d["agb_standard_deviation"],
-            agb_heat_map=pixel_representation_d["heat_map"],
-            bps_fnf=pixel_representation_d["bps_fnf"],
-            acquisition_id_image=pixel_representation_d["acquisition_id_image"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                agb=pixel_representation_d["agb"],
+                agb_standard_deviation=pixel_representation_d["agb_standard_deviation"],
+                agb_heat_map=pixel_representation_d["heat_map"],
+                bps_fnf=pixel_representation_d["bps_fnf"],
+                acquisition_id_image=pixel_representation_d["acquisition_id_image"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
-            float_pixel_type=main_annotation_models_l2b_agb.PixelTypeType("32 bit Float"),
-            int_pixel_type=main_annotation_models_l2b_agb.PixelTypeType("8 bit Unsigned Integer"),
+            float_pixel_type=main_annotation_models_l2b_agb.PixelTypeType(
+                "32 bit Float"
+            ),
+            int_pixel_type=main_annotation_models_l2b_agb.PixelTypeType(
+                "8 bit Unsigned Integer"
+            ),
         )
 
         no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
@@ -1300,16 +1513,40 @@ class AGBL2B:
                     date_list.append(
                         main_annotation_models_l2b_agb.EstimatedParametersPolarisationType.Lcm.Date(
                             n=main_annotation_models_l2b_agb.EstimatedParametersPolarisationType.Lcm.Date.N(
-                                mean=float(estimated_parameters["n_unknowns"][pol_idx, date_idx, class_idx]),
-                                std=float(estimated_parameters["n_stddev"][pol_idx, date_idx, class_idx]),
+                                mean=float(
+                                    estimated_parameters["n_unknowns"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
+                                std=float(
+                                    estimated_parameters["n_stddev"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
                             ),
                             a=main_annotation_models_l2b_agb.EstimatedParametersPolarisationType.Lcm.Date.A(
-                                mean=float(estimated_parameters["alfa_unknowns"][pol_idx, date_idx, class_idx]),
-                                std=float(estimated_parameters["alfa_stddev"][pol_idx, date_idx, class_idx]),
+                                mean=float(
+                                    estimated_parameters["alfa_unknowns"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
+                                std=float(
+                                    estimated_parameters["alfa_stddev"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
                             ),
                             l=main_annotation_models_l2b_agb.EstimatedParametersPolarisationType.Lcm.Date.L(
-                                mean=float(estimated_parameters["L_unknowns"][pol_idx, date_idx, class_idx]),
-                                std=float(estimated_parameters["L_stddev"][pol_idx, date_idx, class_idx]),
+                                mean=float(
+                                    estimated_parameters["L_unknowns"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
+                                std=float(
+                                    estimated_parameters["L_stddev"][
+                                        pol_idx, date_idx, class_idx
+                                    ]
+                                ),
                             ),
                             dates=estimated_parameters["dates_values"][date_idx],
                         ),
@@ -1454,7 +1691,9 @@ class AGBL2B:
         if not skip_agb_computation:
             assert l2b_data_final_per_tile is not None
             num_tiles = len(l2b_data_final_per_tile.keys())
-            for idx, (tile_id, l2b_data_final_dict) in enumerate(l2b_data_final_per_tile.items()):
+            for idx, (tile_id, l2b_data_final_dict) in enumerate(
+                l2b_data_final_per_tile.items()
+            ):
                 bps_logger.info(f"AGB writing tile {idx + 1} of {num_tiles}, {tile_id}")
                 self._write_to_output(
                     l2b_data_final_dict,
@@ -1475,7 +1714,12 @@ class AGBL2B:
                 )
 
     def _get_polarisation_names(self):
-        if "p" in self.aux_pp2_ab.indexingL + self.aux_pp2_ab.indexingA + self.aux_pp2_ab.indexingN:
+        if (
+            "p"
+            in self.aux_pp2_ab.indexingL
+            + self.aux_pp2_ab.indexingA
+            + self.aux_pp2_ab.indexingN
+        ):
             # At least one parameter depends on polarization
             return [
                 main_annotation_models_l2b_agb.EstimatedParametersPolarisationTypePolarisations.HH.value,
@@ -1484,7 +1728,9 @@ class AGBL2B:
             ]
         else:
             # No parameters depend on class, so write all in a single element attribute
-            return [main_annotation_models_l2b_agb.EstimatedParametersPolarisationTypePolarisations.HH_VH_VV.value]
+            return [
+                main_annotation_models_l2b_agb.EstimatedParametersPolarisationTypePolarisations.HH_VH_VV.value
+            ]
 
 
 def construct_5x5_data_object(
@@ -1559,8 +1805,12 @@ def construct_5x5_data_object(
     dgg_tile_footprint_per_tile = {}
     counter_skip = 0
 
-    bps_logger.info(f"DGG tiling of L2a products into each of the {len(used_l2a_input_tiles_id)} tiles")
-    bps_logger.info(f"    checking with AUX PP2 minimum L2a products coverage of {minimumL2acoverage}%")
+    bps_logger.info(
+        f"DGG tiling of L2a products into each of the {len(used_l2a_input_tiles_id)} tiles"
+    )
+    bps_logger.info(
+        f"    checking with AUX PP2 minimum L2a products coverage of {minimumL2acoverage}%"
+    )
     for tile_id in used_l2a_input_tiles_id:
         (
             skip_agb_computation_curr,  # Skip due to poor coverage
@@ -1582,7 +1832,9 @@ def construct_5x5_data_object(
         for l2a_gn_product in l2a_gn_products_list:
             latlon_coverage = _get_l2a_cumulative_footprint([l2a_gn_product])
 
-            lon_meshed, lat_meshed = np.meshgrid(dgg_tile_longitude_axis_curr, dgg_tile_latitude_axis_curr)
+            lon_meshed, lat_meshed = np.meshgrid(
+                dgg_tile_longitude_axis_curr, dgg_tile_latitude_axis_curr
+            )
             (
                 _,
                 original_coverage_percentage,
@@ -1602,7 +1854,9 @@ def construct_5x5_data_object(
         skip_agb_computation = skip_agb_computation and skip_agb_computation_curr
 
         if not skip_agb_computation_curr:
-            dgg_tile_footprint_per_tile[tile_id] = dgg_tile_footprint_curr  # for product MPH and Main Annotaton writing
+            dgg_tile_footprint_per_tile[tile_id] = (
+                dgg_tile_footprint_curr  # for product MPH and Main Annotaton writing
+            )
 
             list_entry = []
             for data_idx in np.arange(data_3d_mat_dict_curr["HH"].shape[2]):
@@ -1619,15 +1873,25 @@ def construct_5x5_data_object(
                             0,
                             2,  # to be MxNx3
                         ),
-                        "acquisition_id": data_3d_mat_dict_curr["acquisition_ids"][data_idx],
-                        "incidence_angle": data_3d_mat_dict_curr["local_incidence_angle"][:, :, data_idx],
-                        "temporal_date": data_3d_mat_dict_curr["temporal_date_sec85"][data_idx],
+                        "acquisition_id": data_3d_mat_dict_curr["acquisition_ids"][
+                            data_idx
+                        ],
+                        "incidence_angle": data_3d_mat_dict_curr[
+                            "local_incidence_angle"
+                        ][:, :, data_idx],
+                        "temporal_date": data_3d_mat_dict_curr["temporal_date_sec85"][
+                            data_idx
+                        ],
                         "date_idx": 0,  # initilaization only
                     }
                 )
 
             # References management (here, fill both CAL_AB and AGB, they are mergedf in consolidation function)
-            cal_ab = cal_agb_product_dict[tile_id]["cal_ab"] if tile_id in cal_agb_product_dict.keys() else None
+            cal_ab = (
+                cal_agb_product_dict[tile_id]["cal_ab"]
+                if tile_id in cal_agb_product_dict.keys()
+                else None
+            )
 
             l2b_agb = (
                 [
@@ -1640,7 +1904,9 @@ def construct_5x5_data_object(
             )
 
             if l2b_agb is not None and len(l2b_agb) > 1:
-                raise ValueError(f"    optional L2B AGB products have more than one product over tile {tile_id}")
+                raise ValueError(
+                    f"    optional L2B AGB products have more than one product over tile {tile_id}"
+                )
 
             agb_tile_iteration = np.uint8(1)
             if l2b_agb is not None and len(l2b_agb) == 0:
@@ -1660,7 +1926,9 @@ def construct_5x5_data_object(
                     2,
                 )
 
-                bps_logger.info("        Found optional input L2B AGB in this tile, with:")
+                bps_logger.info(
+                    "        Found optional input L2B AGB in this tile, with:"
+                )
                 bps_logger.info(f"            Tile Status: {agb_tile_status}")
                 bps_logger.info(f"            Tile Iteration: {agb_tile_iteration}")
 
@@ -1690,10 +1958,14 @@ def construct_5x5_data_object(
             if cfm is not None and len(cfm) == 0:
                 cfm = None
             if cfm is not None and len(cfm) > 1:
-                raise ValueError(f"    optional L2B FD products have more than one product over tile {tile_id}")
+                raise ValueError(
+                    f"    optional L2B FD products have more than one product over tile {tile_id}"
+                )
             elif cfm is not None:
                 cfm = cfm[0]
-                cfm = np.repeat(cfm[:, :, np.newaxis], data_3d_mat_dict_curr["HH"].shape[2], axis=2)
+                cfm = np.repeat(
+                    cfm[:, :, np.newaxis], data_3d_mat_dict_curr["HH"].shape[2], axis=2
+                )
 
             data_object_1x1 = {
                 "latitude_axis": dgg_tile_latitude_axis_curr,
@@ -1720,14 +1992,18 @@ def construct_5x5_data_object(
             counter_skip += 1
 
     if counter_skip:
-        bps_logger.info(f"{counter_skip} DGG tiles skipped for not satisfying minimum L2a products coverage")
+        bps_logger.info(
+            f"{counter_skip} DGG tiles skipped for not satisfying minimum L2a products coverage"
+        )
         num_remaining = len(data_object_5x5.keys())
         if num_remaining:
             bps_logger.info(
                 f"Remaining {len(data_object_5x5.keys())} DGG tiles used for processing are the following: {list(data_object_5x5.keys())}"
             )
         else:
-            bps_logger.info("    no tiles remaining for processing, due to not enough L2a coverage")
+            bps_logger.info(
+                "    no tiles remaining for processing, due to not enough L2a coverage"
+            )
             skip_agb_computation = True
 
     return (
@@ -1808,7 +2084,9 @@ def consolidate_5x5_data_block(
                 rel_std_min=relativeAGBLimits.min,
                 rel_std_max=relativeAGBLimits.max,
             )
-            bps_logger.info(f"            CAL_AB valid samples after filtering: {np.sum(np.isfinite(cal_ab_mean))}")
+            bps_logger.info(
+                f"            CAL_AB valid samples after filtering: {np.sum(np.isfinite(cal_ab_mean))}"
+            )
 
             # "cal_ab" filed no more needed, it will be updated by "reference_map", which is the mix of cal_ab and l2b_agb:
             #   free this space, do not put None, for further checks of "data_object_1x1["cal_ab"] is None"
@@ -1850,7 +2128,9 @@ def consolidate_5x5_data_block(
                 rel_std_min=relativeAGBLimits.min,
                 rel_std_max=relativeAGBLimits.max,
             )
-            bps_logger.info(f"            L2B AGB valid samples after filtering: {np.sum(np.isfinite(l2b_agb_mean))}")
+            bps_logger.info(
+                f"            L2B AGB valid samples after filtering: {np.sum(np.isfinite(l2b_agb_mean))}"
+            )
 
         else:
             bps_logger.info("            L2B AGB not present")
@@ -1885,7 +2165,11 @@ def consolidate_5x5_data_block(
             l2b_agb_std,
             mixing=referenceSelection,
         )
-        if np.logical_not(np.logical_and(np.all(cal_ab_mean) == np.nan, np.all(l2b_agb_mean) == np.nan)):
+        if np.logical_not(
+            np.logical_and(
+                np.all(cal_ab_mean) == np.nan, np.all(l2b_agb_mean) == np.nan
+            )
+        ):
             bps_logger.info(
                 f"            Valid reference samples after mixing: {np.sum(np.isfinite(data_object_1x1['reference_map'][:, :, 0]))}"
             )
@@ -1893,7 +2177,9 @@ def consolidate_5x5_data_block(
             bps_logger.info("            No references available for the tile")
 
         # Convert reference map in decibels:
-        data_object_1x1["reference_map"] = 10 * np.log10(data_object_1x1["reference_map"])
+        data_object_1x1["reference_map"] = 10 * np.log10(
+            data_object_1x1["reference_map"]
+        )
 
     ### 2/3) Data consolidation
     bps_logger.info("    Input data consolidation")
@@ -1906,7 +2192,9 @@ def consolidate_5x5_data_block(
     bps_logger.info(
         f"    using angles limits min={angleLimits.min.value}, max={angleLimits.max.value} as specified in AUX PP2 AB"
     )
-    bps_logger.info(f"    FNF masking flag set to {forest_masking_flag} as specified in AUX PP2 AB")
+    bps_logger.info(
+        f"    FNF masking flag set to {forest_masking_flag} as specified in AUX PP2 AB"
+    )
 
     # Computation of filtered coverage for the GN, external initialization
     # This is needed to fill the main annotation xml dedicated section
@@ -1925,7 +2213,9 @@ def consolidate_5x5_data_block(
         # Partial computation filtered coverage for main annotation
         for data_idx, list_entry in enumerate(data_object_1x1["data_list"]):
             gn_temp = np.copy(list_entry["data"])
-            for pol_idx, pol_name in enumerate(backscatterLimits.keys()):  # Cycling each polarization
+            for pol_idx, pol_name in enumerate(
+                backscatterLimits.keys()
+            ):  # Cycling each polarization
                 gn_temp[:, :, pol_idx] = filter_gn_core(
                     gn_temp[:, :, pol_idx],
                     gn_temp[:, :, pol_idx],
@@ -1940,7 +2230,9 @@ def consolidate_5x5_data_block(
         # Partial computation filtered coverage for main annotation
         for data_idx, list_entry in enumerate(data_object_1x1["data_list"]):
             gn_temp = np.copy(list_entry["data"])
-            for pol_idx, pol_name in enumerate(backscatterLimits.keys()):  # Cycling each polarization
+            for pol_idx, pol_name in enumerate(
+                backscatterLimits.keys()
+            ):  # Cycling each polarization
                 gn_temp[:, :, pol_idx] = filter_gn_core(
                     gn_temp[:, :, pol_idx],
                     list_entry["incidence_angle"],
@@ -1954,7 +2246,9 @@ def consolidate_5x5_data_block(
 
         # GN global flter for the AGB algorithm
         for data_idx, list_entry in enumerate(data_object_1x1["data_list"]):
-            for pol_idx, pol_name in enumerate(backscatterLimits.keys()):  # Cycling each polarization
+            for pol_idx, pol_name in enumerate(
+                backscatterLimits.keys()
+            ):  # Cycling each polarization
                 bps_logger.info(f"            Input data #{data_idx + 1}, {pol_name}")
                 bps_logger.info(
                     f"                valid samples before filtering: {np.sum(np.isfinite(list_entry['data'][:, :, pol_idx]))}"
@@ -1985,8 +2279,10 @@ def consolidate_5x5_data_block(
                 )
 
                 # Global computation filtered coverage for main annotation
-                gn_after_global_filtering_per_tile[tile_id][list_entry["acquisition_id"]] = (
-                    _compute_coverage_percentage_and_pixels(np.sum(list_entry["data"], axis=2))
+                gn_after_global_filtering_per_tile[tile_id][
+                    list_entry["acquisition_id"]
+                ] = _compute_coverage_percentage_and_pixels(
+                    np.sum(list_entry["data"], axis=2)
                 )
 
                 if forest_masking_flag:
@@ -1997,7 +2293,9 @@ def consolidate_5x5_data_block(
 
                         num_fnf = data_object_1x1["bps_fnf"].shape[2]
                         for mask_idx in range(num_fnf):
-                            curr_fnf_mask = deepcopy(data_object_1x1["bps_fnf"][:, :, mask_idx])
+                            curr_fnf_mask = deepcopy(
+                                data_object_1x1["bps_fnf"][:, :, mask_idx]
+                            )
                             curr_fnf_mask[curr_fnf_mask == INT_NODATA_VALUE] = 0
 
                             whole_fnf_mask = np.logical_or(
@@ -2052,24 +2350,26 @@ def consolidate_5x5_data_block(
     for idx, relative_date in enumerate(dates_relative_vector):
         if idx == 0:
             different_dates_mjd.append(
-                PreciseDateTime.from_sec85(relative_date + dates_sec85_vector[0]).isoformat(timespec="milliseconds")[
-                    :-1
-                ]
+                PreciseDateTime.from_sec85(
+                    relative_date + dates_sec85_vector[0]
+                ).isoformat(timespec="milliseconds")[:-1]
             )
             continue
         # Check if current date minus previous date is > one day
         if relative_date - dates_relative_vector[previous_date_idx] > 86400:
             ref_date += 1
             different_dates_mjd.append(
-                PreciseDateTime.from_sec85(relative_date + dates_sec85_vector[0]).isoformat(timespec="milliseconds")[
-                    :-1
-                ]
+                PreciseDateTime.from_sec85(
+                    relative_date + dates_sec85_vector[0]
+                ).isoformat(timespec="milliseconds")[:-1]
             )
 
         previous_date_idx += 1
         date_idx[idx] = ref_date
 
-    bps_logger.info(f"        Different dates for parameters estimation: {len(different_dates_mjd)}:")
+    bps_logger.info(
+        f"        Different dates for parameters estimation: {len(different_dates_mjd)}:"
+    )
     for date_mjd in different_dates_mjd:
         bps_logger.info(f"            {date_mjd}")
 
@@ -2096,18 +2396,18 @@ def consolidate_5x5_data_block(
     for tile_id in cal_ab_after_global_filtering_per_tile.keys():
         cal_ab_filtered_coverage_per_tile[tile_id] = {}
 
-        cal_ab_filtered_coverage_per_tile[tile_id]["after_global_filtering"] = cal_ab_after_global_filtering_per_tile[
-            tile_id
-        ]
+        cal_ab_filtered_coverage_per_tile[tile_id]["after_global_filtering"] = (
+            cal_ab_after_global_filtering_per_tile[tile_id]
+        )
         cal_ab_filtered_coverage_per_tile[tile_id]["after_agbvalue_filtering"] = (
             cal_ab_after_agbvalue_filtering_per_tile[tile_id]
         )
-        cal_ab_filtered_coverage_per_tile[tile_id]["after_agbstd_filtering"] = cal_ab_after_agbstd_filtering_per_tile[
-            tile_id
-        ]
-        cal_ab_filtered_coverage_per_tile[tile_id]["after_agbrelative_std_filtering"] = (
-            cal_ab_after_agbrelative_std_filtering_per_tile[tile_id]
+        cal_ab_filtered_coverage_per_tile[tile_id]["after_agbstd_filtering"] = (
+            cal_ab_after_agbstd_filtering_per_tile[tile_id]
         )
+        cal_ab_filtered_coverage_per_tile[tile_id][
+            "after_agbrelative_std_filtering"
+        ] = cal_ab_after_agbrelative_std_filtering_per_tile[tile_id]
 
         cal_ab_filtered_coverage_per_tile[tile_id]["after_lcmclass_filtering"] = (
             cal_ab_after_lcmclass_filtering_per_tile[tile_id]
@@ -2116,9 +2416,15 @@ def consolidate_5x5_data_block(
     for tile_id in gn_after_global_filtering_per_tile.keys():
         gn_filtered_coverage_per_tile[tile_id] = {}
 
-        gn_filtered_coverage_per_tile[tile_id]["after_global_filtering"] = gn_after_global_filtering_per_tile[tile_id]
-        gn_filtered_coverage_per_tile[tile_id]["after_sigma_filtering"] = gn_after_sigma_filtering_per_tile[tile_id]
-        gn_filtered_coverage_per_tile[tile_id]["after_angle_filtering"] = gn_after_angle_filtering_per_tile[tile_id]
+        gn_filtered_coverage_per_tile[tile_id]["after_global_filtering"] = (
+            gn_after_global_filtering_per_tile[tile_id]
+        )
+        gn_filtered_coverage_per_tile[tile_id]["after_sigma_filtering"] = (
+            gn_after_sigma_filtering_per_tile[tile_id]
+        )
+        gn_filtered_coverage_per_tile[tile_id]["after_angle_filtering"] = (
+            gn_after_angle_filtering_per_tile[tile_id]
+        )
 
     return (
         data_object_5x5,
@@ -2142,7 +2448,9 @@ def build_reference_vectors(
         "sigma": np.array([], dtype=np.float32),
     }
 
-    for tile_idx, data_object_1x1 in enumerate(data_object_5x5.values()):  # Cycling each Tile
+    for tile_idx, data_object_1x1 in enumerate(
+        data_object_5x5.values()
+    ):  # Cycling each Tile
         num_lat = len(data_object_1x1["latitude_axis"])
         num_lon = len(data_object_1x1["longitude_axis"])
         data_size = num_lat * num_lon
@@ -2167,7 +2475,9 @@ def build_reference_vectors(
                 )
 
                 # Following ones are copied equal, for each polarization of sigma:
-                vector_dict["point_idx"] = np.append(vector_dict["point_idx"], point_idx.flatten()[mask_valid])
+                vector_dict["point_idx"] = np.append(
+                    vector_dict["point_idx"], point_idx.flatten()[mask_valid]
+                )
                 vector_dict["AGB_mean"] = np.append(
                     vector_dict["AGB_mean"],
                     data_object_1x1["reference_map"][:, :, 0].flatten()[mask_valid],
@@ -2180,10 +2490,14 @@ def build_reference_vectors(
                     vector_dict["inc_angle"],
                     list_entry["incidence_angle"].flatten()[mask_valid],
                 )
-                vector_dict["LCM_idx"] = np.append(vector_dict["LCM_idx"], data_object_1x1["lcm"].flatten()[mask_valid])
+                vector_dict["LCM_idx"] = np.append(
+                    vector_dict["LCM_idx"], data_object_1x1["lcm"].flatten()[mask_valid]
+                )
 
                 # Following ones are scalars, to be repeated for all the data size
-                vector_dict["pol_idx"] = np.append(vector_dict["pol_idx"], np.repeat(pol_idx, data_size)[mask_valid])
+                vector_dict["pol_idx"] = np.append(
+                    vector_dict["pol_idx"], np.repeat(pol_idx, data_size)[mask_valid]
+                )
                 vector_dict["date_idx"] = np.append(
                     vector_dict["date_idx"],
                     np.repeat(list_entry["date_idx"].flatten(), data_size)[mask_valid],
@@ -2198,7 +2512,9 @@ def build_reference_vectors(
 
     states = lcm_abs_to_rel_indices > -1
     lcm_in_data = np.where(states)[0]
-    bps_logger.info(f"    Land Cover Classes in data: {len(lcm_in_data)}; values: {lcm_in_data}")
+    bps_logger.info(
+        f"    Land Cover Classes in data: {len(lcm_in_data)}; values: {lcm_in_data}"
+    )
     bps_logger.info(
         f"        of which: {len(lcm_absolute_values)} classes (values: {lcm_absolute_values}) are covered by reference AGB values"
     )
@@ -2209,12 +2525,16 @@ def build_reference_vectors(
 def build_lcm_global_abs_to_rel(data_object_5x5):
     absolute_lcm_vec = np.array([], dtype=np.int32)
     for data_object_1x1 in data_object_5x5.values():  # Cycling each Tile
-        data_mask = np.ones(data_object_1x1["data_list"][0]["incidence_angle"].shape, dtype=bool)
+        data_mask = np.ones(
+            data_object_1x1["data_list"][0]["incidence_angle"].shape, dtype=bool
+        )
 
         for list_entry in data_object_1x1["data_list"]:
             data_mask[np.isnan(list_entry["incidence_angle"])] = 0
 
-            absolute_lcm_vec = np.append(absolute_lcm_vec, data_object_1x1["lcm"][data_mask].flatten())
+            absolute_lcm_vec = np.append(
+                absolute_lcm_vec, data_object_1x1["lcm"][data_mask].flatten()
+            )
 
     return consolidate_lcm(absolute_lcm_vec)
 
@@ -2273,12 +2593,16 @@ def compute_heat_maps(
 
     # Heat Map reference data
     # Same for first and second cycle
-    heat_maps_dict["heat_map_ref_data"] = np.where(np.isnan(agb_estimation_current), 0, 1).astype(np.uint8)
+    heat_maps_dict["heat_map_ref_data"] = np.where(
+        np.isnan(agb_estimation_current), 0, 1
+    ).astype(np.uint8)
 
     # Heat Map additional reference data
     if agb_estimation_previous is None:
         # First cycle
-        heat_maps_dict["heat_map_additional_ref_data"] = np.zeros((lat_n, lon_n), dtype=np.uint8)
+        heat_maps_dict["heat_map_additional_ref_data"] = np.zeros(
+            (lat_n, lon_n), dtype=np.uint8
+        )
     else:
         # Second cycle:
         heat_maps_dict["heat_map_additional_ref_data"] = np.where(
@@ -2346,7 +2670,9 @@ def filter_gn_core(data, reference_data, min_limit, max_limit):
     )
 
 
-def filter_agb_reference_global(agb_mean, agb_std, mean_min, mean_max, std_min, std_max, rel_std_min, rel_std_max):
+def filter_agb_reference_global(
+    agb_mean, agb_std, mean_min, mean_max, std_min, std_max, rel_std_min, rel_std_max
+):
     """
     Global filtering the AGB reference (CAL_AB or L2B_AGB)
     The agb (mean and std values) will be filtered (placing no data value) when value is outside of:
@@ -2417,7 +2743,9 @@ def _filter_agb_reference_for_agb_std_values(
     return agb_mean
 
 
-def _filter_agb_reference_for_agb_relative_std_values(agb_mean, agb_std, rel_std_min, rel_std_max):
+def _filter_agb_reference_for_agb_relative_std_values(
+    agb_mean, agb_std, rel_std_min, rel_std_max
+):
     """
     See filter_agb_reference_global()
     This internal function computes same filtering, but only for rel_std_min, rel_std_max: relative AGB std values
@@ -2459,8 +2787,8 @@ def compute_filtered_coverage_cal_ab(
                 mean_min=meanAGBLimits.min.value,
                 mean_max=meanAGBLimits.max.value,
             )
-            cal_ab_after_agbvalue_filtering_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                cal_ab_filtered_temp
+            cal_ab_after_agbvalue_filtering_per_tile[tile_id] = (
+                _compute_coverage_percentage_and_pixels(cal_ab_filtered_temp)
             )
             # Partial computation filtered coverage for main annotation
             cal_ab_filtered_temp = _filter_agb_reference_for_agb_std_values(
@@ -2469,8 +2797,8 @@ def compute_filtered_coverage_cal_ab(
                 std_min=stdAGBLimits.min.value,
                 std_max=stdAGBLimits.max.value,
             )
-            cal_ab_after_agbstd_filtering_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                cal_ab_filtered_temp
+            cal_ab_after_agbstd_filtering_per_tile[tile_id] = (
+                _compute_coverage_percentage_and_pixels(cal_ab_filtered_temp)
             )
             # Partial computation filtered coverage for main annotation
             cal_ab_filtered_temp = _filter_agb_reference_for_agb_relative_std_values(
@@ -2479,8 +2807,8 @@ def compute_filtered_coverage_cal_ab(
                 rel_std_min=relativeAGBLimits.min,
                 rel_std_max=relativeAGBLimits.max,
             )
-            cal_ab_after_agbrelative_std_filtering_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                cal_ab_filtered_temp
+            cal_ab_after_agbrelative_std_filtering_per_tile[tile_id] = (
+                _compute_coverage_percentage_and_pixels(cal_ab_filtered_temp)
             )
             # Partial computation filtered coverage for main annotation
             cal_ab_filtered_temp = np.copy(data_object_1x1["cal_ab"][:, :, 0])
@@ -2489,8 +2817,8 @@ def compute_filtered_coverage_cal_ab(
                 data_object_1x1["lcm"],
                 list(rejected_landcover_classes),
             )
-            cal_ab_after_lcmclass_filtering_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                cal_ab_filtered_temp
+            cal_ab_after_lcmclass_filtering_per_tile[tile_id] = (
+                _compute_coverage_percentage_and_pixels(cal_ab_filtered_temp)
             )
 
             # Partial computation filtered coverage for main annotation
@@ -2506,8 +2834,8 @@ def compute_filtered_coverage_cal_ab(
             )
 
             # Global computation filtered coverage for main annotation
-            cal_ab_after_global_filtering_per_tile[tile_id] = _compute_coverage_percentage_and_pixels(
-                cal_ab_filtered_temp
+            cal_ab_after_global_filtering_per_tile[tile_id] = (
+                _compute_coverage_percentage_and_pixels(cal_ab_filtered_temp)
             )
 
     return (
@@ -2519,7 +2847,9 @@ def compute_filtered_coverage_cal_ab(
     )
 
 
-def mix_agb_sources(cal_ab_mean, cal_ab_std, l2b_agb_mean, l2b_agb_std, mixing="refOnly"):
+def mix_agb_sources(
+    cal_ab_mean, cal_ab_std, l2b_agb_mean, l2b_agb_std, mixing="refOnly"
+):
     """
      Parameters
      ----------
@@ -2546,7 +2876,9 @@ def mix_agb_sources(cal_ab_mean, cal_ab_std, l2b_agb_mean, l2b_agb_std, mixing="
         w1 = 1 / cal_ab_std**2
         w2 = 1 / l2b_agb_std**2
         den = np.nansum(np.vstack((w1, w2)), axis=0)
-        ref_agb_mean = np.nansum(np.vstack((w1 * cal_ab_mean, w2 * l2b_agb_mean)), axis=0) / den
+        ref_agb_mean = (
+            np.nansum(np.vstack((w1 * cal_ab_mean, w2 * l2b_agb_mean)), axis=0) / den
+        )
         ref_agb_std = np.sqrt(1 / den)
         ref_agb_mean = np.where(
             np.isnan(l2b_agb_mean * cal_ab_mean),
@@ -2596,7 +2928,9 @@ def get_3x3_tiles_ids(center_tile_id):
     return _build_neighborhood(center_tile_id, radius=1)
 
 
-def extract_5x5_tiles_from_total(l2a_tiles_id: list[str], tiles_ids_5x5_list: list[str]) -> list[str]:
+def extract_5x5_tiles_from_total(
+    l2a_tiles_id: list[str], tiles_ids_5x5_list: list[str]
+) -> list[str]:
     """
     Discard from the input L2A GN Tile IDS, the ones outside the 5x5 Grid
 
@@ -2615,7 +2949,9 @@ def extract_5x5_tiles_from_total(l2a_tiles_id: list[str], tiles_ids_5x5_list: li
 
     """
     # Input L2a can be defined on more than a tile, so, tiles outside the 5x5 should be not used
-    bps_logger.info("Selecting all and only the L2A inputs falling into this 5x5 tile grid:")
+    bps_logger.info(
+        "Selecting all and only the L2A inputs falling into this 5x5 tile grid:"
+    )
 
     l2a_tiles_id_extracted = []
     for tile in l2a_tiles_id:
@@ -2635,7 +2971,9 @@ def extract_5x5_tiles_from_total(l2a_tiles_id: list[str], tiles_ids_5x5_list: li
         bps_logger.info(
             f"    all the {num_tiles_extracted} L2a GN products DGG tiles fall into the 5x5 group and will be used for processing"
         )
-    bps_logger.info(f"    the {num_tiles_extracted} DGG tiles used for processing are the following:")
+    bps_logger.info(
+        f"    the {num_tiles_extracted} DGG tiles used for processing are the following:"
+    )
     bps_logger.info(f"        {l2a_tiles_id_extracted}")
 
     return l2a_tiles_id_extracted
@@ -2692,7 +3030,9 @@ def build_unknowns_matrix(pol_num, date_num, lcm_num, choice):
 
 
 @nb.njit(nogil=True, cache=True, parallel=True)
-def build_regression_matrix_jit(agb_db, angle_db, pol_idx, date_idx, lcm_idx, M_l, M_alfa, M_n, unknowns):
+def build_regression_matrix_jit(
+    agb_db, angle_db, pol_idx, date_idx, lcm_idx, M_l, M_alfa, M_n, unknowns
+):
     # build regression solution matrix. Mapping volumes must be computed in advance, and reference inputs must be consolidated
 
     n = agb_db.shape[0]
@@ -2711,7 +3051,9 @@ def build_regression_matrix_jit(agb_db, angle_db, pol_idx, date_idx, lcm_idx, M_
     return A
 
 
-def build_regression_matrix(agb_db, angle_db, pol_idx, date_idx, lcm_idx, M_l, M_alfa, M_n, unknowns):
+def build_regression_matrix(
+    agb_db, angle_db, pol_idx, date_idx, lcm_idx, M_l, M_alfa, M_n, unknowns
+):
     # build regression solution matrix. Mapping volumes must be computed in advance, and reference inputs must be consolidated
 
     n = agb_db.shape[0]
@@ -2740,7 +3082,9 @@ def check_matrix_singularity(A):
     null_columns_idx = np.argwhere(np.sum(A, axis=0) == 0)
 
     if np.any(null_columns_idx):
-        return np.delete(A, null_columns_idx, axis=1), np.delete(valid_unknowns, null_columns_idx, axis=0)
+        return np.delete(A, null_columns_idx, axis=1), np.delete(
+            valid_unknowns, null_columns_idx, axis=0
+        )
 
     return A, valid_unknowns
 
@@ -2822,7 +3166,9 @@ def compute_rho_jit(
         # compute estimated agb for current point
         curr_alfa = alfa_unknowns[pol_i, date_i, lcm_i]
         agb_est = (
-            gn_db[i] - L_unknowns[pol_i, date_i, lcm_i] - n_unknowns[pol_i, date_i, lcm_i] * angle_db[i]
+            gn_db[i]
+            - L_unknowns[pol_i, date_i, lcm_i]
+            - n_unknowns[pol_i, date_i, lcm_i] * angle_db[i]
         ) / curr_alfa
 
         # accumulate only valid (non-nan) estimates
@@ -2841,14 +3187,20 @@ def compute_rho_jit(
 
     w_true[a2 == 0.0] = np.nan
     w_est[a2 == 0.0] = np.nan
-    rho = np.nansum(np.power(10.0, 0.1 * w_true)) / np.nansum(np.power(10.0, 0.1 * (w_est / a2)))
+    rho = np.nansum(np.power(10.0, 0.1 * w_true)) / np.nansum(
+        np.power(10.0, 0.1 * (w_est / a2))
+    )
 
     return rho
 
 
-def estimate_agb_only(gn_db, angle_db, pol_idx, date_idx, lcm_idx, L_unknowns, alfa_unknowns, n_unknowns):
+def estimate_agb_only(
+    gn_db, angle_db, pol_idx, date_idx, lcm_idx, L_unknowns, alfa_unknowns, n_unknowns
+):
     return (
-        gn_db - L_unknowns[pol_idx, date_idx, lcm_idx] - n_unknowns[pol_idx, date_idx, lcm_idx] * angle_db
+        gn_db
+        - L_unknowns[pol_idx, date_idx, lcm_idx]
+        - n_unknowns[pol_idx, date_idx, lcm_idx] * angle_db
     ) / alfa_unknowns[pol_idx, date_idx, lcm_idx]
 
 
@@ -2884,7 +3236,9 @@ def compute_rho_dummy(
     ]
 
     mask = np.isfinite(agb_est)
-    rho = np.nansum(np.power(10.0, 0.1 * agb_db[mask])) / np.nansum(np.power(10.0, 0.1 * agb_est[mask]))
+    rho = np.nansum(np.power(10.0, 0.1 * agb_db[mask])) / np.nansum(
+        np.power(10.0, 0.1 * agb_est[mask])
+    )
 
     return rho
 
@@ -2926,7 +3280,9 @@ def compute_rho(
         w_est[pos] = w_est[pos] + agb_est[i] * a
         a2[pos] = a2[pos] + a
 
-    rho = np.nansum(np.power(10.0, 0.1 * w_true)) / np.nansum(np.power(10.0, 0.1 * (w_est / a2)))
+    rho = np.nansum(np.power(10.0, 0.1 * w_true)) / np.nansum(
+        np.power(10.0, 0.1 * (w_est / a2))
+    )
 
     return rho
 
@@ -2964,11 +3320,16 @@ def compute_agb_jit(
                 continue
             curr_a2 = alfa_unknowns[pol_i, date_i, lcm_i] ** 2
             curr_agb = (
-                gn_db[i, k] - L_unknowns[pol_i, date_i, lcm_i] - n_unknowns[pol_i, date_i, lcm_i] * angle_db[i, k]
+                gn_db[i, k]
+                - L_unknowns[pol_i, date_i, lcm_i]
+                - n_unknowns[pol_i, date_i, lcm_i] * angle_db[i, k]
             ) * alfa_unknowns[pol_i, date_i, lcm_i]
             curr_std_sq = (
                 curr_a2
-                * (n_stddev[pol_i, date_i, lcm_i] ** 2 * angle_db[i, k] ** 2 + L_stddev[pol_i, date_i, lcm_i] ** 2)
+                * (
+                    n_stddev[pol_i, date_i, lcm_i] ** 2 * angle_db[i, k] ** 2
+                    + L_stddev[pol_i, date_i, lcm_i] ** 2
+                )
                 + alfa_stddev[pol_i, date_i, lcm_i] ** 2 * curr_agb**2 / curr_a2
             )
 
@@ -2997,7 +3358,9 @@ def compute_agb(
 ):
     curr_a2 = alfa_unknowns[pol_idx, date_idx, lcm_idx] ** 2
     curr_agb = (
-        gn_db - L_unknowns[pol_idx, date_idx, lcm_idx] - n_unknowns[pol_idx, date_idx, lcm_idx] * angle_db
+        gn_db
+        - L_unknowns[pol_idx, date_idx, lcm_idx]
+        - n_unknowns[pol_idx, date_idx, lcm_idx] * angle_db
     ) * alfa_unknowns[pol_idx, date_idx, lcm_idx]
     curr_std_sq = (
         n_stddev[pol_idx, date_idx, lcm_idx] ** 2 * angle_db**2
@@ -3016,8 +3379,12 @@ def compute_agb(
 def finalize_agb(est_agb_mean_a2, est_agb_std_a2, est_agb_a2, rho):
     corr_term = 10.0 * np.log10(np.e)
 
-    est_agb = np.where(est_agb_a2 == 0.0, np.nan, est_agb_mean_a2 / est_agb_a2 / corr_term)
-    est_std_sq = np.where(est_agb_a2 == 0.0, np.nan, est_agb_std_a2 / est_agb_a2 / corr_term**2)
+    est_agb = np.where(
+        est_agb_a2 == 0.0, np.nan, est_agb_mean_a2 / est_agb_a2 / corr_term
+    )
+    est_std_sq = np.where(
+        est_agb_a2 == 0.0, np.nan, est_agb_std_a2 / est_agb_a2 / corr_term**2
+    )
 
     W = rho * np.exp(est_agb) * np.exp(est_std_sq / 2.0)
     STD = rho * np.sqrt((np.exp(est_std_sq) - 1) * np.exp(2.0 * est_agb + est_std_sq))
@@ -3031,7 +3398,9 @@ def _interpolate_lcm_over_tile(
     dgg_tile_longitude_axis: np.ndarray,
 ):
     # manage decrescent axes case
-    invert_lat_out, invert_lon_out = __check_lat_lon_orientation(dgg_tile_latitude_axis, dgg_tile_longitude_axis)
+    invert_lat_out, invert_lon_out = __check_lat_lon_orientation(
+        dgg_tile_latitude_axis, dgg_tile_longitude_axis
+    )
 
     lcm_interp = parallel_nn_reinterpolate(
         [lcm_product.mask],  # function works with lists
@@ -3040,7 +3409,9 @@ def _interpolate_lcm_over_tile(
         np.flip(dgg_tile_latitude_axis) if invert_lat_out else dgg_tile_latitude_axis,
         np.flip(dgg_tile_longitude_axis) if invert_lon_out else dgg_tile_longitude_axis,
         fill_value=INT_NODATA_VALUE,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
     lcm_interp.astype(np.uint8)
 
     return lcm_interp
@@ -3057,17 +3428,23 @@ def __check_lat_lon_orientation(latitude_axis, longitude_axis):
     return invert_latitude, invert_longitude
 
 
-def parallel_nn_reinterpolate(data_lst, axis1_in, axis2_in, axis1_out, axis2_out, fill_value=np.nan):
+def parallel_nn_reinterpolate(
+    data_lst, axis1_in, axis2_in, axis1_out, axis2_out, fill_value=np.nan
+):
     N = len(data_lst)
     execution_lst = [[] for _ in range(N)]
     for i in range(N):
         execution_lst[i].extend([data_lst[i], axis1_in, axis2_in, axis1_out, axis2_out])
 
     results_lst = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=multiprocessing.cpu_count()
+    ) as executor:
         for number, res in zip(
             execution_lst,
-            executor.map(lambda f: reinterpolate_nn_core(*f, fill_value), execution_lst),
+            executor.map(
+                lambda f: reinterpolate_nn_core(*f, fill_value), execution_lst
+            ),
         ):
             results_lst.append(res)
 
@@ -3075,11 +3452,15 @@ def parallel_nn_reinterpolate(data_lst, axis1_in, axis2_in, axis1_out, axis2_out
 
 
 def reinterpolate_nn_core(data, dx_az, dx_rg, sx_az, sx_rg, fill_value):
-    return _nearest_interpolation_2d(data, dx_az, dx_rg, sx_az, sx_rg, fill_value).astype(type(data[0, 0]))
+    return _nearest_interpolation_2d(
+        data, dx_az, dx_rg, sx_az, sx_rg, fill_value
+    ).astype(type(data[0, 0]))
 
 
 @nb.njit(nogil=True, cache=True, parallel=False)
-def _regular_nearest_interpolator(outputM, inputM, ax0in, ax1in, ax0out, ax1out, outOfBounds, tolerance):
+def _regular_nearest_interpolator(
+    outputM, inputM, ax0in, ax1in, ax0out, ax1out, outOfBounds, tolerance
+):
     innerM = np.zeros((inputM.shape[0], outputM.shape[1]), dtype=inputM.dtype)
 
     dx0 = np.mean(ax0in[1:] - ax0in[:-1])
@@ -3147,7 +3528,9 @@ def _nearest_interpolation_2d(
     fill_value=np.nan,
     tolerance=0.001,
 ):
-    data_out = np.zeros((axis_sub_az_out.shape[0], axis_sr_out.shape[0]), dtype=data_in.dtype)
+    data_out = np.zeros(
+        (axis_sub_az_out.shape[0], axis_sr_out.shape[0]), dtype=data_in.dtype
+    )
 
     _regular_nearest_interpolator(
         data_out,
@@ -3186,9 +3569,9 @@ def dgg_tiling_create_axis_custom(
     dgg_sampling = dgg_sampling_dict[dgg_band_key]
 
     dgg_lat_sign = 1 if geotransform[5] > 0 else -1
-    l2b_dgg_tile_latitude_axis_deg = geotransform[3] + dgg_lat_sign * dgg_sampling["latitude_spacing_deg"] * np.arange(
-        dgg_sampling["n_lat"]
-    )
+    l2b_dgg_tile_latitude_axis_deg = geotransform[3] + dgg_lat_sign * dgg_sampling[
+        "latitude_spacing_deg"
+    ] * np.arange(dgg_sampling["n_lat"])
 
     dgg_lon_sign = 1 if geotransform[1] > 0 else -1
     l2b_dgg_tile_longitude_axis_deg = geotransform[0] + dgg_lon_sign * dgg_sampling[
@@ -3197,11 +3580,21 @@ def dgg_tiling_create_axis_custom(
 
     # now check the convention of dgg axis respect to the one in the l2a products
     # and flip dgg if necessary:
-    l2a_lat_sign = l2a_products_list[0].measurement.latitude_vec[5] - l2a_products_list[0].measurement.latitude_vec[4]
-    l2a_lon_sign = l2a_products_list[0].measurement.longitude_vec[5] - l2a_products_list[0].measurement.longitude_vec[4]
-    if (l2a_lat_sign > 0 and dgg_lat_sign < 0) or (l2a_lat_sign < 0 and dgg_lat_sign > 0):
+    l2a_lat_sign = (
+        l2a_products_list[0].measurement.latitude_vec[5]
+        - l2a_products_list[0].measurement.latitude_vec[4]
+    )
+    l2a_lon_sign = (
+        l2a_products_list[0].measurement.longitude_vec[5]
+        - l2a_products_list[0].measurement.longitude_vec[4]
+    )
+    if (l2a_lat_sign > 0 and dgg_lat_sign < 0) or (
+        l2a_lat_sign < 0 and dgg_lat_sign > 0
+    ):
         l2b_dgg_tile_latitude_axis_deg = np.flip(l2b_dgg_tile_latitude_axis_deg)
-    if (l2a_lon_sign > 0 and dgg_lon_sign < 0) or (l2a_lon_sign < 0 and dgg_lon_sign > 0):
+    if (l2a_lon_sign > 0 and dgg_lon_sign < 0) or (
+        l2a_lon_sign < 0 and dgg_lon_sign > 0
+    ):
         l2b_dgg_tile_longitude_axis_deg = np.flip(l2b_dgg_tile_longitude_axis_deg)
 
     # [ne_lat, ne_lon, se_lat, se_lon, sw_lat, sw_lon, nw_lat, nw_lon]
@@ -3257,7 +3650,9 @@ def _compute_coverage_percentage_and_pixels(matrix_in: np.ndarray):
     ]
 
 
-def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_5x5_list):
+def _agb_unit_test_preparation(
+    l2a_gn_products_list, data_object_5x5, tiles_ids_5x5_list
+):
     # Tool for generating TDS-BPS-L2B-009
     #   If generation_flag is set to"agb_live_run", AGB is injected in data_object_5x5 and returned for a live run
     #   If generation_flag is set to"for_tds_generation", GN and AGB are saved to np, for the TDS Generation
@@ -3265,11 +3660,15 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
     #       degraded_flag is used to inject many no data values in the generated AGB and GN (used for TDS.BPS-L2B-012)
 
     # INPUTS:
-    save_path = Path("C:/ARESYS_PROJ/workingDir/BPS/test_cases/TEST-BPS-L2B-013/for_TDS_009")
+    save_path = Path(
+        "C:/ARESYS_PROJ/workingDir/BPS/test_cases/TEST-BPS-L2B-013/for_TDS_009"
+    )
     generation_flag = "for_tds_generation"  # "agb_live_run", "for_tds_generation"
     degraded_flag = False
 
-    num_m, num_n = data_object_5x5[next(iter(data_object_5x5))]["data_list"][0]["incidence_angle"].shape
+    num_m, num_n = data_object_5x5[next(iter(data_object_5x5))]["data_list"][0][
+        "incidence_angle"
+    ].shape
 
     # Parameters to be injected in the data
     L_HH = -25.0
@@ -3294,21 +3693,27 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
                 gn_db = (
                     L_HH
                     + alfa * 10.0 * np.log10(agb)
-                    + n * 10.0 * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
+                    + n
+                    * 10.0
+                    * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
                 )
                 data_dict["data"][:, :, 0] = np.power(10, gn_db / 10.0)
 
                 gn_db = (
                     L_XX
                     + alfa * 10.0 * np.log10(agb)
-                    + n * 10.0 * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
+                    + n
+                    * 10.0
+                    * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
                 )
                 data_dict["data"][:, :, 1] = np.power(10, gn_db / 10.0)
 
                 gn_db = (
                     L_VV
                     + alfa * 10.0 * np.log10(agb)
-                    + n * 10.0 * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
+                    + n
+                    * 10.0
+                    * np.log10(np.cos(np.deg2rad(data_dict["incidence_angle"])))
                 )
                 data_dict["data"][:, :, 2] = np.power(10, gn_db / 10.0)
         return data_object_5x5
@@ -3382,8 +3787,12 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
         for idx, l2a_gn_product in enumerate(l2a_gn_products_list):
             gn_to_save[idx] = []
 
-            pixel_lon_pos = np.argmin(np.abs(lon_axis_5x5 - l2a_gn_product.measurement.longitude_vec[0]))
-            pixel_lat_pos = np.argmin(np.abs(lat_axis_5x5 - l2a_gn_product.measurement.latitude_vec[0]))
+            pixel_lon_pos = np.argmin(
+                np.abs(lon_axis_5x5 - l2a_gn_product.measurement.longitude_vec[0])
+            )
+            pixel_lat_pos = np.argmin(
+                np.abs(lat_axis_5x5 - l2a_gn_product.measurement.latitude_vec[0])
+            )
 
             measurement_lat_len = len(l2a_gn_product.measurement.latitude_vec)
             measurement_lon_len = len(l2a_gn_product.measurement.longitude_vec)
@@ -3397,7 +3806,11 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
                         pixel_lon_pos : pixel_lon_pos + measurement_lon_len,
                     ]
                 )
-                + n * 10.0 * np.log10(np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle)))
+                + n
+                * 10.0
+                * np.log10(
+                    np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle))
+                )
             )
             gn_to_save[idx].append(np.power(10, gn_db / 10.0))
 
@@ -3411,7 +3824,11 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
                         pixel_lon_pos : pixel_lon_pos + measurement_lon_len,
                     ]
                 )
-                + n * 10.0 * np.log10(np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle)))
+                + n
+                * 10.0
+                * np.log10(
+                    np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle))
+                )
             )
             gn_to_save[idx].append(np.power(10, gn_db / 10.0))
 
@@ -3425,12 +3842,20 @@ def _agb_unit_test_preparation(l2a_gn_products_list, data_object_5x5, tiles_ids_
                         pixel_lon_pos : pixel_lon_pos + measurement_lon_len,
                     ]
                 )
-                + n * 10.0 * np.log10(np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle)))
+                + n
+                * 10.0
+                * np.log10(
+                    np.cos(np.deg2rad(l2a_gn_product.lut_ads.lut_local_incidence_angle))
+                )
             )
             gn_to_save[idx].append(np.power(10, gn_db / 10.0))
 
-            lon_axis_to_save["assi"].append(lon_axis_5x5[pixel_lon_pos : pixel_lon_pos + measurement_lon_len])
-            lat_axis_to_save["assi"].append(lat_axis_5x5[pixel_lat_pos : pixel_lat_pos + measurement_lat_len])
+            lon_axis_to_save["assi"].append(
+                lon_axis_5x5[pixel_lon_pos : pixel_lon_pos + measurement_lon_len]
+            )
+            lat_axis_to_save["assi"].append(
+                lat_axis_5x5[pixel_lat_pos : pixel_lat_pos + measurement_lat_len]
+            )
             tiles_dict[idx] = l2a_gn_product.main_ads_product.tile_id_list
 
         save_path.mkdir(parents=True, exist_ok=False)
@@ -3476,7 +3901,11 @@ def _create_cal_ab_object(
         dgg_tile_longitude_axis_curr = cal_agb_product_dict[tile_id]["dgg_lon_axis_deg"]
 
         # References management (here, fill both CAL_AB and AGB, they are mergedf in consolidation function)
-        cal_ab = cal_agb_product_dict[tile_id]["cal_ab"] if tile_id in cal_agb_product_dict.keys() else None
+        cal_ab = (
+            cal_agb_product_dict[tile_id]["cal_ab"]
+            if tile_id in cal_agb_product_dict.keys()
+            else None
+        )
 
         # LCM is one for all the inputs, interpolation over the tile axis needed
         # interpolator Nearest Neigbour

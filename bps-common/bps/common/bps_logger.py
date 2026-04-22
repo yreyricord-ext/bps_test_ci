@@ -115,7 +115,9 @@ class _FacilityInfo(logging.Filter):
 
     def __setattr__(self, name, value):
         if isinstance(value, str) and " " in value:
-            raise RuntimeError(f"Invalid value for {name}: '{value}' cannot contain spaces")
+            raise RuntimeError(
+                f"Invalid value for {name}: '{value}' cannot contain spaces"
+            )
         self.__dict__[name] = value
 
 
@@ -260,7 +262,9 @@ def add_file_handler(log_file: Path):
     """
     _check_logger_init()
 
-    handler = logging.FileHandler(str(log_file), mode="a", encoding="utf-8", delay=False, errors=None)
+    handler = logging.FileHandler(
+        str(log_file), mode="a", encoding="utf-8", delay=False, errors=None
+    )
     handler.setFormatter(_BPS_FORMATTER)
     _BPS_LOGGER.addHandler(handler)
 
@@ -277,7 +281,9 @@ def enable_file_logging(working_dir: Path):
     _check_logger_init()
 
     creation_time = datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
-    log_file = working_dir.joinpath(f"BIO_{_FACILITY_INFO.processor}_{_FACILITY_INFO.version}_{creation_time}.log")
+    log_file = working_dir.joinpath(
+        f"BIO_{_FACILITY_INFO.processor}_{_FACILITY_INFO.version}_{creation_time}.log"
+    )
     add_file_handler(log_file)
 
 

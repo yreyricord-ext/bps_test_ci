@@ -138,13 +138,17 @@ class L1PreProcessorOutputProducts:
         """
         return cls(
             extracted_raw_product=output_dir.joinpath(names.EXTRACTED_RAW_PRODUCT),
-            extracted_dyncal_product=output_dir.joinpath(names.EXTRACTED_DYNCAL_PRODUCT),
+            extracted_dyncal_product=output_dir.joinpath(
+                names.EXTRACTED_DYNCAL_PRODUCT
+            ),
             pgp_product=output_dir.joinpath(names.PGP_PRODUCT),
             amp_phase_drift_product=output_dir.joinpath(names.AMP_PHASE_DRIFT_PRODUCT),
             chirp_replica_product=output_dir.joinpath(names.CHIRP_REPLICA_PRODUCT),
             internal_delays_file=output_dir.joinpath(names.INTERNAL_DELAYS_FILE),
             channel_imbalance_file=output_dir.joinpath(names.CHANNEL_IMBALANCE_FILE),
-            tx_power_tracking_product=output_dir.joinpath(names.TX_POWER_TRACKING_PRODUCT),
+            tx_power_tracking_product=output_dir.joinpath(
+                names.TX_POWER_TRACKING_PRODUCT
+            ),
             est_noise_product=output_dir.joinpath(names.EST_NOISE_PRODUCT),
             repaired_attitude=output_dir.joinpath(names.REPAIRED_ATTITUDE),
             antenna_patterns=BPSAntennaPatternsProducts.from_base_dir(output_dir),
@@ -196,7 +200,9 @@ class L1CoreProcessorOutputProducts:
 
     main_slc_id: names.IntermediateProductID | None = None
 
-    def add_output_if_not_present(self, product_id: names.IntermediateProductID, to_be_removed: bool):
+    def add_output_if_not_present(
+        self, product_id: names.IntermediateProductID, to_be_removed: bool
+    ):
         """Add output with default name if not already present"""
         if not self.output_products.get(product_id):
             self.output_products[product_id] = ProductInfo(
@@ -222,19 +228,25 @@ class L1CoreProcessorOutputProducts:
         status_file = output_dir.joinpath(names.BPS_L1_CORE_PROCESSOR_STATUS_FILE_NAME)
 
         return cls(
-            ionospheric_height_model_file=output_dir.joinpath(names.IONOSPHERIC_HEIGHT_MODEL_FILE),
+            ionospheric_height_model_file=output_dir.joinpath(
+                names.IONOSPHERIC_HEIGHT_MODEL_FILE
+            ),
             resampling_filter=output_dir.joinpath(names.RESAMPLING_FILTER_PRODUCT),
             status_file=status_file,
             directory=output_dir,
             output_products={},
             geometric_doppler=output_dir.joinpath(names.GEOMETRIC_DC_PRODUCT),
-            extracted_raw_annotation=output_dir.joinpath(names.EXTRACTED_RAW_ANNOTATION),
+            extracted_raw_annotation=output_dir.joinpath(
+                names.EXTRACTED_RAW_ANNOTATION
+            ),
             preprocessor_report=output_dir.joinpath(names.L1_PREPROC_REPORT),
         )
 
     def update_grd_output(self):
         """If not already promoted, promote BPSL1CoreProcessor GRD output"""
-        self.add_output_if_not_present(names.IntermediateProductID.GRD, to_be_removed=True)
+        self.add_output_if_not_present(
+            names.IntermediateProductID.GRD, to_be_removed=True
+        )
 
     def update_main_slc_output(
         self,
@@ -245,7 +257,9 @@ class L1CoreProcessorOutputProducts:
 
         if autofocus_enabled:
             self.main_slc_id = names.IntermediateProductID.SLC_AF_CORRECTED
-            self.add_output_if_not_present(names.IntermediateProductID.SLC_IONO_CORRECTED, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.SLC_IONO_CORRECTED, to_be_removed=True
+            )
         elif polarimetric_compensation_enabled:
             self.main_slc_id = names.IntermediateProductID.SLC_IONO_CORRECTED
         else:
@@ -255,8 +269,12 @@ class L1CoreProcessorOutputProducts:
 
     def update_parc_required_outputs(self):
         """Update BPSL1CoreProcessor output products with those later required for PARC processing"""
-        self.add_output_if_not_present(names.IntermediateProductID.FR, to_be_removed=True)
-        self.add_output_if_not_present(names.IntermediateProductID.PHASE_SCREEN_BB, to_be_removed=True)
+        self.add_output_if_not_present(
+            names.IntermediateProductID.FR, to_be_removed=True
+        )
+        self.add_output_if_not_present(
+            names.IntermediateProductID.PHASE_SCREEN_BB, to_be_removed=True
+        )
 
     def update_lut_outputs(
         self,
@@ -266,12 +284,18 @@ class L1CoreProcessorOutputProducts:
         nesz_map_generation_enabled: bool,
     ):
         """Update BPSL1CoreProcessor auxiliary products to outputs for look up tables and annotations"""
-        self.add_output_if_not_present(names.IntermediateProductID.SLANT_DEM, to_be_removed=True)
+        self.add_output_if_not_present(
+            names.IntermediateProductID.SLANT_DEM, to_be_removed=True
+        )
 
         if rfi_mitigation_enabled:
-            self.add_output_if_not_present(names.IntermediateProductID.RFI_TIME_MASK, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.RFI_TIME_MASK, to_be_removed=True
+            )
 
-            self.add_output_if_not_present(names.IntermediateProductID.RFI_FREQ_MASK, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.RFI_FREQ_MASK, to_be_removed=True
+            )
 
         # There is no doppler centroid estimator grid domain lut, but it is requested for annotation
         self.add_output_if_not_present(
@@ -280,22 +304,36 @@ class L1CoreProcessorOutputProducts:
         )
 
         if ionospheric_calibration_enabled:
-            self.add_output_if_not_present(names.IntermediateProductID.IONO_CAL_REPORT, to_be_removed=True)
-            self.add_output_if_not_present(names.IntermediateProductID.FR, to_be_removed=True)
-            self.add_output_if_not_present(names.IntermediateProductID.FR_PLANE, to_be_removed=True)
-            self.add_output_if_not_present(names.IntermediateProductID.PHASE_SCREEN_BB, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.IONO_CAL_REPORT, to_be_removed=True
+            )
+            self.add_output_if_not_present(
+                names.IntermediateProductID.FR, to_be_removed=True
+            )
+            self.add_output_if_not_present(
+                names.IntermediateProductID.FR_PLANE, to_be_removed=True
+            )
+            self.add_output_if_not_present(
+                names.IntermediateProductID.PHASE_SCREEN_BB, to_be_removed=True
+            )
 
         if autofocus_enabled:
-            self.add_output_if_not_present(names.IntermediateProductID.PHASE_SCREEN_AF, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.PHASE_SCREEN_AF, to_be_removed=True
+            )
 
         if nesz_map_generation_enabled:
-            self.add_output_if_not_present(names.IntermediateProductID.SLC_NESZ_MAP, to_be_removed=True)
+            self.add_output_if_not_present(
+                names.IntermediateProductID.SLC_NESZ_MAP, to_be_removed=True
+            )
 
     def delete(self) -> None:
         """Delete the output products"""
 
         products_to_delete = [
-            product_info.path for _, product_info in self.output_products.items() if product_info.to_be_removed
+            product_info.path
+            for _, product_info in self.output_products.items()
+            if product_info.to_be_removed
         ]
         products_to_delete.append(self.resampling_filter)
 
@@ -340,7 +378,9 @@ def retrieve_additional_core_outputs(
 
     products = {
         product_id: ProductInfo(
-            path=promotion_dir.joinpath(names.L1_CORE_PROC_OUTPUT_FOLDER, product_id.to_name()),
+            path=promotion_dir.joinpath(
+                names.L1_CORE_PROC_OUTPUT_FOLDER, product_id.to_name()
+            ),
             to_be_removed=False,
         )
         for product_id in to_be_promoted
@@ -360,8 +400,12 @@ class L1ParcCoreAdditionalInputFiles:
     def from_base_dir(cls, base_dir: Path) -> L1ParcCoreAdditionalInputFiles:
         """Setup class from base directory"""
         return cls(
-            faraday_rotation_product=base_dir.joinpath("Input" + names.IntermediateProductID.FR.to_name()),
-            phase_screen_product=base_dir.joinpath("Input" + names.IntermediateProductID.PHASE_SCREEN_BB.to_name()),
+            faraday_rotation_product=base_dir.joinpath(
+                "Input" + names.IntermediateProductID.FR.to_name()
+            ),
+            phase_screen_product=base_dir.joinpath(
+                "Input" + names.IntermediateProductID.PHASE_SCREEN_BB.to_name()
+            ),
         )
 
     def delete(self):

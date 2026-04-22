@@ -81,7 +81,8 @@ def retrieve_configuration_params(
             )
         elif toi_start or toi_stop:
             raise InvalidJobOrder(
-                "Invalid metadata parameter request section:" + " TOI start and stop times must be specified together"
+                "Invalid metadata parameter request section:"
+                + " TOI start and stop times must be specified together"
             )
 
     return ProcessorConfiguration(
@@ -152,7 +153,8 @@ def retrieve_configuration_params_l2(
             )
         elif toi_start or toi_stop:
             raise InvalidJobOrder(
-                "Invalid metadata parameter request section:" + " TOI start and stop times must be specified together"
+                "Invalid metadata parameter request section:"
+                + " TOI start and stop times must be specified together"
             )
 
     return ProcessorConfiguration(
@@ -196,10 +198,14 @@ def retrieve_task(
     task = job_order.list_of_tasks.task[0]
 
     if task.task_name.value != expected_task_name:
-        raise InvalidJobOrder(f"Invalid task name: {task.task_name.value} != {expected_task_name}")
+        raise InvalidJobOrder(
+            f"Invalid task name: {task.task_name.value} != {expected_task_name}"
+        )
 
     if task.task_version.value != expected_task_version:
-        raise InvalidJobOrder(f"Invalid task version: {task.task_version.value} != {expected_task_version}")
+        raise InvalidJobOrder(
+            f"Invalid task version: {task.task_version.value} != {expected_task_version}"
+        )
     return task
 
 
@@ -258,7 +264,11 @@ def retrieve_swath_from_products_identifiers(
     InvalidJobOrder
         if multiple products of the same level were found
     """
-    swaths = [swath for swath, product_id in swath_to_product_id_map.items() if product_id in products_identifiers]
+    swaths = [
+        swath
+        for swath, product_id in swath_to_product_id_map.items()
+        if product_id in products_identifiers
+    ]
 
     if len(swaths) == 1:
         return swaths[0]
@@ -267,7 +277,9 @@ def retrieve_swath_from_products_identifiers(
         return None
 
     product_idx = [swath_to_product_id_map[swath] for swath in swaths]
-    raise InvalidJobOrder(f"Cannot retrieve swath: multiple products of the same level found {product_idx}")
+    raise InvalidJobOrder(
+        f"Cannot retrieve swath: multiple products of the same level found {product_idx}"
+    )
 
 
 def flatten_processing_params(
@@ -334,7 +346,9 @@ def retrieve_single_input_products(inputs: dict[str, list[str]]) -> dict[str, st
     single_products: dict[str, str] = {}
     for file_id, product_list in inputs.items():
         if len(product_list) > 1:
-            raise InvalidJobOrder(f"Unexpected multiple input products found for id: {file_id}")
+            raise InvalidJobOrder(
+                f"Unexpected multiple input products found for id: {file_id}"
+            )
 
         single_products[file_id] = product_list[0]
     return single_products
@@ -398,9 +412,13 @@ def _flatten_input_products_core(
 
         assert len(selected_input.list_of_file_names.file_name) >= 1
         if selected_input.file_type.value in inputs:
-            raise InvalidJobOrder(f"Duplicated {selected_input.file_type} input file entry")
+            raise InvalidJobOrder(
+                f"Duplicated {selected_input.file_type} input file entry"
+            )
 
-        inputs[selected_input.file_type.value] = [file.value for file in selected_input.list_of_file_names.file_name]
+        inputs[selected_input.file_type.value] = [
+            file.value for file in selected_input.list_of_file_names.file_name
+        ]
 
     return inputs
 
@@ -431,7 +449,9 @@ def flatten_output_products(
     for output_product in output_products:
         assert output_product.file_dir is not None
         if output_product.file_type in outputs:
-            raise InvalidJobOrder(f"Duplicated {output_product.file_type} output file entry")
+            raise InvalidJobOrder(
+                f"Duplicated {output_product.file_type} output file entry"
+            )
 
         if output_directory:
             if output_product.file_dir.value != output_directory:
@@ -476,7 +496,9 @@ def flatten_intermediate_outputs(
     files: dict[str, str] = {}
     for file in intermediate_files:
         if file.intermediate_output_id.value in files:
-            raise InvalidJobOrder(f"Duplicated {file.intermediate_output_id} intermediate file entry")
+            raise InvalidJobOrder(
+                f"Duplicated {file.intermediate_output_id} intermediate file entry"
+            )
 
         files[file.intermediate_output_id.value] = file.intermediate_output_file
 

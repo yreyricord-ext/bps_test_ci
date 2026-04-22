@@ -136,7 +136,9 @@ def skp_low_rank_decomposition(
 
     for k in nb.prange(m_):
         for i in nb.prange(m):
-            RA[k * m_ + i, :] = mpmb_coherence[i * n : (i + 1) * n, k * n_ : (k + 1) * n_].T.flatten()
+            RA[k * m_ + i, :] = mpmb_coherence[
+                i * n : (i + 1) * n, k * n_ : (k + 1) * n_
+            ].T.flatten()
 
     # Compute the single value decomposition.
     U, L, Vt = np.linalg.svd(RA)
@@ -154,7 +156,9 @@ def skp_low_rank_decomposition(
     Rs = np.empty((rank, *R_shape), dtype=dtype)
 
     # Flag if the decomposition is valid.
-    solution_is_usable = np.isfinite(U).all() and np.isfinite(L).all() and np.isfinite(Vt).all()
+    solution_is_usable = (
+        np.isfinite(U).all() and np.isfinite(L).all() and np.isfinite(Vt).all()
+    )
     if not solution_is_usable:
         return Cs, Rs, L, False
 
@@ -360,7 +364,9 @@ def skp_estimate_scattering_coherences(
         Rs[r, ...] /= Rs[r, 0, 0]
 
     # Compute the ground and canopy matrices.
-    (a_l, a_h), (b_l, b_h), valid_joint_range = skp_semi_positiveness_joint_range(Cs, Rs, float_dtype)
+    (a_l, a_h), (b_l, b_h), valid_joint_range = skp_semi_positiveness_joint_range(
+        Cs, Rs, float_dtype
+    )
     if not valid_joint_range:
         # Again, if something goes wrong, we return the fallback solution.
         return (
@@ -472,8 +478,12 @@ def fallback_skp_scattering_coherences(
     # All inputs have been validated upstream of this method.
     Rskp = np.empty((4, num_images, num_images), dtype=dtype)
 
-    Rskp[0, ...] = normalize_coherence(mpmb_coherence[0:num_images, 0:num_images], dtype)
-    Rskp[2, ...] = normalize_coherence(mpmb_coherence[-num_images:, -num_images:], dtype)
+    Rskp[0, ...] = normalize_coherence(
+        mpmb_coherence[0:num_images, 0:num_images], dtype
+    )
+    Rskp[2, ...] = normalize_coherence(
+        mpmb_coherence[-num_images:, -num_images:], dtype
+    )
     Rskp[3, ...] = volumetric_noise
 
     if num_polarizations == 3:
@@ -617,14 +627,18 @@ def skp_processing(
                 # NOTE: Since numba-0.57, np.angle seems to have problems when
                 # being assigned to a float matrix. We force casting to float
                 # via np.real.
-                np.real(np.angle(U[:, 0] / beta)) if beta != 0.0 else np.zeros(U[:, 0].shape, dtype=float_dtype)
+                np.real(np.angle(U[:, 0] / beta))
+                if beta != 0.0
+                else np.zeros(U[:, 0].shape, dtype=float_dtype)
             )
             if eta == 0.0 or beta == 0.0:
                 errors = True
 
     # Steering matrix.
     # NOTE: We need to flatten first otherwise numba complains.
-    curr_kz = np.reshape(subsampled_vertical_wavenumbers[:, azm, rng].flatten(), (num_images, 1))
+    curr_kz = np.reshape(
+        subsampled_vertical_wavenumbers[:, azm, rng].flatten(), (num_images, 1)
+    )
 
     # Current calibration phases.
     A_cal = np.exp(-1j * curr_kz * spectra_z).astype(complex_dtype) / num_images
@@ -727,10 +741,18 @@ def compute_skp_calibration_phases_multithreaded(
         raise SkpRuntimeError("MPMB-coherence and the stack have mismatching shape")
     if vertical_wavenumbers.shape[0] != num_images:
         raise SkpRuntimeError("Kz and stack have mismatching dimensions")
-    if not (mpmb_coherences.shape[2] == vertical_wavenumbers.shape[1] == azimuth_estimation_indices.size) or not (
-        mpmb_coherences.shape[3] == vertical_wavenumbers.shape[2] == range_estimation_indices.size
+    if not (
+        mpmb_coherences.shape[2]
+        == vertical_wavenumbers.shape[1]
+        == azimuth_estimation_indices.size
+    ) or not (
+        mpmb_coherences.shape[3]
+        == vertical_wavenumbers.shape[2]
+        == range_estimation_indices.size
     ):
-        raise SkpRuntimeError("SKP estimation windows, MPMB coherence and Kz have incompatible dimensions")
+        raise SkpRuntimeError(
+            "SKP estimation windows, MPMB coherence and Kz have incompatible dimensions"
+        )
 
     # We cache some random volumetric noise to enable repeatabilty. This
     # also will speed up the runtime a bit. The memory and runtime overhead

@@ -65,7 +65,9 @@ def update_grd_metadata(grd_product: Path, slc_product: Path) -> None:
     """Update missing metadata information in the GRD product"""
     grd_pf = open_product_folder(grd_product)
     slc_pf = open_product_folder(slc_product)
-    for (grd_ch, grd_metadata), (_, slc_metadata) in zip(iter_channels(grd_pf), iter_channels(slc_pf)):
+    for (grd_ch, grd_metadata), (_, slc_metadata) in zip(
+        iter_channels(grd_pf), iter_channels(slc_pf)
+    ):
         grd_dc = grd_metadata.get_doppler_centroid()
         slc_dc = slc_metadata.get_doppler_centroid()
         for poly_idx in range(slc_dc.get_number_of_poly()):
@@ -76,7 +78,9 @@ def update_grd_metadata(grd_product: Path, slc_product: Path) -> None:
         for poly_idx in range(slc_dr.get_number_of_poly()):
             grd_dr.add_poly(slc_dr.get_poly(poly_idx))
 
-        grd_metadata.get_swath_info().acquisition_prf = slc_metadata.get_swath_info().acquisition_prf
+        grd_metadata.get_swath_info().acquisition_prf = (
+            slc_metadata.get_swath_info().acquisition_prf
+        )
 
         write_metadata(grd_metadata, grd_pf.get_channel_metadata(grd_ch))
 
@@ -85,7 +89,9 @@ def write_slant_dem_product_on_ellipsoid_from_rgc(
     core_outputs: L1CoreProcessorOutputProducts, aux_pp1: AuxProcessingParametersL1
 ):
     """Write slant dem product based on RGC raster info"""
-    rgc_product_info = core_outputs.output_products.get(IntermediateProductID.RGC_DC_FR_ESTIMATOR)
+    rgc_product_info = core_outputs.output_products.get(
+        IntermediateProductID.RGC_DC_FR_ESTIMATOR
+    )
     if rgc_product_info is None:
         raise RuntimeError("Missing RGC intermediate product")
 
@@ -128,21 +134,31 @@ def run_l1_core_processing(
 ):
     """Execute L1 core processing"""
 
-    intermediate_files = {id: info.path for id, info in l1_core_processor_outputs.output_products.items()}
+    intermediate_files = {
+        id: info.path for id, info in l1_core_processor_outputs.output_products.items()
+    }
 
     # channel imbalance parsing
     channel_imbalance = (
-        parse_channel_imbalance(channel_imbalance_file.read_text()) if channel_imbalance_file is not None else None
+        parse_channel_imbalance(channel_imbalance_file.read_text())
+        if channel_imbalance_file is not None
+        else None
     )
 
-    aux_ins_file = AuxInsProduct.from_product(job_order.auxiliary_files.instrument_parameters).instrument_file
+    aux_ins_file = AuxInsProduct.from_product(
+        job_order.auxiliary_files.instrument_parameters
+    ).instrument_file
     instrument_swst_bias = retrieve_swst_bias(aux_ins_file)
 
     if aux_pp1.azimuth_compression.filter_type not in ("SINC", "FIR"):
-        raise RuntimeError(f"Filter type not supported: {aux_pp1.azimuth_compression.filter_type}")
+        raise RuntimeError(
+            f"Filter type not supported: {aux_pp1.azimuth_compression.filter_type}"
+        )
 
     pf = open_product_folder(l1_pre_processor_outputs.extracted_raw_product)
-    sampling_frequency = 1.0 / read_metadata(pf.get_channel_metadata(1)).get_raster_info().lines_step
+    sampling_frequency = (
+        1.0 / read_metadata(pf.get_channel_metadata(1)).get_raster_info().lines_step
+    )
 
     write_resampling_filter(
         l1_core_processor_outputs.resampling_filter,
@@ -155,7 +171,9 @@ def run_l1_core_processing(
 
     input_dc_poly_file = None
     if aux_pp1.doppler_estimation.method == DopplerEstimationConf.Method.FIXED:
-        mph_swath_info = L0MainProductHeader.from_product(job_order.io_products.input.input_standard)
+        mph_swath_info = L0MainProductHeader.from_product(
+            job_order.io_products.input.input_standard
+        )
 
         write_doppler_centroid_poly_file(
             mph_swath_info,
@@ -167,7 +185,9 @@ def run_l1_core_processing(
 
         input_dc_poly_file = core_processor_files.dc_poly_file
 
-    input_tec_map_product = tec_map_field_folder.absolute() if tec_map_field_folder else None
+    input_tec_map_product = (
+        tec_map_field_folder.absolute() if tec_map_field_folder else None
+    )
 
     core_processor_interface = L1CoreProcessorInterface(
         input_file=fill_bps_l1_core_processor_input_file(
@@ -183,11 +203,15 @@ def run_l1_core_processing(
             input_tx_power_tracking_product=l1_pre_processor_outputs.tx_power_tracking_product.absolute(),
             input_noise_product=l1_pre_processor_outputs.est_noise_product.absolute(),
             input_geomagnetic_field_product=(
-                geomagnetic_field_folder.absolute() if geomagnetic_field_folder is not None else None
+                geomagnetic_field_folder.absolute()
+                if geomagnetic_field_folder is not None
+                else None
             ),
             input_tec_map_product=input_tec_map_product,
             input_climatological_model_file=(
-                ionospheric_height_model_file.absolute() if ionospheric_height_model_file is not None else None
+                ionospheric_height_model_file.absolute()
+                if ionospheric_height_model_file is not None
+                else None
             ),
             input_faraday_rotation_product=input_faraday_rotation_product,
             input_phase_screen_product=input_phase_screen_product,
@@ -206,13 +230,21 @@ def run_l1_core_processing(
             remove_sarfoc_intermediates=True,
         ),
         params=fill_sarfoc_processing_parameters(
-            pp1=aux_pp1, channel_imbalance=channel_imbalance, instrument_swst_bias=instrument_swst_bias
+            pp1=aux_pp1,
+            channel_imbalance=channel_imbalance,
+            instrument_swst_bias=instrument_swst_bias,
         ),
     )
 
-    write_l1_coreproc_input_file(core_processor_interface.input_file, core_processor_files.input_file)
-    write_l1_coreproc_options_file(core_processor_interface.options, core_processor_files.options_file)
-    write_l1_coreproc_parameters_file(core_processor_interface.params, core_processor_files.params_file)
+    write_l1_coreproc_input_file(
+        core_processor_interface.input_file, core_processor_files.input_file
+    )
+    write_l1_coreproc_options_file(
+        core_processor_interface.options, core_processor_files.options_file
+    )
+    write_l1_coreproc_parameters_file(
+        core_processor_interface.params, core_processor_files.params_file
+    )
 
     if not aux_pp1.autofocus.autofocus_flag:
         # Standard run
@@ -229,7 +261,9 @@ def run_l1_core_processing(
         run_with_autofocus(env, core_processor_interface, core_processor_files)
 
     # Update iGRD metadata
-    grd_product = l1_core_processor_outputs.output_products.get(IntermediateProductID.GRD)
+    grd_product = l1_core_processor_outputs.output_products.get(
+        IntermediateProductID.GRD
+    )
     if grd_product is not None and grd_product.path.exists():
         slc_id = l1_core_processor_outputs.main_slc_id
         assert slc_id is not None
@@ -240,12 +274,17 @@ def run_l1_core_processing(
     # Write a slant dem product based on WGS84 ellipsoid
     if aux_pp1.general.height_model == GeneralConf.EarthModel.ELLIPSOID:
         bps_logger.info("Exporting SlantDEM intermediate product based on Ellipsoid")
-        write_slant_dem_product_on_ellipsoid_from_rgc(l1_core_processor_outputs, aux_pp1)
+        write_slant_dem_product_on_ellipsoid_from_rgc(
+            l1_core_processor_outputs, aux_pp1
+        )
 
     if aux_pp1.doppler_estimation.method == DopplerEstimationConf.Method.GEOMETRY:
         # Delete unnecessary empty combined dc grid product
         combined_dcgrid_proudct = l1_core_processor_outputs.output_products.get(
             IntermediateProductID.DOPPLER_CENTROID_ESTIMATOR_GRID
         )
-        if combined_dcgrid_proudct is not None and combined_dcgrid_proudct.path.exists():
+        if (
+            combined_dcgrid_proudct is not None
+            and combined_dcgrid_proudct.path.exists()
+        ):
             open_product_folder(combined_dcgrid_proudct.path).delete()

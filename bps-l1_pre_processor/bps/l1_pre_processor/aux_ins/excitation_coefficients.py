@@ -35,7 +35,8 @@ def retrieve_tx_power_tracking(
     params = aux_ins.parameters[acquisition_mode]
 
     return {
-        polarization: int_cal_params.tx_power_tracking for polarization, int_cal_params in params.int_cal_params.items()
+        polarization: int_cal_params.tx_power_tracking
+        for polarization, int_cal_params in params.int_cal_params.items()
     }
 
 
@@ -74,7 +75,9 @@ def write_excitation_coefficient_product(
     ref_product = open_product_folder(reference_product)
     coefficients_product = create_product_folder(output_product, overwrite_ok=True)
 
-    for _, reference_metadata in iter_channels(ref_product, polarization=[EPolarization.hh, EPolarization.vv]):
+    for _, reference_metadata in iter_channels(
+        ref_product, polarization=[EPolarization.hh, EPolarization.vv]
+    ):
         raster_info = reference_metadata.get_raster_info()
         swath_info = reference_metadata.get_swath_info()
         polarization = _translate_copolarization(swath_info.polarization)
@@ -113,10 +116,14 @@ def write_excitation_coefficient_product(
             role = "TX" if channel < 5 else "RX"
             pol = "H" if polarization == Polarization.HH else "V"
 
-            bps_logger.debug(f"Writing excitation coefficients for {role} {doublet} {pol}: {coefficient}")
+            bps_logger.debug(
+                f"Writing excitation coefficients for {role} {doublet} {pol}: {coefficient}"
+            )
 
             meta = create_new_metadata()
-            coeff_raster_info.file_name = coefficients_product.get_channel_data(channel).name
+            coeff_raster_info.file_name = coefficients_product.get_channel_data(
+                channel
+            ).name
             meta.insert_element(coeff_raster_info)
             meta.insert_element(coeff_swath_info)
 

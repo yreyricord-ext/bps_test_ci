@@ -23,7 +23,11 @@ def get_intermediate_data_dir_name(job_order_file: Path, add_data_dir: bool) -> 
     - the directory containing the joborder if add_data_dir is False
     - a directory inside the joborder if add_data_dir is True
     """
-    return job_order_file.parent.joinpath(DEFAULT_INTERMEDIATE_DATA_DIR_NAME) if add_data_dir else job_order_file.parent
+    return (
+        job_order_file.parent.joinpath(DEFAULT_INTERMEDIATE_DATA_DIR_NAME)
+        if add_data_dir
+        else job_order_file.parent
+    )
 
 
 def processor_setup(
@@ -56,11 +60,15 @@ def processor_setup(
     """
     job_order_path = Path(job_order_file).absolute()
 
-    working_dir = working_dir or get_intermediate_data_dir_name(job_order_path, add_data_dir)
+    working_dir = working_dir or get_intermediate_data_dir_name(
+        job_order_path, add_data_dir
+    )
     working_dir_path = Path(working_dir).absolute()
     working_dir_path.mkdir(exist_ok=True, parents=True)
 
-    bps_logger.init_logger(processor=processor_tag, task=processor_tag, version=processor_version)
+    bps_logger.init_logger(
+        processor=processor_tag, task=processor_tag, version=processor_version
+    )
     bps_logger.enable_console_logging()
     bps_logger.enable_file_logging(working_dir_path)
 

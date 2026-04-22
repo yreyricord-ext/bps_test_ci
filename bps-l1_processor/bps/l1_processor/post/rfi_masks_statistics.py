@@ -49,7 +49,9 @@ def compute_rfi_frequency_domain_stats(mask: Path) -> list[FrequencyMaskStats]:
     for channel_id, channel_metadata in iter_channels(pf):
         raster_info = channel_metadata.get_raster_info()
 
-        data = read_raster_with_raster_info(pf.get_channel_data(channel_id), raster_info)
+        data = read_raster_with_raster_info(
+            pf.get_channel_data(channel_id), raster_info
+        )
 
         both = data == FreqMaskValues.BOTH.value
         isolated = np.logical_or(data == FreqMaskValues.ISOLATED.value, both)
@@ -79,7 +81,9 @@ def compute_rfi_frequency_domain_stats(mask: Path) -> list[FrequencyMaskStats]:
 
         statistics.append(
             FrequencyMaskStats(
-                polarization=_translate_epolarization_to_biomass(channel_metadata.get_swath_info().polarization),
+                polarization=_translate_epolarization_to_biomass(
+                    channel_metadata.get_swath_info().polarization
+                ),
                 isolated_affected_lines_percentage=isolated_affected_lines_percentage,
                 isolated_max_affected_bandwidth_percentage=isolated_max_affected_bandwidth_percentage,
                 isolated_avg_affected_bandwidth_percentage=isolated_avg_affected_bandwidth_percentage,
@@ -99,16 +103,26 @@ def compute_rfi_time_domain_stats(mask: Path) -> list[TimeMaskStats]:
     for channel_id, channel_metadata in iter_channels(pf):
         raster_info = channel_metadata.get_raster_info()
 
-        data = read_raster_with_raster_info(pf.get_channel_data(channel_id), raster_info)
+        data = read_raster_with_raster_info(
+            pf.get_channel_data(channel_id), raster_info
+        )
 
         affected_samples_per_lines = np.sum(data, axis=1)
-        affected_lines_percentage = (np.count_nonzero(affected_samples_per_lines) / raster_info.lines) * 100
-        avg_affected_samples_percentage = (np.mean(affected_samples_per_lines) / raster_info.samples) * 100
-        max_affected_samples_percentage = (np.max(affected_samples_per_lines) / raster_info.samples) * 100
+        affected_lines_percentage = (
+            np.count_nonzero(affected_samples_per_lines) / raster_info.lines
+        ) * 100
+        avg_affected_samples_percentage = (
+            np.mean(affected_samples_per_lines) / raster_info.samples
+        ) * 100
+        max_affected_samples_percentage = (
+            np.max(affected_samples_per_lines) / raster_info.samples
+        ) * 100
 
         statistics.append(
             TimeMaskStats(
-                polarization=_translate_epolarization_to_biomass(channel_metadata.get_swath_info().polarization),
+                polarization=_translate_epolarization_to_biomass(
+                    channel_metadata.get_swath_info().polarization
+                ),
                 affected_lines_percentage=affected_lines_percentage,
                 average_affected_samples_percentage=avg_affected_samples_percentage,
                 max_affected_samples_percentage=max_affected_samples_percentage,
@@ -118,7 +132,9 @@ def compute_rfi_time_domain_stats(mask: Path) -> list[TimeMaskStats]:
     return statistics
 
 
-def compute_rfi_masks_statistics(rfi_frequency_mask: Path | None, rfi_time_mask: Path | None) -> RFIMasksStatistics:
+def compute_rfi_masks_statistics(
+    rfi_frequency_mask: Path | None, rfi_time_mask: Path | None
+) -> RFIMasksStatistics:
     rfi_frequency_stats = []
     if rfi_frequency_mask is not None and rfi_frequency_mask.exists():
         rfi_frequency_stats = compute_rfi_frequency_domain_stats(rfi_frequency_mask)

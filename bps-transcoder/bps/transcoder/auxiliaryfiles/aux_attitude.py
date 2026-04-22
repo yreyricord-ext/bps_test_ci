@@ -103,7 +103,9 @@ def fill_attitude_from_model(
 
     times = []
     quaternions = []
-    for attitude_record in attitude_model.data_block.quaternion_data.list_of_quaternions.quaternions:
+    for (
+        attitude_record
+    ) in attitude_model.data_block.quaternion_data.list_of_quaternions.quaternions:
         record = translate_attitude_record_from_quaternion_model(attitude_record)
         times.append(record.time)
         quaternions.append(record.quaternion)
@@ -128,13 +130,19 @@ def update_model_with_additional_attitude_records(
 ):
     """Insert new attitude records in the model"""
     missing_quaternions_models = [
-        translate_attitude_record_to_quaternion_model(AttitudeRecord(time=reference_time + time, quaternion=quaternion))
+        translate_attitude_record_to_quaternion_model(
+            AttitudeRecord(time=reference_time + time, quaternion=quaternion)
+        )
         for time, quaternion in zip(additional_times, additional_quaternions)
     ]
 
     assert attitude_model.data_block.quaternion_data is not None
-    attitude_model.data_block.quaternion_data.list_of_quaternions.count += additional_times.size
-    attitude_model.data_block.quaternion_data.list_of_quaternions.quaternions.extend(missing_quaternions_models)
+    attitude_model.data_block.quaternion_data.list_of_quaternions.count += (
+        additional_times.size
+    )
+    attitude_model.data_block.quaternion_data.list_of_quaternions.quaternions.extend(
+        missing_quaternions_models
+    )
     attitude_model.data_block.quaternion_data.list_of_quaternions.quaternions.sort(
         key=lambda x: translate_precise_date_time_from_angle_time_model(x.time)  # type: ignore
     )

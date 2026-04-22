@@ -22,8 +22,12 @@ def compute_platform_heading(
     """Compute platform heading (in degrees)"""
     samples_start, _, lines_start, lines_stop = time_corners
 
-    footprint_nn = xyz2llh(gso.sat2earth(lines_start, samples_start, look_direction)).squeeze()
-    footprint_nf = xyz2llh(gso.sat2earth(lines_stop, samples_start, look_direction)).squeeze()
+    footprint_nn = xyz2llh(
+        gso.sat2earth(lines_start, samples_start, look_direction)
+    ).squeeze()
+    footprint_nf = xyz2llh(
+        gso.sat2earth(lines_stop, samples_start, look_direction)
+    ).squeeze()
 
     delta_latitude = footprint_nf[0] - footprint_nn[0]
     delta_longitude = footprint_nf[1] - footprint_nn[1]

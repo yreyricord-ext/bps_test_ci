@@ -83,11 +83,15 @@ def read_chirp_replicas(
 
     output_replicas: ChirpReplicas = {}
     for polarization_id, variable_name in NETCDF_CHIRP_REPLICA_VARIABLES.items():
-        replica = netcdf_utils.read_group_variable(dataset, NETCDF_CHIRP_REPLICA_GROUP, variable_name)
+        replica = netcdf_utils.read_group_variable(
+            dataset, NETCDF_CHIRP_REPLICA_GROUP, variable_name
+        )
         if replica is None:
             raise InvalidChirpReplicaNETCDFFile(chirp_replica_netcdf_file)
 
-        output_replicas[polarization_id] = ChirpReplica(axis=slant_range_time, replica=replica)
+        output_replicas[polarization_id] = ChirpReplica(
+            axis=slant_range_time, replica=replica
+        )
 
     return output_replicas
 
@@ -130,11 +134,15 @@ def write_chirp_replicas_to_product_folder(
             celltype=metadata.ECellType.fcomplex,
             filename=raster_name.name,
         )
-        raster_info.set_lines_axis(lines_start=0, lines_start_unit="s", lines_step=0, lines_step_unit="s")
+        raster_info.set_lines_axis(
+            lines_start=0, lines_start_unit="s", lines_step=0, lines_step_unit="s"
+        )
         raster_info.set_samples_axis(
             samples_start=float(replica.axis[0]),
             samples_start_unit="s",
-            samples_step=float((replica.axis[1] - replica.axis[0] if replica.axis.size > 1 else 0.0)),
+            samples_step=float(
+                (replica.axis[1] - replica.axis[0] if replica.axis.size > 1 else 0.0)
+            ),
             samples_step_unit="s",
         )
         meta.insert_element(raster_info)

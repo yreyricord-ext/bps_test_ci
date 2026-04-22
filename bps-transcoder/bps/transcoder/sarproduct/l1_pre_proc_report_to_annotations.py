@@ -42,7 +42,9 @@ def fill_power_ratio(
     measurement: PowerRatio,
 ) -> common_annotation_l1.PowerRatioType:
     """Fill in/out-of-band power ratio measurement type"""
-    return common_annotation_l1.PowerRatioType(azimuth_time=measurement.time, value=measurement.value)
+    return common_annotation_l1.PowerRatioType(
+        azimuth_time=measurement.time, value=measurement.value
+    )
 
 
 @dataclass
@@ -52,20 +54,27 @@ class RawDataAnalysis:
     num_isp_header_errors: int = 0
     num_isp_missing: int = 0
     raw_data_statistics_list: list[RawDataStatistics] = field(default_factory=list)
-    power_ratios: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[PowerRatio]] = field(default_factory=dict)
+    power_ratios: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[PowerRatio]] = field(
+        default_factory=dict
+    )
 
     @classmethod
-    def from_polarization_list(cls, polarization_list: list[Literal["H/H", "V/V", "H/V", "V/H"]]) -> Self:
+    def from_polarization_list(
+        cls, polarization_list: list[Literal["H/H", "V/V", "H/V", "V/H"]]
+    ) -> Self:
         """Create a raw data analysis instance from the polarization list"""
         return cls(
             raw_data_statistics_list=[
-                RawDataStatistics(polarization=polarization) for polarization in polarization_list
+                RawDataStatistics(polarization=polarization)
+                for polarization in polarization_list
             ]
         )
 
     @classmethod
     def from_report(
-        cls, report: L1PreProcAnnotations, polarization_list: list[Literal["H/H", "H/V", "V/H", "V/V"]]
+        cls,
+        report: L1PreProcAnnotations,
+        polarization_list: list[Literal["H/H", "H/V", "V/H", "V/V"]],
     ) -> Self:
         """Fill the raw data analysis from the report"""
         power_ratios: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[PowerRatio]] = {}
@@ -106,7 +115,9 @@ class RawDataAnalysis:
         }
 
         power_ratios = {
-            polarisation_dict[polarization]: [fill_power_ratio(measurement) for measurement in measurements]
+            polarisation_dict[polarization]: [
+                fill_power_ratio(measurement) for measurement in measurements
+            ]
             for polarization, measurements in self.power_ratios.items()
         }
 
@@ -172,17 +183,29 @@ def fill_internal_calibration_sequence(
         reconstructed_replica_valid_flag=sequence.reconstructed_replica_valid_flag,
         internal_time_delay=sequence.channel_delay,
         internal_tx_channel_imbalance_amplitude=abs(sequence.channel_imbalance_tx),
-        internal_tx_channel_imbalance_phase=float(np.angle(sequence.channel_imbalance_tx)),
+        internal_tx_channel_imbalance_phase=float(
+            np.angle(sequence.channel_imbalance_tx)
+        ),
         internal_rx_channel_imbalance_amplitude=abs(sequence.channel_imbalance_rx),
-        internal_rx_channel_imbalance_phase=float(np.angle(sequence.channel_imbalance_rx)),
+        internal_rx_channel_imbalance_phase=float(
+            np.angle(sequence.channel_imbalance_rx)
+        ),
         transmit_power_tracking_d1_amplitude=abs(sequence.transmit_power_tracking_d1),
-        transmit_power_tracking_d1_phase=float(np.angle(sequence.transmit_power_tracking_d1)),
+        transmit_power_tracking_d1_phase=float(
+            np.angle(sequence.transmit_power_tracking_d1)
+        ),
         receive_power_tracking_d1_amplitude=abs(sequence.receive_power_tracking_d1),
-        receive_power_tracking_d1_phase=float(np.angle(sequence.receive_power_tracking_d1)),
+        receive_power_tracking_d1_phase=float(
+            np.angle(sequence.receive_power_tracking_d1)
+        ),
         transmit_power_tracking_d2_amplitude=abs(sequence.transmit_power_tracking_d2),
-        transmit_power_tracking_d2_phase=float(np.angle(sequence.transmit_power_tracking_d2)),
+        transmit_power_tracking_d2_phase=float(
+            np.angle(sequence.transmit_power_tracking_d2)
+        ),
         receive_power_tracking_d2_amplitude=abs(sequence.receive_power_tracking_d2),
-        receive_power_tracking_d2_phase=float(np.angle(sequence.receive_power_tracking_d2)),
+        receive_power_tracking_d2_phase=float(
+            np.angle(sequence.receive_power_tracking_d2)
+        ),
     )
 
 
@@ -190,9 +213,9 @@ def fill_internal_calibration_sequence(
 class InternalCalibrationParameters:
     """Internal calibration parameters"""
 
-    sequences: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]] = field(
-        default_factory=dict
-    )
+    sequences: dict[
+        Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]
+    ] = field(default_factory=dict)
 
     @classmethod
     def from_report(
@@ -202,7 +225,9 @@ class InternalCalibrationParameters:
         quality_parameters: QualityParameters,
     ) -> Self:
         """Fill the internal calibration parameters from the report"""
-        sequences: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]] = {}
+        sequences: dict[
+            Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]
+        ] = {}
         for polarization in polarization_list:
             tx_pol, rx_pol = polarization.split("/")
 
@@ -213,52 +238,88 @@ class InternalCalibrationParameters:
                 cross_correlation_bandwidth = chirp_replica_parameters.bandwidth
                 cross_correlation_pslr = chirp_replica_parameters.pslr
                 cross_correlation_islr = chirp_replica_parameters.islr
-                cross_correlation_peak_location = chirp_replica_parameters.location_error
-                reconstructed_replica_valid_flag = chirp_replica_parameters.validity_flag
+                cross_correlation_peak_location = (
+                    chirp_replica_parameters.location_error
+                )
+                reconstructed_replica_valid_flag = (
+                    chirp_replica_parameters.validity_flag
+                )
             else:
-                cross_correlation_bandwidth = InternalCalibrationSequence.cross_correlation_bandwidth
-                cross_correlation_pslr = InternalCalibrationSequence.cross_correlation_pslr
-                cross_correlation_islr = InternalCalibrationSequence.cross_correlation_islr
-                cross_correlation_peak_location = InternalCalibrationSequence.cross_correlation_peak_location
-                reconstructed_replica_valid_flag = InternalCalibrationSequence.reconstructed_replica_valid_flag
+                cross_correlation_bandwidth = (
+                    InternalCalibrationSequence.cross_correlation_bandwidth
+                )
+                cross_correlation_pslr = (
+                    InternalCalibrationSequence.cross_correlation_pslr
+                )
+                cross_correlation_islr = (
+                    InternalCalibrationSequence.cross_correlation_islr
+                )
+                cross_correlation_peak_location = (
+                    InternalCalibrationSequence.cross_correlation_peak_location
+                )
+                reconstructed_replica_valid_flag = (
+                    InternalCalibrationSequence.reconstructed_replica_valid_flag
+                )
 
-            drift = [data.drifts.get(polarization, complex(0.0, 0.0)) for data in report.int_cal_sequences]
+            drift = [
+                data.drifts.get(polarization, complex(0.0, 0.0))
+                for data in report.int_cal_sequences
+            ]
             if drift:
                 drift_amplitude_mean = np.mean(np.abs(drift))
                 drift_amplitude_std = np.std(np.abs(drift))
                 drift_phase_mean = np.mean(np.angle(drift))
                 drift_phase_std = np.std(np.angle(drift))
                 drift_amplitude_relative_deviation = [
-                    np.abs(np.abs(d) - drift_amplitude_mean) / drift_amplitude_std for d in drift
+                    np.abs(np.abs(d) - drift_amplitude_mean) / drift_amplitude_std
+                    for d in drift
                 ]
                 drift_phase_relative_deviation = [
-                    np.abs(np.angle(d) - drift_phase_mean) / drift_phase_std for d in drift
+                    np.abs(np.angle(d) - drift_phase_mean) / drift_phase_std
+                    for d in drift
                 ]
                 drift_relative_check = [
-                    True
-                    if (
-                        a <= quality_parameters.max_drift_amplitude_std_fraction
-                        and p <= quality_parameters.max_drift_phase_std_fraction
+                    (
+                        True
+                        if (
+                            a <= quality_parameters.max_drift_amplitude_std_fraction
+                            and p <= quality_parameters.max_drift_phase_std_fraction
+                        )
+                        else False
                     )
-                    else False
-                    for a, p in zip(drift_amplitude_relative_deviation, drift_phase_relative_deviation)
+                    for a, p in zip(
+                        drift_amplitude_relative_deviation,
+                        drift_phase_relative_deviation,
+                    )
                 ]
                 drift_amplitude_absolute_deviation = [
-                    np.abs(np.abs(d) / drift_amplitude_mean - np.abs(InternalCalibrationSequence.model_drift))
+                    np.abs(
+                        np.abs(d) / drift_amplitude_mean
+                        - np.abs(InternalCalibrationSequence.model_drift)
+                    )
                     for d in drift
                 ]
                 drift_phase_absolute_deviation = [
-                    np.abs(np.angle(d) - drift_phase_mean - np.angle(InternalCalibrationSequence.model_drift))
+                    np.abs(
+                        np.angle(d)
+                        - drift_phase_mean
+                        - np.angle(InternalCalibrationSequence.model_drift)
+                    )
                     for d in drift
                 ]
                 drift_absolute_check = [
-                    True
-                    if (
-                        a <= quality_parameters.max_drift_amplitude_error
-                        and p <= quality_parameters.max_drift_phase_error
+                    (
+                        True
+                        if (
+                            a <= quality_parameters.max_drift_amplitude_error
+                            and p <= quality_parameters.max_drift_phase_error
+                        )
+                        else False
                     )
-                    else False
-                    for a, p in zip(drift_amplitude_absolute_deviation, drift_phase_absolute_deviation)
+                    for a, p in zip(
+                        drift_amplitude_absolute_deviation,
+                        drift_phase_absolute_deviation,
+                    )
                 ]
             else:
                 drift_relative_check = [True] * len(report.int_cal_sequences)
@@ -278,10 +339,18 @@ class InternalCalibrationParameters:
                     channel_delay=channel_delay,
                     channel_imbalance_tx=report.channel_imbalance_tx,
                     channel_imbalance_rx=report.channel_imbalance_rx,
-                    transmit_power_tracking_d1=data.excitation_coeffs.get((tx_pol, "D1", "TX"), complex(0.0, 0.0)),
-                    transmit_power_tracking_d2=data.excitation_coeffs.get((tx_pol, "D2", "TX"), complex(0.0, 0.0)),
-                    receive_power_tracking_d1=data.excitation_coeffs.get((rx_pol, "D1", "RX"), complex(0.0, 0.0)),
-                    receive_power_tracking_d2=data.excitation_coeffs.get((rx_pol, "D2", "RX"), complex(0.0, 0.0)),
+                    transmit_power_tracking_d1=data.excitation_coeffs.get(
+                        (tx_pol, "D1", "TX"), complex(0.0, 0.0)
+                    ),
+                    transmit_power_tracking_d2=data.excitation_coeffs.get(
+                        (tx_pol, "D2", "TX"), complex(0.0, 0.0)
+                    ),
+                    receive_power_tracking_d1=data.excitation_coeffs.get(
+                        (rx_pol, "D1", "RX"), complex(0.0, 0.0)
+                    ),
+                    receive_power_tracking_d2=data.excitation_coeffs.get(
+                        (rx_pol, "D2", "RX"), complex(0.0, 0.0)
+                    ),
                 )
                 for data, drift_rel_check, drift_abs_check in zip(
                     report.int_cal_sequences, drift_relative_check, drift_absolute_check
@@ -291,10 +360,14 @@ class InternalCalibrationParameters:
 
     @classmethod
     def from_polarization_list(
-        cls, polarization_list: list[Literal["H/H", "H/V", "V/H", "V/V"]], times: list[PreciseDateTime]
+        cls,
+        polarization_list: list[Literal["H/H", "H/V", "V/H", "V/V"]],
+        times: list[PreciseDateTime],
     ) -> Self:
         """Create the internal calibration parameters from the polarization list"""
-        sequences: dict[Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]] = {
+        sequences: dict[
+            Literal["H/H", "H/V", "V/H", "V/V"], list[InternalCalibrationSequence]
+        ] = {
             polarization: [InternalCalibrationSequence(time=time) for time in times]
             for polarization in polarization_list
         }
@@ -302,7 +375,10 @@ class InternalCalibrationParameters:
 
     def to_annotations(
         self,
-    ) -> dict[common.PolarisationType, list[common_annotation_l1.InternalCalibrationSequenceType]]:
+    ) -> dict[
+        common.PolarisationType,
+        list[common_annotation_l1.InternalCalibrationSequenceType],
+    ]:
         """Convert the internal calibration parameters to annotations"""
         polarisation_dict = {
             "H/H": common.PolarisationType.HH,
@@ -312,6 +388,8 @@ class InternalCalibrationParameters:
         }
 
         return {
-            polarisation_dict[polarization]: [fill_internal_calibration_sequence(sequence) for sequence in sequences]
+            polarisation_dict[polarization]: [
+                fill_internal_calibration_sequence(sequence) for sequence in sequences
+            ]
             for polarization, sequences in self.sequences.items()
         }

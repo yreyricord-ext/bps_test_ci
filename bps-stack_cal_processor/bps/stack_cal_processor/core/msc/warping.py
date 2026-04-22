@@ -50,7 +50,8 @@ def apply_constant_azimuth_shifts_interp_inplace_multithreaded(
             _interp1d(
                 azimuth_pixel_shifted_axis,
                 azimuth_pixel_axis,
-                mpol_image[pol][:, rng] * np.conj(flat_phasors[:, rng]),  # Base-banding.
+                mpol_image[pol][:, rng]
+                * np.conj(flat_phasors[:, rng]),  # Base-banding.
             )
             * flat_phasors[:, rng]
         )

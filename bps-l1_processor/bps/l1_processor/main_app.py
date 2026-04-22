@@ -58,18 +58,25 @@ def run_l1_processing(
     env.import_env_variable("PROJ_DATA", is_list=False)
     bps_logger.info(f"Using {env.getenv('OMP_NUM_THREADS')} threads")
 
-    raise_if_resources_are_not_enough_for_l1_processing(provided_resources=job_order.device_resources)
+    raise_if_resources_are_not_enough_for_l1_processing(
+        provided_resources=job_order.device_resources
+    )
 
     # Setup working directory layout
     layout = FolderLayout.from_base_dir(working_dir)
 
     # Update core processor output in layout, based on JO intermediates request
     if job_order.keep_intermediate():
-        layout.core_processor_outputs.output_products.update(retrieve_additional_core_outputs(working_dir))
+        layout.core_processor_outputs.output_products.update(
+            retrieve_additional_core_outputs(working_dir)
+        )
 
     # Setup recovery dir
     recovery_dir = None
-    if job_order.device_resources.ramdisk_mount_point is not None and job_order.keep_intermediate():
+    if (
+        job_order.device_resources.ramdisk_mount_point is not None
+        and job_order.keep_intermediate()
+    ):
         recovery_dir = job_order.intermediate_data_dir
 
     with optional_data_recovery(recovery_dir, working_dir):

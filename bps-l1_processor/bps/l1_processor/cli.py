@@ -26,7 +26,9 @@ from bps.l1_processor.processor_interface.joborder_l1 import L1JobOrder
 
 def get_bulletin_path() -> Path:
     """Get default bulletin position inside the installed package"""
-    return importlib.resources.files(bps.l1_processor).joinpath("resources", "bulletinb-348.txt")
+    return importlib.resources.files(bps.l1_processor).joinpath(
+        "resources", "bulletinb-348.txt"
+    )
 
 
 class WorkingDirSource(Enum):
@@ -53,7 +55,10 @@ def select_working_dir(
     if job_order.device_resources.ramdisk_mount_point is not None:
         return job_order.device_resources.ramdisk_mount_point, WorkingDirSource.RAMDISK
 
-    if job_order.intermediate_data_dir is not None and job_order.processor_configuration.keep_intermediate:
+    if (
+        job_order.intermediate_data_dir is not None
+        and job_order.processor_configuration.keep_intermediate
+    ):
         return (
             job_order_path.parent.joinpath(job_order.intermediate_data_dir),
             WorkingDirSource.INTERMEDIATE,
@@ -70,7 +75,9 @@ def log_working_dir_reason(reason: WorkingDirSource):
     if reason == WorkingDirSource.CLI_OPTION:
         bps_logger.info("Intermediate data directory specified via command line option")
     elif reason == WorkingDirSource.RAMDISK:
-        bps_logger.debug("RAMDISK specified via Job Order, using it as intermediate data directory")
+        bps_logger.debug(
+            "RAMDISK specified via Job Order, using it as intermediate data directory"
+        )
     elif reason == WorkingDirSource.INTERMEDIATE:
         bps_logger.info("Using intermediate data directory specified via Job Order")
     else:
@@ -110,9 +117,13 @@ def run(job_order_file: str, working_dir: str | None):
         job_order.io_products.output.output_directory
     )
     if job_order.intermediate_data_dir is not None:
-        job_order.intermediate_data_dir = job_order_dir.joinpath(job_order.intermediate_data_dir)
+        job_order.intermediate_data_dir = job_order_dir.joinpath(
+            job_order.intermediate_data_dir
+        )
 
-    working_dir_path, reason = select_working_dir(working_dir, job_order, job_order_path)
+    working_dir_path, reason = select_working_dir(
+        working_dir, job_order, job_order_path
+    )
 
     working_dir_path = working_dir_path.absolute()
     working_dir_path.mkdir(exist_ok=True, parents=True)

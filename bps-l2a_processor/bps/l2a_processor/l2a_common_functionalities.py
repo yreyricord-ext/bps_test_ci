@@ -20,14 +20,20 @@ import numpy as np
 import numpy.typing as npt
 from arepytools.geometry.conversions import llh2xyz, xyz2llh
 from arepytools.geometry.ellipsoid import WGS84
-from arepytools.geometry.generalsarorbit import GeneralSarOrbit, create_general_sar_orbit
+from arepytools.geometry.generalsarorbit import (
+    GeneralSarOrbit,
+    create_general_sar_orbit,
+)
 from arepytools.io.metadata import StateVectors
 from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common import bps_logger
 from bps.common.fnf_utils import FnFMask
 from bps.l2a_processor.core.aux_pp2_2a import GeneralConf
 from bps.l2a_processor.io.aux_pp2_2a_models.models import CalibrationScreenType
-from bps.transcoder.sarproduct.biomass_l2aproduct_writer import COMPRESSION_SCHEMA_MDS_ZSTD, INT_NODATA_VALUE
+from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
+    COMPRESSION_SCHEMA_MDS_ZSTD,
+    INT_NODATA_VALUE,
+)
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
 from bps.transcoder.utils.time_conversions import pdt_to_compact_date
 from osgeo import gdal, ogr
@@ -93,10 +99,14 @@ def interpolate_fnf(
         l2a_latitude_axis,
         l2a_longitude_axis,
         fill_value=INT_NODATA_VALUE,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
     # thresholding edges
-    fnf_interp[fnf_interp > (forest_mask_interpolation_threshold + 1)] = INT_NODATA_VALUE
+    fnf_interp[fnf_interp > (forest_mask_interpolation_threshold + 1)] = (
+        INT_NODATA_VALUE
+    )
     fnf_interp[
         np.logical_and(
             fnf_interp > forest_mask_interpolation_threshold,
@@ -149,10 +159,14 @@ def forest_coverage_check(
     start_time = datetime.now()
     if not forest_coverage_threshold:
         # Special value, if threshold is zero, do not consider it and do computation
-        bps_logger.info("Found AUX PP2 2A forest coverage threshold = 0: optional step 'forest coverage check' ignored")
+        bps_logger.info(
+            "Found AUX PP2 2A forest coverage threshold = 0: optional step 'forest coverage check' ignored"
+        )
 
     else:
-        bps_logger.info("Forest coverage check: compute forest coverage over the footprint, basing on input FNF")
+        bps_logger.info(
+            "Forest coverage check: compute forest coverage over the footprint, basing on input FNF"
+        )
 
     # compute mask_footprint:
     # this mask has fnf dimensions and true values only inside the footprint
@@ -195,7 +209,9 @@ def forest_coverage_check(
     n_pixels_total_area = np.sum(mask_footprint_compound)
     n_pixels_forested_area = np.sum(fnf.mask)
     fnf.mask[np.logical_not(mask_footprint)] = INT_NODATA_VALUE
-    forest_coverage_percentage = float(100.0 * n_pixels_forested_area / n_pixels_total_area)
+    forest_coverage_percentage = float(
+        100.0 * n_pixels_forested_area / n_pixels_total_area
+    )
 
     bps_logger.info(
         f"   forest coverage of input stack is {forest_coverage_percentage:2.1f} %; threshold from AUX PP2 2A is {forest_coverage_threshold}% :"
@@ -252,10 +268,14 @@ def int_subsetting(
     # Get from main annotation xml, all the baselines indexes present
     current_baseline_indexes = []
     for acquisition_path in input_stack_acquisitons_path:
-        current_baseline_indexes.append(fast_read_baseline_ordering_index(acquisition_path))
+        current_baseline_indexes.append(
+            fast_read_baseline_ordering_index(acquisition_path)
+        )
     # Lengths <2 or >8 are already checked in job order parser function.
     if number_of_acquisitions > 3:
-        bps_logger.info(f"L2a {mission_phase_id} phase processing (with a stack of #{number_of_acquisitions} images)")
+        bps_logger.info(
+            f"L2a {mission_phase_id} phase processing (with a stack of #{number_of_acquisitions} images)"
+        )
         bps_logger.info("Acquisitions sub setting:")
         bps_logger.info(f"    using AUX PP2 2A subsetting rule: {subsetting_rule}")
 
@@ -263,7 +283,9 @@ def int_subsetting(
         current_baseline_indexes = np.sort(current_baseline_indexes)
 
         # crescent index of each theoretical baseline present
-        all_baselines_indexes = np.arange(7) if number_of_acquisitions < 8 else np.arange(8)
+        all_baselines_indexes = (
+            np.arange(7) if number_of_acquisitions < 8 else np.arange(8)
+        )
 
         # prepare a boolean array telling if the theoretical baselines are present in the current stack
         input_baseline_is_present = np.zeros(len(all_baselines_indexes), dtype=bool)
@@ -283,7 +305,10 @@ def int_subsetting(
 
             # This is the indices in the input paths ordering, selected by the algorithm
             temp = np.sort(
-                [np.where(current_baseline_indexes == current_rule_idx)[0][0] for current_rule_idx in rule_indexes]
+                [
+                    np.where(current_baseline_indexes == current_rule_idx)[0][0]
+                    for current_rule_idx in rule_indexes
+                ]
             )
             selected_baselines_indices = current_baseline_indexes[temp]
 
@@ -300,7 +325,9 @@ def int_subsetting(
         # select correct MPH files:
         input_stack_mph_files_sub = []
         for input_stack_mph_file in input_stack_mph_files:
-            baseline_ordering_index = fast_read_baseline_ordering_index(input_stack_mph_file.parent)
+            baseline_ordering_index = fast_read_baseline_ordering_index(
+                input_stack_mph_file.parent
+            )
             if baseline_ordering_index in selected_baselines_indices:
                 input_stack_mph_files_sub.append(input_stack_mph_file)
 
@@ -325,7 +352,9 @@ def int_subsetting(
     return selected_baselines_indices, input_stack_mph_files_sub
 
 
-def _int_subsetting_geometry_rule(number_of_acquisitions: int, input_baseline_is_present: np.ndarray) -> np.ndarray:
+def _int_subsetting_geometry_rule(
+    number_of_acquisitions: int, input_baseline_is_present: np.ndarray
+) -> np.ndarray:
     # Rules, to be evaluated in crescent order:
     rule_1 = np.array([1, 3, 5]).astype(int)
     rule_2 = np.array([0, 2, 4]).astype(int)
@@ -344,7 +373,9 @@ def _int_subsetting_geometry_rule(number_of_acquisitions: int, input_baseline_is
         bps_logger.info("    found three acquisitions from evaluation order #3")
     elif number_of_acquisitions == 8 and input_baseline_is_present[rule_4].all():
         selected_acquisitions = rule_4
-        bps_logger.info("    found three acquisitions from evaluation order #4 (TOM contingency rule)")
+        bps_logger.info(
+            "    found three acquisitions from evaluation order #4 (TOM contingency rule)"
+        )
     else:
         # Than try if a valid combination of #2 exists, from original rules:
         indices_rule_1 = np.where(input_baseline_is_present[rule_1])[0]
@@ -355,20 +386,31 @@ def _int_subsetting_geometry_rule(number_of_acquisitions: int, input_baseline_is
 
         if (
             len(indices_rule_1) > 1  # at least two from the selected rule
-            and indices_rule_1[1] - indices_rule_1[0] < 3  # max distance double TOM spacing
+            and indices_rule_1[1] - indices_rule_1[0]
+            < 3  # max distance double TOM spacing
         ):
             selected_acquisitions = rule_1[indices_rule_1]
-            bps_logger.info("    found two acquisitions from default evaluation order #1 (one baseline is missing)")
+            bps_logger.info(
+                "    found two acquisitions from default evaluation order #1 (one baseline is missing)"
+            )
 
         elif len(indices_rule_2) > 1 and indices_rule_2[1] - indices_rule_2[0] < 3:
             selected_acquisitions = rule_2[indices_rule_2]
-            bps_logger.info("    found two acquisitions from evaluation order #2 (one baseline is missing)")
+            bps_logger.info(
+                "    found two acquisitions from evaluation order #2 (one baseline is missing)"
+            )
 
         elif len(indices_rule_3) > 1 and indices_rule_3[1] - indices_rule_3[0] < 3:
             selected_acquisitions = rule_1[indices_rule_3]
-            bps_logger.info("    found two acquisitions from evaluation order #3 (one baseline is missing)")
+            bps_logger.info(
+                "    found two acquisitions from evaluation order #3 (one baseline is missing)"
+            )
 
-        elif number_of_acquisitions == 8 and len(indices_rule_4) > 1 and indices_rule_4[1] - indices_rule_4[0] < 3:
+        elif (
+            number_of_acquisitions == 8
+            and len(indices_rule_4) > 1
+            and indices_rule_4[1] - indices_rule_4[0] < 3
+        ):
             selected_acquisitions = rule_1[indices_rule_4]
             bps_logger.info(
                 "    found two acquisitions from evaluation order #4 (TOM contingency rule, with one baseline missing)"
@@ -381,7 +423,9 @@ def _int_subsetting_geometry_rule(number_of_acquisitions: int, input_baseline_is
             if len(indices_last_try) > 1:
                 for idx in np.arange(len(indices_last_try) - 1):
                     idx_next = idx + 1
-                    if indices_last_try[idx_next] - indices_last_try[idx] < 3:  # max distance double TOM spacing
+                    if (
+                        indices_last_try[idx_next] - indices_last_try[idx] < 3
+                    ):  # max distance double TOM spacing
                         selected_acquisitions = indices_last_try[0:2]
                         bps_logger.info(
                             "    No official evaluation order rule worked; found two acquisitions compliant with baseline spacing"
@@ -469,7 +513,9 @@ def calibration(
 
         # interpolate ground phase screens over SCS data axis, if needed
         if not scs_acq_list[0][0].shape == geometry_gnd_phase_screens_rad[0].shape:
-            bps_logger.info("    preliminary interpolation to bring ground phase screens onto the same L1c grid")
+            bps_logger.info(
+                "    preliminary interpolation to bring ground phase screens onto the same L1c grid"
+            )
             # interpolation:
             # the geometry_gnd_phase_screens_rad is assumed unwrapped to be interpolated as a float real-valued field.
             # the skp_gnd_phase_screens_rad component is not unwrapped, interpolation must be performed separately for each field after unwrapping if useful.
@@ -506,27 +552,43 @@ def calibration(
                     )
                 # Sum togheter SKP + DSP (multiplication because they are exponentials already)
                 gnd_phase_screens_exp = [
-                    gnd_exp * skp_exp for gnd_exp, skp_exp in zip(gnd_phase_screens_exp, skp_gnd_phase_screens_exp)
+                    gnd_exp * skp_exp
+                    for gnd_exp, skp_exp in zip(
+                        gnd_phase_screens_exp, skp_gnd_phase_screens_exp
+                    )
                 ]
 
         else:
-            gnd_phase_screens_exp = [np.exp(1j * gps).astype(np.complex64) for gps in geometry_gnd_phase_screens_rad]
+            gnd_phase_screens_exp = [
+                np.exp(1j * gps).astype(np.complex64)
+                for gps in geometry_gnd_phase_screens_rad
+            ]
 
             if apply_calibration_screen == CalibrationScreenType.SKP.value:
-                skp_gnd_phase_screens_exp = [np.exp(1j * gps).astype(np.complex64) for gps in skp_gnd_phase_screens_rad]
+                skp_gnd_phase_screens_exp = [
+                    np.exp(1j * gps).astype(np.complex64)
+                    for gps in skp_gnd_phase_screens_rad
+                ]
                 # Sum togheter SKP + DSP (multiplication because they are exponentials already)
                 gnd_phase_screens_exp = [
-                    gnd_exp * skp_exp for gnd_exp, skp_exp in zip(gnd_phase_screens_exp, skp_gnd_phase_screens_exp)
+                    gnd_exp * skp_exp
+                    for gnd_exp, skp_exp in zip(
+                        gnd_phase_screens_exp, skp_gnd_phase_screens_exp
+                    )
                 ]
 
         # output data will be saved in inverse list order (list of pols containing acq and not vice versa)
         for pol_idx in range(num_pols):
             # fill the polarization list with M acquisitions
-            bps_logger.info(f"    calibration of {num_acq} acquisitions for polarization {pol_names_for_log[pol_idx]}")
+            bps_logger.info(
+                f"    calibration of {num_acq} acquisitions for polarization {pol_names_for_log[pol_idx]}"
+            )
             scs_pol_list.append(
                 [
                     acquisition_pols[pol_idx] * gnd_phase_screen_exp
-                    for acquisition_pols, gnd_phase_screen_exp in zip(scs_acq_list, gnd_phase_screens_exp)
+                    for acquisition_pols, gnd_phase_screen_exp in zip(
+                        scs_acq_list, gnd_phase_screens_exp
+                    )
                 ]
             )
         stop_time = datetime.now()
@@ -534,10 +596,14 @@ def calibration(
         bps_logger.info(f"Calibration processing time: {elapsed_time:2.1f} s")
 
     else:
-        bps_logger.info("Input stack acquisitions calibration disabled from AUX PP2 2A configuration.")
+        bps_logger.info(
+            "Input stack acquisitions calibration disabled from AUX PP2 2A configuration."
+        )
         for pol_idx in range(num_pols):
             # fill the polarization list with M acquisitions
-            scs_pol_list.append([acquisition_pols[pol_idx] for acquisition_pols in scs_acq_list])
+            scs_pol_list.append(
+                [acquisition_pols[pol_idx] for acquisition_pols in scs_acq_list]
+            )
 
     return scs_pol_list
 
@@ -626,7 +692,9 @@ def mpmb_covariance_estimation(
                     m_min = 0
 
                 for m_idx in np.arange(m_min, num_imms):
-                    temp = input_data_list[pol_idx_p][n_idx].astype("complex128") * np.conjugate(
+                    temp = input_data_list[pol_idx_p][n_idx].astype(
+                        "complex128"
+                    ) * np.conjugate(
                         input_data_list[pol_idx_q][m_idx].astype("complex128")
                     )
                     temp = fa_normalized @ temp
@@ -636,10 +704,17 @@ def mpmb_covariance_estimation(
 
     # Symmetric part generation
     diag_mask = np.tile(
-        (np.eye(num_pols * num_imms).reshape(num_pols * num_imms, num_pols * num_imms, 1, 1)) > 0,
+        (
+            np.eye(num_pols * num_imms).reshape(
+                num_pols * num_imms, num_pols * num_imms, 1, 1
+            )
+        )
+        > 0,
         [1, 1, num_az_subsampled, num_rg_subsampled],
     )
-    mpmb_covariance = mpmb_covariance + np.conjugate(np.moveaxis(mpmb_covariance, [1, 0, 2, 3], [0, 1, 2, 3]))
+    mpmb_covariance = mpmb_covariance + np.conjugate(
+        np.moveaxis(mpmb_covariance, [1, 0, 2, 3], [0, 1, 2, 3])
+    )
     mpmb_covariance[diag_mask] = mpmb_covariance[diag_mask] / 2
 
     bps_logger.info(
@@ -678,7 +753,9 @@ def _build_filtering_matrix(
     Nxout = filtered_signal_axis.size
 
     average_window_size_used = average_window_size - 1
-    col = np.kron(filtered_signal_axis, np.ones((1, 2 * average_window_size_used + 1))) + np.kron(
+    col = np.kron(
+        filtered_signal_axis, np.ones((1, 2 * average_window_size_used + 1))
+    ) + np.kron(
         np.ones((1, Nxout)),
         np.arange(-average_window_size_used, average_window_size_used + 1),
     )
@@ -745,7 +822,9 @@ def build_filtering_sparse_matrices(
         sparse_filtering_matrix_rg,
         axis_rg_subsampling_indexes,
         normalizing_matrix_rg,
-    ) = _build_filtering_matrix(num_rg_in, averaging_window_size_rg, decimation_factor_rg)
+    ) = _build_filtering_matrix(
+        num_rg_in, averaging_window_size_rg, decimation_factor_rg
+    )
     fr_normalized_transposed = (normalizing_matrix_rg @ sparse_filtering_matrix_rg).T
 
     # Azimuth filter matrix
@@ -753,7 +832,9 @@ def build_filtering_sparse_matrices(
         sparse_filtering_matrix_az,
         axis_az_subsampling_indexes,
         normalizing_matrix_az,
-    ) = _build_filtering_matrix(num_az_in, averaging_window_size_az, decimation_factor_az)
+    ) = _build_filtering_matrix(
+        num_az_in, averaging_window_size_az, decimation_factor_az
+    )
     fa_normalized = normalizing_matrix_az @ sparse_filtering_matrix_az
 
     return (
@@ -816,17 +897,23 @@ def get_dgg_sampling(
     if min_abs_lat >= 60:
         # Both latitude edges are over 60°
         dgg_sampling_extracted = dgg_sampling_dict["60-70"]
-        bps_logger.info("    DGG sampling set to parameters of additional latitudinal band, between 60° and 70° N/S")
+        bps_logger.info(
+            "    DGG sampling set to parameters of additional latitudinal band, between 60° and 70° N/S"
+        )
 
     elif min_abs_lat >= 50:
         # At least one latitude edge is below 60°, but none is below 50°
         dgg_sampling_extracted = dgg_sampling_dict["50-60"]
-        bps_logger.info("    DGG sampling set to parameters of additional latitudinal band, between 50° and 60° N/S")
+        bps_logger.info(
+            "    DGG sampling set to parameters of additional latitudinal band, between 50° and 60° N/S"
+        )
 
     else:
         # At least one latitude edge is below 50° (closest to equator)
         dgg_sampling_extracted = dgg_sampling_dict["0-50"]
-        bps_logger.info("    DGG sampling set to parameters of central latitudinal band, between 50°S and 50°N")
+        bps_logger.info(
+            "    DGG sampling set to parameters of central latitudinal band, between 50°S and 50°N"
+        )
 
     # compute DGG: latitude and longitude vectors to cover the whole footprint
 
@@ -836,21 +923,27 @@ def get_dgg_sampling(
     lon_min = lon_min - dgg_sampling_extracted["longitude_spacing_deg"] * 5
     lon_max = lon_max + dgg_sampling_extracted["longitude_spacing_deg"] * 5
 
-    latitude_n = int((lat_max - lat_min) / dgg_sampling_extracted["latitude_spacing_deg"])
-    dgg_latitude_axis_deg = lat_min + dgg_sampling_extracted["latitude_spacing_deg"] * np.arange(latitude_n).astype(
-        np.float64
+    latitude_n = int(
+        (lat_max - lat_min) / dgg_sampling_extracted["latitude_spacing_deg"]
     )
+    dgg_latitude_axis_deg = lat_min + dgg_sampling_extracted[
+        "latitude_spacing_deg"
+    ] * np.arange(latitude_n).astype(np.float64)
     if invert_latitude:
         dgg_latitude_axis_deg = np.flip(dgg_latitude_axis_deg)
 
-    longitude_n = int((lon_max - lon_min) / dgg_sampling_extracted["longitude_spacing_deg"])
-    dgg_longitude_axis_deg = lon_min + dgg_sampling_extracted["latitude_spacing_deg"] * np.arange(longitude_n).astype(
-        np.float64
+    longitude_n = int(
+        (lon_max - lon_min) / dgg_sampling_extracted["longitude_spacing_deg"]
     )
+    dgg_longitude_axis_deg = lon_min + dgg_sampling_extracted[
+        "latitude_spacing_deg"
+    ] * np.arange(longitude_n).astype(np.float64)
     if invert_longitude:
         dgg_longitude_axis_deg = np.flip(dgg_longitude_axis_deg)
 
-    bps_logger.info(f"    DGG axis size: latitude {latitude_n} samples, longitude {longitude_n} samples")
+    bps_logger.info(
+        f"    DGG axis size: latitude {latitude_n} samples, longitude {longitude_n} samples"
+    )
     return dgg_latitude_axis_deg, dgg_longitude_axis_deg
 
 
@@ -916,7 +1009,9 @@ def _geocoding_prepare_inputs(
         dem_axis_sr_s,
         scs_axis_az_s,
         scs_axis_sr_s,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
     dem_latitude_interp_deg = parallel_reinterpolate(
         [dem_latitude_deg],  # function works with lists
@@ -924,7 +1019,9 @@ def _geocoding_prepare_inputs(
         dem_axis_sr_s,
         scs_axis_az_s,
         scs_axis_sr_s,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
     dem_longitude_interp_deg = parallel_reinterpolate(
         [dem_longitude_deg],  # function works with lists
@@ -932,11 +1029,15 @@ def _geocoding_prepare_inputs(
         dem_axis_sr_s,
         scs_axis_az_s,
         scs_axis_sr_s,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
     dem_valid_values_mask = np.invert(
         np.logical_and(
-            np.logical_and(np.isnan(dem_height_interp_m), np.isnan(dem_latitude_interp_deg)),
+            np.logical_and(
+                np.isnan(dem_height_interp_m), np.isnan(dem_latitude_interp_deg)
+            ),
             np.isnan(dem_longitude_interp_deg),
         )
     )
@@ -1029,7 +1130,9 @@ def geocoding_update_dem_coordinates(
     )
 
     bps_logger.info("Geocoding initialization: update DEM Coordinates")
-    bps_logger.info(f"    using AUX PP2 2A emphasized forest height: {emphasized_forest_height} [m]")
+    bps_logger.info(
+        f"    using AUX PP2 2A emphasized forest height: {emphasized_forest_height} [m]"
+    )
 
     start_time = datetime.now()
     # Geocoding STEP 2/4: update DEM coordinates P0 -> P1
@@ -1057,7 +1160,9 @@ def geocoding_update_dem_coordinates(
 
     # sensor direction versor, for each azimuth (and repeated for each range)
     i_az_mat = gso.get_velocity(scs_az_axis_mjd)  # velocity (3,Naz)
-    i_az_mat = np.divide(i_az_mat, np.linalg.norm(i_az_mat, axis=0))  # velocity versor (3,Naz)
+    i_az_mat = np.divide(
+        i_az_mat, np.linalg.norm(i_az_mat, axis=0)
+    )  # velocity versor (3,Naz)
     i_az_mat = np.repeat(  # velocity versor (3,Naz, Nrg)
         i_az_mat[:, :, np.newaxis],
         num_rg,
@@ -1065,7 +1170,9 @@ def geocoding_update_dem_coordinates(
     )
 
     # line of sight versor, for each azimuth (and repeated for each range)
-    i_los_mat = np.divide((p0_xyz_mat - s0_xyz_mat), np.linalg.norm(p0_xyz_mat - s0_xyz_mat, axis=0))
+    i_los_mat = np.divide(
+        (p0_xyz_mat - s0_xyz_mat), np.linalg.norm(p0_xyz_mat - s0_xyz_mat, axis=0)
+    )
 
     # cross range versor, for each azimuth (and repeated for each range)
     i_xr_mat = np.cross(i_az_mat, i_los_mat, axis=0)
@@ -1073,7 +1180,9 @@ def geocoding_update_dem_coordinates(
     # normal direction to ellipsoid reported to DEM, for each point
     i_z_mat = np.transpose(
         compute_ellipsoid_normals_at_height(
-            np.transpose(p0_xyz_mat.reshape(3, p0_xyz_mat.shape[1] * p0_xyz_mat.shape[2]))
+            np.transpose(
+                p0_xyz_mat.reshape(3, p0_xyz_mat.shape[1] * p0_xyz_mat.shape[2])
+            )
         )
     ).reshape(3, num_az, num_rg)
 
@@ -1090,7 +1199,9 @@ def geocoding_update_dem_coordinates(
 
     # Updated DEM positions, in LLH
     p1_llh_rad_mat = xyz2llh(
-        np.array([p1_xyz_mat[0].flatten(), p1_xyz_mat[1].flatten(), p1_xyz_mat[2].flatten()])
+        np.array(
+            [p1_xyz_mat[0].flatten(), p1_xyz_mat[1].flatten(), p1_xyz_mat[2].flatten()]
+        )
     ).reshape(3, num_az, num_rg)
 
     stop_time = datetime.now()
@@ -1354,7 +1465,9 @@ def generate_fnf(land_cover_map_path: Path, output_fnf_path: Path):
     lines_per_block = 1000
     num_blocks = (data.shape[0] + lines_per_block - 1) // lines_per_block
     for k in range(num_blocks):
-        print(f" Convert Land Cover Map to Forest/non-forest Map, step : {k + 1} / {num_blocks}")
+        print(
+            f" Convert Land Cover Map to Forest/non-forest Map, step : {k + 1} / {num_blocks}"
+        )
 
         # Prepare blocking algorithm
         lines_offset = k * lines_per_block
@@ -1444,7 +1557,9 @@ def _set_fnf_name(lcm_date_start: str, lcm_date_end: str, name_type: str):
                 "AUX_L2_FNF",
                 _convert_lcm_date(lcm_date_start),
                 _convert_lcm_date(lcm_date_end),
-                pdt_to_compact_date(PreciseDateTime.from_numeric_datetime(year=int(lcm_date_start[0:4]))),
+                pdt_to_compact_date(
+                    PreciseDateTime.from_numeric_datetime(year=int(lcm_date_start[0:4]))
+                ),
             ]
         )
 
@@ -1492,7 +1607,8 @@ def scs_axis_generation(
 
     scs_axis_sr_s = np.linspace(
         stack_product.first_sample_sr_time,
-        stack_product.first_sample_sr_time + stack_product.rg_time_interval * stack_product.number_of_samples,
+        stack_product.first_sample_sr_time
+        + stack_product.rg_time_interval * stack_product.number_of_samples,
         num=stack_product.number_of_samples,
     ).astype(np.float64)
     scs_axis_az_s = np.linspace(
@@ -1543,7 +1659,9 @@ def compute_ellipsoid_normals(
         (3,), (N, 3) normal versors
     """
 
-    semi_major_axis, semi_minor_axis = np.broadcast_arrays(semi_major_axis, semi_minor_axis)
+    semi_major_axis, semi_minor_axis = np.broadcast_arrays(
+        semi_major_axis, semi_minor_axis
+    )
     normals = (
         np.asarray(coords)
         / np.column_stack(
@@ -1580,15 +1698,22 @@ def compute_ellipsoid_normals_at_height(points: npt.ArrayLike) -> np.ndarray:
 
 
 # SKP
-def parallel_build_screen_exp_sin_cos(data_lst, axis1_in, axis2_in, axis1_out, axis2_out):
+def parallel_build_screen_exp_sin_cos(
+    data_lst, axis1_in, axis2_in, axis1_out, axis2_out
+):
     N = len(data_lst)
     execution_lst = [[] for _ in range(N)]
     for i in range(N):
         execution_lst[i].extend([data_lst[i], axis1_in, axis2_in, axis1_out, axis2_out])
 
     results_lst = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
-        for number, res in zip(execution_lst, executor.map(lambda f: build_screen_core_sin_cos(*f), execution_lst)):
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=multiprocessing.cpu_count()
+    ) as executor:
+        for number, res in zip(
+            execution_lst,
+            executor.map(lambda f: build_screen_core_sin_cos(*f), execution_lst),
+        ):
             results_lst.append(res)
 
     return results_lst
@@ -1602,8 +1727,12 @@ def parallel_build_screen_exp(data_lst, axis1_in, axis2_in, axis1_out, axis2_out
         execution_lst[i].extend([data_lst[i], axis1_in, axis2_in, axis1_out, axis2_out])
 
     results_lst = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
-        for number, res in zip(execution_lst, executor.map(lambda f: build_screen_core(*f), execution_lst)):
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=multiprocessing.cpu_count()
+    ) as executor:
+        for number, res in zip(
+            execution_lst, executor.map(lambda f: build_screen_core(*f), execution_lst)
+        ):
             results_lst.append(res)
 
     return results_lst
@@ -1614,8 +1743,24 @@ def build_screen_core_sin_cos(data, dx_az, dx_rg, sx_az, sx_rg):
     return np.exp(
         1j
         * np.arctan2(
-            _linear_interpolation_2d(np.sin(data), dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001),
-            _linear_interpolation_2d(np.cos(data), dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001),
+            _linear_interpolation_2d(
+                np.sin(data),
+                dx_az,
+                dx_rg,
+                sx_az,
+                sx_rg,
+                fill_value=0.0,
+                tolerance=0.0000001,
+            ),
+            _linear_interpolation_2d(
+                np.cos(data),
+                dx_az,
+                dx_rg,
+                sx_az,
+                sx_rg,
+                fill_value=0.0,
+                tolerance=0.0000001,
+            ),
         )
     ).astype(np.complex64)
 
@@ -1623,18 +1768,25 @@ def build_screen_core_sin_cos(data, dx_az, dx_rg, sx_az, sx_rg):
 def build_screen_core(data, dx_az, dx_rg, sx_az, sx_rg):
     # DSI
     return np.exp(
-        1j * _linear_interpolation_2d(data, dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001)
+        1j
+        * _linear_interpolation_2d(
+            data, dx_az, dx_rg, sx_az, sx_rg, fill_value=0.0, tolerance=0.0000001
+        )
     ).astype(np.complex64)
 
 
-def parallel_reinterpolate(data_lst, axis1_in, axis2_in, axis1_out, axis2_out, fill_value=np.nan):
+def parallel_reinterpolate(
+    data_lst, axis1_in, axis2_in, axis1_out, axis2_out, fill_value=np.nan
+):
     N = len(data_lst)
     execution_lst = [[] for _ in range(N)]
     for i in range(N):
         execution_lst[i].extend([data_lst[i], axis1_in, axis2_in, axis1_out, axis2_out])
 
     results_lst = []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=multiprocessing.cpu_count()) as executor:
+    with concurrent.futures.ThreadPoolExecutor(
+        max_workers=multiprocessing.cpu_count()
+    ) as executor:
         for number, res in zip(
             execution_lst,
             executor.map(lambda f: reinterpolate_core(*f, fill_value), execution_lst),
@@ -1645,11 +1797,15 @@ def parallel_reinterpolate(data_lst, axis1_in, axis2_in, axis1_out, axis2_out, f
 
 
 def reinterpolate_core(data, dx_az, dx_rg, sx_az, sx_rg, fill_value):
-    return _linear_interpolation_2d(data, dx_az, dx_rg, sx_az, sx_rg, fill_value).astype(type(data[0, 0]))
+    return _linear_interpolation_2d(
+        data, dx_az, dx_rg, sx_az, sx_rg, fill_value
+    ).astype(type(data[0, 0]))
 
 
 @nb.njit(nogil=True, cache=True, parallel=False)
-def _regular_linear_interpolator(outputM, inputM, ax0in, ax1in, ax0out, ax1out, outOfBounds, tolerance):
+def _regular_linear_interpolator(
+    outputM, inputM, ax0in, ax1in, ax0out, ax1out, outOfBounds, tolerance
+):
     innerM = np.zeros((inputM.shape[0], outputM.shape[1]), dtype=inputM.dtype)
 
     dx0 = np.mean(ax0in[1:] - ax0in[:-1])
@@ -1717,7 +1873,9 @@ def _linear_interpolation_2d(
     fill_value=np.nan,
     tolerance=0.001,
 ):
-    data_out = np.zeros((axis_sub_az_out.shape[0], axis_sr_out.shape[0]), dtype=data_in.dtype)
+    data_out = np.zeros(
+        (axis_sub_az_out.shape[0], axis_sr_out.shape[0]), dtype=data_in.dtype
+    )
 
     _regular_linear_interpolator(
         data_out,
@@ -1776,15 +1934,24 @@ def averaging_windows_sizes(
     equivalent_resolution_az = average_az_velocity / f_az
 
     averaging_window_size_rg = int(
-        np.ceil((product_resolution / equivalent_resolution_rg) * np.sin(average_incidence_angle_rad))
+        np.ceil(
+            (product_resolution / equivalent_resolution_rg)
+            * np.sin(average_incidence_angle_rad)
+        )
     )
-    averaging_window_size_az = int(np.ceil(product_resolution / equivalent_resolution_az))
+    averaging_window_size_az = int(
+        np.ceil(product_resolution / equivalent_resolution_az)
+    )
 
     resolution_rg = LIGHTSPEED / (2 * b_rg)
     resolution_az = average_az_velocity / b_az
 
     number_of_looks = int(
-        np.ceil((product_resolution**2) / (resolution_az * resolution_rg) * np.sin(average_incidence_angle_rad))
+        np.ceil(
+            (product_resolution**2)
+            / (resolution_az * resolution_rg)
+            * np.sin(average_incidence_angle_rad)
+        )
     )
 
     return (

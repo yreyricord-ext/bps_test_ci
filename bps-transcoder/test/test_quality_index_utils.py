@@ -42,7 +42,9 @@ class QualityIndexUtilsTests(unittest.TestCase):
             bitset_7,
         )
 
-        bitset_1945 = _to_bool([0 for _ in range(21)] + [1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1])
+        bitset_1945 = _to_bool(
+            [0 for _ in range(21)] + [1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 1]
+        )
         self.assertListEqual(
             quality_index_to_bitset(1945, endianness=BIG),
             bitset_1945,

@@ -24,7 +24,10 @@ def translate_noise_gain_list(
 ) -> common_annotation_l1.NoiseGainList:
     """Translate noise gain list"""
     assert noise_gain_list.count == len(noise_gain_list.noise_gain)
-    return [translate_common.translate_float_with_polarisation(gain) for gain in noise_gain_list.noise_gain]
+    return [
+        translate_common.translate_float_with_polarisation(gain)
+        for gain in noise_gain_list.noise_gain
+    ]
 
 
 def translate_noise_gain_list_to_model(
@@ -32,7 +35,10 @@ def translate_noise_gain_list_to_model(
 ) -> common_annotation_models_l1.NoiseGainListType:
     """Translate noise gain list"""
     return common_annotation_models_l1.NoiseGainListType(
-        noise_gain=[translate_common.translate_float_with_polarisation_to_model(gain) for gain in noise_gain_list],
+        noise_gain=[
+            translate_common.translate_float_with_polarisation_to_model(gain)
+            for gain in noise_gain_list
+        ],
         count=len(noise_gain_list),
     )
 
@@ -42,7 +48,10 @@ def translate_processing_gain_list(
 ) -> common_annotation_l1.ProcessingGainList:
     """Translate processing gain list"""
     assert processing_gain_list.count == len(processing_gain_list.processing_gain)
-    return [translate_common.translate_float_with_polarisation(gain) for gain in processing_gain_list.processing_gain]
+    return [
+        translate_common.translate_float_with_polarisation(gain)
+        for gain in processing_gain_list.processing_gain
+    ]
 
 
 def translate_processing_gain_list_to_model(
@@ -51,7 +60,8 @@ def translate_processing_gain_list_to_model(
     """Translate processing gain list"""
     return common_annotation_models_l1.ProcessingGainListType(
         processing_gain=[
-            translate_common.translate_float_with_polarisation_to_model(gain) for gain in processing_gain_list
+            translate_common.translate_float_with_polarisation_to_model(gain)
+            for gain in processing_gain_list
         ],
         count=len(processing_gain_list),
     )
@@ -62,11 +72,19 @@ def translate_spectrum_processing_parameters_type(
 ) -> common_annotation_l1.SpectrumProcessingParametersType:
     """Translate spectrum proc params"""
     return common_annotation_l1.SpectrumProcessingParametersType(
-        window_type=translate_common.translate_weighting_window_type(params.window_type),
+        window_type=translate_common.translate_weighting_window_type(
+            params.window_type
+        ),
         window_coefficient=params.window_coefficient,
-        total_bandwidth=translate_common.translate_double_with_unit(params.total_bandwidth),
-        processing_bandwidth=translate_common.translate_double_with_unit(params.processing_bandwidth),
-        look_bandwidth=translate_common.translate_double_with_unit(params.look_bandwidth),
+        total_bandwidth=translate_common.translate_double_with_unit(
+            params.total_bandwidth
+        ),
+        processing_bandwidth=translate_common.translate_double_with_unit(
+            params.processing_bandwidth
+        ),
+        look_bandwidth=translate_common.translate_double_with_unit(
+            params.look_bandwidth
+        ),
         number_of_looks=params.number_of_looks,
         look_overlap=translate_common.translate_double_with_unit(params.look_overlap),
     )
@@ -77,7 +95,9 @@ def translate_spectrum_processing_parameters_type_to_model(
 ) -> common_annotation_models_l1.SpectrumProcessingParametersType:
     """Translate spectrum proc params"""
     return common_annotation_models_l1.SpectrumProcessingParametersType(
-        window_type=translate_common.translate_weighting_window_type_to_model(params.window_type),
+        window_type=translate_common.translate_weighting_window_type_to_model(
+            params.window_type
+        ),
         window_coefficient=float(params.window_coefficient),
         total_bandwidth=translate_common.translate_double_with_unit_to_model(
             params.total_bandwidth, units=common.UomType.HZ
@@ -89,7 +109,9 @@ def translate_spectrum_processing_parameters_type_to_model(
             params.look_bandwidth, units=common.UomType.HZ
         ),
         number_of_looks=params.number_of_looks,
-        look_overlap=translate_common.translate_double_with_unit_to_model(params.look_overlap, units=common.UomType.HZ),
+        look_overlap=translate_common.translate_double_with_unit_to_model(
+            params.look_overlap, units=common.UomType.HZ
+        ),
     )
 
 
@@ -98,20 +120,34 @@ def translate_processing_parameters(
 ) -> common_annotation_l1.ProcessingParameters:
     return common_annotation_l1.ProcessingParameters(
         processor_version=params.processor_version,
-        product_generation_time=translate_common.translate_datetime(params.product_generation_time),
-        processing_mode=translate_common.translate_processing_mode(params.processing_mode),
-        orbit_source=translate_common.translate_orbit_attitude_source(params.orbit_source),
-        attitude_source=translate_common.translate_orbit_attitude_source(params.attitude_source),
-        raw_data_correction_flag=translate_common.translate_bool(params.raw_data_correction_flag),
+        product_generation_time=translate_common.translate_datetime(
+            params.product_generation_time
+        ),
+        processing_mode=translate_common.translate_processing_mode(
+            params.processing_mode
+        ),
+        orbit_source=translate_common.translate_orbit_attitude_source(
+            params.orbit_source
+        ),
+        attitude_source=translate_common.translate_orbit_attitude_source(
+            params.attitude_source
+        ),
+        raw_data_correction_flag=translate_common.translate_bool(
+            params.raw_data_correction_flag
+        ),
         rfi_detection_flag=translate_common.translate_bool(params.rfi_detection_flag),
         rfi_correction_flag=translate_common.translate_bool(params.rfi_correction_flag),
-        rfi_mitigation_method=translate_common.translate_rfi_mitigation_method_type(params.rfi_mitigation_method),
+        rfi_mitigation_method=translate_common.translate_rfi_mitigation_method_type(
+            params.rfi_mitigation_method
+        ),
         rfi_mask=translate_common.translate_rfi_mask_type(params.rfi_mask),
         rfi_mask_generation_method=translate_common.translate_rfi_mask_generation_method_type(
             params.rfi_mask_generation_method
         ),
         rfi_fm_mitigation_method=params.rfi_fmmitigation_method.value,
-        rfi_fm_chirp_source=translate_common.translate_range_reference_function_type(params.rfi_fmchirp_source),
+        rfi_fm_chirp_source=translate_common.translate_range_reference_function_type(
+            params.rfi_fmchirp_source
+        ),
         internal_calibration_estimation_flag=translate_common.translate_bool(
             params.internal_calibration_estimation_flag
         ),
@@ -124,41 +160,71 @@ def translate_processing_parameters(
         range_compression_method=translate_common.translate_range_compression_method_type(
             params.range_compression_method
         ),
-        extended_swath_processing_flag=translate_common.translate_bool(params.extended_swath_processing_flag),
+        extended_swath_processing_flag=translate_common.translate_bool(
+            params.extended_swath_processing_flag
+        ),
         dc_method=translate_common.translate_dc_method_type(params.dc_method),
         dc_value=translate_common.translate_double_with_unit(params.dc_value),
-        antenna_pattern_correction1_flag=translate_common.translate_bool(params.antenna_pattern_correction1_flag),
-        antenna_pattern_correction2_flag=translate_common.translate_bool(params.antenna_pattern_correction2_flag),
-        antenna_cross_talk_correction_flag=translate_common.translate_bool(params.antenna_cross_talk_correction_flag),
-        range_processing_parameters=translate_spectrum_processing_parameters_type(params.range_processing_parameters),
+        antenna_pattern_correction1_flag=translate_common.translate_bool(
+            params.antenna_pattern_correction1_flag
+        ),
+        antenna_pattern_correction2_flag=translate_common.translate_bool(
+            params.antenna_pattern_correction2_flag
+        ),
+        antenna_cross_talk_correction_flag=translate_common.translate_bool(
+            params.antenna_cross_talk_correction_flag
+        ),
+        range_processing_parameters=translate_spectrum_processing_parameters_type(
+            params.range_processing_parameters
+        ),
         azimuth_processing_parameters=translate_spectrum_processing_parameters_type(
             params.azimuth_processing_parameters
         ),
-        bistatic_delay_correction_flag=translate_common.translate_bool(params.bistatic_delay_correction_flag),
+        bistatic_delay_correction_flag=translate_common.translate_bool(
+            params.bistatic_delay_correction_flag
+        ),
         bistatic_delay_correction_method=translate_common.translate_bistatic_delay_correction_method_type(
             params.bistatic_delay_correction_method
         ),
         range_spreading_loss_compensation_flag=translate_common.translate_bool(
             params.range_spreading_loss_compensation_flag
         ),
-        reference_range=translate_common.translate_double_with_unit(params.reference_range),
-        processing_gain_list=translate_processing_gain_list(params.processing_gain_list),
-        polarimetric_correction_flag=translate_common.translate_bool(params.polarimetric_correction_flag),
-        ionosphere_height_defocusing_flag=translate_common.translate_bool(params.ionosphere_height_defocusing_flag),
+        reference_range=translate_common.translate_double_with_unit(
+            params.reference_range
+        ),
+        processing_gain_list=translate_processing_gain_list(
+            params.processing_gain_list
+        ),
+        polarimetric_correction_flag=translate_common.translate_bool(
+            params.polarimetric_correction_flag
+        ),
+        ionosphere_height_defocusing_flag=translate_common.translate_bool(
+            params.ionosphere_height_defocusing_flag
+        ),
         ionosphere_height_estimation_method=translate_common.translate_ionosphere_height_estimation_method_type(
             params.ionosphere_height_estimation_method
         ),
-        faraday_rotation_correction_flag=translate_common.translate_bool(params.faraday_rotation_correction_flag),
+        faraday_rotation_correction_flag=translate_common.translate_bool(
+            params.faraday_rotation_correction_flag
+        ),
         ionospheric_phase_screen_correction_flag=translate_common.translate_bool(
             params.ionospheric_phase_screen_correction_flag
         ),
-        group_delay_correction_flag=translate_common.translate_bool(params.group_delay_correction_flag),
+        group_delay_correction_flag=translate_common.translate_bool(
+            params.group_delay_correction_flag
+        ),
         autofocus_flag=translate_common.translate_bool(params.autofocus_flag),
-        autofocus_method=translate_common.translate_autofocus_method_type(params.autofocus_method),
+        autofocus_method=translate_common.translate_autofocus_method_type(
+            params.autofocus_method
+        ),
         detection_flag=translate_common.translate_bool(params.detection_flag),
-        thermal_denoising_flag=translate_common.translate_bool(params.thermal_denoising_flag),
+        thermal_denoising_flag=translate_common.translate_bool(
+            params.thermal_denoising_flag
+        ),
         noise_gain_list=translate_noise_gain_list(params.noise_gain_list),
-        ground_projection_flag=translate_common.translate_bool(params.ground_projection_flag),
+        ground_projection_flag=translate_common.translate_bool(
+            params.ground_projection_flag
+        ),
     )
 
 
@@ -168,13 +234,27 @@ def translate_processing_parameters_to_model(
     """Translate processing parameters"""
     return common_annotation_models_l1.ProcessingParametersType(
         processor_version=params.processor_version,
-        product_generation_time=translate_common.translate_datetime_to_model(params.product_generation_time),
-        processing_mode=translate_common.translate_processing_mode_to_model(params.processing_mode),
-        orbit_source=translate_common.translate_orbit_attitude_source_to_model(params.orbit_source),
-        attitude_source=translate_common.translate_orbit_attitude_source_to_model(params.attitude_source),
-        raw_data_correction_flag=translate_common.translate_bool_to_model(params.raw_data_correction_flag),
-        rfi_detection_flag=translate_common.translate_bool_to_model(params.rfi_detection_flag),
-        rfi_correction_flag=translate_common.translate_bool_to_model(params.rfi_correction_flag),
+        product_generation_time=translate_common.translate_datetime_to_model(
+            params.product_generation_time
+        ),
+        processing_mode=translate_common.translate_processing_mode_to_model(
+            params.processing_mode
+        ),
+        orbit_source=translate_common.translate_orbit_attitude_source_to_model(
+            params.orbit_source
+        ),
+        attitude_source=translate_common.translate_orbit_attitude_source_to_model(
+            params.attitude_source
+        ),
+        raw_data_correction_flag=translate_common.translate_bool_to_model(
+            params.raw_data_correction_flag
+        ),
+        rfi_detection_flag=translate_common.translate_bool_to_model(
+            params.rfi_detection_flag
+        ),
+        rfi_correction_flag=translate_common.translate_bool_to_model(
+            params.rfi_correction_flag
+        ),
         rfi_mitigation_method=translate_common.translate_rfi_mitigation_method_type_to_model(
             params.rfi_mitigation_method
         ),
@@ -185,7 +265,9 @@ def translate_processing_parameters_to_model(
         rfi_fmchirp_source=translate_common.translate_range_reference_function_type_to_model(
             params.rfi_fm_chirp_source
         ),
-        rfi_fmmitigation_method=common_types.RfiFmmitigationMethodType[params.rfi_fm_mitigation_method],
+        rfi_fmmitigation_method=common_types.RfiFmmitigationMethodType[
+            params.rfi_fm_mitigation_method
+        ],
         internal_calibration_estimation_flag=translate_common.translate_bool_to_model(
             params.internal_calibration_estimation_flag
         ),
@@ -198,9 +280,13 @@ def translate_processing_parameters_to_model(
         range_compression_method=translate_common.translate_range_compression_method_type_to_model(
             params.range_compression_method
         ),
-        extended_swath_processing_flag=translate_common.translate_bool_to_model(params.extended_swath_processing_flag),
+        extended_swath_processing_flag=translate_common.translate_bool_to_model(
+            params.extended_swath_processing_flag
+        ),
         dc_method=translate_common.translate_dc_method_type_to_model(params.dc_method),
-        dc_value=translate_common.translate_double_with_unit_to_model(params.dc_value, units=common.UomType.HZ),
+        dc_value=translate_common.translate_double_with_unit_to_model(
+            params.dc_value, units=common.UomType.HZ
+        ),
         antenna_pattern_correction1_flag=translate_common.translate_bool_to_model(
             params.antenna_pattern_correction1_flag
         ),
@@ -216,7 +302,9 @@ def translate_processing_parameters_to_model(
         azimuth_processing_parameters=translate_spectrum_processing_parameters_type_to_model(
             params.azimuth_processing_parameters
         ),
-        bistatic_delay_correction_flag=translate_common.translate_bool_to_model(params.bistatic_delay_correction_flag),
+        bistatic_delay_correction_flag=translate_common.translate_bool_to_model(
+            params.bistatic_delay_correction_flag
+        ),
         bistatic_delay_correction_method=translate_common.translate_bistatic_delay_correction_method_type_to_model(
             params.bistatic_delay_correction_method
         ),
@@ -226,8 +314,12 @@ def translate_processing_parameters_to_model(
         reference_range=translate_common.translate_double_with_unit_to_model(
             params.reference_range, units=common.UomType.M
         ),
-        processing_gain_list=translate_processing_gain_list_to_model(params.processing_gain_list),
-        polarimetric_correction_flag=translate_common.translate_bool_to_model(params.polarimetric_correction_flag),
+        processing_gain_list=translate_processing_gain_list_to_model(
+            params.processing_gain_list
+        ),
+        polarimetric_correction_flag=translate_common.translate_bool_to_model(
+            params.polarimetric_correction_flag
+        ),
         ionosphere_height_defocusing_flag=translate_common.translate_bool_to_model(
             params.ionosphere_height_defocusing_flag
         ),
@@ -240,13 +332,21 @@ def translate_processing_parameters_to_model(
         ionospheric_phase_screen_correction_flag=translate_common.translate_bool_to_model(
             params.ionospheric_phase_screen_correction_flag
         ),
-        group_delay_correction_flag=translate_common.translate_bool_to_model(params.group_delay_correction_flag),
+        group_delay_correction_flag=translate_common.translate_bool_to_model(
+            params.group_delay_correction_flag
+        ),
         autofocus_flag=translate_common.translate_bool_to_model(params.autofocus_flag),
-        autofocus_method=translate_common.translate_autofocus_method_type_to_model(params.autofocus_method),
+        autofocus_method=translate_common.translate_autofocus_method_type_to_model(
+            params.autofocus_method
+        ),
         detection_flag=translate_common.translate_bool_to_model(params.detection_flag),
-        thermal_denoising_flag=translate_common.translate_bool_to_model(params.thermal_denoising_flag),
+        thermal_denoising_flag=translate_common.translate_bool_to_model(
+            params.thermal_denoising_flag
+        ),
         noise_gain_list=translate_noise_gain_list_to_model(params.noise_gain_list),
-        ground_projection_flag=translate_common.translate_bool_to_model(params.ground_projection_flag),
+        ground_projection_flag=translate_common.translate_bool_to_model(
+            params.ground_projection_flag
+        ),
     )
 
 
@@ -257,13 +357,21 @@ def translate_dc_estimate_type(
     return common_annotation_l1.DcEstimateType(
         azimuth_time=translate_common.translate_datetime(section.azimuth_time),
         t0=translate_common.translate_double_with_unit(section.t0),
-        geometry_dcpolynomial=translate_common.translate_float_array(section.geometry_dcpolynomial),
-        combined_dcpolynomial=translate_common.translate_float_array(section.combined_dcpolynomial),
-        combined_dcvalues=translate_common.translate_double_array_with_units(section.combined_dcvalues),
+        geometry_dcpolynomial=translate_common.translate_float_array(
+            section.geometry_dcpolynomial
+        ),
+        combined_dcpolynomial=translate_common.translate_float_array(
+            section.combined_dcpolynomial
+        ),
+        combined_dcvalues=translate_common.translate_double_array_with_units(
+            section.combined_dcvalues
+        ),
         combined_dcslant_range_times=translate_common.translate_double_array_with_units(
             section.combined_dcslant_range_times
         ),
-        combined_dcrmserror=translate_common.translate_double_with_unit(section.combined_dcrmserror),
+        combined_dcrmserror=translate_common.translate_double_with_unit(
+            section.combined_dcrmserror
+        ),
         combined_dcrmserror_above_threshold=translate_common.translate_bool(
             section.combined_dcrmserror_above_threshold
         ),
@@ -276,9 +384,15 @@ def translate_dc_estimate_type_to_model(
     """Translate dc annotatoin section"""
     return common_annotation_models_l1.DcEstimateType(
         azimuth_time=translate_common.translate_datetime_to_model(section.azimuth_time),
-        t0=translate_common.translate_double_with_unit_to_model(section.t0, units=common.UomType.S),
-        geometry_dcpolynomial=translate_common.translate_float_array_to_model(section.geometry_dcpolynomial),
-        combined_dcpolynomial=translate_common.translate_float_array_to_model(section.combined_dcpolynomial),
+        t0=translate_common.translate_double_with_unit_to_model(
+            section.t0, units=common.UomType.S
+        ),
+        geometry_dcpolynomial=translate_common.translate_float_array_to_model(
+            section.geometry_dcpolynomial
+        ),
+        combined_dcpolynomial=translate_common.translate_float_array_to_model(
+            section.combined_dcpolynomial
+        ),
         combined_dcvalues=translate_common.translate_double_array_with_units_to_model(
             section.combined_dcvalues, units=common.UomType.HZ
         ),
@@ -304,7 +418,10 @@ def translate_dc_estimate_list_type(
             + f"{len(dc_estimates.dc_estimate)} length and count: {dc_estimates.count} do not match"
         )
 
-    return [translate_dc_estimate_type(dc_estimate) for dc_estimate in dc_estimates.dc_estimate]
+    return [
+        translate_dc_estimate_type(dc_estimate)
+        for dc_estimate in dc_estimates.dc_estimate
+    ]
 
 
 def translate_dc_estimate_list_type_to_model(
@@ -312,7 +429,10 @@ def translate_dc_estimate_list_type_to_model(
 ) -> common_annotation_models_l1.DcEstimateListType:
     """Translate list of dc estimate"""
     return common_annotation_models_l1.DcEstimateListType(
-        dc_estimate=[translate_dc_estimate_type_to_model(dc_estimate) for dc_estimate in dc_estimates],
+        dc_estimate=[
+            translate_dc_estimate_type_to_model(dc_estimate)
+            for dc_estimate in dc_estimates
+        ],
         count=len(dc_estimates),
     )
 
@@ -325,9 +445,13 @@ def translate_coordinate_conversion_type(
         azimuth_time=translate_common.translate_datetime(conversion.azimuth_time),
         t0=translate_common.translate_double_with_unit(conversion.t0),
         sr0=translate_common.translate_double_with_unit(conversion.sr0),
-        slant_to_ground_coefficients=translate_common.translate_double_array(conversion.slant_to_ground_coefficients),
+        slant_to_ground_coefficients=translate_common.translate_double_array(
+            conversion.slant_to_ground_coefficients
+        ),
         gr0=translate_common.translate_double_with_unit(conversion.gr0),
-        ground_to_slant_coefficients=translate_common.translate_double_array(conversion.ground_to_slant_coefficients),
+        ground_to_slant_coefficients=translate_common.translate_double_array(
+            conversion.ground_to_slant_coefficients
+        ),
     )
 
 
@@ -336,13 +460,21 @@ def translate_coordinate_conversion_type_to_model(
 ) -> common_annotation_models_l1.CoordinateConversionType:
     """Translate coordinate conversion section"""
     return common_annotation_models_l1.CoordinateConversionType(
-        azimuth_time=translate_common.translate_datetime_to_model(conversion.azimuth_time),
-        t0=translate_common.translate_double_with_unit_to_model(conversion.t0, common.UomType.S),
-        sr0=translate_common.translate_double_with_unit_to_model(conversion.sr0, common.UomType.M),
+        azimuth_time=translate_common.translate_datetime_to_model(
+            conversion.azimuth_time
+        ),
+        t0=translate_common.translate_double_with_unit_to_model(
+            conversion.t0, common.UomType.S
+        ),
+        sr0=translate_common.translate_double_with_unit_to_model(
+            conversion.sr0, common.UomType.M
+        ),
         slant_to_ground_coefficients=translate_common.translate_double_array_to_model(
             conversion.slant_to_ground_coefficients
         ),
-        gr0=translate_common.translate_double_with_unit_to_model(conversion.gr0, common.UomType.M),
+        gr0=translate_common.translate_double_with_unit_to_model(
+            conversion.gr0, common.UomType.M
+        ),
         ground_to_slant_coefficients=translate_common.translate_double_array_to_model(
             conversion.ground_to_slant_coefficients
         ),
@@ -359,7 +491,10 @@ def translate_coordinate_conversion_list_type(
             + f"{len(conversions.coordinate_conversion)} length and count: {conversions.count} do not match"
         )
 
-    return [translate_coordinate_conversion_type(conversion) for conversion in conversions.coordinate_conversion]
+    return [
+        translate_coordinate_conversion_type(conversion)
+        for conversion in conversions.coordinate_conversion
+    ]
 
 
 def translate_coordinate_conversion_list_type_to_model(
@@ -367,7 +502,10 @@ def translate_coordinate_conversion_list_type_to_model(
 ) -> common_annotation_models_l1.CoordinateConversionListType:
     """Translate list of coordinate conversions"""
     return common_annotation_models_l1.CoordinateConversionListType(
-        coordinate_conversion=[translate_coordinate_conversion_type_to_model(conversion) for conversion in conversions],
+        coordinate_conversion=[
+            translate_coordinate_conversion_type_to_model(conversion)
+            for conversion in conversions
+        ],
         count=len(conversions),
     )
 
@@ -377,23 +515,45 @@ def translate_sar_image(
 ) -> common_annotation_l1.SarImageType:
     """Translate SAR Image section"""
     return common_annotation_l1.SarImageType(
-        first_sample_slant_range_time=translate_common.translate_double_with_unit(image.first_sample_slant_range_time),
-        last_sample_slant_range_time=translate_common.translate_double_with_unit(image.last_sample_slant_range_time),
-        first_line_azimuth_time=translate_common.translate_datetime(image.first_line_azimuth_time),
-        last_line_azimuth_time=translate_common.translate_datetime(image.last_line_azimuth_time),
-        range_time_interval=translate_common.translate_double_with_unit(image.range_time_interval),
-        azimuth_time_interval=translate_common.translate_double_with_unit(image.azimuth_time_interval),
-        range_pixel_spacing=translate_common.translate_float_with_unit(image.range_pixel_spacing),
-        azimuth_pixel_spacing=translate_common.translate_float_with_unit(image.azimuth_pixel_spacing),
+        first_sample_slant_range_time=translate_common.translate_double_with_unit(
+            image.first_sample_slant_range_time
+        ),
+        last_sample_slant_range_time=translate_common.translate_double_with_unit(
+            image.last_sample_slant_range_time
+        ),
+        first_line_azimuth_time=translate_common.translate_datetime(
+            image.first_line_azimuth_time
+        ),
+        last_line_azimuth_time=translate_common.translate_datetime(
+            image.last_line_azimuth_time
+        ),
+        range_time_interval=translate_common.translate_double_with_unit(
+            image.range_time_interval
+        ),
+        azimuth_time_interval=translate_common.translate_double_with_unit(
+            image.azimuth_time_interval
+        ),
+        range_pixel_spacing=translate_common.translate_float_with_unit(
+            image.range_pixel_spacing
+        ),
+        azimuth_pixel_spacing=translate_common.translate_float_with_unit(
+            image.azimuth_pixel_spacing
+        ),
         number_of_samples=image.number_of_samples,
         number_of_lines=image.number_of_lines,
         projection=translate_common.translate_projection_type(image.projection),
-        range_coordinate_conversion=translate_coordinate_conversion_list_type(image.range_coordinate_conversion),
+        range_coordinate_conversion=translate_coordinate_conversion_list_type(
+            image.range_coordinate_conversion
+        ),
         datum=translate_common.translate_datum(image.datum),
         footprint=translate_common.translate_float_array_with_units(image.footprint),
-        pixel_representation=translate_common.translate_pixel_representation_type(image.pixel_representation),
+        pixel_representation=translate_common.translate_pixel_representation_type(
+            image.pixel_representation
+        ),
         pixel_type=translate_common.translate_pixel_type_type(image.pixel_type),
-        pixel_quantity=translate_common.translate_pixel_quantity_type(image.pixel_quantity),
+        pixel_quantity=translate_common.translate_pixel_quantity_type(
+            image.pixel_quantity
+        ),
         no_data_value=image.no_data_value,
     )
 
@@ -409,8 +569,12 @@ def translate_sar_image_to_model(
         last_sample_slant_range_time=translate_common.translate_double_with_unit_to_model(
             image.last_sample_slant_range_time, common.UomType.S
         ),
-        first_line_azimuth_time=translate_common.translate_datetime_to_model(image.first_line_azimuth_time),
-        last_line_azimuth_time=translate_common.translate_datetime_to_model(image.last_line_azimuth_time),
+        first_line_azimuth_time=translate_common.translate_datetime_to_model(
+            image.first_line_azimuth_time
+        ),
+        last_line_azimuth_time=translate_common.translate_datetime_to_model(
+            image.last_line_azimuth_time
+        ),
         range_time_interval=translate_common.translate_double_with_unit_to_model(
             image.range_time_interval, common.UomType.S
         ),
@@ -425,15 +589,25 @@ def translate_sar_image_to_model(
         ),
         number_of_samples=image.number_of_samples,
         number_of_lines=image.number_of_lines,
-        projection=translate_common.translate_projection_type_to_model(image.projection),
+        projection=translate_common.translate_projection_type_to_model(
+            image.projection
+        ),
         range_coordinate_conversion=translate_coordinate_conversion_list_type_to_model(
             image.range_coordinate_conversion
         ),
         datum=translate_common.translate_datum_to_model(image.datum),
-        footprint=translate_common.translate_float_array_with_units_to_model(image.footprint, common.UomType.DEG),
-        pixel_representation=translate_common.translate_pixel_representation_type_to_model(image.pixel_representation),
-        pixel_type=translate_common.translate_pixel_type_type_to_model(image.pixel_type),
-        pixel_quantity=translate_common.translate_pixel_quantity_type_to_model(image.pixel_quantity),
+        footprint=translate_common.translate_float_array_with_units_to_model(
+            image.footprint, common.UomType.DEG
+        ),
+        pixel_representation=translate_common.translate_pixel_representation_type_to_model(
+            image.pixel_representation
+        ),
+        pixel_type=translate_common.translate_pixel_type_type_to_model(
+            image.pixel_type
+        ),
+        pixel_quantity=translate_common.translate_pixel_quantity_type_to_model(
+            image.pixel_quantity
+        ),
         no_data_value=float(image.no_data_value),
     )
 
@@ -448,7 +622,10 @@ def translate_polarisation_list(
             + f"{len(polarisations.polarisation)} length and count: {polarisations.count} do not match"
         )
 
-    return [translate_common.translate_polarisation_type(pol) for pol in polarisations.polarisation]
+    return [
+        translate_common.translate_polarisation_type(pol)
+        for pol in polarisations.polarisation
+    ]
 
 
 def translate_polarisation_list_to_model(
@@ -456,7 +633,10 @@ def translate_polarisation_list_to_model(
 ) -> common_annotation_models_l1.PolarisationListType:
     """Translate polarisation list"""
     return common_annotation_models_l1.PolarisationListType(
-        polarisation=[translate_common.translate_polarisation_type_to_model(pol) for pol in polarisations],
+        polarisation=[
+            translate_common.translate_polarisation_type_to_model(pol)
+            for pol in polarisations
+        ],
         count=len(polarisations),
     )
 
@@ -468,12 +648,18 @@ def translate_acquisition_information_to_model(
     return common_annotation_models_l1.AcquisitionInformationType(
         mission=translate_common.translate_mission_type_to_model(info.mission),
         swath=translate_common.translate_swath_type_to_model(info.swath),
-        product_type=translate_common.translate_product_type_to_model(info.product_type),
+        product_type=translate_common.translate_product_type_to_model(
+            info.product_type
+        ),
         polarisation_list=translate_polarisation_list_to_model(info.polarisation_list),
         start_time=translate_common.translate_datetime_to_model(info.start_time),
         stop_time=translate_common.translate_datetime_to_model(info.stop_time),
-        mission_phase_id=translate_common.translate_mission_phase_id_to_model(info.mission_phase_id),
-        drift_phase_flag=translate_common.translate_bool_to_model(info.drift_phase_flag),
+        mission_phase_id=translate_common.translate_mission_phase_id_to_model(
+            info.mission_phase_id
+        ),
+        drift_phase_flag=translate_common.translate_bool_to_model(
+            info.drift_phase_flag
+        ),
         sensor_mode=translate_common.translate_sensor_mode_to_model(info.sensor_mode),
         global_coverage_id=translate_global_coverage_id(info.global_coverage_id),
         major_cycle_id=translate_major_cycle_id(info.major_cycle_id),
@@ -486,7 +672,9 @@ def translate_acquisition_information_to_model(
         ),
         data_take_id=info.data_take_id,
         frame=info.frame,
-        product_composition=translate_common.translate_product_composition_to_model(info.product_composition),
+        product_composition=translate_common.translate_product_composition_to_model(
+            info.product_composition
+        ),
     )
 
 
@@ -501,7 +689,9 @@ def translate_acquisition_information(
         polarisation_list=translate_polarisation_list(info.polarisation_list),
         start_time=translate_common.translate_datetime(info.start_time),
         stop_time=translate_common.translate_datetime(info.stop_time),
-        mission_phase_id=translate_common.translate_mission_phase_id(info.mission_phase_id),
+        mission_phase_id=translate_common.translate_mission_phase_id(
+            info.mission_phase_id
+        ),
         drift_phase_flag=translate_common.translate_bool(info.drift_phase_flag),
         sensor_mode=translate_common.translate_sensor_mode(info.sensor_mode),
         global_coverage_id=info.global_coverage_id,
@@ -510,10 +700,14 @@ def translate_acquisition_information(
         absolute_orbit_number=info.absolute_orbit_number,
         relative_orbit_number=info.relative_orbit_number,
         orbit_pass=translate_common.translate_orbit_pass(info.orbit_pass),
-        platform_heading=translate_common.translate_double_with_unit(info.platform_heading),
+        platform_heading=translate_common.translate_double_with_unit(
+            info.platform_heading
+        ),
         data_take_id=info.data_take_id,
         frame=info.frame,
-        product_composition=translate_common.translate_product_composition(info.product_composition),
+        product_composition=translate_common.translate_product_composition(
+            info.product_composition
+        ),
     )
 
 
@@ -523,10 +717,18 @@ def translate_tx_pulse(
     """Translate TX pulse"""
     return common_annotation_l1.TxPulseType(
         azimuth_time=translate_common.translate_datetime(pulse.azimuth_time),
-        tx_pulse_length=translate_common.translate_double_with_unit(pulse.tx_pulse_length),
-        tx_pulse_start_frequency=translate_common.translate_double_with_unit(pulse.tx_pulse_start_frequency),
-        tx_pulse_start_phase=translate_common.translate_double_with_unit(pulse.tx_pulse_start_phase),
-        tx_pulse_ramp_rate=translate_common.translate_double_with_unit(pulse.tx_pulse_ramp_rate),
+        tx_pulse_length=translate_common.translate_double_with_unit(
+            pulse.tx_pulse_length
+        ),
+        tx_pulse_start_frequency=translate_common.translate_double_with_unit(
+            pulse.tx_pulse_start_frequency
+        ),
+        tx_pulse_start_phase=translate_common.translate_double_with_unit(
+            pulse.tx_pulse_start_phase
+        ),
+        tx_pulse_ramp_rate=translate_common.translate_double_with_unit(
+            pulse.tx_pulse_ramp_rate
+        ),
     )
 
 
@@ -556,10 +758,18 @@ def translate_data_format_type(
 ) -> common_annotation_l1.DataFormatType:
     """Translate data format"""
     return common_annotation_l1.DataFormatType(
-        echo_format=translate_common.translate_data_format_mode(data_format.echo_format),
-        calibration_format=translate_common.translate_data_format_mode(data_format.calibration_format),
-        noise_format=translate_common.translate_data_format_mode(data_format.noise_format),
-        mean_bit_rate=translate_common.translate_double_with_unit(data_format.mean_bit_rate),
+        echo_format=translate_common.translate_data_format_mode(
+            data_format.echo_format
+        ),
+        calibration_format=translate_common.translate_data_format_mode(
+            data_format.calibration_format
+        ),
+        noise_format=translate_common.translate_data_format_mode(
+            data_format.noise_format
+        ),
+        mean_bit_rate=translate_common.translate_double_with_unit(
+            data_format.mean_bit_rate
+        ),
     )
 
 
@@ -568,9 +778,15 @@ def translate_data_format_type_to_model(
 ) -> common_annotation_models_l1.DataFormatType:
     """Translate data format"""
     return common_annotation_models_l1.DataFormatType(
-        echo_format=translate_common.translate_data_format_mode_to_model(data_format.echo_format),
-        calibration_format=translate_common.translate_data_format_mode_to_model(data_format.calibration_format),
-        noise_format=translate_common.translate_data_format_mode_to_model(data_format.noise_format),
+        echo_format=translate_common.translate_data_format_mode_to_model(
+            data_format.echo_format
+        ),
+        calibration_format=translate_common.translate_data_format_mode_to_model(
+            data_format.calibration_format
+        ),
+        noise_format=translate_common.translate_data_format_mode_to_model(
+            data_format.noise_format
+        ),
         mean_bit_rate=translate_common.translate_double_with_unit_to_model(
             data_format.mean_bit_rate, units=common.UomType.MBPS
         ),
@@ -590,7 +806,10 @@ def _translate_list_time_with_pol(
 def _translate_list_time_with_pol_to_model(
     pol_list: dict[common.PolarisationType, PreciseDateTime],
 ) -> list[common_types.TimeTypeWithPolarisation]:
-    return [translate_common.translate_time_with_pol_to_model(item) for item in pol_list.items()]
+    return [
+        translate_common.translate_time_with_pol_to_model(item)
+        for item in pol_list.items()
+    ]
 
 
 def _translate_list_float_with_pol(
@@ -606,7 +825,10 @@ def _translate_list_float_with_pol(
 def _translate_list_float_with_pol_to_model(
     pol_list: dict[common.PolarisationType, float],
 ) -> list[common_types.FloatWithPolarisation]:
-    return [translate_common.translate_float_with_pol_to_model(item) for item in pol_list.items()]
+    return [
+        translate_common.translate_float_with_pol_to_model(item)
+        for item in pol_list.items()
+    ]
 
 
 def _translate_list_state(
@@ -618,7 +840,9 @@ def _translate_list_state(
 def _translate_list_state_to_model(
     states: list[tuple[PreciseDateTime, float]], unit: common.UomType
 ) -> list[common_types.StateType]:
-    return [translate_common.translate_state_type_to_model(state, unit) for state in states]
+    return [
+        translate_common.translate_state_type_to_model(state, unit) for state in states
+    ]
 
 
 def _translate_tx_pulse_list(
@@ -655,11 +879,15 @@ def translate_instrument_parameters(
         rank=params.rank,
         tx_pulse_list=_translate_tx_pulse_list(params.tx_pulse_list),
         instrument_configuration_id=params.instrument_configuration_id,
-        radar_carrier_frequency=translate_common.translate_double_with_unit(params.radar_carrier_frequency),
+        radar_carrier_frequency=translate_common.translate_double_with_unit(
+            params.radar_carrier_frequency
+        ),
         rx_gain_list=_translate_list_float_with_pol(params.rx_gain_list.rx_gain),
         preamble_flag=translate_common.translate_bool(params.preamble_flag),
         postamble_flag=translate_common.translate_bool(params.postamble_flag),
-        interleaved_calibration_flag=translate_common.translate_bool(params.interleaved_calibration_flag),
+        interleaved_calibration_flag=translate_common.translate_bool(
+            params.interleaved_calibration_flag
+        ),
         data_format=translate_data_format_type(params.data_format),
     )
 
@@ -668,8 +896,12 @@ def translate_instrument_parameters_to_model(
     params: common_annotation_l1.InstrumentParametersType,
 ) -> common_annotation_models_l1.InstrumentParametersType:
     """Translate instrument parameters"""
-    first_line_sensing_time_list = _translate_list_time_with_pol_to_model(params.first_line_sensing_time_list)
-    last_line_sensing_time_list = _translate_list_time_with_pol_to_model(params.last_line_sensing_time_list)
+    first_line_sensing_time_list = _translate_list_time_with_pol_to_model(
+        params.first_line_sensing_time_list
+    )
+    last_line_sensing_time_list = _translate_list_time_with_pol_to_model(
+        params.last_line_sensing_time_list
+    )
     swp_list = _translate_list_state_to_model(params.swp_list, unit=common.UomType.S)
     swl_list = _translate_list_state_to_model(params.swl_list, unit=common.UomType.S)
     prf_list = _translate_list_state_to_model(params.prf_list, unit=common.UomType.HZ)
@@ -677,26 +909,38 @@ def translate_instrument_parameters_to_model(
 
     return common_annotation_models_l1.InstrumentParametersType(
         first_line_sensing_time_list=common_annotation_models_l1.FirstLineSensingTimeListType(
-            first_line_sensing_time=first_line_sensing_time_list, count=len(first_line_sensing_time_list)
+            first_line_sensing_time=first_line_sensing_time_list,
+            count=len(first_line_sensing_time_list),
         ),
         last_line_sensing_time_list=common_annotation_models_l1.LastLineSensingTimeListType(
-            last_line_sensing_time=last_line_sensing_time_list, count=len(last_line_sensing_time_list)
+            last_line_sensing_time=last_line_sensing_time_list,
+            count=len(last_line_sensing_time_list),
         ),
         number_of_input_samples=params.number_of_input_samples,
         number_of_input_lines=params.number_of_input_lines,
-        swp_list=common_annotation_models_l1.SwpListType(swp=swp_list, count=len(swp_list)),
-        swl_list=common_annotation_models_l1.SwlListType(swl=swl_list, count=len(swl_list)),
-        prf_list=common_annotation_models_l1.PrfListType(prf=prf_list, count=len(prf_list)),
+        swp_list=common_annotation_models_l1.SwpListType(
+            swp=swp_list, count=len(swp_list)
+        ),
+        swl_list=common_annotation_models_l1.SwlListType(
+            swl=swl_list, count=len(swl_list)
+        ),
+        prf_list=common_annotation_models_l1.PrfListType(
+            prf=prf_list, count=len(prf_list)
+        ),
         rank=params.rank,
         tx_pulse_list=_translate_tx_pulse_list_to_model(params.tx_pulse_list),
         instrument_configuration_id=params.instrument_configuration_id,
         radar_carrier_frequency=translate_common.translate_double_with_unit_to_model(
             params.radar_carrier_frequency, units=common.UomType.HZ
         ),
-        rx_gain_list=common_annotation_models_l1.RxGainListType(rx_gain=rx_gain_list, count=len(rx_gain_list)),
+        rx_gain_list=common_annotation_models_l1.RxGainListType(
+            rx_gain=rx_gain_list, count=len(rx_gain_list)
+        ),
         preamble_flag=translate_common.translate_bool_to_model(params.preamble_flag),
         postamble_flag=translate_common.translate_bool_to_model(params.postamble_flag),
-        interleaved_calibration_flag=translate_common.translate_bool_to_model(params.interleaved_calibration_flag),
+        interleaved_calibration_flag=translate_common.translate_bool_to_model(
+            params.interleaved_calibration_flag
+        ),
         data_format=translate_data_format_type_to_model(params.data_format),
     )
 
@@ -706,21 +950,33 @@ def translate_ionosphere_correction(
 ) -> common_annotation_l1.IonosphereCorrection:
     """Translate ionosphere correction section"""
     return common_annotation_l1.IonosphereCorrection(
-        ionosphere_height_used=translate_common.translate_float_with_unit(info.ionosphere_height_used),
-        ionosphere_height_estimated=translate_common.translate_float_with_unit(info.ionosphere_height_estimated),
+        ionosphere_height_used=translate_common.translate_float_with_unit(
+            info.ionosphere_height_used
+        ),
+        ionosphere_height_estimated=translate_common.translate_float_with_unit(
+            info.ionosphere_height_estimated
+        ),
         ionosphere_height_estimation_method_selected=translate_common.translate_ionosphere_height_estimation_method_type(
             info.ionosphere_height_estimation_method_selected
         ),
         ionosphere_height_estimation_latitude_value=translate_common.translate_float_with_unit(
             info.ionosphere_height_estimation_latitude_value
         ),
-        ionosphere_height_estimation_flag=translate_common.translate_bool(info.ionosphere_height_estimation_flag),
+        ionosphere_height_estimation_flag=translate_common.translate_bool(
+            info.ionosphere_height_estimation_flag
+        ),
         ionosphere_height_estimation_method_used=translate_common.translate_ionosphere_height_estimation_method_type(
             info.ionosphere_height_estimation_method_used
         ),
-        gaussian_filter_computation_flag=translate_common.translate_bool(info.gaussian_filter_computation_flag),
-        faraday_rotation_correction_applied=translate_common.translate_bool(info.faraday_rotation_correction_applied),
-        autofocus_shifts_applied=translate_common.translate_bool(info.autofocus_shifts_applied),
+        gaussian_filter_computation_flag=translate_common.translate_bool(
+            info.gaussian_filter_computation_flag
+        ),
+        faraday_rotation_correction_applied=translate_common.translate_bool(
+            info.faraday_rotation_correction_applied
+        ),
+        autofocus_shifts_applied=translate_common.translate_bool(
+            info.autofocus_shifts_applied
+        ),
     )
 
 
@@ -753,7 +1009,9 @@ def translate_ionosphere_correction_to_model(
         faraday_rotation_correction_applied=translate_common.translate_bool_to_model(
             info.faraday_rotation_correction_applied
         ),
-        autofocus_shifts_applied=translate_common.translate_bool_to_model(info.autofocus_shifts_applied),
+        autofocus_shifts_applied=translate_common.translate_bool_to_model(
+            info.autofocus_shifts_applied
+        ),
     )
 
 
@@ -792,7 +1050,9 @@ def translate_doppler_parameters(
     """Translate doppler parameters section"""
     return common_annotation_l1.DopplerParametersType(
         dc_estimate_list=translate_dc_estimate_list_type(params.dc_estimate_list),
-        fm_rate_estimate_list=translate_fm_rate_estimate_list(params.fm_rate_estimate_list),
+        fm_rate_estimate_list=translate_fm_rate_estimate_list(
+            params.fm_rate_estimate_list
+        ),
     )
 
 
@@ -801,8 +1061,12 @@ def translate_doppler_parameters_to_model(
 ) -> common_annotation_models_l1.DopplerParametersType:
     """Translate doppler parameters section"""
     return common_annotation_models_l1.DopplerParametersType(
-        dc_estimate_list=translate_dc_estimate_list_type_to_model(params.dc_estimate_list),
-        fm_rate_estimate_list=translate_fm_rate_estimate_list_to_model(params.fm_rate_estimate_list),
+        dc_estimate_list=translate_dc_estimate_list_type_to_model(
+            params.dc_estimate_list
+        ),
+        fm_rate_estimate_list=translate_fm_rate_estimate_list_to_model(
+            params.fm_rate_estimate_list
+        ),
     )
 
 
@@ -848,7 +1112,9 @@ def translate_raw_data_statistics_to_model(
         q_bias=float(stats.q_bias),
         iq_quadrature_departure=float(stats.iq_quadrature_departure),
         iq_gain_imbalance=float(stats.iq_gain_imbalance),
-        polarisation=translate_common.translate_polarisation_type_to_model(stats.polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            stats.polarisation
+        ),
     )
 
 
@@ -862,7 +1128,9 @@ def translate_raw_data_statistics_list(
             + f"{len(stat_list.raw_data_statistics)} length and count: {stat_list.count} do not match"
         )
 
-    return [translate_raw_data_statistics(stat) for stat in stat_list.raw_data_statistics]
+    return [
+        translate_raw_data_statistics(stat) for stat in stat_list.raw_data_statistics
+    ]
 
 
 def translate_raw_data_statistics_list_to_model(
@@ -870,7 +1138,9 @@ def translate_raw_data_statistics_list_to_model(
 ) -> common_annotation_models_l1.RawDataStatisticsListType:
     """Translate raw data statistics list"""
     return common_annotation_models_l1.RawDataStatisticsListType(
-        raw_data_statistics=[translate_raw_data_statistics_to_model(stat) for stat in stat_list],
+        raw_data_statistics=[
+            translate_raw_data_statistics_to_model(stat) for stat in stat_list
+        ],
         count=len(stat_list),
     )
 
@@ -890,7 +1160,9 @@ def translate_power_ratio_to_model(
 ) -> common_annotation_models_l1.PowerRatioType:
     """Translate in/out-of-band power ratio"""
     return common_annotation_models_l1.PowerRatioType(
-        azimuth_time=translate_common.translate_datetime_to_model(power_ratio.azimuth_time),
+        azimuth_time=translate_common.translate_datetime_to_model(
+            power_ratio.azimuth_time
+        ),
         value=power_ratio.value,
     )
 
@@ -916,9 +1188,13 @@ def translate_power_ratio_list_to_model(
 ) -> common_annotation_models_l1.PowerRatioListType:
     """Translate in/out-of-band power ratio list"""
     return common_annotation_models_l1.PowerRatioListType(
-        power_ratio=[translate_power_ratio_to_model(power_ratio) for power_ratio in power_ratios],
+        power_ratio=[
+            translate_power_ratio_to_model(power_ratio) for power_ratio in power_ratios
+        ],
         count=len(power_ratios),
-        polarisation=translate_common.translate_polarisation_type_to_model(polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            polarisation
+        ),
     )
 
 
@@ -933,7 +1209,9 @@ def translate_raw_data_analysis(
 
     return common_annotation_l1.RawDataAnalysisType(
         error_counters=translate_error_counters(analysis.error_counters),
-        raw_data_statistics_list=translate_raw_data_statistics_list(analysis.raw_data_statistics_list),
+        raw_data_statistics_list=translate_raw_data_statistics_list(
+            analysis.raw_data_statistics_list
+        ),
         iobpr_list=power_ratios,
     )
 
@@ -944,14 +1222,17 @@ def translate_raw_data_analysis_to_model(
     """Translate raw data analysis"""
     power_ratios = common_annotation_models_l1.InOutBandPowerRatioListType(
         power_ratio_list=[
-            translate_power_ratio_list_to_model(pol, power_ratio) for pol, power_ratio in analysis.iobpr_list.items()
+            translate_power_ratio_list_to_model(pol, power_ratio)
+            for pol, power_ratio in analysis.iobpr_list.items()
         ],
         count=len(analysis.iobpr_list),
     )
 
     return common_annotation_models_l1.RawDataAnalysisType(
         error_counters=translate_error_counters_to_model(analysis.error_counters),
-        raw_data_statistics_list=translate_raw_data_statistics_list_to_model(analysis.raw_data_statistics_list),
+        raw_data_statistics_list=translate_raw_data_statistics_list_to_model(
+            analysis.raw_data_statistics_list
+        ),
         in_out_band_power_ratio_list=power_ratios,
     )
 
@@ -965,17 +1246,33 @@ def translate_internal_calibration_sequence(
         drift_amplitude=sequence.drift_amplitude,
         drift_phase=translate_common.translate_float_with_unit(sequence.drift_phase),
         model_drift_amplitude=sequence.model_drift_amplitude,
-        model_drift_phase=translate_common.translate_float_with_unit(sequence.model_drift_phase),
-        relative_drift_valid_flag=translate_common.translate_bool(sequence.relative_drift_valid_flag),
-        absolute_drift_valid_flag=translate_common.translate_bool(sequence.absolute_drift_valid_flag),
-        cross_correlation_bandwidth=translate_common.translate_float_with_unit(sequence.cross_correlation_bandwidth),
-        cross_correlation_pslr=translate_common.translate_float_with_unit(sequence.cross_correlation_pslr),
-        cross_correlation_islr=translate_common.translate_float_with_unit(sequence.cross_correlation_islr),
+        model_drift_phase=translate_common.translate_float_with_unit(
+            sequence.model_drift_phase
+        ),
+        relative_drift_valid_flag=translate_common.translate_bool(
+            sequence.relative_drift_valid_flag
+        ),
+        absolute_drift_valid_flag=translate_common.translate_bool(
+            sequence.absolute_drift_valid_flag
+        ),
+        cross_correlation_bandwidth=translate_common.translate_float_with_unit(
+            sequence.cross_correlation_bandwidth
+        ),
+        cross_correlation_pslr=translate_common.translate_float_with_unit(
+            sequence.cross_correlation_pslr
+        ),
+        cross_correlation_islr=translate_common.translate_float_with_unit(
+            sequence.cross_correlation_islr
+        ),
         cross_correlation_peak_location=translate_common.translate_float_with_unit(
             sequence.cross_correlation_peak_location
         ),
-        reconstructed_replica_valid_flag=translate_common.translate_bool(sequence.reconstructed_replica_valid_flag),
-        internal_time_delay=translate_common.translate_float_with_unit(sequence.internal_time_delay),
+        reconstructed_replica_valid_flag=translate_common.translate_bool(
+            sequence.reconstructed_replica_valid_flag
+        ),
+        internal_time_delay=translate_common.translate_float_with_unit(
+            sequence.internal_time_delay
+        ),
         internal_tx_channel_imbalance_amplitude=sequence.internal_tx_channel_imbalance_amplitude,
         internal_tx_channel_imbalance_phase=translate_common.translate_float_with_unit(
             sequence.internal_tx_channel_imbalance_phase
@@ -1008,15 +1305,23 @@ def translate_internal_calibration_sequence_to_model(
 ) -> common_annotation_models_l1.InternalCalibrationSequenceType:
     """Translate internal calibration sequence"""
     return common_annotation_models_l1.InternalCalibrationSequenceType(
-        azimuth_time=translate_common.translate_datetime_to_model(sequence.azimuth_time),
+        azimuth_time=translate_common.translate_datetime_to_model(
+            sequence.azimuth_time
+        ),
         drift_amplitude=sequence.drift_amplitude,
-        drift_phase=translate_common.translate_float_with_unit_to_model(sequence.drift_phase, units=common.UomType.RAD),
+        drift_phase=translate_common.translate_float_with_unit_to_model(
+            sequence.drift_phase, units=common.UomType.RAD
+        ),
         model_drift_amplitude=sequence.model_drift_amplitude,
         model_drift_phase=translate_common.translate_float_with_unit_to_model(
             sequence.model_drift_phase, units=common.UomType.RAD
         ),
-        relative_drift_valid_flag=translate_common.translate_bool_to_model(sequence.relative_drift_valid_flag),
-        absolute_drift_valid_flag=translate_common.translate_bool_to_model(sequence.absolute_drift_valid_flag),
+        relative_drift_valid_flag=translate_common.translate_bool_to_model(
+            sequence.relative_drift_valid_flag
+        ),
+        absolute_drift_valid_flag=translate_common.translate_bool_to_model(
+            sequence.absolute_drift_valid_flag
+        ),
         cross_correlation_bandwidth=translate_common.translate_float_with_unit_to_model(
             sequence.cross_correlation_bandwidth, units=common.UomType.HZ
         ),
@@ -1064,7 +1369,9 @@ def translate_internal_calibration_sequence_to_model(
 
 def translate_internal_calibration_sequence_list(
     sequences: common_annotation_models_l1.InternalCalibrationSequenceListType,
-) -> tuple[common.PolarisationType, list[common_annotation_l1.InternalCalibrationSequenceType]]:
+) -> tuple[
+    common.PolarisationType, list[common_annotation_l1.InternalCalibrationSequenceType]
+]:
     """Translate internal calibration sequence list"""
     if len(sequences.internal_calibration_sequence) != sequences.count:
         raise RuntimeError(
@@ -1073,7 +1380,8 @@ def translate_internal_calibration_sequence_list(
         )
 
     return translate_common.translate_polarisation_type(sequences.polarisation), [
-        translate_internal_calibration_sequence(sequence) for sequence in sequences.internal_calibration_sequence
+        translate_internal_calibration_sequence(sequence)
+        for sequence in sequences.internal_calibration_sequence
     ]
 
 
@@ -1084,10 +1392,13 @@ def translate_internal_calibration_sequence_list_to_model(
     """Translate raw data statistics list"""
     return common_annotation_models_l1.InternalCalibrationSequenceListType(
         internal_calibration_sequence=[
-            translate_internal_calibration_sequence_to_model(sequence) for sequence in sequences
+            translate_internal_calibration_sequence_to_model(sequence)
+            for sequence in sequences
         ],
         count=len(sequences),
-        polarisation=translate_common.translate_polarisation_type_to_model(polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            polarisation
+        ),
     )
 
 
@@ -1107,7 +1418,9 @@ def translate_noise_sequence_to_model(
 ) -> common_annotation_models_l1.NoiseSequenceType:
     """Translate noise sequence"""
     return common_annotation_models_l1.NoiseSequenceType(
-        azimuth_time=translate_common.translate_datetime_to_model(sequence.azimuth_time),
+        azimuth_time=translate_common.translate_datetime_to_model(
+            sequence.azimuth_time
+        ),
         noise_power_correction_factor=sequence.noise_power_correction_factor,
         number_of_noise_lines=sequence.number_of_noise_lines,
     )
@@ -1134,9 +1447,13 @@ def translate_noise_sequence_list_to_model(
 ) -> common_annotation_models_l1.NoiseSequenceListType:
     """Translate raw data statistics list"""
     return common_annotation_models_l1.NoiseSequenceListType(
-        noise_sequence=[translate_noise_sequence_to_model(sequence) for sequence in sequences],
+        noise_sequence=[
+            translate_noise_sequence_to_model(sequence) for sequence in sequences
+        ],
         count=len(sequences),
-        polarisation=translate_common.translate_polarisation_type_to_model(polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            polarisation
+        ),
     )
 
 
@@ -1145,7 +1462,9 @@ def translate_internal_calibration(
 ) -> common_annotation_l1.InternalCalibrationType:
     """Translate internal calibration"""
     int_cal_sequences = {}
-    for sequence in cal.internal_calibration_parameters_list.internal_calibration_sequence_list:
+    for (
+        sequence
+    ) in cal.internal_calibration_parameters_list.internal_calibration_sequence_list:
         pol, sequence_list = translate_internal_calibration_sequence_list(sequence)
         int_cal_sequences[pol] = sequence_list
 
@@ -1161,7 +1480,9 @@ def translate_internal_calibration(
         range_reference_function_used=translate_common.translate_range_reference_function_type(
             cal.range_reference_function_used
         ),
-        noise_parameters_used=translate_common.translate_internal_calibration_source(cal.noise_parameters_used),
+        noise_parameters_used=translate_common.translate_internal_calibration_source(
+            cal.noise_parameters_used
+        ),
         internal_calibration_parameters_list=int_cal_sequences,
         noise_list=noise_sequences,
     )
@@ -1172,16 +1493,19 @@ def translate_internal_calibration_to_model(
 ) -> common_annotation_models_l1.InternalCalibrationType:
     """Translate internal calibration"""
 
-    int_cal_sequences = common_annotation_models_l1.InternalCalibrationParametersListType(
-        internal_calibration_sequence_list=[
-            translate_internal_calibration_sequence_list_to_model(pol, sequence)
-            for pol, sequence in cal.internal_calibration_parameters_list.items()
-        ],
-        count=len(cal.internal_calibration_parameters_list),
+    int_cal_sequences = (
+        common_annotation_models_l1.InternalCalibrationParametersListType(
+            internal_calibration_sequence_list=[
+                translate_internal_calibration_sequence_list_to_model(pol, sequence)
+                for pol, sequence in cal.internal_calibration_parameters_list.items()
+            ],
+            count=len(cal.internal_calibration_parameters_list),
+        )
     )
     noise_sequences = common_annotation_models_l1.NoiseListType(
         noise_sequence_list=[
-            translate_noise_sequence_list_to_model(pol, sequence) for pol, sequence in cal.noise_list.items()
+            translate_noise_sequence_list_to_model(pol, sequence)
+            for pol, sequence in cal.noise_list.items()
         ],
         count=len(cal.noise_list),
     )
@@ -1218,7 +1542,9 @@ def translate_rfi_tmreport_type_to_model(
 ) -> common_annotation_models_l1.RfiTmreportType:
     """Translate time domain report item"""
     return common_annotation_models_l1.RfiTmreportType(
-        polarisation=translate_common.translate_polarisation_type_to_model(report.polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            report.polarisation
+        ),
         percentage_affected_lines=float(report.percentage_affected_lines),
         avg_percentage_affected_samples=float(report.avg_percentage_affected_samples),
         max_percentage_affected_samples=float(report.max_percentage_affected_samples),
@@ -1243,7 +1569,9 @@ def translate_rfi_tmreport_list_type_to_model(
 ) -> common_annotation_models_l1.RfiTmreportListType:
     """Translate list of rfi tm report"""
     return common_annotation_models_l1.RfiTmreportListType(
-        rfi_tmreport=[translate_rfi_tmreport_type_to_model(report) for report in reports],
+        rfi_tmreport=[
+            translate_rfi_tmreport_type_to_model(report) for report in reports
+        ],
         count=len(reports),
     )
 
@@ -1265,7 +1593,9 @@ def translate_rfi_isolated_fmreport_type_to_model(
 ) -> common_annotation_models_l1.RfiIsolatedFmreportType:
     """Translate isolated RI report item"""
     return common_annotation_models_l1.RfiIsolatedFmreportType(
-        polarisation=translate_common.translate_polarisation_type_to_model(report.polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            report.polarisation
+        ),
         percentage_affected_lines=float(report.percentage_affected_lines),
         max_percentage_affected_bw=float(report.max_percentage_affected_bw),
         avg_percentage_affected_bw=float(report.avg_percentage_affected_bw),
@@ -1282,7 +1612,10 @@ def translate_rfi_isolated_fmreport_list_type(
             + f"{len(reports.rfi_isolated_fmreport)} length and count: {reports.count} do not match"
         )
 
-    return [translate_rfi_isolated_fmreport_type(report) for report in reports.rfi_isolated_fmreport]
+    return [
+        translate_rfi_isolated_fmreport_type(report)
+        for report in reports.rfi_isolated_fmreport
+    ]
 
 
 def translate_rfi_isolated_fmreport_list_type_to_model(
@@ -1290,7 +1623,9 @@ def translate_rfi_isolated_fmreport_list_type_to_model(
 ) -> common_annotation_models_l1.RfiIsolatedFmreportListType:
     """Translate list of  rfi isolated fm report"""
     return common_annotation_models_l1.RfiIsolatedFmreportListType(
-        rfi_isolated_fmreport=[translate_rfi_isolated_fmreport_type_to_model(report) for report in reports],
+        rfi_isolated_fmreport=[
+            translate_rfi_isolated_fmreport_type_to_model(report) for report in reports
+        ],
         count=len(reports),
     )
 
@@ -1312,7 +1647,9 @@ def translate_rfi_persistent_fmreport_type_to_model(
 ) -> common_annotation_models_l1.RfiPersistentFmreportType:
     """Translate persistent frequency domain report item"""
     return common_annotation_models_l1.RfiPersistentFmreportType(
-        polarisation=translate_common.translate_polarisation_type_to_model(report.polarisation),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            report.polarisation
+        ),
         percentage_affected_lines=float(report.percentage_affected_lines),
         max_percentage_affected_bw=float(report.max_percentage_affected_bw),
         avg_percentage_affected_bw=float(report.avg_percentage_affected_bw),
@@ -1329,7 +1666,10 @@ def translate_rfi_persistent_fmreport_list(
             + f"{len(reports.rfi_persistent_fmreport)} length and count: {reports.count} do not match"
         )
 
-    return [translate_rfi_persistent_fmreport_type(report) for report in reports.rfi_persistent_fmreport]
+    return [
+        translate_rfi_persistent_fmreport_type(report)
+        for report in reports.rfi_persistent_fmreport
+    ]
 
 
 def translate_rfi_persistent_fmreport_list_type_to_model(
@@ -1337,7 +1677,10 @@ def translate_rfi_persistent_fmreport_list_type_to_model(
 ) -> common_annotation_models_l1.RfiPersistentFmreportListType:
     """Translate persistent frequency domain report item list"""
     return common_annotation_models_l1.RfiPersistentFmreportListType(
-        rfi_persistent_fmreport=[translate_rfi_persistent_fmreport_type_to_model(report) for report in reports],
+        rfi_persistent_fmreport=[
+            translate_rfi_persistent_fmreport_type_to_model(report)
+            for report in reports
+        ],
         count=len(reports),
     )
 
@@ -1347,7 +1690,11 @@ def translate_rfi_mitigation(
 ) -> common_annotation_l1.RfiMitigationType:
     """Translate RFI mitigation"""
     return common_annotation_l1.RfiMitigationType(
-        rfi_tmreport_list=(translate_rfi_tmreport_list_type(info.rfi_tmreport_list) if info.rfi_tmreport_list else []),
+        rfi_tmreport_list=(
+            translate_rfi_tmreport_list_type(info.rfi_tmreport_list)
+            if info.rfi_tmreport_list
+            else []
+        ),
         rfi_isolated_fmreport_list=(
             translate_rfi_isolated_fmreport_list_type(info.rfi_isolated_fmreport_list)
             if info.rfi_isolated_fmreport_list
@@ -1367,15 +1714,21 @@ def translate_rfi_mitigation_to_model(
     """Translate RFI mitigation"""
     return common_annotation_models_l1.RfiMitigationType(
         rfi_tmreport_list=(
-            translate_rfi_tmreport_list_type_to_model(info.rfi_tmreport_list) if info.rfi_tmreport_list else None
+            translate_rfi_tmreport_list_type_to_model(info.rfi_tmreport_list)
+            if info.rfi_tmreport_list
+            else None
         ),
         rfi_isolated_fmreport_list=(
-            translate_rfi_isolated_fmreport_list_type_to_model(info.rfi_isolated_fmreport_list)
+            translate_rfi_isolated_fmreport_list_type_to_model(
+                info.rfi_isolated_fmreport_list
+            )
             if info.rfi_isolated_fmreport_list
             else None
         ),
         rfi_persistent_fmreport_list=(
-            translate_rfi_persistent_fmreport_list_type_to_model(info.rfi_persistent_fmreport_list)
+            translate_rfi_persistent_fmreport_list_type_to_model(
+                info.rfi_persistent_fmreport_list
+            )
             if info.rfi_persistent_fmreport_list
             else None
         ),
@@ -1393,7 +1746,9 @@ def translate_radiometric_calibration(
 
     calibrations_per_pol = {pol: value for value, pol in calibrations}
 
-    return common_annotation_l1.RadiometricCalibrationType(absolute_calibration_constant_list=calibrations_per_pol)
+    return common_annotation_l1.RadiometricCalibrationType(
+        absolute_calibration_constant_list=calibrations_per_pol
+    )
 
 
 def translate_radiometric_calibration_to_model(
@@ -1418,7 +1773,9 @@ def translate_geometry(
     """Translate geometry"""
     return common_annotation_l1.GeometryType(
         height_model=translate_common.translate_height_model(geometry.height_model),
-        height_model_used_flag=translate_common.translate_bool(geometry.height_model_used_flag),
+        height_model_used_flag=translate_common.translate_bool(
+            geometry.height_model_used_flag
+        ),
         roll_bias=translate_common.translate_float_with_unit(geometry.roll_bias),
     )
 
@@ -1428,9 +1785,15 @@ def translate_geometry_to_model(
 ) -> common_annotation_models_l1.GeometryType:
     """Translate geometry"""
     return common_annotation_models_l1.GeometryType(
-        height_model=translate_common.translate_height_model_to_model(geometry.height_model),
-        height_model_used_flag=translate_common.translate_bool_to_model(geometry.height_model_used_flag),
-        roll_bias=translate_common.translate_float_with_unit_to_model(geometry.roll_bias, units=common.UomType.DEG),
+        height_model=translate_common.translate_height_model_to_model(
+            geometry.height_model
+        ),
+        height_model_used_flag=translate_common.translate_bool_to_model(
+            geometry.height_model_used_flag
+        ),
+        roll_bias=translate_common.translate_float_with_unit_to_model(
+            geometry.roll_bias, units=common.UomType.DEG
+        ),
     )
 
 
@@ -1455,7 +1818,9 @@ def translate_quality_parameters(
         max_invalid_drift_fraction=params.max_invalid_drift_fraction,
         invalid_replica_fraction=params.invalid_replica_fraction,
         invalid_dcestimates_fraction=params.invalid_dcestimates_fraction,
-        dc_rmserror_threshold=translate_common.translate_float_with_unit(params.dc_rmserror_threshold),
+        dc_rmserror_threshold=translate_common.translate_float_with_unit(
+            params.dc_rmserror_threshold
+        ),
         residual_ionospheric_phase_screen_std=translate_common.translate_float_with_unit(
             params.residual_ionospheric_phase_screen_std
         ),
@@ -1493,8 +1858,12 @@ def translate_quality_parameters_to_model(
             params.residual_ionospheric_phase_screen_std, units=common.UomType.RAD
         ),
         invalid_blocks_percentage=float(params.invalid_blocks_percentage),
-        invalid_blocks_percentage_threshold=float(params.invalid_blocks_percentage_threshold),
-        polarisation=translate_common.translate_polarisation_type_to_model(params.polarisation),
+        invalid_blocks_percentage_threshold=float(
+            params.invalid_blocks_percentage_threshold
+        ),
+        polarisation=translate_common.translate_polarisation_type_to_model(
+            params.polarisation
+        ),
     )
 
 
@@ -1505,7 +1874,8 @@ def translate_quality(
     return common_annotation_l1.QualityType(
         overall_product_quality_index=quality.overall_product_quality_index,
         quality_parameters_list=[
-            translate_quality_parameters(params) for params in quality.quality_parameters_list.quality_parameters
+            translate_quality_parameters(params)
+            for params in quality.quality_parameters_list.quality_parameters
         ],
     )
 
@@ -1514,7 +1884,10 @@ def translate_quality_to_model(
     quality: common_annotation_l1.QualityType,
 ) -> common_annotation_models_l1.QualityType:
     """Translate quality"""
-    params_list = [translate_quality_parameters_to_model(params) for params in quality.quality_parameters_list]
+    params_list = [
+        translate_quality_parameters_to_model(params)
+        for params in quality.quality_parameters_list
+    ]
     return common_annotation_models_l1.QualityType(
         overall_product_quality_index=quality.overall_product_quality_index,
         quality_parameters_list=common_annotation_models_l1.QualityParametersListType(
@@ -1528,8 +1901,12 @@ def translate_polarimetric_distortion(
 ) -> common_annotation_l1.PolarimetricDistortionType:
     """Polarimetric distortion type"""
     return common_annotation_l1.PolarimetricDistortionType(
-        cross_talk=translate_common.translate_cross_talk_list(distortion.cross_talk_list),
-        channel_imbalance=translate_common.translate_channel_imbalance_list(distortion.channel_imbalance_list),
+        cross_talk=translate_common.translate_cross_talk_list(
+            distortion.cross_talk_list
+        ),
+        channel_imbalance=translate_common.translate_channel_imbalance_list(
+            distortion.channel_imbalance_list
+        ),
     )
 
 
@@ -1538,6 +1915,10 @@ def translate_polarimetric_distortion_to_model(
 ) -> common_annotation_models_l1.PolarimetricDistortionType:
     """Polarimetric distortion type"""
     return common_annotation_models_l1.PolarimetricDistortionType(
-        cross_talk_list=translate_common.translate_cross_talk_list_to_model(distortion.cross_talk),
-        channel_imbalance_list=translate_common.translate_channel_imbalance_list_to_model(distortion.channel_imbalance),
+        cross_talk_list=translate_common.translate_cross_talk_list_to_model(
+            distortion.cross_talk
+        ),
+        channel_imbalance_list=translate_common.translate_channel_imbalance_list_to_model(
+            distortion.channel_imbalance
+        ),
     )

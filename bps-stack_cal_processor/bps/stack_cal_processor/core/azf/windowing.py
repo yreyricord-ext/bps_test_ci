@@ -64,7 +64,12 @@ def hamming_window_bank(
 
     for rng in nb.prange(window.shape[1]):
         param = min(
-            np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),
+            np.int32(
+                np.round(
+                    0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency
+                )
+                * 2
+            ),
             nsamples,
         )
         window[0:param, rng] = window_param - (1 - window_param) * np.cos(
@@ -125,7 +130,12 @@ def kaiser_window_bank(
 
     for rng in nb.prange(window.shape[1]):
         param = min(
-            np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),
+            np.int32(
+                np.round(
+                    0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency
+                )
+                * 2
+            ),
             nsamples,
         )
         window[0:param, rng] = np.kaiser(param, beta=np.pi * window_param).astype(dtype)
@@ -186,7 +196,12 @@ def none_window_bank(
 
     for rng in nb.prange(window.shape[1]):
         param = min(
-            np.int32(np.round(0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency) * 2),
+            np.int32(
+                np.round(
+                    0.5 * frequency_bandwidths[rng] * nsamples / sampling_frequency
+                )
+                * 2
+            ),
             nsamples,
         )
         window[0:param, rng] = 1

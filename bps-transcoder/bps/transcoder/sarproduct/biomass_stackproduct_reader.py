@@ -386,25 +386,34 @@ class BIOMASSStackProductReader:
         # Read measurement file (phase part).
         phase_file_path = str(self.product_structure.measurement_files["phase"])
         geotiff = read_geotiff(phase_file_path)
-        assert len(geotiff.data_list) == len(self.product.data_list) == self.product.channels, (
-            "invalid number of channels in geotiff"
-        )
+        assert (
+            len(geotiff.data_list)
+            == len(self.product.data_list)
+            == self.product.channels
+        ), "invalid number of channels in geotiff"
 
         # Incorporate the phase part into the data and update the no-data mask.
-        for i, (data, nodata_val) in enumerate(zip(geotiff.data_list, geotiff.nodata_values)):
+        for i, (data, nodata_val) in enumerate(
+            zip(geotiff.data_list, geotiff.nodata_values)
+        ):
             self.product.data_list[i] = np.exp(1j * data) * self.product.data_list[i]
             nodata_mask |= data == nodata_val
 
         # Set the selected no-data value where needed.
         for data, nodata_val in zip(self.product.data_list, geotiff.nodata_values):
-            data[nodata_mask] = _value_or(self.nodata_fill_value, default_value=nodata_val)
+            data[nodata_mask] = _value_or(
+                self.nodata_fill_value, default_value=nodata_val
+            )
 
     def __read_main_annotation_file(self, is_primary_image: bool = True):
         """Read the main annotation file."""
         # Read main annotation file.
         # If is_primary_immage is True, then read main_annotation1_file,
         # otherwise read main_annotation2_file for coregistered image.
-        main_annotation_model: main_annotation_models_l1ab.MainAnnotation | main_annotation_models_l1c.MainAnnotation
+        main_annotation_model: (
+            main_annotation_models_l1ab.MainAnnotation
+            | main_annotation_models_l1c.MainAnnotation
+        )
         if is_primary_image:
             main_annotation_path = Path(self.product_structure.main_annotation1_file)
             main_annotation_model = parse(
@@ -421,16 +430,24 @@ class BIOMASSStackProductReader:
         # Fill attributes.
         temp_product = SARProduct()
         temp_product.name = self.product_path.name
-        temp_product.mission = main_annotation_model.acquisition_information.mission.value
+        temp_product.mission = (
+            main_annotation_model.acquisition_information.mission.value
+        )
         temp_product.acquisition_mode = "STRIPMAP"
         temp_product.type = "STA"
-        temp_product.swath_list = [main_annotation_model.acquisition_information.swath.value]
+        temp_product.swath_list = [
+            main_annotation_model.acquisition_information.swath.value
+        ]
         temp_product.polarization_list = [
             p.value[0] + "/" + p.value[1]
             for p in main_annotation_model.acquisition_information.polarisation_list.polarisation
         ]
-        temp_product.start_time = translate_datetime(main_annotation_model.acquisition_information.start_time)
-        temp_product.stop_time = translate_datetime(main_annotation_model.acquisition_information.stop_time)
+        temp_product.start_time = translate_datetime(
+            main_annotation_model.acquisition_information.start_time
+        )
+        temp_product.stop_time = translate_datetime(
+            main_annotation_model.acquisition_information.stop_time
+        )
 
         footprint = main_annotation_model.sar_image.footprint.value
         if len(footprint.split(" ")) > 1:
@@ -438,7 +455,9 @@ class BIOMASSStackProductReader:
         else:
             temp_product.footprint = [[0.0, 0.0]] * 5
 
-        temp_product.channels = main_annotation_model.acquisition_information.polarisation_list.count
+        temp_product.channels = (
+            main_annotation_model.acquisition_information.polarisation_list.count
+        )
 
         if len(temp_product.polarization_list) != temp_product.channels:
             raise InvalidBIOMASSStackProductError(
@@ -451,13 +470,17 @@ class BIOMASSStackProductReader:
         for channel in range(temp_product.channels):
             # - RasterInfo
             samples = main_annotation_model.sar_image.number_of_samples
-            samples_start = main_annotation_model.sar_image.first_sample_slant_range_time.value
+            samples_start = (
+                main_annotation_model.sar_image.first_sample_slant_range_time.value
+            )
             samples_start_unit = "s"
             samples_step = main_annotation_model.sar_image.range_time_interval.value
             samples_step_unit = samples_start_unit
 
             lines = main_annotation_model.sar_image.number_of_lines
-            lines_start = translate_datetime(main_annotation_model.sar_image.first_line_azimuth_time)
+            lines_start = translate_datetime(
+                main_annotation_model.sar_image.first_line_azimuth_time
+            )
             lines_start_unit = "Utc"
             lines_step = main_annotation_model.sar_image.azimuth_time_interval.value
             lines_step_unit = "s"
@@ -471,8 +494,12 @@ class BIOMASSStackProductReader:
                 row_prefix_bytes=0,
                 byteorder="LITTLEENDIAN",
             )
-            metadata_ri.set_lines_axis(lines_start, lines_start_unit, lines_step, lines_step_unit)
-            metadata_ri.set_samples_axis(samples_start, samples_start_unit, samples_step, samples_step_unit)
+            metadata_ri.set_lines_axis(
+                lines_start, lines_start_unit, lines_step, lines_step_unit
+            )
+            metadata_ri.set_samples_axis(
+                samples_start, samples_start_unit, samples_step, samples_step_unit
+            )
             temp_product.raster_info_list.append(metadata_ri)
 
             # - BurstInfo
@@ -489,14 +516,20 @@ class BIOMASSStackProductReader:
 
             # - DataSetInfo
             if channel == 0:
-                sensor_name = main_annotation_model.acquisition_information.mission.value
+                sensor_name = (
+                    main_annotation_model.acquisition_information.mission.value
+                )
                 acquisition_mode = "STRIPMAP"
                 projection = main_annotation_model.sar_image.projection.value.upper()
-                fc_hz = main_annotation_model.instrument_parameters.radar_carrier_frequency.value
+                fc_hz = (
+                    main_annotation_model.instrument_parameters.radar_carrier_frequency.value
+                )
                 metadata_di = metadata.DataSetInfo(acquisition_mode, fc_hz)
                 metadata_di.sensor_name = sensor_name
                 metadata_di.description = ""
-                metadata_di.sense_date = translate_datetime(main_annotation_model.sar_image.first_line_azimuth_time)
+                metadata_di.sense_date = translate_datetime(
+                    main_annotation_model.sar_image.first_line_azimuth_time
+                )
                 if temp_product.type == "SLC":
                     metadata_di.image_type = "AZIMUTH FOCUSED RANGE COMPENSATED"
                 elif temp_product.type == "GRD":
@@ -511,9 +544,13 @@ class BIOMASSStackProductReader:
 
             # - SwathInfo
             swath = main_annotation_model.acquisition_information.swath.value
-            polarization = main_annotation_model.acquisition_information.polarisation_list.polarisation[channel].value
+            polarization = main_annotation_model.acquisition_information.polarisation_list.polarisation[
+                channel
+            ].value
             polarization = polarization[0] + "/" + polarization[1]
-            acquisition_prf = main_annotation_model.instrument_parameters.prf_list.prf[0].value.value
+            acquisition_prf = main_annotation_model.instrument_parameters.prf_list.prf[
+                0
+            ].value.value
             metadata_si = metadata.SwathInfo(swath, polarization, acquisition_prf)
             metadata_si.rank = main_annotation_model.instrument_parameters.rank
             metadata_si.range_delay_bias = 0
@@ -522,15 +559,21 @@ class BIOMASSStackProductReader:
             )
             metadata_si.azimuth_steering_rate_reference_time = 0
             metadata_si.azimuth_steering_rate_pol = (0, 0, 0)
-            metadata_si.echoes_per_burst = main_annotation_model.sar_image.number_of_lines
+            metadata_si.echoes_per_burst = (
+                main_annotation_model.sar_image.number_of_lines
+            )
             metadata_si.rx_gain = 1
             temp_product.swath_info_list.append(metadata_si)
 
             # - SamplingConstants
             frg_hz = 1 / main_annotation_model.sar_image.range_time_interval.value
-            brg_hz = main_annotation_model.processing_parameters.range_processing_parameters.look_bandwidth.value
+            brg_hz = (
+                main_annotation_model.processing_parameters.range_processing_parameters.look_bandwidth.value
+            )
             faz_hz = 1 / main_annotation_model.sar_image.azimuth_time_interval.value
-            baz_hz = main_annotation_model.processing_parameters.azimuth_processing_parameters.look_bandwidth.value
+            baz_hz = (
+                main_annotation_model.processing_parameters.azimuth_processing_parameters.look_bandwidth.value
+            )
             metadata_sc = metadata.SamplingConstants(frg_hz, brg_hz, faz_hz, baz_hz)
             temp_product.sampling_constants_list.append(metadata_sc)
 
@@ -541,7 +584,9 @@ class BIOMASSStackProductReader:
             swp_changes_number = swp_list.count
             swp_changes_azimuth_times = [
                 translate_datetime(swp.azimuth_time)
-                - translate_datetime(main_annotation_model.sar_image.first_line_azimuth_time)
+                - translate_datetime(
+                    main_annotation_model.sar_image.first_line_azimuth_time
+                )
                 for swp in swp_list.swp
             ]
             swp_changes_values = [float(swp.value.value) for swp in swp_list.swp]
@@ -553,7 +598,9 @@ class BIOMASSStackProductReader:
             swl_changes_number = swl_list.count
             swl_changes_azimuth_times = [
                 translate_datetime(swl.azimuth_time)
-                - translate_datetime(main_annotation_model.sar_image.first_line_azimuth_time)
+                - translate_datetime(
+                    main_annotation_model.sar_image.first_line_azimuth_time
+                )
                 for swl in swl_list.swl
             ]
             swl_changes_values = [float(swl.value.value) for swl in swl_list.swl]
@@ -575,7 +622,8 @@ class BIOMASSStackProductReader:
 
             # - DataStatistics
             i_num_samples = (
-                main_annotation_model.sar_image.number_of_samples * main_annotation_model.sar_image.number_of_lines
+                main_annotation_model.sar_image.number_of_samples
+                * main_annotation_model.sar_image.number_of_lines
             )
             i_max_i = 0
             i_max_q = 0
@@ -603,11 +651,15 @@ class BIOMASSStackProductReader:
             temp_product.data_statistics_list.append(metadata_ds)
 
             # - DopplerCentroidVector
-            dcest_count = main_annotation_model.doppler_parameters.dc_estimate_list.count
+            dcest_count = (
+                main_annotation_model.doppler_parameters.dc_estimate_list.count
+            )
             dcest_method = main_annotation_model.processing_parameters.dc_method.value
             metadata_dcl = []
             for dc in range(dcest_count):
-                dcest = main_annotation_model.doppler_parameters.dc_estimate_list.dc_estimate[dc]
+                dcest = main_annotation_model.doppler_parameters.dc_estimate_list.dc_estimate[
+                    dc
+                ]
                 ref_az = translate_datetime(dcest.azimuth_time)
                 ref_rg = dcest.t0.value
                 if dcest_method == common_types.DcMethodType.GEOMETRY.value:
@@ -626,10 +678,14 @@ class BIOMASSStackProductReader:
             temp_product.dc_vector_list.append(metadata_dcv)
 
             # - DopplerRateVector
-            fmest_count = main_annotation_model.doppler_parameters.fm_rate_estimate_list.count
+            fmest_count = (
+                main_annotation_model.doppler_parameters.fm_rate_estimate_list.count
+            )
             metadata_fml = []
             for fm in range(fmest_count):
-                fmest = main_annotation_model.doppler_parameters.fm_rate_estimate_list.fm_rate_estimate[fm]
+                fmest = main_annotation_model.doppler_parameters.fm_rate_estimate_list.fm_rate_estimate[
+                    fm
+                ]
                 ref_az = translate_datetime(fmest.azimuth_time)
                 ref_rg = fmest.t0.value
                 coefficients = fmest.polynomial.value.split(" ")
@@ -648,23 +704,31 @@ class BIOMASSStackProductReader:
             metadata_sgl = []
             metadata_gsl = []
             for cc in range(cc_count):
-                coordinate_conversion = (
-                    main_annotation_model.sar_image.range_coordinate_conversion.coordinate_conversion[cc]
-                )
+                coordinate_conversion = main_annotation_model.sar_image.range_coordinate_conversion.coordinate_conversion[
+                    cc
+                ]
                 ref_az = translate_datetime(coordinate_conversion.azimuth_time)
                 ref_grrg = coordinate_conversion.gr0.value
-                grcoefficients = coordinate_conversion.ground_to_slant_coefficients.value.split(" ")
+                grcoefficients = (
+                    coordinate_conversion.ground_to_slant_coefficients.value.split(" ")
+                )
                 grcoefficients = [float(i) for i in grcoefficients]
                 grcoefficients = grcoefficients[0:2] + [0.0, 0.0] + grcoefficients[2:]
                 metadata_gs = metadata.GroundToSlant(ref_az, ref_grrg, grcoefficients)
                 metadata_gsl.append(metadata_gs)
                 ref_slrg = coordinate_conversion.t0.value
-                srcoefficients = coordinate_conversion.slant_to_ground_coefficients.value.split(" ")
+                srcoefficients = (
+                    coordinate_conversion.slant_to_ground_coefficients.value.split(" ")
+                )
                 if srcoefficients[0] == "":
                     srcoefficients = [0.0] * len(grcoefficients)
                 else:
-                    srcoefficients = [float(i) for i in srcoefficients] / (LIGHT_SPEED / 2)
-                    srcoefficients = srcoefficients[0:2] + [0.0, 0.0] + srcoefficients[2:]
+                    srcoefficients = [float(i) for i in srcoefficients] / (
+                        LIGHT_SPEED / 2
+                    )
+                    srcoefficients = (
+                        srcoefficients[0:2] + [0.0, 0.0] + srcoefficients[2:]
+                    )
                 metadata_sg = metadata.SlantToGround(ref_az, ref_slrg, srcoefficients)
                 metadata_sgl.append(metadata_sg)
             metadata_sgv = metadata.SlantToGroundVector(metadata_sgl)
@@ -673,12 +737,16 @@ class BIOMASSStackProductReader:
             temp_product.ground_to_slant_list.append(metadata_gsv)
 
             # - Pulse
-            tx_pulse = main_annotation_model.instrument_parameters.tx_pulse_list.tx_pulse[0]
+            tx_pulse = (
+                main_annotation_model.instrument_parameters.tx_pulse_list.tx_pulse[0]
+            )
             pulse_length = tx_pulse.tx_pulse_length.value
             pulse_bandwidth = (
                 main_annotation_model.processing_parameters.range_processing_parameters.processing_bandwidth.value
             )
-            pulse_sampling_rate = 1 / main_annotation_model.sar_image.range_time_interval.value
+            pulse_sampling_rate = (
+                1 / main_annotation_model.sar_image.range_time_interval.value
+            )
             pulse_energy = 1.0
             pulse_start_frequency = tx_pulse.tx_pulse_start_frequency.value
             pulse_start_phase = tx_pulse.tx_pulse_start_phase.value
@@ -698,23 +766,47 @@ class BIOMASSStackProductReader:
             self.product_primary = temp_product
         else:
             self.product = temp_product
-            assert isinstance(main_annotation_model, main_annotation_models_l1c.MainAnnotation)
-            self.stack_processing_parameters = BIOMASSStackProcessingParameters.from_l1c_main_annotation(
+            assert isinstance(
+                main_annotation_model, main_annotation_models_l1c.MainAnnotation
+            )
+            self.stack_processing_parameters = (
+                BIOMASSStackProcessingParameters.from_l1c_main_annotation(
+                    main_annotation_model
+                )
+            )
+            self.stack_coregistration_parameters = (
+                BIOMASSStackCoregistrationParameters.from_l1c_main_annotation(
+                    main_annotation_model
+                )
+            )
+            self.stack_in_sarparameters = (
+                BIOMASSStackInSARParameters.from_l1c_main_annotation(
+                    main_annotation_model
+                )
+            )
+            self.stack_quality = BIOMASSStackQuality.from_l1c_main_annotation(
                 main_annotation_model
             )
-            self.stack_coregistration_parameters = BIOMASSStackCoregistrationParameters.from_l1c_main_annotation(
-                main_annotation_model
-            )
-            self.stack_in_sarparameters = BIOMASSStackInSARParameters.from_l1c_main_annotation(main_annotation_model)
-            self.stack_quality = BIOMASSStackQuality.from_l1c_main_annotation(main_annotation_model)
 
-        self.mission_phase_id = main_annotation_model.acquisition_information.mission_phase_id.value
+        self.mission_phase_id = (
+            main_annotation_model.acquisition_information.mission_phase_id.value
+        )
         self.datatake_id = main_annotation_model.acquisition_information.data_take_id
-        self.orbit_number = main_annotation_model.acquisition_information.absolute_orbit_number
-        self.frame_status = main_annotation_model.acquisition_information.product_composition.value.upper()
-        self.platform_heading = main_annotation_model.acquisition_information.platform_heading.value
-        self.first_sample_sr_time = main_annotation_model.sar_image.first_sample_slant_range_time.value
-        self.first_line_az_time = translate_datetime(main_annotation_model.sar_image.first_line_azimuth_time)
+        self.orbit_number = (
+            main_annotation_model.acquisition_information.absolute_orbit_number
+        )
+        self.frame_status = (
+            main_annotation_model.acquisition_information.product_composition.value.upper()
+        )
+        self.platform_heading = (
+            main_annotation_model.acquisition_information.platform_heading.value
+        )
+        self.first_sample_sr_time = (
+            main_annotation_model.sar_image.first_sample_slant_range_time.value
+        )
+        self.first_line_az_time = translate_datetime(
+            main_annotation_model.sar_image.first_line_azimuth_time
+        )
         if self.first_line_az_time < temp_product.start_time:
             raise InvalidBIOMASSStackProductError(
                 "First azm time and start time mismatch: first azm={}, start time={}".format(
@@ -722,8 +814,12 @@ class BIOMASSStackProductReader:
                 )
             )
 
-        self.rg_time_interval = main_annotation_model.sar_image.range_time_interval.value
-        self.az_time_interval = main_annotation_model.sar_image.azimuth_time_interval.value
+        self.rg_time_interval = (
+            main_annotation_model.sar_image.range_time_interval.value
+        )
+        self.az_time_interval = (
+            main_annotation_model.sar_image.azimuth_time_interval.value
+        )
         self.number_of_samples = main_annotation_model.sar_image.number_of_samples
         self.number_of_lines = main_annotation_model.sar_image.number_of_lines
         self.product_pixel_type = main_annotation_model.sar_image.pixel_type
@@ -743,8 +839,10 @@ class BIOMASSStackProductReader:
             main_annotation_models_l1c.MainAnnotation,
         )
 
-        processing_parameters = translate_common_annotation_l1.translate_processing_parameters(
-            main_annotation_model.processing_parameters
+        processing_parameters = (
+            translate_common_annotation_l1.translate_processing_parameters(
+                main_annotation_model.processing_parameters
+            )
         )
         rg_params = processing_parameters.range_processing_parameters
         az_params = processing_parameters.azimuth_processing_parameters
@@ -800,11 +898,22 @@ class BIOMASSStackProductReader:
         """Read a LUT. Warn the user if a required attribute is missing."""
         try:
             values = np.asarray(dataset.groups[group][variable][:])
-            values[values == lut_nodata_value] = _value_or(self.nodata_fill_value, default_value=lut_nodata_value)
+            values[values == lut_nodata_value] = _value_or(
+                self.nodata_fill_value, default_value=lut_nodata_value
+            )
             return values.astype(dtype)
         except Exception as e:
-            if variable not in dataset.groups[group].__dict__.keys() and variable in REQUIRED_LUT_LAYERS:
-                bps_logger.warning("%s is missing from %s/%s: %s", variable, self.product_path.name, group, str(e))
+            if (
+                variable not in dataset.groups[group].__dict__.keys()
+                and variable in REQUIRED_LUT_LAYERS
+            ):
+                bps_logger.warning(
+                    "%s is missing from %s/%s: %s",
+                    variable,
+                    self.product_path.name,
+                    group,
+                    str(e),
+                )
             return None
 
     def __read_orbit_file(self, is_primary_image: bool = True):
@@ -835,8 +944,12 @@ class BIOMASSStackProductReader:
             velocity_sv[sv][1] = osv.vy.value
             velocity_sv[sv][2] = osv.vz.value
         reference_time = PreciseDateTime().fromisoformat(osvs.osv[0].utc[4:])
-        delta_time = PreciseDateTime().fromisoformat(osvs.osv[1].utc[4:]) - reference_time
-        metadata_sv = metadata.StateVectors(position_sv, velocity_sv, reference_time, delta_time)
+        delta_time = (
+            PreciseDateTime().fromisoformat(osvs.osv[1].utc[4:]) - reference_time
+        )
+        metadata_sv = metadata.StateVectors(
+            position_sv, velocity_sv, reference_time, delta_time
+        )
 
         if is_primary_image:
             self.product_primary.orbit_number = 1
@@ -860,15 +973,21 @@ class BIOMASSStackProductReader:
         # If is_primary_image is True, then read attitude1_file,
         # otherwise read attitude2_file for coregistered image
         earth_observation_file_path = Path(
-            self.product_structure.attitude1_file if is_primary_image else self.product_structure.attitude2_file
+            self.product_structure.attitude1_file
+            if is_primary_image
+            else self.product_structure.attitude2_file
         )
 
         attitude_model = read_attitude_file(earth_observation_file_path)
 
         state_vectors = (
-            self.product_primary.general_sar_orbit[0] if is_primary_image else self.product.general_sar_orbit[0]
+            self.product_primary.general_sar_orbit[0]
+            if is_primary_image
+            else self.product.general_sar_orbit[0]
         )
-        attitude_info = translate_attitude_file_to_attitude_info(attitude_model, state_vectors)
+        attitude_info = translate_attitude_file_to_attitude_info(
+            attitude_model, state_vectors
+        )
 
         if is_primary_image:
             self.product_primary.attitude_info.append(attitude_info)

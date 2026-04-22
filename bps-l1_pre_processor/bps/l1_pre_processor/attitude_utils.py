@@ -71,17 +71,26 @@ def compute_missing_records(
     # Time axis with resonable steps to cover the gaps
     missing_times = []
     for start_gap, stop_gap in gap_relative_time_intervals:
-        missing_times.append(np.arange(start_gap + average_steps, stop_gap, step=average_steps))
+        missing_times.append(
+            np.arange(start_gap + average_steps, stop_gap, step=average_steps)
+        )
     missing_times = np.sort(np.concatenate(missing_times))
 
     # Quaternions are converted to euler angles for interpolation
     default_euler_sequence = "xyz"
-    euler_angles = transform.Rotation.from_quat(attitude.quaternions).as_euler(seq=default_euler_sequence)
+    euler_angles = transform.Rotation.from_quat(attitude.quaternions).as_euler(
+        seq=default_euler_sequence
+    )
 
     # Euler angles interpolation
-    _interpolate_on_missing_times = partial(np.interp, x=missing_times, xp=attitude.relative_time_axis)
+    _interpolate_on_missing_times = partial(
+        np.interp, x=missing_times, xp=attitude.relative_time_axis
+    )
     missing_euler_angles = np.vstack(
-        tuple(_interpolate_on_missing_times(fp=euler_angles[:, coord]) for coord in range(3))
+        tuple(
+            _interpolate_on_missing_times(fp=euler_angles[:, coord])
+            for coord in range(3)
+        )
     ).T
 
     # Euler angles are converted back to quaternions
@@ -104,7 +113,9 @@ def repair_attitude_if_needed(
     if len(gap_positions) == 0:
         return None
 
-    bps_logger.warning(f"Found {len(gap_positions)} time gap in attitude input file: {attitude_xml_file}.")
+    bps_logger.warning(
+        f"Found {len(gap_positions)} time gap in attitude input file: {attitude_xml_file}."
+    )
 
     gap_relative_time_intervals: list[tuple[float, float]] = [
         (
@@ -115,7 +126,8 @@ def repair_attitude_if_needed(
     ]
 
     gap_time_intervals = [
-        (t0 + attitude.time_axis_origin, t1 + attitude.time_axis_origin) for t0, t1 in gap_relative_time_intervals
+        (t0 + attitude.time_axis_origin, t1 + attitude.time_axis_origin)
+        for t0, t1 in gap_relative_time_intervals
     ]
 
     for gap in gap_time_intervals:
@@ -125,9 +137,13 @@ def repair_attitude_if_needed(
                 + f" overlapping the processing time interval {processing_interval}"
             )
 
-        bps_logger.warning(f"Attitude time gap {gap} outside of processing time interval {processing_interval}")
+        bps_logger.warning(
+            f"Attitude time gap {gap} outside of processing time interval {processing_interval}"
+        )
 
-    missing_times, missing_quaternions = compute_missing_records(attitude, gap_relative_time_intervals)
+    missing_times, missing_quaternions = compute_missing_records(
+        attitude, gap_relative_time_intervals
+    )
 
     update_model_with_additional_attitude_records(
         attitude_model, attitude.time_axis_origin, missing_times, missing_quaternions

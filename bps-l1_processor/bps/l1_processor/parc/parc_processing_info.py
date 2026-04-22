@@ -38,4 +38,6 @@ class ParcProcessingInfo:
     """Information for processing around Parcs"""
 
     parc_id: str
-    processing_data: dict[ScatteringResponse, tuple[Delays, Window]] = field(default_factory=dict)
+    processing_data: dict[ScatteringResponse, tuple[Delays, Window]] = field(
+        default_factory=dict
+    )

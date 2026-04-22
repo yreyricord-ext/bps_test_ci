@@ -142,8 +142,8 @@ It may be used by a Task executable for consistency check (by ensuring that the 
 					</xs:element>
 					<xs:element name="Scalable" type="xs:string" minOccurs="1" maxOccurs="1" >
 					    <xs:annotation>
-							<xs:documentation>Scalability flag for the maximum amount of RAM disk. Possible values are: 
-							* “Yes”: the PF shall apply a scaling factor to the maximum amount of RAM disk defined by the Amount parameter and the updated value shall be copied into the Job Order 
+							<xs:documentation>Scalability flag for the maximum amount of RAM disk. Possible values are:
+							* “Yes”: the PF shall apply a scaling factor to the maximum amount of RAM disk defined by the Amount parameter and the updated value shall be copied into the Job Order
 							* “No”: the scaling factor is not applied. The original value is copied by the PF into the Job Order </xs:documentation>
 						</xs:annotation>
 					</xs:element>

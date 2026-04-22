@@ -99,7 +99,9 @@ def ground_cancellation(
             np.pi / aux_pp2_conf_gn.emphasized_forest_height
         )  # emphasized forest height conversion to wavenumber (desired phase-to-height)
 
-        bps_logger.info(f"    using AUX PP2 2A operational mode: {aux_pp2_conf_gn.operational_mode.value}")
+        bps_logger.info(
+            f"    using AUX PP2 2A operational mode: {aux_pp2_conf_gn.operational_mode.value}"
+        )
         if aux_pp2_conf_gn.operational_mode == OperationalModeType.INSAR_PAIR:
             # In case of "insar pair", read here the two images specified in "images_pair_selection"
             path_1 = Path(aux_pp2_conf_gn.images_pair_selection.acquisition[0].value)
@@ -110,9 +112,13 @@ def ground_cancellation(
             del scs_pol_list
 
             if not path_1.is_absolute():
-                path_1 = acquisition_paths_selected_not_sorted[0].parent.joinpath(path_1)
+                path_1 = acquisition_paths_selected_not_sorted[0].parent.joinpath(
+                    path_1
+                )
             if not path_2.is_absolute():
-                path_2 = acquisition_paths_selected_not_sorted[0].parent.joinpath(path_2)
+                path_2 = acquisition_paths_selected_not_sorted[0].parent.joinpath(
+                    path_2
+                )
             if not path_1.exists():
                 raise RuntimeError(
                     f"Insar acquisition {path_1.name} not found in {acquisition_paths_selected_not_sorted[0].parent}"
@@ -136,7 +142,9 @@ def ground_cancellation(
 
             # Only reshape of the list of lists
             scs_pol_list = []
-            for data1_curr_pol, data2_curr_pol in zip(product_1.data_list, product_2.data_list):
+            for data1_curr_pol, data2_curr_pol in zip(
+                product_1.data_list, product_2.data_list
+            ):
                 scs_pol_list.append([data1_curr_pol, data2_curr_pol])
             del product_1, product_2
 
@@ -148,7 +156,9 @@ def ground_cancellation(
             else:
                 pol_is_present_list.append(True)
         if sum(pol_is_present_list) < 2:
-            raise RuntimeError("Ground cancellation: a minimum of two polarizartions are needed by L2a processor")
+            raise RuntimeError(
+                "Ground cancellation: a minimum of two polarizartions are needed by L2a processor"
+            )
 
         # Get number of acquisitons and matrix shape
         for idx, pol_is_present in enumerate(pol_is_present_list):
@@ -159,7 +169,10 @@ def ground_cancellation(
                 break  # we suppose same dimensions for each polarization
 
         # Logging operational mode
-        if not aux_pp2_conf_gn.operational_mode == OperationalModeType.INSAR_PAIR and num_acq == 2:
+        if (
+            not aux_pp2_conf_gn.operational_mode == OperationalModeType.INSAR_PAIR
+            and num_acq == 2
+        ):
             # Forcing insar pair
             # Message for the user, the code does not need to re set the flag
             bps_logger.info(
@@ -176,12 +189,19 @@ def ground_cancellation(
         # Preliminary interpolation to bring vertical wavenumbers onto the same L1c grid
         # Not needed if insar pair or if two acquisitions in scs_pol_list
         if (
-            not (num_acq == 2 or aux_pp2_conf_gn.operational_mode == OperationalModeType.INSAR_PAIR)
+            not (
+                num_acq == 2
+                or aux_pp2_conf_gn.operational_mode == OperationalModeType.INSAR_PAIR
+            )
             and not scs_pol_list[first_pol_present_idx][0].shape
             == vertical_wavenumber_list[first_pol_present_idx].shape
         ):
-            bps_logger.info("    preliminary interpolation to bring vertical wavenumbers onto the same L1c grid")
-            sum_nan_before_list = [np.sum(np.isnan(wv)) for wv in vertical_wavenumber_list]
+            bps_logger.info(
+                "    preliminary interpolation to bring vertical wavenumbers onto the same L1c grid"
+            )
+            sum_nan_before_list = [
+                np.sum(np.isnan(wv)) for wv in vertical_wavenumber_list
+            ]
             vertical_wavenumber_list = parallel_reinterpolate(
                 vertical_wavenumber_list,
                 vert_wavenumber_axis_az_s,
@@ -189,23 +209,34 @@ def ground_cancellation(
                 scs_axis_az_s,
                 scs_axis_sr_s,
             )
-            sum_nan_after_list = [np.sum(np.isnan(wv)) for wv in vertical_wavenumber_list]
-            for idx, (sum_nan_before, sum_nan_after) in enumerate(zip(sum_nan_before_list, sum_nan_after_list)):
+            sum_nan_after_list = [
+                np.sum(np.isnan(wv)) for wv in vertical_wavenumber_list
+            ]
+            for idx, (sum_nan_before, sum_nan_after) in enumerate(
+                zip(sum_nan_before_list, sum_nan_after_list)
+            ):
                 if sum_nan_after - sum_nan_before > 0:
                     if sum_nan_after > 0:
                         bps_logger.warning(
                             f"    invalid samples before / after LUT interpolation: {sum_nan_before / (len(vert_wavenumber_axis_az_s) * len(vert_wavenumber_axis_sr_s) * len(vertical_wavenumber_list)) * 100:2.3f}% / {sum_nan_after / (vertical_wavenumber_list[0].size * len(vertical_wavenumber_list)) * 100:2.3f}%, for wavenumber {idx + 1} of {len(vertical_wavenumber_list)}"
                         )
 
-                warnings.filterwarnings(action="ignore", message="All-NaN axis encountered")
+                warnings.filterwarnings(
+                    action="ignore", message="All-NaN axis encountered"
+                )
 
         # Ground cancellation performed independently for each polarization
         pol_names_for_log = ["HH", "XP", "VV"]  # just needee for logging reasons
         if num_acq == 2:
-            bps_logger.info("    Ground Cancellation is performed by simple subtraction of one image from the other")
+            bps_logger.info(
+                "    Ground Cancellation is performed by simple subtraction of one image from the other"
+            )
             # this is done here under
 
-        if num_acq > 2 and aux_pp2_conf_gn.operational_mode == OperationalModeType.SINGLE_REFERENCE:
+        if (
+            num_acq > 2
+            and aux_pp2_conf_gn.operational_mode == OperationalModeType.SINGLE_REFERENCE
+        ):
             # Choose optimal reference image in SINGLE_REFERENCE case.
             # This is based on whether the kz0 is within the kz interval of the respective reference-non_reference combination
             # Also updates the sign og kz0 if needed
@@ -216,7 +247,8 @@ def ground_cancellation(
             vertical_wavenumber_diff_list = []
             for vertical_wavenumber_current in vertical_wavenumber_list:
                 vertical_wavenumber_diff_list.append(
-                    vertical_wavenumber_current - vertical_wavenumber_list[idx_reference]
+                    vertical_wavenumber_current
+                    - vertical_wavenumber_list[idx_reference]
                 )
 
             idx_reference_to_save = int(idx_reference)
@@ -228,7 +260,9 @@ def ground_cancellation(
                 scs_pol_list,
             )
         ):
-            bps_logger.info(f"    ground cancellation of polarization {pol_names_for_log[idx_pol]}")
+            bps_logger.info(
+                f"    ground cancellation of polarization {pol_names_for_log[idx_pol]}"
+            )
             if not pol_is_present:
                 bps_logger.info("        skipping missing polarization")
                 ground_cancelled_list.append(None)
@@ -239,11 +273,16 @@ def ground_cancellation(
                 mask_final = np.zeros((Naz, Nrg), dtype=np.uint8)
 
                 # FD is always complex, AGB may be abs ** 2
-                if isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB) and aux_pp2_conf_gn.compute_gn_power_flag:
+                if (
+                    isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB)
+                    and aux_pp2_conf_gn.compute_gn_power_flag
+                ):
                     notch_final = np.abs(notch_final) ** 2
                 ground_cancelled_list.append(notch_final)
 
-            elif aux_pp2_conf_gn.operational_mode == OperationalModeType.SINGLE_REFERENCE:
+            elif (
+                aux_pp2_conf_gn.operational_mode == OperationalModeType.SINGLE_REFERENCE
+            ):
                 # compute ground notch
                 (
                     notch_final,
@@ -259,21 +298,30 @@ def ground_cancellation(
                 notch_final[mask_final == 1] = 0
 
                 # FD is always complex, AGB may be abs ** 2
-                if isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB) and aux_pp2_conf_gn.compute_gn_power_flag:
+                if (
+                    isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB)
+                    and aux_pp2_conf_gn.compute_gn_power_flag
+                ):
                     notch_final = np.abs(notch_final) ** 2
                 ground_cancelled_list.append(notch_final)
 
-            elif aux_pp2_conf_gn.operational_mode == OperationalModeType.MULTI_REFERENCE:
+            elif (
+                aux_pp2_conf_gn.operational_mode == OperationalModeType.MULTI_REFERENCE
+            ):
                 notch_final = np.zeros((Naz, Nrg))
                 mask_final = np.zeros((Naz, Nrg))
 
-                for idx_ref, vertical_wavenumber_ref in enumerate(vertical_wavenumber_list):
+                for idx_ref, vertical_wavenumber_ref in enumerate(
+                    vertical_wavenumber_list
+                ):
                     # current reference (changes at each iteration)
                     idx_reference = idx_ref
                     # at each iteration compute this diff, with a different reference:
                     vertical_wavenumber_diff_list = []
                     for vertical_wavenumber_current in vertical_wavenumber_list:
-                        vertical_wavenumber_diff_list.append(vertical_wavenumber_current - vertical_wavenumber_ref)
+                        vertical_wavenumber_diff_list.append(
+                            vertical_wavenumber_current - vertical_wavenumber_ref
+                        )
                     # Check if it is better to generate +kz0 or -kz0
                     kz0 = check_pm_kz0(vertical_wavenumber_diff_list, kz0)
 
@@ -297,7 +345,10 @@ def ground_cancellation(
                 mask_final[mask_final == 0] = 1
                 notch_final = np.sqrt(notch_final / mask_final)
 
-                if isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB) and aux_pp2_conf_gn.compute_gn_power_flag:
+                if (
+                    isinstance(aux_pp2_conf_gn, GroundCancellationConfAGB)
+                    and aux_pp2_conf_gn.compute_gn_power_flag
+                ):
                     notch_final = np.abs(notch_final) ** 2
                 ground_cancelled_list.append(notch_final)
 
@@ -307,8 +358,12 @@ def ground_cancellation(
         return ground_cancelled_list, idx_reference_to_save
 
     else:
-        bps_logger.info("L2a Ground Cancellation skipped due to AUX PP2 2A configuration:")
-        bps_logger.info("   setting output to L1C reference image acquisition, for each polarization.")
+        bps_logger.info(
+            "L2a Ground Cancellation skipped due to AUX PP2 2A configuration:"
+        )
+        bps_logger.info(
+            "   setting output to L1C reference image acquisition, for each polarization."
+        )
 
         # Check the presence of HH, XP and VV polarizations (one of three can be None)
         pol_is_present_list = []
@@ -370,14 +425,18 @@ def ground_cancellation_core(
 
     # Demodulation
     for idx, data in enumerate(scs_acq_list):
-        scs_acq_list[idx] = data * np.exp(-1j * vertical_wavenumber_list[idx] * demodulation_height)
+        scs_acq_list[idx] = data * np.exp(
+            -1j * vertical_wavenumber_list[idx] * demodulation_height
+        )
 
     # Generating synthetic SLC through interpolation
     Ikz0, mask_extrap = kzInterp(scs_acq_list, vertical_wavenumber_list, kz0)
 
     # Modulation
     for idx, data in enumerate(scs_acq_list):
-        scs_acq_list[idx] = data * np.exp(1j * vertical_wavenumber_list[idx] * demodulation_height)
+        scs_acq_list[idx] = data * np.exp(
+            1j * vertical_wavenumber_list[idx] * demodulation_height
+        )
 
     Ikz0 = Ikz0 * np.exp(1j * kz0 * demodulation_height)
 
@@ -423,7 +482,9 @@ def kzInterp(
     # in order to have better performances in the computatios that follows
     scs_acq_matrix = np.zeros((Naz, Nrg, num_acq), dtype=np.complex64)
     vertical_wavenumber_matrix = np.zeros((Naz, Nrg, num_acq))
-    for idx_acq, (scs_data, vertical_wavenumber) in enumerate(zip(scs_acq_list_in, vertical_wavenumber_list_in)):
+    for idx_acq, (scs_data, vertical_wavenumber) in enumerate(
+        zip(scs_acq_list_in, vertical_wavenumber_list_in)
+    ):
         scs_acq_matrix[:, :, idx_acq] = scs_data
         vertical_wavenumber_matrix[:, :, idx_acq] = vertical_wavenumber
     del scs_acq_list_in, vertical_wavenumber_list_in
@@ -466,7 +527,9 @@ def kzInterp(
     kz_post = vertical_wavenumber_matrix[R, C, post_kz_ind]
     frac_part = (kz0 - kz_pre) / (kz_post - kz_pre)
 
-    Ikz0 = (1 - frac_part) * scs_acq_matrix[R, C, pre_kz_ind] + frac_part * scs_acq_matrix[R, C, post_kz_ind]
+    Ikz0 = (1 - frac_part) * scs_acq_matrix[
+        R, C, pre_kz_ind
+    ] + frac_part * scs_acq_matrix[R, C, post_kz_ind]
 
     mask_extrap = pre_tbe | post_tbe
 
@@ -486,9 +549,11 @@ def check_pm_kz0(vertical_wavenumber_list: list[np.ndarray], kz0: float) -> floa
     """
 
     condition = np.nansum(
-        (np.nanmax(vertical_wavenumber_list, axis=0) >= kz0) & (np.nanmin(vertical_wavenumber_list, axis=0) <= kz0)
+        (np.nanmax(vertical_wavenumber_list, axis=0) >= kz0)
+        & (np.nanmin(vertical_wavenumber_list, axis=0) <= kz0)
     ) < np.nansum(
-        (np.nanmax(vertical_wavenumber_list, axis=0) >= -kz0) & (np.nanmin(vertical_wavenumber_list, axis=0) <= -kz0)
+        (np.nanmax(vertical_wavenumber_list, axis=0) >= -kz0)
+        & (np.nanmin(vertical_wavenumber_list, axis=0) <= -kz0)
     )
 
     if condition:
@@ -528,19 +593,29 @@ def reference_acquisition_selection(
     kz0: float,
     acquisition_paths_selected_not_sorted: list[Path],
 ) -> tuple[np.int64, float]:
-    bps_logger.info("    reference acquisition selection, guaranteeing the widest scene coverage:")
+    bps_logger.info(
+        "    reference acquisition selection, guaranteeing the widest scene coverage:"
+    )
 
     # get the minimums and maximums of the vertical wavenumber return as a 2D array
-    min_array = np.nanmin(vertical_wavenumber_list, axis=0)  # noqa: F841 (variable is used in the evaluate)
-    max_array = np.nanmax(vertical_wavenumber_list, axis=0)  # noqa: F841 (variable is used in the evaluate)
+    min_array = np.nanmin(
+        vertical_wavenumber_list, axis=0
+    )  # noqa: F841 (variable is used in the evaluate)
+    max_array = np.nanmax(
+        vertical_wavenumber_list, axis=0
+    )  # noqa: F841 (variable is used in the evaluate)
     pixels_count_kz_plus = np.zeros(len(vertical_wavenumber_list))
     pixels_count_kz_minus = np.zeros(len(vertical_wavenumber_list))
     for idx_ref, vertical_wavenumber_ref in enumerate(vertical_wavenumber_list):
         pixels_count_kz_plus[idx_ref] = np.count_nonzero(
-            ne.evaluate("((min_array < vertical_wavenumber_ref + kz0) & (vertical_wavenumber_ref + kz0 < max_array))")
+            ne.evaluate(
+                "((min_array < vertical_wavenumber_ref + kz0) & (vertical_wavenumber_ref + kz0 < max_array))"
+            )
         )
         pixels_count_kz_minus[idx_ref] = np.count_nonzero(
-            ne.evaluate("((min_array < vertical_wavenumber_ref - kz0) & (vertical_wavenumber_ref - kz0 < max_array))")
+            ne.evaluate(
+                "((min_array < vertical_wavenumber_ref - kz0) & (vertical_wavenumber_ref - kz0 < max_array))"
+            )
         )
         bps_logger.info(
             f"        for reference acquisition {idx_ref}, {acquisition_paths_selected_not_sorted[idx_ref].name}, the number of pixels satisfying the criterion is #{max(pixels_count_kz_plus[idx_ref], pixels_count_kz_minus[idx_ref])} over #{vertical_wavenumber_ref.shape[0] * vertical_wavenumber_ref.shape[1]}"
@@ -549,7 +624,10 @@ def reference_acquisition_selection(
     idx_reference_plus = np.argmax(pixels_count_kz_plus)
     idx_reference_minus = np.argmax(pixels_count_kz_minus)
 
-    if pixels_count_kz_plus[idx_reference_plus] >= pixels_count_kz_minus[idx_reference_minus]:
+    if (
+        pixels_count_kz_plus[idx_reference_plus]
+        >= pixels_count_kz_minus[idx_reference_minus]
+    ):
         idx_reference = idx_reference_plus
 
     else:
@@ -557,7 +635,9 @@ def reference_acquisition_selection(
         # No more need of "check_pm_kz0" to check if it is better to generate +kz0 or -kz0
         kz0 = -kz0
 
-    bps_logger.info(f"    selected acquisition {idx_reference} as optimal reference SLC")
+    bps_logger.info(
+        f"    selected acquisition {idx_reference} as optimal reference SLC"
+    )
     bps_logger.info("    performing ground cancellation with the selected reference")
 
     return idx_reference, kz0

@@ -56,7 +56,10 @@ class InsufficientMemoryAllocationError(InvalidStackJobOrder):
         super().__init__(
             "Allocated RAM memory [MB] {} not sufficient for {}".format(
                 allocated_memory,
-                {module: f"Forecasted load [MB]: {memory}" for module, memory in unsupported_modules.items()},
+                {
+                    module: f"Forecasted load [MB]: {memory}"
+                    for module, memory in unsupported_modules.items()
+                },
             )
         )
 
@@ -164,7 +167,10 @@ def raise_if_memory_allocated_is_insufficient(
         swath_duration=mean_swath_duration,
         use_32bit_flag=aux_pps.skp_phase_calibration.use_32bit_flag,
     )
-    if aux_pps.skp_phase_calibration.skp_phase_estimation_flag and skp_forecast_load_MB > allocated_memory_MB:
+    if (
+        aux_pps.skp_phase_calibration.skp_phase_estimation_flag
+        and skp_forecast_load_MB > allocated_memory_MB
+    ):
         unsupported_processes[SKP_NAME] = skp_forecast_load_MB
 
     # Check if we have enough memory allocated for exporting the products.
@@ -416,7 +422,10 @@ def _get_mean_swath_duration(l1a_product_paths: list[Path]) -> float:
     for l1a_product_path in l1a_product_paths:
         try:
             parsed_l1a_product_name = parse_l1product_name(l1a_product_path.name)
-            swath_durations.append(parsed_l1a_product_name.utc_stop_time - parsed_l1a_product_name.utc_start_time)
+            swath_durations.append(
+                parsed_l1a_product_name.utc_stop_time
+                - parsed_l1a_product_name.utc_start_time
+            )
         except InvalidBIOMASSProductName:
             swath_durations.append(NOMINAL_SWATH_DURATION)
     return np.mean(swath_durations)

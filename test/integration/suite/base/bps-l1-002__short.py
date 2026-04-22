@@ -17,7 +17,9 @@ from bps.common.bps_logger import get_version_in_logger_format
 CURRENT_VERSION = get_version_in_logger_format(__version__)
 
 
-def test_bps_l1_002__short(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_002__short(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Minimal L1 processing test on short data"""
 
     job_order_filename = data.pull("input/l1002/joborder")

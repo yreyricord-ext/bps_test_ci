@@ -48,7 +48,9 @@ class BPSL1CoreProcessorProductId(Enum):
     RANGE_COMPENSATOR = "RadiometricCalibration"
     RANGE_COMPENSATOR_CORRECTED_FACTORS = "RadiometricCalibration/RangeCorrectedFactors"
     POLARIMETRIC_COMPENSATOR = "PolarimetricCompensation"
-    POLARIMETRIC_COMPENSATOR_IONO_REPORT = "PolarimetricCompensation/IonosphericCalibrationReport"
+    POLARIMETRIC_COMPENSATOR_IONO_REPORT = (
+        "PolarimetricCompensation/IonosphericCalibrationReport"
+    )
     POLARIMETRIC_COMPENSATOR_FR = "PolarimetricCompensation/FaradayRotation"
     POLARIMETRIC_COMPENSATOR_FR_PLANE = "PolarimetricCompensation/FaradayRotationPlane"
     POLARIMETRIC_COMPENSATOR_PHASE_SCREEN_BB = "PolarimetricCompensation/PhaseScreen"
@@ -85,11 +87,15 @@ class BPSL1CoreProcessingOptions:
 
         dem: dict[BPSL1CoreProcessorStep, EarthModel]
         prf_change_data_post_processing: bool = False
-        apc_level: AntennaPatternCompensationLevel = AntennaPatternCompensationLevel.DISABLED
+        apc_level: AntennaPatternCompensationLevel = (
+            AntennaPatternCompensationLevel.DISABLED
+        )
         elevation_mispointing_deg: float = 0.0
         ionospheric_calibration_enabled: bool = True
         rfi_use_chirp_product: Literal["ANNOTATION", "PRODUCT", "AUTO"] = "AUTO"
-        rfi_operation_mode: Literal["DETECTION_ONLY", "DETECTION_AND_MITIGATION"] = "DETECTION_AND_MITIGATION"
+        rfi_operation_mode: Literal["DETECTION_ONLY", "DETECTION_AND_MITIGATION"] = (
+            "DETECTION_AND_MITIGATION"
+        )
         drop_azimuth_focuser_margin: bool = True
 
     @dataclass

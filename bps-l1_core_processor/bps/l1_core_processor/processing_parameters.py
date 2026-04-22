@@ -415,7 +415,9 @@ class MultilookerConf:
             ) -> bool:
                 valid_units = [Quantity.Unit.HZ, Quantity.Unit.NORMALIZED]
 
-                return all(frequency.unit in valid_units for frequency in central_frequency)
+                return all(
+                    frequency.unit in valid_units for frequency in central_frequency
+                )
 
         slow_multilook: MultilookerSingleDirectionConf | None
         fast_multilook: MultilookerSingleDirectionConf | None

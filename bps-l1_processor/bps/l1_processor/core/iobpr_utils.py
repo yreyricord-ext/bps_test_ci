@@ -12,11 +12,17 @@ In/out-of-band power ratio utilities functions
 from pathlib import Path
 
 import numpy as np
-from arepytools.io import open_product_folder, read_metadata, read_raster_with_raster_info
+from arepytools.io import (
+    open_product_folder,
+    read_metadata,
+    read_raster_with_raster_info,
+)
 from netCDF4 import Dataset
 
 
-def read_on_board_filters_file(obf_file_path: Path) -> tuple[dict[str, np.ndarray], np.ndarray]:
+def read_on_board_filters_file(
+    obf_file_path: Path,
+) -> tuple[dict[str, np.ndarray], np.ndarray]:
     """Read on-board filters characterization file"""
     with Dataset(obf_file_path, "r") as root:
         filter_spectrum_axis = np.array(root.variables["rangeFreq"][:])
@@ -55,18 +61,26 @@ def analyse_raw_product(
     pulse_ref = metadata_ref.get_pulse()
 
     # Read input on-board filters file
-    filter_spectrum_dict, filter_spectrum_axis = read_on_board_filters_file(obf_file_path)
+    filter_spectrum_dict, filter_spectrum_axis = read_on_board_filters_file(
+        obf_file_path
+    )
 
     # Precompute frequency axis and binning
-    data_spectrum_axis = np.fft.fftshift(np.fft.fftfreq(raster_info_ref.samples, d=raster_info_ref.samples_step))
+    data_spectrum_axis = np.fft.fftshift(
+        np.fft.fftfreq(raster_info_ref.samples, d=raster_info_ref.samples_step)
+    )
     n_bins = filter_spectrum_axis.size
     inv_step = 1.0 / (filter_spectrum_axis[1] - filter_spectrum_axis[0])
-    data_spectrum_axis_id = ((data_spectrum_axis - filter_spectrum_axis[0]) * inv_step + 0.5).astype(np.int64)
+    data_spectrum_axis_id = (
+        (data_spectrum_axis - filter_spectrum_axis[0]) * inv_step + 0.5
+    ).astype(np.int64)
     data_spectrum_axis_id = np.clip(data_spectrum_axis_id, 0, n_bins - 1)
     bin_count = np.bincount(data_spectrum_axis_id, minlength=n_bins)
 
     # Precompute band masks
-    in_band_mask = (filter_spectrum_axis > -pulse_ref.bandwidth / 2) & (filter_spectrum_axis < pulse_ref.bandwidth / 2)
+    in_band_mask = (filter_spectrum_axis > -pulse_ref.bandwidth / 2) & (
+        filter_spectrum_axis < pulse_ref.bandwidth / 2
+    )
     out_band_mask = ~in_band_mask
 
     # Loop over input product channels
@@ -87,7 +101,9 @@ def analyse_raw_product(
 
             if channel_idx == channels[0]:
                 # Use always the first channel to determine azimuth times
-                azimuth_time = str(raster_info.lines_start + start_line * raster_info.lines_step)
+                azimuth_time = str(
+                    raster_info.lines_start + start_line * raster_info.lines_step
+                )
                 azimuth_times.append(azimuth_time)
                 results[azimuth_time] = []
 
@@ -106,13 +122,20 @@ def analyse_raw_product(
             data_spectrum = abs_sq_fft.mean(axis=0) / normalization_factor
 
             # Resample range spectrum
-            data_spectrum = np.bincount(data_spectrum_axis_id, weights=data_spectrum, minlength=n_bins) / bin_count
+            data_spectrum = (
+                np.bincount(
+                    data_spectrum_axis_id, weights=data_spectrum, minlength=n_bins
+                )
+                / bin_count
+            )
 
             # Equalize range spectrum
             filter_spectrum = filter_spectrum_dict[swath_info.polarization.value]
             valid_mask = filter_spectrum != 0
             data_spectrum_eq = np.zeros_like(data_spectrum)
-            data_spectrum_eq[valid_mask] = data_spectrum[valid_mask] / filter_spectrum[valid_mask]
+            data_spectrum_eq[valid_mask] = (
+                data_spectrum[valid_mask] / filter_spectrum[valid_mask]
+            )
 
             # Compute in / out band power
             in_band_power = data_spectrum_eq[in_band_mask & valid_mask].mean()
@@ -120,6 +143,8 @@ def analyse_raw_product(
             inout_band_power_ratio = in_band_power / out_band_power
 
             # Store results in a dictionary with azimuth time as key and list of (polarization, power ratio) as value
-            results[azimuth_times[block_id]].append((swath_info.polarization.value, inout_band_power_ratio))
+            results[azimuth_times[block_id]].append(
+                (swath_info.polarization.value, inout_band_power_ratio)
+            )
 
     return results

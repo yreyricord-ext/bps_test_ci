@@ -788,7 +788,12 @@ class StaProcessingParametersType:
         }
     )
     slow_ionosphere_removal_flag: str = field(
-        metadata={"name": "slowIonosphereRemovalFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "slowIonosphereRemovalFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     multi_squint_calibration_flag: str = field(
         metadata={
@@ -835,35 +840,45 @@ class StaProcessingParametersType:
             "namespace": "",
         },
     )
-    multi_squint_calibration_multi_squint_coherence_sub_band_resolution: FloatWithUnit = field(
+    multi_squint_calibration_multi_squint_coherence_sub_band_resolution: (
+        FloatWithUnit
+    ) = field(
         metadata={
             "name": "multiSquintCalibrationMultiSquintCoherenceSubBandResolution",
             "type": "Element",
             "namespace": "",
         },
     )
-    multi_squint_calibration_multi_squint_high_res_coherence_azimuth_window_size: FloatWithUnit = field(
+    multi_squint_calibration_multi_squint_high_res_coherence_azimuth_window_size: (
+        FloatWithUnit
+    ) = field(
         metadata={
             "name": "multiSquintCalibrationMultiSquintHighResCoherenceAzimuthWindowSize",
             "type": "Element",
             "namespace": "",
         },
     )
-    multi_squint_calibration_multi_squint_high_res_coherence_range_window_size: FloatWithUnit = field(
+    multi_squint_calibration_multi_squint_high_res_coherence_range_window_size: (
+        FloatWithUnit
+    ) = field(
         metadata={
             "name": "multiSquintCalibrationMultiSquintHighResCoherenceRangeWindowSize",
             "type": "Element",
             "namespace": "",
         },
     )
-    multi_squint_calibration_multi_squint_low_res_coherence_azimuth_window_size: FloatWithUnit = field(
+    multi_squint_calibration_multi_squint_low_res_coherence_azimuth_window_size: (
+        FloatWithUnit
+    ) = field(
         metadata={
             "name": "multiSquintCalibrationMultiSquintLowResCoherenceAzimuthWindowSize",
             "type": "Element",
             "namespace": "",
         },
     )
-    multi_squint_calibration_multi_squint_low_res_coherence_range_window_size: FloatWithUnit = field(
+    multi_squint_calibration_multi_squint_low_res_coherence_range_window_size: (
+        FloatWithUnit
+    ) = field(
         metadata={
             "name": "multiSquintCalibrationMultiSquintLowResCoherenceRangeWindowSize",
             "type": "Element",
@@ -871,10 +886,20 @@ class StaProcessingParametersType:
         },
     )
     skp_phase_calibration_flag: str = field(
-        metadata={"name": "skpPhaseCalibrationFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "skpPhaseCalibrationFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     skp_phase_correction_flag: str = field(
-        metadata={"name": "skpPhaseCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "skpPhaseCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     skp_phase_correction_flattening_only_flag: str = field(
         metadata={
@@ -976,7 +1001,13 @@ class StaQualityParametersListType:
 
     sta_quality_parameters: list[StaQualityParametersType] = field(
         default_factory=list,
-        metadata={"name": "staQualityParameters", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "staQualityParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={

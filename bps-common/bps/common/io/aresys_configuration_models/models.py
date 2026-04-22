@@ -941,14 +941,18 @@ class CalibrationConstantsConfType:
             Xtalks correction parameters to override scene based processor estimations
         """
 
-        channel_imbalance_values: CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues = field(
+        channel_imbalance_values: (
+            CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues
+        ) = field(
             metadata={
                 "name": "ChannelImbalanceValues",
                 "type": "Element",
                 "namespace": "",
             }
         )
-        cross_talk_correction: None | CalibrationConstantsConfType.Radiometric.CrossTalkCorrection = field(
+        cross_talk_correction: (
+            None | CalibrationConstantsConfType.Radiometric.CrossTalkCorrection
+        ) = field(
             default=None,
             metadata={
                 "name": "CrossTalkCorrection",
@@ -1291,7 +1295,9 @@ class IonosphericCalibrationConfType(BaseConfType):
             "max_inclusive": 1,
         }
     )
-    ionospheric_height_estimation_method: IonosphericCalibrationConfTypeIonosphericHeightEstimationMethod = field(
+    ionospheric_height_estimation_method: (
+        IonosphericCalibrationConfTypeIonosphericHeightEstimationMethod
+    ) = field(
         metadata={
             "name": "IonosphericHeightEstimationMethod",
             "type": "Element",
@@ -2668,7 +2674,9 @@ class FullAccuracyPostProcessingConfType:
             "max_inclusive": 1.0,
         },
     )
-    residual_shift_fitting_model: FullAccuracyPostProcessingConfTypeResidualShiftFittingModel = field(
+    residual_shift_fitting_model: (
+        FullAccuracyPostProcessingConfTypeResidualShiftFittingModel
+    ) = field(
         metadata={
             "name": "ResidualShiftFittingModel",
             "type": "Element",
@@ -2803,13 +2811,15 @@ class RfimitigationConfType(BaseConfType):
             "namespace": "",
         },
     )
-    rfimitigation_frequency_domain_conf: None | RfifrequencyDomainRemovalConfType = field(
-        default=None,
-        metadata={
-            "name": "RFIMitigationFrequencyDomainConf",
-            "type": "Element",
-            "namespace": "",
-        },
+    rfimitigation_frequency_domain_conf: None | RfifrequencyDomainRemovalConfType = (
+        field(
+            default=None,
+            metadata={
+                "name": "RFIMitigationFrequencyDomainConf",
+                "type": "Element",
+                "namespace": "",
+            },
+        )
     )
 
 
@@ -2861,7 +2871,9 @@ class RangeCompensatorConfType(BaseConfType):
             "max_inclusive": 1,
         }
     )
-    perform_incidence_compensation: RangeCompensatorConfType.PerformIncidenceCompensation = field(
+    perform_incidence_compensation: (
+        RangeCompensatorConfType.PerformIncidenceCompensation
+    ) = field(
         metadata={
             "name": "PerformIncidenceCompensation",
             "type": "Element",
@@ -2907,12 +2919,14 @@ class RangeCompensatorConfType(BaseConfType):
             "max_inclusive": 1,
         },
     )
-    external_calibration_factor: RangeCompensatorConfType.ExternalCalibrationFactor = field(
-        metadata={
-            "name": "ExternalCalibrationFactor",
-            "type": "Element",
-            "namespace": "",
-        }
+    external_calibration_factor: RangeCompensatorConfType.ExternalCalibrationFactor = (
+        field(
+            metadata={
+                "name": "ExternalCalibrationFactor",
+                "type": "Element",
+                "namespace": "",
+            }
+        )
     )
     processing_gain: None | Fcomplex = field(
         default=None,
@@ -3075,13 +3089,15 @@ class RangeConfType(BaseConfType):
 
     @dataclass(kw_only=True)
     class PostProcessing:
-        azimuth_resampling: None | RangeConfType.PostProcessing.AzimuthResampling = field(
-            default=None,
-            metadata={
-                "name": "AzimuthResampling",
-                "type": "Element",
-                "namespace": "",
-            },
+        azimuth_resampling: None | RangeConfType.PostProcessing.AzimuthResampling = (
+            field(
+                default=None,
+                metadata={
+                    "name": "AzimuthResampling",
+                    "type": "Element",
+                    "namespace": "",
+                },
+            )
         )
         enable_prfchange_data_post_processing: None | bool = field(
             default=None,
@@ -3094,12 +3110,14 @@ class RangeConfType(BaseConfType):
 
         @dataclass(kw_only=True)
         class AzimuthResampling:
-            output_prf: RangeConfType.PostProcessing.AzimuthResampling.OutputPrf = field(
-                metadata={
-                    "name": "OutputPRF",
-                    "type": "Element",
-                    "namespace": "",
-                }
+            output_prf: RangeConfType.PostProcessing.AzimuthResampling.OutputPrf = (
+                field(
+                    metadata={
+                        "name": "OutputPRF",
+                        "type": "Element",
+                        "namespace": "",
+                    }
+                )
             )
 
             @dataclass(kw_only=True)
@@ -3166,7 +3184,9 @@ class SarfocProcessingSettingsType:
             "namespace": "",
         },
     )
-    rfimitigation_settings: None | SarfocProcessingSettingsType.RfimitigationSettings = field(
+    rfimitigation_settings: (
+        None | SarfocProcessingSettingsType.RfimitigationSettings
+    ) = field(
         default=None,
         metadata={
             "name": "RFIMitigationSettings",
@@ -3213,7 +3233,9 @@ class Bpsl1CoreProcessingSettingsType:
             "namespace": "",
         }
     )
-    polarimetric_compensator: Bpsl1CoreProcessingSettingsType.PolarimetricCompensator = field(
+    polarimetric_compensator: (
+        Bpsl1CoreProcessingSettingsType.PolarimetricCompensator
+    ) = field(
         metadata={
             "name": "PolarimetricCompensator",
             "type": "Element",
@@ -3378,13 +3400,15 @@ class StaprocessorConfType:
             "namespace": "",
         }
     )
-    full_accuracy_post_processing_conf: None | FullAccuracyPostProcessingConfType = field(
-        default=None,
-        metadata={
-            "name": "FullAccuracyPostProcessingConf",
-            "type": "Element",
-            "namespace": "",
-        },
+    full_accuracy_post_processing_conf: None | FullAccuracyPostProcessingConfType = (
+        field(
+            default=None,
+            metadata={
+                "name": "FullAccuracyPostProcessingConf",
+                "type": "Element",
+                "namespace": "",
+            },
+        )
     )
     reinterpolation_conf: ReinterpolationConfType = field(
         metadata={
@@ -3416,13 +3440,15 @@ class StaprocessorConfType:
             "namespace": "",
         },
     )
-    coregistration_output_products_conf: None | CoregistrationOutputProductsConfType = field(
-        default=None,
-        metadata={
-            "name": "CoregistrationOutputProductsConf",
-            "type": "Element",
-            "namespace": "",
-        },
+    coregistration_output_products_conf: None | CoregistrationOutputProductsConfType = (
+        field(
+            default=None,
+            metadata={
+                "name": "CoregistrationOutputProductsConf",
+                "type": "Element",
+                "namespace": "",
+            },
+        )
     )
     remove_temporary_products: int = field(
         default=0,

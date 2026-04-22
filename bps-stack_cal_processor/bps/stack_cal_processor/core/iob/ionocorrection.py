@@ -86,7 +86,9 @@ def compensate_background_ionosphere_multithreaded(
     with ThreadPoolExecutor(max_workers=num_worker_threads) as executor:
         # The core removal function.
         def background_ionosphere_compensation_fn(img_pol):
-            stack_images[img_pol[0]][img_pol[1]][...] *= np.exp(-1j * iono_phases_screen[img_pol[0]])
+            stack_images[img_pol[0]][img_pol[1]][...] *= np.exp(
+                -1j * iono_phases_screen[img_pol[0]]
+            )
 
         for _ in executor.map(
             background_ionosphere_compensation_fn,
@@ -136,9 +138,15 @@ def compute_background_ionosphere_phase_screen(
 
     """
     # Compute the centered azimuth and range axes.
-    azimuth_time_axis = _get_iono_time_axis(image.shape[0], azimuth_sampling_step, estimation_dtypes.float_dtype)
-    range_time_axis = _get_iono_time_axis(image.shape[1], range_sampling_step, estimation_dtypes.float_dtype)
-    return np.add.outer(iono_azimuth_slope * azimuth_time_axis, iono_range_slope * range_time_axis)
+    azimuth_time_axis = _get_iono_time_axis(
+        image.shape[0], azimuth_sampling_step, estimation_dtypes.float_dtype
+    )
+    range_time_axis = _get_iono_time_axis(
+        image.shape[1], range_sampling_step, estimation_dtypes.float_dtype
+    )
+    return np.add.outer(
+        iono_azimuth_slope * azimuth_time_axis, iono_range_slope * range_time_axis
+    )
 
 
 def _get_iono_time_axis(

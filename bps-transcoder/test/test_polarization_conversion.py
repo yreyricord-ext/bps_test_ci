@@ -43,7 +43,9 @@ class TranslatePolarizationTests(unittest.TestCase):
             translate_polarization_tag("foo", poltype="arepytools")
 
     def __roundtrip(self, poltag):
-        return translate_polarization(translate_polarization_tag(poltag, poltype="arepytools"))
+        return translate_polarization(
+            translate_polarization_tag(poltag, poltype="arepytools")
+        )
 
 
 if __name__ == "__main__":

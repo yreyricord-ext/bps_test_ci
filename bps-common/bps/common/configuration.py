@@ -60,8 +60,12 @@ def fill_bps_configuration_file(
 ) -> BPSConfiguration:
     """Fill BPS configuration from JobOrder information"""
     return BPSConfiguration(
-        stdout_log_level=BPSConfiguration.LogLevel(processor_configuration.stdout_log_level.value),
-        stderr_log_level=BPSConfiguration.LogLevel(processor_configuration.stderr_log_level.value),
+        stdout_log_level=BPSConfiguration.LogLevel(
+            processor_configuration.stdout_log_level.value
+        ),
+        stderr_log_level=BPSConfiguration.LogLevel(
+            processor_configuration.stderr_log_level.value
+        ),
         node_name=node_name,
         processor_name=processor_name,
         processor_version=processor_version,
@@ -86,7 +90,9 @@ def translate_configuration_to_model(
         number_of_channels=1,
         version_number=2.6,
         description="BPS configuration",
-        channel=[are_conf.AresysXmlDocType.Channel(bpsconf=[bps_conf], number=1, total=1)],
+        channel=[
+            are_conf.AresysXmlDocType.Channel(bpsconf=[bps_conf], number=1, total=1)
+        ],
     )
 
 

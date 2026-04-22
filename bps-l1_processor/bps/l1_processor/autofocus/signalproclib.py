@@ -12,7 +12,9 @@ from scipy.ndimage import filters, shift
 def Regular2DInterp(data, naInt, nrInt):
     Na = len(data[:, 0])
     Nr = len(data[0, :])
-    fint = RegularGridInterpolator((np.arange(Na), np.arange(Nr)), data, bounds_error=False, fill_value=None)
+    fint = RegularGridInterpolator(
+        (np.arange(Na), np.arange(Nr)), data, bounds_error=False, fill_value=None
+    )
     return fint((naInt, nrInt))
 
 
@@ -50,15 +52,18 @@ def smooth(array, window_len, phase=False, allow_even=True):
 
     if not allow_even:
         if isinstance(window_len, (list, tuple, np.ndarray)):
-            window_len = [int(window_len[0] // 2) * 2 + 1, int(window_len[1] // 2) * 2 + 1]
+            window_len = [
+                int(window_len[0] // 2) * 2 + 1,
+                int(window_len[1] // 2) * 2 + 1,
+            ]
         else:
             window_len = int(window_len // 2) * 2 + 1
 
     array = np.nan_to_num(array)
     if np.iscomplexobj(array):
-        array = filters.uniform_filter(array.real, window_len, mode="constant") + 1j * filters.uniform_filter(
-            array.imag, window_len, mode="constant"
-        )
+        array = filters.uniform_filter(
+            array.real, window_len, mode="constant"
+        ) + 1j * filters.uniform_filter(array.imag, window_len, mode="constant")
     elif phase is True:
         array = np.angle(smooth(np.exp(1j * array), window_len))
     else:
@@ -68,7 +73,9 @@ def smooth(array, window_len, phase=False, allow_even=True):
     if isinstance(window_len, (list, tuple, np.ndarray)):
         if window_len[0] % 2 == 0 or window_len[1] % 2 == 0:
             # print('Shifting after smoothing')
-            array = shift(array, (-((window_len[0] - 1) % 2) / 2, -((window_len[1] - 1) % 2) / 2))
+            array = shift(
+                array, (-((window_len[0] - 1) % 2) / 2, -((window_len[1] - 1) % 2) / 2)
+            )
     else:
         if window_len % 2 == 0:
             # print('Shifting after smoothing')

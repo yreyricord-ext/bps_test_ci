@@ -25,7 +25,9 @@ from bps.l1_core_processor.interface import (
 from bps.l1_core_processor.processing_options import BPSL1CoreProcessorStep
 from bps.l1_pre_processor.aux_ins.aux_ins import AuxInsProduct
 from bps.l1_pre_processor.aux_ins.swst_bias import retrieve_swst_bias
-from bps.l1_processor.core.channel_imbalance import ChannelImbalanceProcessingParametersL1
+from bps.l1_processor.core.channel_imbalance import (
+    ChannelImbalanceProcessingParametersL1,
+)
 from bps.l1_processor.core.input_file_utils import fill_bps_l1_core_processor_input_file
 from bps.l1_processor.core.interface import L1CoreProcessorInterfaceFiles
 from bps.l1_processor.core.processing_options_utils import (
@@ -55,7 +57,9 @@ def run_l1_core_processing_rx_only(
     env: Environment,
 ):
     """Execute L1 core processing"""
-    aux_ins_file = AuxInsProduct.from_product(job_order.auxiliary_files.instrument_parameters).instrument_file
+    aux_ins_file = AuxInsProduct.from_product(
+        job_order.auxiliary_files.instrument_parameters
+    ).instrument_file
     instrument_swst_bias = retrieve_swst_bias(aux_ins_file)
     assert aux_pp1.rfi_mitigation.activation_mode in ("Enabled", "Disabled")
 
@@ -73,7 +77,8 @@ def run_l1_core_processing_rx_only(
             dem_path=None,
             aux_pp1_conf=aux_pp1,
             steps={
-                BPSL1CoreProcessorStep.RFI_MITIGATION: aux_pp1.rfi_mitigation.activation_mode == "Enabled",
+                BPSL1CoreProcessorStep.RFI_MITIGATION: aux_pp1.rfi_mitigation.activation_mode
+                == "Enabled",
                 BPSL1CoreProcessorStep.RANGE_FOCUSER: False,
                 BPSL1CoreProcessorStep.DOPPLER_CENTROID_ESTIMATOR: False,
                 BPSL1CoreProcessorStep.DOPPLER_RATE_ESTIMATOR: False,
@@ -95,9 +100,15 @@ def run_l1_core_processing_rx_only(
         ),
     )
 
-    write_l1_coreproc_input_file(core_processor_interface.input_file, core_processor_files.input_file)
-    write_l1_coreproc_options_file(core_processor_interface.options, core_processor_files.options_file)
-    write_l1_coreproc_parameters_file(core_processor_interface.params, core_processor_files.params_file)
+    write_l1_coreproc_input_file(
+        core_processor_interface.input_file, core_processor_files.input_file
+    )
+    write_l1_coreproc_options_file(
+        core_processor_interface.options, core_processor_files.options_file
+    )
+    write_l1_coreproc_parameters_file(
+        core_processor_interface.params, core_processor_files.params_file
+    )
 
     run_application(
         env,

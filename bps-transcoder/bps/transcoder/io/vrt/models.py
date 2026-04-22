@@ -18,7 +18,8 @@ from enum import Enum
 @dataclass(kw_only=True)
 class AlgorithmOptionsType:
     any_element: list[object] = field(
-        default_factory=list, metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"}
+        default_factory=list,
+        metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"},
     )
 
 
@@ -278,7 +279,8 @@ class GdalwarpOptionsType:
         name = "GDALWarpOptionsType"
 
     any_element: list[object] = field(
-        default_factory=list, metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"}
+        default_factory=list,
+        metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"},
     )
 
 
@@ -339,7 +341,8 @@ class Mditype:
 @dataclass(kw_only=True)
 class MetadataType:
     any_element: list[object] = field(
-        default_factory=list, metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"}
+        default_factory=list,
+        metadata={"type": "Wildcard", "namespace": "##any", "process_contents": "skip"},
     )
     domain: None | str = field(
         default=None,
@@ -419,8 +422,14 @@ class RectType:
             "type": "Attribute",
         },
     )
-    x_size: None | float = field(default=None, metadata={"name": "xSize", "type": "Attribute", "min_exclusive": 0.0})
-    y_size: None | float = field(default=None, metadata={"name": "ySize", "type": "Attribute", "min_exclusive": 0.0})
+    x_size: None | float = field(
+        default=None,
+        metadata={"name": "xSize", "type": "Attribute", "min_exclusive": 0.0},
+    )
+    y_size: None | float = field(
+        default=None,
+        metadata={"name": "ySize", "type": "Attribute", "min_exclusive": 0.0},
+    )
 
 
 @dataclass(kw_only=True)
@@ -676,10 +685,20 @@ class SourceFilenameType:
 @dataclass(kw_only=True)
 class SourcePropertiesType:
     raster_xsize: None | int = field(
-        default=None, metadata={"name": "RasterXSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "RasterXSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     raster_ysize: None | int = field(
-        default=None, metadata={"name": "RasterYSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "RasterYSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     data_type: None | DataTypeType = field(
         default=None,
@@ -689,10 +708,20 @@ class SourcePropertiesType:
         },
     )
     block_xsize: None | int = field(
-        default=None, metadata={"name": "BlockXSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "BlockXSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     block_ysize: None | int = field(
-        default=None, metadata={"name": "BlockYSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "BlockYSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
 
 
@@ -1535,10 +1564,20 @@ class VrtrasterBandType:
         },
     )
     block_xsize: None | int = field(
-        default=None, metadata={"name": "blockXSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "blockXSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     block_ysize: None | int = field(
-        default=None, metadata={"name": "blockYSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "blockYSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     sub_class: None | VrtrasterBandSubTypeType = field(
         default=None,
@@ -1629,10 +1668,12 @@ class Vrtdataset:
         },
     )
     block_xsize: list[int] = field(
-        default_factory=list, metadata={"name": "BlockXSize", "type": "Element", "max_inclusive": 2147483647}
+        default_factory=list,
+        metadata={"name": "BlockXSize", "type": "Element", "max_inclusive": 2147483647},
     )
     block_ysize: list[int] = field(
-        default_factory=list, metadata={"name": "BlockYSize", "type": "Element", "max_inclusive": 2147483647}
+        default_factory=list,
+        metadata={"name": "BlockYSize", "type": "Element", "max_inclusive": 2147483647},
     )
     metadata: list[MetadataType] = field(
         default_factory=list,
@@ -1691,8 +1732,18 @@ class Vrtdataset:
         },
     )
     raster_xsize: None | int = field(
-        default=None, metadata={"name": "rasterXSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "rasterXSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )
     raster_ysize: None | int = field(
-        default=None, metadata={"name": "rasterYSize", "type": "Attribute", "max_inclusive": 2147483647}
+        default=None,
+        metadata={
+            "name": "rasterYSize",
+            "type": "Attribute",
+            "max_inclusive": 2147483647,
+        },
     )

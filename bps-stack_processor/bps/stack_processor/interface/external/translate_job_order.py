@@ -189,9 +189,13 @@ def retrieve_stack_input_and_aux_products(
     l1_input_products = []
     for file_id in input_products:
         if file_id not in STACK_INPUT_PRODUCTS_ID_LIST + AUX_PRODUCTS_ID_LIST:
-            raise InvalidStackJobOrder(f"Unexpected input product identifier: {file_id}")
+            raise InvalidStackJobOrder(
+                f"Unexpected input product identifier: {file_id}"
+            )
 
-    input_standard_product = input_products.pop(L1_STANDARD_PRODUCT_SCS_MAP[processing_swath])
+    input_standard_product = input_products.pop(
+        L1_STANDARD_PRODUCT_SCS_MAP[processing_swath]
+    )
 
     if processing_swath in STRIPMAP_SWATHS:
         l1_input_products = (Path(path) for path in input_standard_product)
@@ -231,15 +235,21 @@ def retrieve_stack_output_products(
         Structure containing the output products.
 
     """
-    output_products, output_directory, output_baseline = flatten_output_products(output_products_list)
+    output_products, output_directory, output_baseline = flatten_output_products(
+        output_products_list
+    )
 
     for file_id in output_products:
         if file_id not in STACK_OUTPUT_PRODUCTS_ID_LIST:
-            raise InvalidStackJobOrder(f"Unexpected output product identifier: {file_id}")
+            raise InvalidStackJobOrder(
+                f"Unexpected output product identifier: {file_id}"
+            )
 
     if STACK_STANDARD_PRODUCT_STA_MAP[processing_swath] not in output_products:
         raise InvalidStackJobOrder(
-            "Missing required standard output product: {:s}".format(STACK_STANDARD_PRODUCT_STA_MAP[processing_swath]),
+            "Missing required standard output product: {:s}".format(
+                STACK_STANDARD_PRODUCT_STA_MAP[processing_swath]
+            ),
         )
     if STACK_MONITORING_PRODUCT_STA_MAP[processing_swath] not in output_products:
         raise InvalidStackJobOrder(
@@ -284,7 +294,9 @@ def retrieve_stack_processing_parameters(
 
     for param_id in parameters:
         if param_id not in PROCESSING_PARAMS_ID_LIST:
-            raise InvalidStackJobOrder(f"Unexpected input processing parameter identifier: {param_id}")
+            raise InvalidStackJobOrder(
+                f"Unexpected input processing parameter identifier: {param_id}"
+            )
 
     sta_processing_parameters = StackProcessingParameters()
 
@@ -343,7 +355,9 @@ def retrieve_configuration_files(
 
     for conf_files_id in configuration_files:
         if conf_files_id not in CONFIGURATION_FILES_ID_LIST:
-            raise InvalidStackJobOrder(f"Unexpected configuration file identifier: {conf_files_id}")
+            raise InvalidStackJobOrder(
+                f"Unexpected configuration file identifier: {conf_files_id}"
+            )
 
     stap_conf = configuration_files.pop(CONFIGURATION_FILES_STAPCONF, None)
     dem_dir = configuration_files.pop(CONFIGURATION_FILES_DEM_DIR, None)
@@ -357,7 +371,9 @@ def retrieve_configuration_files(
     )
 
     if len(configuration_files) > 0:
-        raise InvalidStackJobOrder(f"Unexpected configuration files: {configuration_files}")
+        raise InvalidStackJobOrder(
+            f"Unexpected configuration files: {configuration_files}"
+        )
 
     return external_products, stap_conf
 
@@ -384,7 +400,9 @@ def translate_model_to_stack_job_order(
 
     """
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidStackJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidStackJobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     processor_configuration = retrieve_configuration_params(
         job_order.processor_configuration,
@@ -396,11 +414,17 @@ def translate_model_to_stack_job_order(
 
     device_resources = retrieve_device_resources(task)
 
-    stack_processing_parameters = retrieve_stack_processing_parameters(task.list_of_proc_parameters.proc_parameter)
+    stack_processing_parameters = retrieve_stack_processing_parameters(
+        task.list_of_proc_parameters.proc_parameter
+    )
 
-    external_products, stap_conf = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
+    external_products, stap_conf = retrieve_configuration_files(
+        task.list_of_cfg_files.cfg_file
+    )
 
-    input_products = flatten_input_products_allow_multiple_products(task.list_of_inputs.input)
+    input_products = flatten_input_products_allow_multiple_products(
+        task.list_of_inputs.input
+    )
 
     processing_swath = retrieve_swath_from_products_identifiers(
         list(input_products.keys()),
@@ -414,11 +438,15 @@ def translate_model_to_stack_job_order(
     )
     assert len(stack_input_products) > 1
 
-    stack_output_products = retrieve_stack_output_products(task.list_of_outputs.output, processing_swath)
+    stack_output_products = retrieve_stack_output_products(
+        task.list_of_outputs.output, processing_swath
+    )
 
     intermediate_outputs = None
     if task.list_of_intermediate_outputs is not None:
-        intermediate_outputs = flatten_intermediate_outputs(task.list_of_intermediate_outputs.intermediate_output)
+        intermediate_outputs = flatten_intermediate_outputs(
+            task.list_of_intermediate_outputs.intermediate_output
+        )
 
     assert isinstance(stack_input_products, tuple)
     i_products = stack_input_products

@@ -109,7 +109,7 @@ The Root element of the "Job Order" I/F is the Job_Order xml element.
 			<xs:element name="Number_of_CPU_Cores" type="xs:float">
 				<xs:annotation>
 					<xs:documentation>Maximum Number of CPU cores that the Task executable is allowed to use for the processing. The executable shall ensure that the number of used cores does not exceed this limit. Depending of the PF implementation (e.g. use of virtual machines or containers), this value may also correspond to a physical limit set by the host.
- 
+
 The nominal number of cores required by the Task is defined in the relevant CPU_Cores/Number element of the Task Table.
 
 In case the parameter CPU_Cores/Scalable of the Task Table is set to “Yes”, the PF can apply a scaling factor to that nominal value, resulting in a lower or higher number of cores that can be used by the Task. If the parameter CPU_Cores/Scalable is instead set to “No”, then the value of Number_of_CPU_Cores is copied as it is from the CPU_Cores/Number parameter of the Task Table.
@@ -141,7 +141,7 @@ The value “0” is also allowed for this field, meaning that the amount of use
 			<xs:element name="Number_of_GPU_Cores" type="xs:nonNegativeInteger" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>Number of GPU cores in that the Task executable is allowed to use for the processing. The executable shall ensure that the used amount of GPUs does not exceed this limit. Depending of the PF implementation (e.g. use of virtual machines or containers), this value may also correspond to a physical limit set by the host.
- 
+
 The nominal amount of GPUs required by the Task is defined in the relevant GPU/Cores/Number element of the Task Table.
 
 In case the parameter GPU/Cores/Scalable of the Task Table is set to “Yes”, the PF can apply a scaling factor to that nominal value, resulting in a lower or higher amount of GPU cores that can be used by the Task. If the parameter GPU/Cores/Scalable is instead set to “No”, then the value of Number_of_GPU is copied as it is from the GPU/Cores/Number parameter of the Task Table.
@@ -152,7 +152,7 @@ This element shall always be defined if the Task_Table Task.GPU element is defin
 			<xs:element name="Amount_of_GPU_RAM" type="xs:positiveInteger" minOccurs="0">
 				<xs:annotation>
 					<xs:documentation>Maximum amount of GPU RAM in megabytes  that the Task executable is allowed to use for the processing. The executable shall ensure that the used amount of GPU RAM does not exceed this limit. Depending of the PF implementation (e.g. use of virtual machines or containers), this value may also correspond to a physical limit set by the host.
- 
+
 The nominal amount of GPU RAM required by the Task is defined in the relevant GPU/RAM/Amount element of the Task Table.
 
 In case the parameter GPU/RAM/Scalable of the Task Table is set to “Yes”, the PF can apply a scaling factor to that nominal value, resulting in a lower or higher amount of GPU RAM that can be used by the Task. If the parameter GPU/RAM/Scalable is instead set to “No”, then the value of Amount_of_RAM is copied as it is from the GPU/RAM/Amount parameter of the Task Table.
@@ -378,7 +378,7 @@ Note that this flag will enable/disable any kind of breakpoint functionality gen
 			</xs:element>
 		</xs:sequence>
 	</xs:complexType>
-	
+
 	<xs:complexType name="Request_Type">
 		<xs:choice>
 			<xs:sequence>

@@ -215,7 +215,9 @@ class SkpPhaseCalibrationConf:
     @property
     def phase_correction_flag(self):
         """Return true if any phase correction is applied. False otherwise."""
-        return self.phase_correction != SkpPhaseCalibrationConf.SkpPhaseCorrectionType.NONE
+        return (
+            self.phase_correction != SkpPhaseCalibrationConf.SkpPhaseCorrectionType.NONE
+        )
 
     skp_phase_estimation_flag: bool
     phase_correction: SkpPhaseCorrectionType
@@ -372,11 +374,15 @@ def validate_aux_pps_xsd_schema(aux_pps_xml_path: Path):
     package_xsd_dir = Path(main_folder).joinpath("xsd")
 
     if not package_xsd_dir.is_dir():
-        raise NotADirectoryError(f"broken package, expected an XSD folder {package_xsd_dir}")
+        raise NotADirectoryError(
+            f"broken package, expected an XSD folder {package_xsd_dir}"
+        )
 
     aux_pps_xsd_schema_path = package_xsd_dir / "biomass-xsd" / "bio-aux-pps.xsd"
     if not aux_pps_xsd_schema_path.exists():
-        raise FileNotFoundError(f"broken package, expected AUX-PPS schema {aux_pps_xsd_schema_path}")
+        raise FileNotFoundError(
+            f"broken package, expected AUX-PPS schema {aux_pps_xsd_schema_path}"
+        )
 
     try:
         validate(xml_file=aux_pps_xml_path, schema=aux_pps_xsd_schema_path)
@@ -404,7 +410,9 @@ def validate_aux_pps_parameters(aux_pps: AuxiliaryStaprocessingParameters):
 
     # Preliminary check on the coregistration parameters.
     if not 0 <= aux_pps.coregistration.residual_shift_quality_threshold <= 1:
-        raise AuxPPSInvalidValue("residualShiftQualityThreshold must be between 0 and 1")
+        raise AuxPPSInvalidValue(
+            "residualShiftQualityThreshold must be between 0 and 1"
+        )
     if not 0 <= aux_pps.coregistration.block_quality_threshold <= 1:
         raise AuxPPSInvalidValue("blockQualityThreshold must be between 0 and 1")
     if not 0 <= aux_pps.coregistration.fitting_quality_threshold <= 1:
@@ -424,13 +432,20 @@ def validate_aux_pps_parameters(aux_pps: AuxiliaryStaprocessingParameters):
     if aux_pps.coregistration.range_min_overlap < 0:
         raise AuxPPSInvalidValue("rangeMinOverlap must be a non-negative integer")
     if aux_pps.coregistration.low_pass_filter_type not in {"Average", "Gaussian"}:
-        raise AuxPPSInvalidValue("lowPassFilterType must be either 'Average' or 'Gaussian'")
+        raise AuxPPSInvalidValue(
+            "lowPassFilterType must be either 'Average' or 'Gaussian'"
+        )
     if aux_pps.coregistration.low_pass_filter_order <= 0:
         raise AuxPPSInvalidValue("lowPassFilterOrder must be a positive integer")
     if aux_pps.coregistration.low_pass_filter_std_dev <= 0:
         raise AuxPPSInvalidValue("lowPassFilterStdDev must be positive")
-    if aux_pps.coregistration.coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.NOMINAL:
-        raise AuxPPSNotSupportedError("Only Nominal execution is supported for the coregistration at the moment.")
+    if (
+        aux_pps.coregistration.coregistration_execution_policy
+        is not common.CoregistrationExecutionPolicyType.NOMINAL
+    ):
+        raise AuxPPSNotSupportedError(
+            "Only Nominal execution is supported for the coregistration at the moment."
+        )
 
     # Preliminary check on the AZF parameters.
     if aux_pps.azimuth_spectral_filtering.spectral_weighting_window_parameter <= 0:
@@ -442,15 +457,24 @@ def validate_aux_pps_parameters(aux_pps: AuxiliaryStaprocessingParameters):
     if not 0 <= aux_pps.slow_ionosphere_removal.range_look_frequency <= 0.5:
         raise AuxPPSInvalidValue("rangeLookFrequency (IOB) must be between 0 and 0.5")
     if not 0 <= aux_pps.slow_ionosphere_removal.latitude_threshold <= np.pi / 2:
-        raise AuxPPSInvalidValue("latitudeThreshold (IOB) must be between 0 and 90 degrees")
+        raise AuxPPSInvalidValue(
+            "latitudeThreshold (IOB) must be between 0 and 90 degrees"
+        )
     if not 0 <= aux_pps.slow_ionosphere_removal.slow_ionosphere_quality_threshold <= 1:
-        raise AuxPPSInvalidValue("slowIonosphereQualityThreshold (IOB) must be between 0 and 1")
+        raise AuxPPSInvalidValue(
+            "slowIonosphereQualityThreshold (IOB) must be between 0 and 1"
+        )
     if aux_pps.slow_ionosphere_removal.sublook_window_azimuth_size <= 0:
         raise AuxPPSInvalidValue("sublookWindowAzimuthSize (IOB) must be at least 1")
     if aux_pps.slow_ionosphere_removal.sublook_window_range_size <= 0:
         raise AuxPPSInvalidValue("sublookWindowRangeSize (IOB) must be at least 1")
-    if aux_pps.slow_ionosphere_removal.multi_baseline_critical_baseline_threshold <= 0.0:
-        raise AuxPPSInvalidValue("multiBaselineCriticalBaselineThreshold (IOB) must be positive")
+    if (
+        aux_pps.slow_ionosphere_removal.multi_baseline_critical_baseline_threshold
+        <= 0.0
+    ):
+        raise AuxPPSInvalidValue(
+            "multiBaselineCriticalBaselineThreshold (IOB) must be positive"
+        )
     if not 0 <= aux_pps.slow_ionosphere_removal.min_usable_pixel_ratio <= 1:
         raise AuxPPSInvalidValue("minUsablePixelRatio (IOB) must be between 0 and 1")
     if not 0 <= aux_pps.slow_ionosphere_removal.min_coherence_threshold <= 1:
@@ -460,13 +484,25 @@ def validate_aux_pps_parameters(aux_pps: AuxiliaryStaprocessingParameters):
     if aux_pps.skp_phase_calibration.estimation_window_size <= 0.0:
         raise AuxPPSInvalidValue("estimationWindowSize (SKP) must be positive")
     if aux_pps.skp_phase_calibration.postprocessing_filter_window_size <= 0.0:
-        raise AuxPPSInvalidValue("postprocessingFilterWindowSize (SKP) must be positive")
+        raise AuxPPSInvalidValue(
+            "postprocessingFilterWindowSize (SKP) must be positive"
+        )
     if aux_pps.skp_phase_calibration.goldstein_filter_window_size < 1:
-        raise AuxPPSInvalidValue("goldsteinFilterWindowSize (SKP) must be a positive integer")
-    if not 0 <= aux_pps.skp_phase_calibration.skp_calibration_phase_screen_quality_threshold <= 1:
-        raise AuxPPSInvalidValue("skpCalibrationPhaseScreenQualityThreshold (SKP) must be between 0 and 1")
+        raise AuxPPSInvalidValue(
+            "goldsteinFilterWindowSize (SKP) must be a positive integer"
+        )
+    if (
+        not 0
+        <= aux_pps.skp_phase_calibration.skp_calibration_phase_screen_quality_threshold
+        <= 1
+    ):
+        raise AuxPPSInvalidValue(
+            "skpCalibrationPhaseScreenQualityThreshold (SKP) must be between 0 and 1"
+        )
     if not 0 <= aux_pps.skp_phase_calibration.overall_product_quality_threshold <= 1:
-        raise AuxPPSInvalidValue("overallProductQualityTreshold (SKP) must be between 0 and 1")
+        raise AuxPPSInvalidValue(
+            "overallProductQualityTreshold (SKP) must be between 0 and 1"
+        )
 
     # L1c product export parameters.
     if aux_pps.l1c_product_export.ql_range_decimation_factor <= 0:
@@ -477,7 +513,13 @@ def validate_aux_pps_parameters(aux_pps: AuxiliaryStaprocessingParameters):
         raise AuxPPSInvalidValue("qlAzimuthDecimationFactor must be a positive integer")
     if aux_pps.l1c_product_export.ql_azimuth_averaging_factor <= 0:
         raise AuxPPSInvalidValue("qlAzimuthAveragingFactor must be a positive integer")
-    if aux_pps.l1c_product_export.pixel_quantity != common.PixelQuantityType.BETA_NOUGHT:
+    if (
+        aux_pps.l1c_product_export.pixel_quantity
+        != common.PixelQuantityType.BETA_NOUGHT
+    ):
         raise AuxPPSInvalidValue("pixelQuantity must be 'Beta-Nought'")
-    if aux_pps.l1c_product_export.pixel_representation != common.PixelRepresentationType.ABS_PHASE:
+    if (
+        aux_pps.l1c_product_export.pixel_representation
+        != common.PixelRepresentationType.ABS_PHASE
+    ):
         raise AuxPPSInvalidValue("pixelRepresentation must be 'Abs Phase'")

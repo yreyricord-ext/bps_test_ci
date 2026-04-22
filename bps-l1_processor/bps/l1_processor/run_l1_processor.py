@@ -97,23 +97,32 @@ def input_quad_pol_check(product: Path) -> bool:
     return True
 
 
-def determine_rfi_activation(raw_product: Path, mask_file: Path | None, aux_pp1: AuxProcessingParametersL1):
+def determine_rfi_activation(
+    raw_product: Path, mask_file: Path | None, aux_pp1: AuxProcessingParametersL1
+):
     match aux_pp1.rfi_mitigation.activation_mode:
         case "MaskBased":
             if mask_file is None:
                 raise RuntimeError(
                     "Missing RFI activation mask file in AUX_PP1 product: cannot determine RFI mitigation activation"
                 )
-            bps_logger.debug(f"Determining RFI mitigation activation based on footprint and mask file '{mask_file}'")
+            bps_logger.debug(
+                f"Determining RFI mitigation activation based on footprint and mask file '{mask_file}'"
+            )
 
             footprint = compute_footprint_from_product(raw_product)
-            footprint = [(geo_point.lon, geo_point.lat) for geo_point in footprint.to_metadata().geo_points[:4]]
+            footprint = [
+                (geo_point.lon, geo_point.lat)
+                for geo_point in footprint.to_metadata().geo_points[:4]
+            ]
             bps_logger.debug(f"Footprint corners (lon, lat): {footprint}")
 
             aux_pp1.rfi_mitigation.activation_mode = (
                 "Enabled"
                 if is_rfi_mitigation_enabled_given_footprint(
-                    footprint, mask_file, aux_pp1.rfi_mitigation.activation_mask_threshold
+                    footprint,
+                    mask_file,
+                    aux_pp1.rfi_mitigation.activation_mask_threshold,
                 )
                 else "Disabled"
             )
@@ -122,7 +131,9 @@ def determine_rfi_activation(raw_product: Path, mask_file: Path | None, aux_pp1:
         case "Enabled" | "Disabled":
             return
 
-    raise RuntimeError(f"Unknown activation mode: {aux_pp1.rfi_mitigation.activation_mode}")
+    raise RuntimeError(
+        f"Unknown activation mode: {aux_pp1.rfi_mitigation.activation_mode}"
+    )
 
 
 def run_l1_processing_impl(
@@ -165,12 +176,21 @@ def run_l1_processing_impl(
     write_bps_configuration_file(bps_common_configuration, layout.bps_conf_file)
 
     # Input Level0 products
-    bps_logger.info(f"Input standard product: {job_order.io_products.input.input_standard}")
-    main_product_header = L0MainProductHeader.from_product(job_order.io_products.input.input_standard)
+    bps_logger.info(
+        f"Input standard product: {job_order.io_products.input.input_standard}"
+    )
+    main_product_header = L0MainProductHeader.from_product(
+        job_order.io_products.input.input_standard
+    )
 
-    quad_pol_level0_product = input_quad_pol_check(job_order.io_products.input.input_standard)
+    quad_pol_level0_product = input_quad_pol_check(
+        job_order.io_products.input.input_standard
+    )
 
-    if isinstance(job_order.io_products, L1StripmapProducts) and not job_order.io_products.input.input_monitoring:
+    if (
+        isinstance(job_order.io_products, L1StripmapProducts)
+        and not job_order.io_products.input.input_monitoring
+    ):
         bps_logger.warning("Input L0 Monitoring product not specified")
         bps_logger.warning(
             "Internal calibration parameters will be retrieved from L0 Standard product or,"
@@ -196,8 +216,12 @@ def run_l1_processing_impl(
     bps_logger.info("AUX_ATT product: %s", job_order.auxiliary_files.attitude)
 
     # Input parsing: aux_pp1
-    bps_logger.info("AUX_PP1 product: %s", job_order.auxiliary_files.l1_processing_parameters)
-    aux_pp1_product = AuxPP1Product.from_product(job_order.auxiliary_files.l1_processing_parameters)
+    bps_logger.info(
+        "AUX_PP1 product: %s", job_order.auxiliary_files.l1_processing_parameters
+    )
+    aux_pp1_product = AuxPP1Product.from_product(
+        job_order.auxiliary_files.l1_processing_parameters
+    )
     aux_pp1_file = aux_pp1_product.aux_pp1_file
     validate_aux_pp1(aux_pp1_file)
 
@@ -205,7 +229,11 @@ def run_l1_processing_impl(
     aux_pp1.raise_if_inconsistent()
 
     if job_order.processing_parameters.rfi_mitigation_enabled is not None:
-        job_order_setting = "Enabled" if job_order.processing_parameters.rfi_mitigation_enabled else "Disabled"
+        job_order_setting = (
+            "Enabled"
+            if job_order.processing_parameters.rfi_mitigation_enabled
+            else "Disabled"
+        )
         if aux_pp1.rfi_mitigation.activation_mode != job_order_setting:
             bps_logger.info(
                 f"RFI mitigation activation mode '{aux_pp1.rfi_mitigation.activation_mode}' overwritten by JobOrder setting to '{job_order_setting}'"
@@ -234,7 +262,9 @@ def run_l1_processing_impl(
         )
 
     # Aux Ins product
-    bps_logger.info("AUX_INS product: %s", job_order.auxiliary_files.instrument_parameters)
+    bps_logger.info(
+        "AUX_INS product: %s", job_order.auxiliary_files.instrument_parameters
+    )
 
     if job_order.auxiliary_files.tec_maps:
         if aux_pp1.is_ionospheric_calibration_enabled():
@@ -263,17 +293,23 @@ def run_l1_processing_impl(
             )
 
         if not job_order.iri_data_folder.exists():
-            raise RuntimeError(f"IRI data folder does not exist: {job_order.iri_data_folder}")
+            raise RuntimeError(
+                f"IRI data folder does not exist: {job_order.iri_data_folder}"
+            )
 
     # Status file
-    bps_l1_processor_status = initialize_bps_l1_processor_status_from_file(layout.bps_l1_processor_status_file)
+    bps_l1_processor_status = initialize_bps_l1_processor_status_from_file(
+        layout.bps_l1_processor_status_file
+    )
 
     bps_logger.info("Status file: %s", layout.bps_l1_processor_status_file)
 
     def update_and_write_status(completed_step: BPSL1ProcessorStep):
         state_info = BPSL1ProcessorStateInfo(completed_step)
         bps_l1_processor_status.add_state(state_info)
-        write_bps_l1_processing_status(bps_l1_processor_status, layout.bps_l1_processor_status_file)
+        write_bps_l1_processing_status(
+            bps_l1_processor_status, layout.bps_l1_processor_status_file
+        )
 
     if layout.core_processor_outputs.status_file.exists():
         update_bps_l1_core_processor_status_file(
@@ -281,7 +317,9 @@ def run_l1_processing_impl(
             layout.core_processor_files.params_file,
         )
 
-    raise_on_inconsistent_timings(data_interval=main_product_header.phenomenon_time, job_order=job_order)
+    raise_on_inconsistent_timings(
+        data_interval=main_product_header.phenomenon_time, job_order=job_order
+    )
 
     current_step = BPSL1ProcessorStep.PRE_PROCESSOR
     if not bps_l1_processor_status.is_step_completed(step=current_step):
@@ -342,7 +380,9 @@ def run_l1_processing_impl(
 
         if not job_order.keep_intermediate():
             bps_logger.debug("Removing intermediate L1 pre processor products")
-            new_raw_extracted = output_dir_rx_only.joinpath(layout.pre_processor_outputs.extracted_raw_product.name)
+            new_raw_extracted = output_dir_rx_only.joinpath(
+                layout.pre_processor_outputs.extracted_raw_product.name
+            )
             layout.pre_processor_outputs.extracted_raw_product.rename(new_raw_extracted)
             layout.pre_processor_outputs.delete()
 
@@ -362,28 +402,37 @@ def run_l1_processing_impl(
 
     chirp_replica_product = (
         layout.pre_processor_outputs.chirp_replica_product.absolute()
-        if aux_pp1.range_compression.range_reference_function_source in (ChirpSource.REPLICA, ChirpSource.INTERNAL)
+        if aux_pp1.range_compression.range_reference_function_source
+        in (ChirpSource.REPLICA, ChirpSource.INTERNAL)
         else None
     )
 
     channel_imbalance_file = (
         layout.pre_processor_outputs.channel_imbalance_file.absolute()
         if aux_pp1.internal_calibration_correction.channel_imbalance_correction_flag
-        and aux_pp1.range_compression.range_reference_function_source != ChirpSource.REPLICA
+        and aux_pp1.range_compression.range_reference_function_source
+        != ChirpSource.REPLICA
         else None
     )
 
     tec_map_file = None
-    if job_order.auxiliary_files.tec_maps and aux_pp1.is_ionospheric_calibration_enabled():
+    if (
+        job_order.auxiliary_files.tec_maps
+        and aux_pp1.is_ionospheric_calibration_enabled()
+    ):
         tec_map_file = retrieve_single_decompressed_ionex_file(
             job_order.auxiliary_files.tec_maps, layout.core_processor_files.ionex_files
         )
 
     # Defining core processor outputs depending on what requested in job order and aux_pp1
-    core_processing_steps = retrieve_bps_l1_core_processor_steps(job_order=job_order, aux_pp1_conf=aux_pp1)
+    core_processing_steps = retrieve_bps_l1_core_processor_steps(
+        job_order=job_order, aux_pp1_conf=aux_pp1
+    )
 
     layout.core_processor_outputs.update_main_slc_output(
-        bool(core_processing_steps.get(BPSL1CoreProcessorStep.POLARIMETRIC_COMPENSATOR)),
+        bool(
+            core_processing_steps.get(BPSL1CoreProcessorStep.POLARIMETRIC_COMPENSATOR)
+        ),
         aux_pp1.autofocus.autofocus_flag,
     )
     if core_processing_steps.get(BPSL1CoreProcessorStep.SLANT2_GROUND):
@@ -406,13 +455,18 @@ def run_l1_processing_impl(
             layout.core_processor_outputs.extracted_raw_annotation,
         )
 
-        if aux_pp1.range_compression.range_reference_function_source == ChirpSource.REPLICA:
+        if (
+            aux_pp1.range_compression.range_reference_function_source
+            == ChirpSource.REPLICA
+        ):
             assert chirp_replica_product is not None
             update_bps_l1_pre_processor_report_file_with_chirp_pars(
                 layout.pre_processor_outputs.report_file, chirp_replica_product
             )
 
-        aux_ins_product = AuxInsProduct.from_product(job_order.auxiliary_files.instrument_parameters)
+        aux_ins_product = AuxInsProduct.from_product(
+            job_order.auxiliary_files.instrument_parameters
+        )
         update_bps_l1_pre_processor_report_file_with_iobpr(
             layout.pre_processor_outputs.report_file,
             layout.pre_processor_outputs.extracted_raw_product,
@@ -425,7 +479,8 @@ def run_l1_processing_impl(
         )
 
         time, point = compute_scene_center(
-            layout.pre_processor_outputs.extracted_raw_product, job_order.processor_configuration.azimuth_interval
+            layout.pre_processor_outputs.extracted_raw_product,
+            job_order.processor_configuration.azimuth_interval,
         )
 
         if aux_pp1.is_ionospheric_calibration_enabled():
@@ -499,7 +554,9 @@ def run_l1_processing_impl(
             job_order.auxiliary_files.calibration_site_information,
         )
         parc_info_list = parse_parc_info(
-            retrieve_aux_product_data_single_content(job_order.auxiliary_files.calibration_site_information).read_text()
+            retrieve_aux_product_data_single_content(
+                job_order.auxiliary_files.calibration_site_information
+            ).read_text()
         )
         assert len(parc_info_list) > 0
 

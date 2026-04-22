@@ -64,15 +64,17 @@ class AuxppacquisitionListType:
     class Meta:
         name = "AUXPPacquisitionListType"
 
-    acquisition_folder_name: list[AuxppacquisitionListType.AcquisitionFolderName] = field(
-        default_factory=list,
-        metadata={
-            "name": "acquisitionFolderName",
-            "type": "Element",
-            "namespace": "",
-            "min_occurs": 2,
-            "max_occurs": 3,
-        },
+    acquisition_folder_name: list[AuxppacquisitionListType.AcquisitionFolderName] = (
+        field(
+            default_factory=list,
+            metadata={
+                "name": "acquisitionFolderName",
+                "type": "Element",
+                "namespace": "",
+                "min_occurs": 2,
+                "max_occurs": 3,
+            },
+        )
     )
     count: int = field(
         metadata={
@@ -84,7 +86,11 @@ class AuxppacquisitionListType:
     class AcquisitionFolderName:
         value: str = field(default="")
         reference_image: str = field(
-            metadata={"name": "referenceImage", "type": "Attribute", "pattern": r"(false)|(true)"}
+            metadata={
+                "name": "referenceImage",
+                "type": "Attribute",
+                "pattern": r"(false)|(true)",
+            }
         )
         average_wavenumber: None | float = field(
             default=None,
@@ -923,7 +929,12 @@ class GroundCancellationTypeAgb:
         name = "GroundCancellationTypeAGB"
 
     compute_gnpower_flag: str = field(
-        metadata={"name": "computeGNPowerFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "computeGNPowerFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     radiometric_calibration_flag: str = field(
         metadata={
@@ -1086,7 +1097,12 @@ class Agbtype:
         },
     )
     enable_product_flag: str = field(
-        metadata={"name": "enableProductFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableProductFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     ground_cancellation: GroundCancellationTypeAgb = field(
         metadata={
@@ -1162,7 +1178,12 @@ class Fdtype:
         },
     )
     enable_product_flag: str = field(
-        metadata={"name": "enableProductFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableProductFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     ground_cancellation: GroundCancellationTypeFd = field(
         metadata={
@@ -1285,7 +1306,12 @@ class Fhtype:
         },
     )
     enable_product_flag: str = field(
-        metadata={"name": "enableProductFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableProductFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     vertical_reflectivity_option: VerticalProfileOptionType = field(
         metadata={
@@ -1325,7 +1351,12 @@ class Fhtype:
         }
     )
     correct_terrain_slopes_flag: str = field(
-        metadata={"name": "correctTerrainSlopesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "correctTerrainSlopesFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     normalised_height_estimation_range: Fhtype.NormalisedHeightEstimationRange = field(
         metadata={
@@ -1334,7 +1365,9 @@ class Fhtype:
             "namespace": "",
         },
     )
-    normalised_wavenumber_estimation_range: Fhtype.NormalisedWavenumberEstimationRange = field(
+    normalised_wavenumber_estimation_range: (
+        Fhtype.NormalisedWavenumberEstimationRange
+    ) = field(
         metadata={
             "name": "normalisedWavenumberEstimationRange",
             "type": "Element",
@@ -1348,7 +1381,9 @@ class Fhtype:
             "namespace": "",
         },
     )
-    temporal_decorrelation_estimation_range: Fhtype.TemporalDecorrelationEstimationRange = field(
+    temporal_decorrelation_estimation_range: (
+        Fhtype.TemporalDecorrelationEstimationRange
+    ) = field(
         metadata={
             "name": "temporalDecorrelationEstimationRange",
             "type": "Element",
@@ -1499,10 +1534,20 @@ class Tfhtype:
         },
     )
     enable_product_flag: str = field(
-        metadata={"name": "enableProductFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableProductFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     enable_super_resolution: str = field(
-        metadata={"name": "enableSuperResolution", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableSuperResolution",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     product_resolution: FloatWithUnit = field(
         metadata={

@@ -44,7 +44,10 @@ from bps.transcoder.sarproduct.biomass_l2bfdproduct_writer import (
     INT_NODATA_VALUE,
     BIOMASSL2bFDProductWriter,
 )
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 
 
 class FDL2B:
@@ -97,7 +100,9 @@ class FDL2B:
                     l2a_product.main_ads_input_information.product_type
                 ),
                 overall_products_quality_index=l2a_product.main_ads_input_information.overall_products_quality_index,
-                nominal_stack=str(l2a_product.main_ads_input_information.nominal_stack).lower(),
+                nominal_stack=str(
+                    l2a_product.main_ads_input_information.nominal_stack
+                ).lower(),
                 polarisation_list=l2a_product.main_ads_input_information.polarisation_list,
                 projection=common_annotation_models_l2.ProjectionType(
                     l2a_product.main_ads_input_information.projection
@@ -111,7 +116,9 @@ class FDL2B:
             l2a_inputs_list.append(
                 common_annotation_models_l2.InputInformationL2BL3ListType.L2AInputs(
                     l2a_product_folder_name=str(self.job_order.input_l2a_products[idx]),
-                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(timespec="microseconds"),
+                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(
+                        timespec="microseconds"
+                    ),
                     l1_inputs=l1_inputs,
                     significance_level=l2a_product.main_ads_processing_parameters.significance_level,
                 )
@@ -121,7 +128,10 @@ class FDL2B:
                 mission_phase_id = l2a_product.main_ads_product.mission_phase_id
                 global_coverage_id = l2a_product.main_ads_product.global_coverage_id
             else:
-                if not mission_phase_id == l2a_product.main_ads_product.mission_phase_id:
+                if (
+                    not mission_phase_id
+                    == l2a_product.main_ads_product.mission_phase_id
+                ):
                     raise ValueError(
                         "Input L2a products should be of the same phase: found some INT and some TOM phase L2a products."
                     )
@@ -190,22 +200,32 @@ class FDL2B:
                 l2b_data_final_d["probability_ofchange"],
                 l2b_data_final_d["heat_map"]["heat_map_contributing"],
                 l2b_data_final_d["heat_map"]["heat_map_agreeing"],
-            ) = find_aggregarted_fd(data_3d_mat_dict["fd"], data_3d_mat_dict["probability_ofchange"])
-            l2b_data_final_d["probability_ofchange"] = l2b_data_final_d["probability_ofchange"].astype(np.float32)
+            ) = find_aggregarted_fd(
+                data_3d_mat_dict["fd"], data_3d_mat_dict["probability_ofchange"]
+            )
+            l2b_data_final_d["probability_ofchange"] = l2b_data_final_d[
+                "probability_ofchange"
+            ].astype(np.float32)
 
             # update CFM
             if np.sum(np.isnan(data_3d_mat_dict["fd"])) == data_3d_mat_dict["fd"].size:
                 # If input FD is all no data values, it is surely an input L2B FD generated at first cycle
                 bps_logger.info("       First Cycle: setting CFM to external FNF")
                 l2b_data_final_d["cfm"] = data_3d_mat_dict["cfm"][:, :, 0]
-                l2b_data_final_d["cfm"][np.isnan(l2b_data_final_d["cfm"])] = INT_NODATA_VALUE
+                l2b_data_final_d["cfm"][
+                    np.isnan(l2b_data_final_d["cfm"])
+                ] = INT_NODATA_VALUE
                 l2b_data_final_d["cfm"] = l2b_data_final_d["cfm"].astype(np.uint8)
             else:
                 bps_logger.info("       Update CFM")
-                l2b_data_final_d["cfm"] = update_cfm(data_3d_mat_dict["cfm"], l2b_data_final_d["fd"])
+                l2b_data_final_d["cfm"] = update_cfm(
+                    data_3d_mat_dict["cfm"], l2b_data_final_d["fd"]
+                )
 
             # Compute additional heat map:
-            l2b_data_final_d["acquisition_id_image"] = compute_l2a_contributing_heat_map(data_3d_mat_dict, "fd")
+            l2b_data_final_d["acquisition_id_image"] = (
+                compute_l2a_contributing_heat_map(data_3d_mat_dict, "fd")
+            )
 
             # Construct main_ads_input_information_l2b, for the L2b FD writer:
             (
@@ -233,7 +253,9 @@ class FDL2B:
         start_time_l2a = self.l2a_fd_products_list[0].main_ads_product.start_time
         stop_time_l2a = self.l2a_fd_products_list[0].main_ads_product.stop_time
         for l2a_product in self.l2a_fd_products_list:
-            start_time_l2a = min(start_time_l2a, l2a_product.main_ads_product.start_time)
+            start_time_l2a = min(
+                start_time_l2a, l2a_product.main_ads_product.start_time
+            )
             stop_time_l2a = max(stop_time_l2a, l2a_product.main_ads_product.stop_time)
 
         # Footprint mask for quick looks transparency
@@ -244,15 +266,21 @@ class FDL2B:
             ]
         else:
             fd_for_footprint = data_3d_mat_dict["dh"].squeeze()
-        footprint_masks_for_quicklooks["data_mask"] = np.logical_not(np.isnan(fd_for_footprint))
+        footprint_masks_for_quicklooks["data_mask"] = np.logical_not(
+            np.isnan(fd_for_footprint)
+        )
 
         # Footprint mask for quick looks transparency
         cfm_no_data_value_mask = data_3d_mat_dict["cfm"].squeeze() == INT_NODATA_VALUE
         cfm_for_footprint = data_3d_mat_dict["cfm"].squeeze().astype(np.float32)
         cfm_for_footprint[cfm_no_data_value_mask] = np.nan
         if AVERAGING_FACTOR_QUICKLOOKS > 1:
-            cfm_for_footprint = cfm_for_footprint[::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS]
-        footprint_masks_for_quicklooks["cfm_mask"] = np.logical_not(np.isnan(cfm_for_footprint))
+            cfm_for_footprint = cfm_for_footprint[
+                ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
+            ]
+        footprint_masks_for_quicklooks["cfm_mask"] = np.logical_not(
+            np.isnan(cfm_for_footprint)
+        )
 
         return (
             l2b_data_final_d,
@@ -271,7 +299,9 @@ class FDL2B:
         # TEMP = Fill needed fields with dummy values:
         # fixed values (i.e. "mission=BIOMASS") are directly set in _write_to_output function
 
-        meta_data_d = {}  # one metadata for each tile, and one for each product (fd, cfm, probability, heat_map)
+        meta_data_d = (
+            {}
+        )  # one metadata for each tile, and one for each product (fd, cfm, probability, heat_map)
 
         # fill common fileds for FD, CFM and Number of Averages
         meta_data_temp = [
@@ -295,27 +325,39 @@ class FDL2B:
             "acquisition_id_image": meta_data_temp[4],
         }
         meta_data_d["fd"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_DISTURBANCE.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_DISTURBANCE.value
         )
         meta_data_d["fd"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
 
         meta_data_d["probability_ofchange"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.PROBABILITY_OF_CHANGE.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.PROBABILITY_OF_CHANGE.value
         )
         meta_data_d["cfm"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.COMPUTED_FOREST_MASK.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.COMPUTED_FOREST_MASK.value
         )
         meta_data_d["cfm"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
 
         meta_data_d["heat_map"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.HEAT_MAP.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.HEAT_MAP.value
         )
-        meta_data_d["heat_map"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_d["heat_map"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         meta_data_d["acquisition_id_image"].image_description = (
             f"BIOMASS L2b {self.product_type}" + ": " + "acquisition id image"
         )
-        meta_data_d["acquisition_id_image"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_d["acquisition_id_image"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         return meta_data_d
 
@@ -379,10 +421,14 @@ class FDL2B:
         # main_ads_raster_image
         projection = common_annotation_models_l2.ProjectionType.DGG.value
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_d = {
             "fd": common_types.PixelRepresentationType.FOREST_DISTURBANCE,
@@ -391,16 +437,22 @@ class FDL2B:
             "heat_map": [common_types.PixelRepresentationType.HEAT_MAP],
             "acquisition_id_image": common_types.PixelRepresentationType.ACQUISITION_ID_IMAGE,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            fd=pixel_representation_d["fd"],
-            cfm=pixel_representation_d["cfm"],
-            probability_of_change=pixel_representation_d["probability_of_change"],
-            fd_heat_map=pixel_representation_d["heat_map"],
-            acquisition_id_image=pixel_representation_d["acquisition_id_image"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                fd=pixel_representation_d["fd"],
+                cfm=pixel_representation_d["cfm"],
+                probability_of_change=pixel_representation_d["probability_of_change"],
+                fd_heat_map=pixel_representation_d["heat_map"],
+                acquisition_id_image=pixel_representation_d["acquisition_id_image"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
-            float_pixel_type=main_annotation_models_l2b_fd.PixelTypeType("32 bit Float"),
-            int_pixel_type=main_annotation_models_l2b_fd.PixelTypeType("8 bit Unsigned Integer"),
+            float_pixel_type=main_annotation_models_l2b_fd.PixelTypeType(
+                "32 bit Float"
+            ),
+            int_pixel_type=main_annotation_models_l2b_fd.PixelTypeType(
+                "8 bit Unsigned Integer"
+            ),
         )
 
         no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
@@ -619,12 +671,16 @@ def find_aggregarted_fd_core(
                 if is_odd(transition) or all_is_changed(fd):
                     # FD assumed
                     fd_aggregated[lat_idx, lon_idx] = 1
-                    probability_aggregated[lat_idx, lon_idx] = np.mean(probability[fd > 0])
+                    probability_aggregated[lat_idx, lon_idx] = np.mean(
+                        probability[fd > 0]
+                    )
                 else:
                     # FD not assumed
                     fd_aggregated[lat_idx, lon_idx] = 0
                     probability_aggregated[lat_idx, lon_idx] = 0.0
-                    hm_agreeing[lat_idx, lon_idx] = fd.size - hm_agreeing[lat_idx, lon_idx]
+                    hm_agreeing[lat_idx, lon_idx] = (
+                        fd.size - hm_agreeing[lat_idx, lon_idx]
+                    )
 
     return fd_aggregated, probability_aggregated, hm_contributing, hm_agreeing
 
@@ -679,12 +735,16 @@ def find_aggregarted_fd_core_serial(
                 if is_odd(transition) or all_is_changed(fd):
                     # FD assumed
                     fd_aggregated[lat_idx, lon_idx] = 1
-                    probability_aggregated[lat_idx, lon_idx] = np.mean(probability[fd > 0])
+                    probability_aggregated[lat_idx, lon_idx] = np.mean(
+                        probability[fd > 0]
+                    )
                 else:
                     # FD not assumed
                     fd_aggregated[lat_idx, lon_idx] = 0
                     probability_aggregated[lat_idx, lon_idx] = 0.0
-                    hm_agreeing[lat_idx, lon_idx] = fd.size - hm_agreeing[lat_idx, lon_idx]
+                    hm_agreeing[lat_idx, lon_idx] = (
+                        fd.size - hm_agreeing[lat_idx, lon_idx]
+                    )
 
     return fd_aggregated, probability_aggregated, hm_contributing, hm_agreeing
 
@@ -719,9 +779,15 @@ def find_aggregarted_fd(
     """
 
     # Inptialize optupt matrices
-    fd_aggregated = np.zeros((fd_mat_sorted.shape[0], fd_mat_sorted.shape[1]), dtype=np.uint8)
-    probability_aggregated = np.zeros((fd_mat_sorted.shape[0], fd_mat_sorted.shape[1]), dtype=np.float64)
-    hm_contributing = np.count_nonzero(~np.isnan(fd_mat_sorted), axis=2).astype(np.uint8)
+    fd_aggregated = np.zeros(
+        (fd_mat_sorted.shape[0], fd_mat_sorted.shape[1]), dtype=np.uint8
+    )
+    probability_aggregated = np.zeros(
+        (fd_mat_sorted.shape[0], fd_mat_sorted.shape[1]), dtype=np.float64
+    )
+    hm_contributing = np.count_nonzero(~np.isnan(fd_mat_sorted), axis=2).astype(
+        np.uint8
+    )
     hm_agreeing = np.rint(np.nansum(fd_mat_sorted, axis=2)).astype(np.uint8)
 
     # run the core function

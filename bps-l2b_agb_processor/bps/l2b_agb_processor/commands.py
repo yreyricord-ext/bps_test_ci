@@ -49,7 +49,9 @@ from osgeo import gdal
 
 # The regex to match the AUX-FNF product and the time stamps.
 AUX_CAL_AB_TIMESTAMP_REGEX = "[0-9]{8}T[0-9]{6}"
-AUX_CAL_AB_PRODUCT_REGEX = f"^BIO_AUX_(.)*CAL_AB_{AUX_CAL_AB_TIMESTAMP_REGEX}_{AUX_CAL_AB_TIMESTAMP_REGEX}_"
+AUX_CAL_AB_PRODUCT_REGEX = (
+    f"^BIO_AUX_(.)*CAL_AB_{AUX_CAL_AB_TIMESTAMP_REGEX}_{AUX_CAL_AB_TIMESTAMP_REGEX}_"
+)
 
 
 def run_l2b_agb_processing(
@@ -90,7 +92,9 @@ def run_l2b_agb_processing(
 
     # Input parsing: aux_pp2_ab
     bps_logger.info("AUX PP2 AB configuration: %s", job_order.aux_pp2_agb_path)
-    aux_pp2_ab_file = retrieve_aux_product_data_single_content(job_order.aux_pp2_agb_path)
+    aux_pp2_ab_file = retrieve_aux_product_data_single_content(
+        job_order.aux_pp2_agb_path
+    )
     validate_aux_pp2_agb(aux_pp2_ab_file)
     aux_pp2_ab = parse_aux_pp2_2b_agb(aux_pp2_ab_file.read_text())
 
@@ -120,7 +124,9 @@ def run_l2b_agb_processing(
 
     # Work In Progress
     # Fast MPH parsing to get input L1c stack cumulative footprint
-    latlon_coverage, _ = read_coverage_and_footprint(list(job_order.input_l2a_mph_files))
+    latlon_coverage, _ = read_coverage_and_footprint(
+        list(job_order.input_l2a_mph_files)
+    )
 
     # Read input LCM, basing on footprint
     bps_logger.info(f"Reading input LCM from {job_order.lcm_product}")
@@ -142,11 +148,15 @@ def run_l2b_agb_processing(
     bps_logger.info(
         f"Only the CAL_AB coovering the tiles in the 5x5 neighborhood of central tile {job_order.processing_parameters.tile_id}, will be read"
     )
-    cal_agb_product = read_cal_ab(retrieve_aux_cal_ab_content(job_order.cal_ab_product), tile_ids_5x5)
+    cal_agb_product = read_cal_ab(
+        retrieve_aux_cal_ab_content(job_order.cal_ab_product), tile_ids_5x5
+    )
 
     l2b_agb_product_list = []  # only second iteration
     if job_order.input_l2b_agb_products:
-        bps_logger.info(f"found #{len(job_order.input_l2b_agb_products)} optional L2b AGB products")
+        bps_logger.info(
+            f"found #{len(job_order.input_l2b_agb_products)} optional L2b AGB products"
+        )
         for l2b_agb_path in job_order.input_l2b_agb_products:
             l2b_agb_product = BIOMASSL2bAGBProductReader(l2b_agb_path).read()
             assert l2b_agb_product is not None
@@ -161,7 +171,9 @@ def run_l2b_agb_processing(
 
     l2b_fd_product_list = []
     if job_order.input_l2b_fd_products:
-        bps_logger.info(f"found #{len(job_order.input_l2b_fd_products)} optional L2b FD products")
+        bps_logger.info(
+            f"found #{len(job_order.input_l2b_fd_products)} optional L2b FD products"
+        )
         for l2b_fd_path in job_order.input_l2b_fd_products:
             l2b_fd_product = BIOMASSL2bFDProductReader(l2b_fd_path).read()
             assert l2b_fd_product is not None
@@ -215,15 +227,21 @@ def retrieve_aux_cal_ab_content(cal_ab_entry_point_path: Path) -> tuple[Path, ..
 
     """
     if not cal_ab_entry_point_path.exists():
-        raise ValueError(f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} does not exist")
+        raise ValueError(
+            f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} does not exist"
+        )
     if not cal_ab_entry_point_path.is_dir():
-        raise ValueError(f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} is not valid")
+        raise ValueError(
+            f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} is not valid"
+        )
 
     # If the input folder is an AUX-FNF product, return the tiff file in it.
     if re.match(AUX_CAL_AB_PRODUCT_REGEX, cal_ab_entry_point_path.name):
         return retrieve_aux_product_data_content(cal_ab_entry_point_path)
     else:
-        raise ValueError(f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} is not valid")
+        raise ValueError(
+            f"Specified AUX-CAL_AB entry point {cal_ab_entry_point_path} is not valid"
+        )
 
 
 def tile_ids_from_mph(mph_paths_list: list[Path]) -> list[str]:
@@ -244,9 +262,7 @@ def tile_ids_from_mph(mph_paths_list: list[Path]) -> list[str]:
     for mph_path in mph_paths_list:
         root = ET.parse(mph_path).getroot()
 
-        xpath_posList = (
-            ".//om:procedure/eop:EarthObservationEquipment/eop:acquisitionParameters/bio:Acquisition/bio:tileID"
-        )
+        xpath_posList = ".//om:procedure/eop:EarthObservationEquipment/eop:acquisitionParameters/bio:Acquisition/bio:tileID"
         tile_id_node = root.find(xpath_posList, MPH_NAMESPACES)
         assert tile_id_node is not None and tile_id_node.text is not None
         tile_ids.append(tile_id_node.text)
@@ -266,10 +282,16 @@ def read_cal_ab(cal_ab_tif_paths: list[Path], tile_ids: list[str]):
             cal_agb = np.float32(driver.GetRasterBand(1).ReadAsArray())
             cal_agb_se = np.float32(driver.GetRasterBand(2).ReadAsArray())
             cal_agb_geotransform = driver.GetGeoTransform()
-            cal_agb_product_dict[cal_tile_id]["cal_ab"] = np.stack([cal_agb, cal_agb_se], axis=2)
+            cal_agb_product_dict[cal_tile_id]["cal_ab"] = np.stack(
+                [cal_agb, cal_agb_se], axis=2
+            )
 
-            lon_axis_deg = cal_agb_geotransform[0] + cal_agb_geotransform[1] * np.arange(driver.RasterXSize)
-            lat_axis_deg = cal_agb_geotransform[3] + cal_agb_geotransform[5] * np.arange(driver.RasterYSize)
+            lon_axis_deg = cal_agb_geotransform[0] + cal_agb_geotransform[
+                1
+            ] * np.arange(driver.RasterXSize)
+            lat_axis_deg = cal_agb_geotransform[3] + cal_agb_geotransform[
+                5
+            ] * np.arange(driver.RasterYSize)
             cal_agb_product_dict[cal_tile_id]["dgg_lat_axis_deg"] = lat_axis_deg
             cal_agb_product_dict[cal_tile_id]["dgg_lon_axis_deg"] = lon_axis_deg
 
@@ -279,5 +301,7 @@ def read_cal_ab(cal_ab_tif_paths: list[Path], tile_ids: list[str]):
         )
 
     else:
-        bps_logger.info(f"Found Cal_AB products covering following tiles: {list(cal_agb_product_dict.keys())}")
+        bps_logger.info(
+            f"Found Cal_AB products covering following tiles: {list(cal_agb_product_dict.keys())}"
+        )
     return cal_agb_product_dict

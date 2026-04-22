@@ -21,5 +21,8 @@ def copy_biomass_xsd_files(destination_dir: Path, xsd_names: list[str]):
     main_folder = importlib.resources.files(bps.transcoder)
     xsd_folder = Path(main_folder).joinpath("xsd", "biomass-xsd")
 
-    for source, destination in [(xsd_folder.joinpath(name), destination_dir.joinpath(name)) for name in xsd_names]:
+    for source, destination in [
+        (xsd_folder.joinpath(name), destination_dir.joinpath(name))
+        for name in xsd_names
+    ]:
         shutil.copyfile(source, destination)

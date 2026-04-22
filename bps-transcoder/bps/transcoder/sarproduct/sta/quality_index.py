@@ -25,7 +25,9 @@ class StackQualityIndex(QualityIndex):
     pre_processor_expected_lut_is_missing: bool = False
     pre_processor_input_with_non_nominal_set_of_polarizations: bool = False
     pre_processor_input_with_non_nominal_swath_duration: bool = False
-    pre_processor_input_with_inconsistent_phase_screen_and_range_shifts_luts: bool = False
+    pre_processor_input_with_inconsistent_phase_screen_and_range_shifts_luts: bool = (
+        False
+    )
 
     coregistration_fitting_quality_below_threshold: bool = False
     coregistration_shift_accuracy_below_threshold: bool = False

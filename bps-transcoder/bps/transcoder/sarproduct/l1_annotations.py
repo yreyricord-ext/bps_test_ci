@@ -108,7 +108,9 @@ def translate_rfi_freq_stats_to_model(
 
     isolated = [fill_rfi_isolated_fm_report_item(item) for item in freq_stats]
 
-    persistent = [fill_rfi_persistent_fm_report_item_to_model(item) for item in freq_stats]
+    persistent = [
+        fill_rfi_persistent_fm_report_item_to_model(item) for item in freq_stats
+    ]
 
     return isolated, persistent
 
@@ -141,7 +143,9 @@ def _read_geometric_dc_product(
     for file in product.iterdir():
         if file.suffix == ".xml":
             content = read_metadata(file)
-            geometric_dc[content.get_swath_info().polarization] = content.get_doppler_centroid()
+            geometric_dc[content.get_swath_info().polarization] = (
+                content.get_doppler_centroid()
+            )
 
     return geometric_dc
 
@@ -156,12 +160,15 @@ def _read_dc_grid_product(
     for channel_idx, channel_md in iter_channels(pf):
         raster_info = channel_md.get_raster_info()
         polarization = channel_md.get_swath_info().polarization
-        data = read_raster_with_raster_info(pf.get_channel_data(channel_idx), raster_info)
+        data = read_raster_with_raster_info(
+            pf.get_channel_data(channel_idx), raster_info
+        )
         values[polarization] = data.squeeze()
 
         assert isinstance(raster_info.samples_start, float)
         rg_axis = [
-            raster_info.samples_start + rg_index * raster_info.samples_step for rg_index in range(raster_info.samples)
+            raster_info.samples_start + rg_index * raster_info.samples_step
+            for rg_index in range(raster_info.samples)
         ]
 
     return values, rg_axis
@@ -176,7 +183,9 @@ class DCAnnotations:
     rg_axis: list[float]
 
     @classmethod
-    def from_products(cls, geometric_dc_product: Path, combined_dc_grid: Path) -> DCAnnotations:
+    def from_products(
+        cls, geometric_dc_product: Path, combined_dc_grid: Path
+    ) -> DCAnnotations:
         """Fill information from products"""
         geometric_dc = _read_geometric_dc_product(geometric_dc_product)
         dc_grid, rg_axis = _read_dc_grid_product(combined_dc_grid)
@@ -299,10 +308,16 @@ def fill_coordinate_conversion_type(
     )
 
 
-def fill_tx_pulse(pulse: metadata.Pulse, azimuth_time: PreciseDateTime) -> common_annotation_l1.TxPulseType:
+def fill_tx_pulse(
+    pulse: metadata.Pulse, azimuth_time: PreciseDateTime
+) -> common_annotation_l1.TxPulseType:
     assert pulse.bandwidth is not None
     chirp_rate = pulse.bandwidth / pulse.pulse_length
-    chirp_rate = chirp_rate if pulse.pulse_direction == metadata.EPulseDirection.up else -chirp_rate
+    chirp_rate = (
+        chirp_rate
+        if pulse.pulse_direction == metadata.EPulseDirection.up
+        else -chirp_rate
+    )
     assert pulse.pulse_length is not None
     assert pulse.pulse_start_frequency is not None
     assert pulse.pulse_start_phase is not None

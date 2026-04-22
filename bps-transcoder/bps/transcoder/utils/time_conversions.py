@@ -33,7 +33,9 @@ def pdt_to_compact_string(pdt: PreciseDateTime) -> str:
     return pdt.isoformat().replace("-", "").replace(":", "").split(".")[0]
 
 
-def pdt_to_compact_date(pdt: PreciseDateTime, ref: PreciseDateTime | None = None) -> str:
+def pdt_to_compact_date(
+    pdt: PreciseDateTime, ref: PreciseDateTime | None = None
+) -> str:
     """Time PreciseDateTime-to-compact date conversion
 
     Parameters

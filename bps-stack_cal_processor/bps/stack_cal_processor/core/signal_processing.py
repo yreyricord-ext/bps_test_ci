@@ -57,7 +57,9 @@ def compute_coherence(
 
     """
     if np.all(np.asarray(decimation_factors) > np.asarray(filter_window_size)):
-        raise ValueError(f"{decimation_factors=} must be smaller than {filter_window_size=}")
+        raise ValueError(
+            f"{decimation_factors=} must be smaller than {filter_window_size=}"
+        )
 
     # NOTE: We ignore the floating point warning errors, we will handle them
     # anyways below.
@@ -131,7 +133,9 @@ def subsample_data(
     if decimation_factors[0] == 1 and decimation_factors[1] == 1:
         return data
 
-    return uniform_filter_2d(data, filter_window_sizes)[:: decimation_factors[0], :: decimation_factors[1]]
+    return uniform_filter_2d(data, filter_window_sizes)[
+        :: decimation_factors[0], :: decimation_factors[1]
+    ]
 
 
 def compute_spectrum(
@@ -319,14 +323,21 @@ def compute_range_common_bands_and_sublook_freqs(
     # Compute the range spectral shifts by averaging the range derivative
     # of the DSI's.
     range_df = np.array(
-        [np.mean(np.gradient(synth, 2 * np.pi / sampling_frequency, axis=1), dtype=dtype) for synth in synth_images]
+        [
+            np.mean(
+                np.gradient(synth, 2 * np.pi / sampling_frequency, axis=1), dtype=dtype
+            )
+            for synth in synth_images
+        ]
     )
 
     # Compute the range common bands upper and lower bound f_H, f_L.
     frequency_LH = {
         (p, s): {
-            "l": central_frequency + max(range_df[p] - bandwidth / 2, range_df[s] - bandwidth / 2),
-            "h": central_frequency + min(range_df[p] + bandwidth / 2, range_df[s] + bandwidth / 2),
+            "l": central_frequency
+            + max(range_df[p] - bandwidth / 2, range_df[s] - bandwidth / 2),
+            "h": central_frequency
+            + min(range_df[p] + bandwidth / 2, range_df[s] + bandwidth / 2),
         }
         for p, s in interferometric_pair_indices
     }
@@ -593,10 +604,14 @@ def spectral_window_removal(
     image_no_window = np.empty(image_freq.shape, dtype=dtype)
     if axis == 0:
         image_no_window[no_update, :] = image_freq[no_update, :]
-        image_no_window[update, :] = (image_freq[update, :] / spectral_window.reshape(-1, 1),)
+        image_no_window[update, :] = (
+            image_freq[update, :] / spectral_window.reshape(-1, 1),
+        )
     elif axis == 1:
         image_no_window[:, no_update] = image_freq[:, no_update]
-        image_no_window[:, update] = (image_freq[:, update] / spectral_window.reshape(1, -1),)
+        image_no_window[:, update] = (
+            image_freq[:, update] / spectral_window.reshape(1, -1),
+        )
     else:
         raise ValueError("axis must be either 0 (azimuths) or 1 (ranges)")
 
@@ -664,12 +679,20 @@ def compute_azimuth_common_bandwidth(
     # Pack primary and secondary objects in a convenient way.
     secondary_image_indices = np.arange(num_images) != coreg_primary_image_index
 
-    doppler_centroids_primary = doppler_centroids[coreg_primary_image_index][..., mid_range]
-    doppler_centroids_secondary = doppler_centroids[secondary_image_indices][..., mid_range]
+    doppler_centroids_primary = doppler_centroids[coreg_primary_image_index][
+        ..., mid_range
+    ]
+    doppler_centroids_secondary = doppler_centroids[secondary_image_indices][
+        ..., mid_range
+    ]
 
     synth_primary = synth_phases[coreg_primary_image_index][..., mid_range]
     synths_secondary = np.array(
-        tuple(synth_phases[i][..., mid_range] for i in range(num_images) if secondary_image_indices[i])
+        tuple(
+            synth_phases[i][..., mid_range]
+            for i in range(num_images)
+            if secondary_image_indices[i]
+        )
     )
 
     azimuth_bandwidths = np.array(
@@ -699,7 +722,10 @@ def compute_azimuth_common_bandwidth(
     frequency_low = np.max(xshifted_frequencies - azimuth_bandwidths / 2)
 
     return (
-        (frequency_low + frequency_high) / 2 * sp.fft.next_fast_len(num_azimuths) * azimuth_sampling_step,
+        (frequency_low + frequency_high)
+        / 2
+        * sp.fft.next_fast_len(num_azimuths)
+        * azimuth_sampling_step,
         [max(frequency_high - frequency_low, 0)] * num_images,
     )
 

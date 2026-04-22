@@ -20,7 +20,9 @@ def _make_random_gcp_list(npoints: int) -> list[list[float]]:
     """Make some random GCP."""
     gcps = []
     for _ in range(npoints):
-        gcp_xyz = llh2xyz([np.random.rand(), np.random.rand(), np.random.rand()]).flatten()
+        gcp_xyz = llh2xyz(
+            [np.random.rand(), np.random.rand(), np.random.rand()]
+        ).flatten()
         gcps.append([*gcp_xyz, np.random.randint(100), np.random.randint(100)])
     return gcps
 

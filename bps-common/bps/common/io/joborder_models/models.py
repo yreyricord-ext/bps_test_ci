@@ -585,7 +585,9 @@ class RequestTypeToBeRemoved:
             "type": "Element",
         },
     )
-    list_of_metadata_parameters: None | RequestTypeToBeRemoved.ListOfMetadataParameters = field(
+    list_of_metadata_parameters: (
+        None | RequestTypeToBeRemoved.ListOfMetadataParameters
+    ) = field(
         default=None,
         metadata={
             "name": "List_of_Metadata_Parameters",

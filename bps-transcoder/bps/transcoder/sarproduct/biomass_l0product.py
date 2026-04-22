@@ -23,7 +23,9 @@ class BIOMASSL0Product(SARProduct):
         _description_
     """
 
-    def __init__(self, product: SARProduct | None = None, is_monitoring: bool = False) -> None:
+    def __init__(
+        self, product: SARProduct | None = None, is_monitoring: bool = False
+    ) -> None:
         """_summary_
 
         Parameters

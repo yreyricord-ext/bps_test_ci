@@ -81,7 +81,10 @@ def compute_processing_footprint(
     footprint_lats = np.asarray(primary_footprint)[:, 0]
     footprint_lat_fn = sp.interpolate.RegularGridInterpolator(
         ((lines_stop, 0), (0, samples_stop)),
-        ((footprint_lats[0], footprint_lats[1]), (footprint_lats[3], footprint_lats[2])),
+        (
+            (footprint_lats[0], footprint_lats[1]),
+            (footprint_lats[3], footprint_lats[2]),
+        ),
         bounds_error=False,
         fill_value=None,
     )
@@ -89,7 +92,10 @@ def compute_processing_footprint(
     footprint_lons = np.asarray(primary_footprint)[:, 1]
     footprint_lon_fn = sp.interpolate.RegularGridInterpolator(
         ((lines_stop, 0), (0, samples_stop)),
-        ((footprint_lons[0], footprint_lons[1]), (footprint_lons[3], footprint_lons[2])),
+        (
+            (footprint_lons[0], footprint_lons[1]),
+            (footprint_lons[3], footprint_lons[2]),
+        ),
         bounds_error=False,
         fill_value=None,
     )
@@ -98,7 +104,9 @@ def compute_processing_footprint(
     roi_lines_start = stack_roi[0] * primary_raster_info.lines_step
     roi_lines_stop = (stack_roi[0] + stack_roi[2] - 1) * primary_raster_info.lines_step
     roi_samples_start = stack_roi[1] * primary_raster_info.samples_step
-    roi_samples_stop = (stack_roi[1] + stack_roi[3] - 1) * primary_raster_info.samples_step
+    roi_samples_stop = (
+        stack_roi[1] + stack_roi[3] - 1
+    ) * primary_raster_info.samples_step
 
     footprint_lats = footprint_lat_fn(
         (
@@ -113,7 +121,9 @@ def compute_processing_footprint(
         )
     )
 
-    return [[float(lat), float(lon)] for lat, lon in zip(footprint_lats, footprint_lons)]
+    return [
+        [float(lat), float(lon)] for lat, lon in zip(footprint_lats, footprint_lons)
+    ]
 
 
 def compute_processing_roi(
@@ -145,7 +155,10 @@ def compute_processing_roi(
     """
     azm_begin, azm_end = toi_to_axis_slice(
         toi,
-        time_axis=(raster_info.lines_start + np.arange(raster_info.lines) * raster_info.lines_step),
+        time_axis=(
+            raster_info.lines_start
+            + np.arange(raster_info.lines) * raster_info.lines_step
+        ),
     )
 
     # If the ROI is the full image, just return None.
@@ -246,7 +259,9 @@ def compute_interferometric_baselines(
     gso_secondary = create_general_sar_orbit(state_vectors_secondary)
 
     # Direct geocoding with the primary orbit.
-    targets_coords = gso_primary.sat2earth(azimuth_time_primary, range_time_primary, look_direction, geodetic_height)
+    targets_coords = gso_primary.sat2earth(
+        azimuth_time_primary, range_time_primary, look_direction, geodetic_height
+    )
 
     # Inverse geocoding with the slave orbit.
     azimuth_time_secondary, _ = gso_secondary.earth2sat(targets_coords[:, 0])

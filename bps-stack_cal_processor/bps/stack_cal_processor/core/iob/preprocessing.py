@@ -142,7 +142,11 @@ def preprocess_stack_image(
         sampling_step=range_sampling_step,
         num_samples=image.shape[1],
     )
-    if sampling_frequencies is None or cutoff_sampling_frequency is None or spectral_window is None:
+    if (
+        sampling_frequencies is None
+        or cutoff_sampling_frequency is None
+        or spectral_window is None
+    ):
         raise IobRuntimeError("Cannot compute spectral whitening window")
 
     # Apply the range spectral window removal and store the range indices

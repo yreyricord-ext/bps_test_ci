@@ -23,7 +23,7 @@ LICENSE_HEADER = """# Project: BIOMASS Processing Suite (BPS)
 #
 # Copyright (c) 2025, ARESYS S.r.l.
 # Developed under contract with the European Space Agency (ESA)
-# 
+#
 # SPDX-License-Identifier: MIT
 
 """
@@ -70,12 +70,16 @@ class XSDInfo:
 
     def __post_init__(self):
         self.namespace_base_dir = Path(f"bps-{self.namespace}").absolute()
-        self.package_dir = self.namespace_base_dir.joinpath("bps", self.namespace, "io", self.subpackage)
+        self.package_dir = self.namespace_base_dir.joinpath(
+            "bps", self.namespace, "io", self.subpackage
+        )
         self.models_file = self.package_dir.joinpath("models.py")
         self.init_file = self.package_dir.joinpath("__init__.py")
 
         self.package = f"bps.{self.namespace}.io.{self.subpackage}.models"
-        self.module_docstring = '"""\n' + self.description + "\n" + len(self.description) * "-" + '\n"""\n'
+        self.module_docstring = (
+            '"""\n' + self.description + "\n" + len(self.description) * "-" + '\n"""\n'
+        )
 
 
 XSD_SOURCE_DIR = Path("xsd").absolute()
@@ -112,7 +116,9 @@ XSD_FILES_BRICKSAR = [
 
 XSD_FILES_ICD = [
     XSDInfo(
-        xsd_path=ICD_XSD.joinpath("generic", "joborder", "v1_4", "IF_PF_Proc_Job_Order.xsd"),
+        xsd_path=ICD_XSD.joinpath(
+            "generic", "joborder", "v1_4", "IF_PF_Proc_Job_Order.xsd"
+        ),
         namespace="common",
         subpackage="joborder_models",
         description="XSD Job Order models",
@@ -353,12 +359,16 @@ def prepend_license(xsd_list: Iterable[XSDInfo]):
     for xsd_file in xsd_list:
         for file in [xsd_file.models_file, xsd_file.init_file]:
             file.write_text(
-                LICENSE_HEADER + xsd_file.module_docstring + file.read_text(encoding="utf-8"),
+                LICENSE_HEADER
+                + xsd_file.module_docstring
+                + file.read_text(encoding="utf-8"),
                 encoding="utf-8",
             )
 
 
-def move_types_to_common_models(xsd_common: XSDInfo, dependent_files: Iterable[XSDInfo]):
+def move_types_to_common_models(
+    xsd_common: XSDInfo, dependent_files: Iterable[XSDInfo]
+):
     """Check if new types defined in the dependent files are actually from a common xsd.
     if so, move the definition to the common models"""
     common_types_list = get_simple_types_from_xsd(xsd_common.xsd_path)
@@ -455,7 +465,9 @@ def get_simple_types_from_xsd(xsd_file: Path) -> list[str]:
     return list_types
 
 
-def move_definitions_to_common_file(common_module_file, common_module_init_file, module_file, class_to_move):
+def move_definitions_to_common_file(
+    common_module_file, common_module_init_file, module_file, class_to_move
+):
     """Check if classes defined in module_file are in the list class_to_move
     if so, move the definition to the common models"""
     common_ast = ast.parse(common_module_file.read_text(encoding="utf8"))
@@ -467,16 +479,21 @@ def move_definitions_to_common_file(common_module_file, common_module_init_file,
     module_classes = get_classes(module_ast)
 
     module_classes_to_be_moved = filter(
-        lambda element: str(element.name).lower() in class_to_move and element.name not in common_classes_names,
+        lambda element: str(element.name).lower() in class_to_move
+        and element.name not in common_classes_names,
         module_classes,
     )
 
     common_module_import = retrieve_module_import(common_module_file) + ".models"
-    common_module_init_ast = ast.parse(common_module_init_file.read_text(encoding="utf8"))
+    common_module_init_ast = ast.parse(
+        common_module_init_file.read_text(encoding="utf8")
+    )
     for class_definition in module_classes_to_be_moved:
         common_ast.body.insert(-1, class_definition)
 
-        import_from_common_line = ast.ImportFrom(common_module_import, [ast.alias(class_definition.name)], level=0)
+        import_from_common_line = ast.ImportFrom(
+            common_module_import, [ast.alias(class_definition.name)], level=0
+        )
         common_module_init_ast.body.insert(0, import_from_common_line)
 
     ast.fix_missing_locations(common_ast)
@@ -501,11 +518,15 @@ def remove_duplicate_definitions(common_module_file, module_file):
     module_ast = ast.parse(module_file.read_text(encoding="utf8"))
     module_classes = get_classes(module_ast)
 
-    module_classes_to_be_removed = filter(lambda element: element.name in remove_classes_names, module_classes)
+    module_classes_to_be_removed = filter(
+        lambda element: element.name in remove_classes_names, module_classes
+    )
 
     for class_definition in module_classes_to_be_removed:
         module_ast.body.remove(class_definition)
-        import_from_common_line = ast.ImportFrom(common_module_import, [ast.alias(class_definition.name)], level=0)
+        import_from_common_line = ast.ImportFrom(
+            common_module_import, [ast.alias(class_definition.name)], level=0
+        )
         module_ast.body.insert(0, import_from_common_line)
 
     ast.fix_missing_locations(module_ast)
@@ -530,14 +551,23 @@ def restore_original_formatting(module: str) -> str:
         "AUX_ORB___",
         "[0-9]{4}",
     ]
-    pattern_replace = [("'pattern': '" + pattern + "'", "'pattern': r'" + pattern + "'") for pattern in pattern_list]
+    pattern_replace = [
+        ("'pattern': '" + pattern + "'", "'pattern': r'" + pattern + "'")
+        for pattern in pattern_list
+    ]
 
     common_part = "(((01|03|05|07|08|10|12)-(0[1-9]|[1,2][0-9]|3[0,1]))|((04|06|09|11)"
     common_part += "-(0[1-9]|[1,2][0-9]|30))|(02-(0[1-9]|[1,2][0-9])))T([0,1][0-9]|2[0-3])(:[0-5][0-9]){2}"
-    regular_expression = r"'[A-Z0-9]{3}=(\\d{4}-" + common_part + r"|0000-00-00T00:00:00|9999-99-99T99:99:99)(.\\d*)?'"
+    regular_expression = (
+        r"'[A-Z0-9]{3}=(\\d{4}-"
+        + common_part
+        + r"|0000-00-00T00:00:00|9999-99-99T99:99:99)(.\\d*)?'"
+    )
 
     regular_expression_fixed = (
-        r"r'[A-Z0-9]{3}=(\d{4}-" + common_part + r"|0000-00-00T00:00:00|9999-99-99T99:99:99)(.\d*)?'"
+        r"r'[A-Z0-9]{3}=(\d{4}-"
+        + common_part
+        + r"|0000-00-00T00:00:00|9999-99-99T99:99:99)(.\d*)?'"
     )
 
     replace_list = [

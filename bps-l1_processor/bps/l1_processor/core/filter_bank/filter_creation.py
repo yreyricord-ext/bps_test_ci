@@ -65,9 +65,9 @@ class SincFilterBuilder:
 
     def build(self, filter_size: int) -> np.ndarray:
         """Build the filter"""
-        sinc_filter = np.sinc(self.bandwidth * (np.arange(filter_size) - (filter_size - 1) / 2)) * np.blackman(
-            filter_size
-        )
+        sinc_filter = np.sinc(
+            self.bandwidth * (np.arange(filter_size) - (filter_size - 1) / 2)
+        ) * np.blackman(filter_size)
         return sinc_filter * np.sqrt(self.bandwidth)
 
 
@@ -80,5 +80,7 @@ class FirFilterBuilder:
 
     def build(self, filter_size: int) -> np.ndarray:
         """Build the filter"""
-        fir_filter = signal.firls(numtaps=filter_size, bands=self.bands, desired=self.gains_at_bands)
+        fir_filter = signal.firls(
+            numtaps=filter_size, bands=self.bands, desired=self.gains_at_bands
+        )
         return fir_filter / np.sqrt(self.bands[1])

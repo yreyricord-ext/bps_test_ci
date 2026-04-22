@@ -268,15 +268,19 @@ class L1PreProcessorAnnotations:
             "type": "Element",
         }
     )
-    chirp_replica_parameters: list[L1PreProcessorAnnotations.ChirpReplicaParameters] = field(
-        default_factory=list,
-        metadata={
-            "name": "ChirpReplicaParameters",
-            "type": "Element",
-            "max_occurs": 4,
-        },
+    chirp_replica_parameters: list[L1PreProcessorAnnotations.ChirpReplicaParameters] = (
+        field(
+            default_factory=list,
+            metadata={
+                "name": "ChirpReplicaParameters",
+                "type": "Element",
+                "max_occurs": 4,
+            },
+        )
     )
-    internal_calibration_data: list[L1PreProcessorAnnotations.InternalCalibrationData] = field(
+    internal_calibration_data: list[
+        L1PreProcessorAnnotations.InternalCalibrationData
+    ] = field(
         default_factory=list,
         metadata={
             "name": "InternalCalibrationData",
@@ -308,7 +312,9 @@ class L1PreProcessorAnnotations:
             "type": "Element",
         }
     )
-    in_out_band_power_ratio_data: list[L1PreProcessorAnnotations.InOutBandPowerRatioData] = field(
+    in_out_band_power_ratio_data: list[
+        L1PreProcessorAnnotations.InOutBandPowerRatioData
+    ] = field(
         default_factory=list,
         metadata={
             "name": "InOutBandPowerRatioData",
@@ -459,7 +465,9 @@ class L1PreProcessorAnnotations:
                 "type": "Element",
             }
         )
-        excitation_coefficients: L1PreProcessorAnnotations.InternalCalibrationData.ExcitationCoefficients = field(
+        excitation_coefficients: (
+            L1PreProcessorAnnotations.InternalCalibrationData.ExcitationCoefficients
+        ) = field(
             metadata={
                 "name": "ExcitationCoefficients",
                 "type": "Element",
@@ -502,11 +510,13 @@ class L1PreProcessorAnnotations:
                 "type": "Element",
             }
         )
-        power_ratios: L1PreProcessorAnnotations.InOutBandPowerRatioData.PowerRatios = field(
-            metadata={
-                "name": "PowerRatios",
-                "type": "Element",
-            }
+        power_ratios: L1PreProcessorAnnotations.InOutBandPowerRatioData.PowerRatios = (
+            field(
+                metadata={
+                    "name": "PowerRatios",
+                    "type": "Element",
+                }
+            )
         )
 
         @dataclass(kw_only=True)

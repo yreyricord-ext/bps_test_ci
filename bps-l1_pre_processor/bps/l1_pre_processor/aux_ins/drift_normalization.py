@@ -28,7 +28,8 @@ def retrieve_reference_drifts(
     params = aux_ins_params.parameters[acquisition_mode]
 
     return {
-        polarization: int_cal_params.reference_drift for polarization, int_cal_params in params.int_cal_params.items()
+        polarization: int_cal_params.reference_drift
+        for polarization, int_cal_params in params.int_cal_params.items()
     }
 
 
@@ -43,7 +44,9 @@ def normalize_drift_product(drift: Path, reference_drifts: dict[Polarization, co
         polarization = Polarization(channel_swath_info.polarization.name.upper())
         reference_drift = reference_drifts[polarization]
         raster_file = per_line_normalization.get_channel_data(channel_index)
-        data = read_raster_with_raster_info(raster_file=raster_file, raster_info=channel_raster_info)
+        data = read_raster_with_raster_info(
+            raster_file=raster_file, raster_info=channel_raster_info
+        )
         channel_normalized_values = data / reference_drift
 
         bps_logger.debug(

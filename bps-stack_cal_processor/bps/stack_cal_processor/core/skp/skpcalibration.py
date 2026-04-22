@@ -167,7 +167,11 @@ def skp_calibration(
         ground_speed=stack_specs.satellite_ground_speeds[coreg_primary_image_index],
     )
     azimuth_window_ratio = output_azimuth_window / conf.estimation_window_size
-    if conf.nyquist_window_bounds[0] < azimuth_window_ratio <= conf.nyquist_window_bounds[1]:
+    if (
+        conf.nyquist_window_bounds[0]
+        < azimuth_window_ratio
+        <= conf.nyquist_window_bounds[1]
+    ):
         quality_bitset[:, 0] = 1
         quality_bitset[:, 2] = np.uint8(conf.skp_phase_correction_flag)
         bps_logger.warning(
@@ -178,7 +182,9 @@ def skp_calibration(
     if azimuth_window_ratio > conf.nyquist_window_bounds[1]:
         quality_bitset[:, 0] = 1
         quality_bitset[:, 2] = np.uint8(conf.skp_phase_correction_flag)
-        bps_logger.warning("Selected azimuth LUT decimation factor is above 90% of the Nyquist")
+        bps_logger.warning(
+            "Selected azimuth LUT decimation factor is above 90% of the Nyquist"
+        )
         return {
             "quality_bitset": quality_bitset,
             "is_solution_usable": False,
@@ -191,7 +197,11 @@ def skp_calibration(
         incidence_angle=stack_specs.incidence_angles[coreg_primary_image_index],
     )
     range_window_ratio = output_range_window / conf.estimation_window_size
-    if conf.nyquist_window_bounds[0] < range_window_ratio <= conf.nyquist_window_bounds[1]:
+    if (
+        conf.nyquist_window_bounds[0]
+        < range_window_ratio
+        <= conf.nyquist_window_bounds[1]
+    ):
         quality_bitset[:, 0] = 1
         quality_bitset[:, 2] = np.uint8(conf.skp_phase_correction_flag)
         bps_logger.warning(
@@ -217,7 +227,9 @@ def skp_calibration(
     nb.set_num_threads(max_num_threads)
 
     # The estimation precision.
-    estimation_dtypes = EstimationDType.from_32bit_flag(use_32bit_flag=conf.use_32bit_precision)
+    estimation_dtypes = EstimationDType.from_32bit_flag(
+        use_32bit_flag=conf.use_32bit_precision
+    )
     bps_logger.info(
         "Using %s for estimating the interferometric models",
         estimation_dtypes,
@@ -241,8 +253,12 @@ def skp_calibration(
     bps_logger.info("Computing the MPMB coherences")
 
     # Reference incidence angle and satellite ground speed.
-    incidence_angle_coreg_primary = stack_specs.incidence_angles[coreg_primary_image_index]
-    satellite_ground_speed_coreg_primary = stack_specs.satellite_ground_speeds[coreg_primary_image_index]
+    incidence_angle_coreg_primary = stack_specs.incidence_angles[
+        coreg_primary_image_index
+    ]
+    satellite_ground_speed_coreg_primary = stack_specs.satellite_ground_speeds[
+        coreg_primary_image_index
+    ]
 
     # Construct the azimuth and range filtering matrices for the uniform filter w/
     # subsampling. These are common for all interferometric pairs.
@@ -292,22 +308,29 @@ def skp_calibration(
     # for efficiency.
     # NOTE: There is no significant speed-up if axes are rearranged.
     subsampled_vertical_wavenumbers = np.array(
-        [vwn[azimuth_estimation_indices, range_estimation_indices] for vwn in vertical_wavenumbers]
+        [
+            vwn[azimuth_estimation_indices, range_estimation_indices]
+            for vwn in vertical_wavenumbers
+        ]
     )
 
     # Store the calibration phases.
-    subsampled_calibration_phases, errors = compute_skp_calibration_phases_multithreaded(
-        mpmb_coherences=mpmb_coherences,
-        vertical_wavenumbers=subsampled_vertical_wavenumbers,
-        coreg_primary_image_index=coreg_primary_image_index,
-        azimuth_estimation_indices=azimuth_estimation_indices,
-        range_estimation_indices=range_estimation_indices,
-        num_images=num_images,
-        num_polarizations=len(preproc_images[0]),
-        num_worker_threads=max_num_threads,
-        dtypes=estimation_dtypes,
+    subsampled_calibration_phases, errors = (
+        compute_skp_calibration_phases_multithreaded(
+            mpmb_coherences=mpmb_coherences,
+            vertical_wavenumbers=subsampled_vertical_wavenumbers,
+            coreg_primary_image_index=coreg_primary_image_index,
+            azimuth_estimation_indices=azimuth_estimation_indices,
+            range_estimation_indices=range_estimation_indices,
+            num_images=num_images,
+            num_polarizations=len(preproc_images[0]),
+            num_worker_threads=max_num_threads,
+            dtypes=estimation_dtypes,
+        )
     )
-    assert_numeric_types_equal(subsampled_calibration_phases, expected_dtype=estimation_dtypes.float_dtype)
+    assert_numeric_types_equal(
+        subsampled_calibration_phases, expected_dtype=estimation_dtypes.float_dtype
+    )
 
     # Update the quality bitset.
     quality_bitset[:, 1] = np.uint8(errors)
@@ -368,8 +391,10 @@ def skp_calibration(
             filter_type=conf.calibration_phase_postprocessing,
             filter_window=compute_postprocessing_filter_window_size(
                 filter_type=conf.calibration_phase_postprocessing,
-                azimuth_sampling_step=stack_specs.azimuth_sampling_step * conf.output_azimuth_subsampling_step,
-                range_sampling_step=stack_specs.range_sampling_step * conf.output_range_subsampling_step,
+                azimuth_sampling_step=stack_specs.azimuth_sampling_step
+                * conf.output_azimuth_subsampling_step,
+                range_sampling_step=stack_specs.range_sampling_step
+                * conf.output_range_subsampling_step,
                 satellite_ground_speed=satellite_ground_speed_coreg_primary,
                 incidence_angle=incidence_angle_coreg_primary,
                 postprocessing_filter_window_size=conf.postprocessing_filter_window_size,
@@ -379,12 +404,16 @@ def skp_calibration(
         )
 
     # The validity mask.
-    skp_calibration_quality_mask = skp_calibration_quality >= conf.skp_calibration_phase_screen_quality_threshold
+    skp_calibration_quality_mask = (
+        skp_calibration_quality >= conf.skp_calibration_phase_screen_quality_threshold
+    )
 
     # Analyze the estimation quality.
     percentage_valid_estimation = percentage_valid(skp_calibration_quality_mask)
     invalid_ratio = 1 - percentage_valid_estimation / 100
-    overall_validity = (percentage_valid_estimation / 100) >= conf.overall_product_quality_threshold
+    overall_validity = (
+        percentage_valid_estimation / 100
+    ) >= conf.overall_product_quality_threshold
     quality_bitset[:, 3] = np.uint8(not overall_validity)
     if not np.any(overall_validity):
         bps_logger.warning("Estimated SKP phases are not valid (<= {:.2f} {}").format(
@@ -437,7 +466,9 @@ def skp_calibration(
         "skp_range_axis": range_axis[range_output_indices],
         "skp_calibration_phase_screen": skp_calibration_phases,
         "skp_calibration_phase_screen_quality": skp_calibration_quality,
-        "skp_calibration_phases_statistics": compute_skp_calibration_phases_statistics(skp_calibration_phases),
+        "skp_calibration_phases_statistics": compute_skp_calibration_phases_statistics(
+            skp_calibration_phases
+        ),
         "invalid_skp_calibration_phase_screen_ratio": invalid_ratio,
         "skp_decomposition_index": int(mpmb_ok & bool(errors)),
         "quality_bitset": quality_bitset,

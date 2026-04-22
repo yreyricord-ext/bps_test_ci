@@ -566,7 +566,8 @@ class LayerListType:
         name = "layerListType"
 
     layer: list[LayerType] = field(
-        default_factory=list, metadata={"type": "Element", "min_occurs": 1, "max_occurs": 30}
+        default_factory=list,
+        metadata={"type": "Element", "min_occurs": 1, "max_occurs": 30},
     )
     count: int = field(
         metadata={
@@ -584,7 +585,10 @@ class TimeTypeWithPolarisation:
     class Meta:
         name = "timeTypeWithPolarisation"
 
-    value: str = field(default="", metadata={"pattern": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}"})
+    value: str = field(
+        default="",
+        metadata={"pattern": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}"},
+    )
     polarisation: PolarisationType = field(
         metadata={
             "type": "Attribute",
@@ -632,7 +636,12 @@ class AzimuthPolynomialType:
             "type": "Element",
         },
     )
-    t0: str = field(metadata={"type": "Element", "pattern": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}"})
+    t0: str = field(
+        metadata={
+            "type": "Element",
+            "pattern": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}",
+        }
+    )
     polynomial: DoubleArray = field(
         metadata={
             "type": "Element",

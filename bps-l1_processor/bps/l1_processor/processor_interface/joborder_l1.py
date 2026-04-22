@@ -176,4 +176,7 @@ class L1JobOrder:
 
     def keep_intermediate(self) -> bool:
         """Wether intermediates should be kept"""
-        return self.processor_configuration.keep_intermediate and self.intermediate_data_dir is not None
+        return (
+            self.processor_configuration.keep_intermediate
+            and self.intermediate_data_dir is not None
+        )

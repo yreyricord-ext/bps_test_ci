@@ -164,8 +164,7 @@ def azimuth_meters_to_pixels(
 ) -> float:
     """Convert meters to pixels in along-track direction."""
     return float(
-        (meters / azimuth_sampling_step)  # [m/s].
-        / satellite_ground_speed  # [m/s].
+        (meters / azimuth_sampling_step) / satellite_ground_speed  # [m/s].  # [m/s].
     )
 
 

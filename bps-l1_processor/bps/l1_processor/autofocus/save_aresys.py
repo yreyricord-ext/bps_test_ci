@@ -47,7 +47,10 @@ def create_raster_info_from_reference(
 ) -> metadata.RasterInfo:
     """Create a new RasterInfo object based on the reference RasterInfo."""
     output_raster_info = metadata.RasterInfo(
-        lines=lines, samples=reference_raster_info.samples, celltype=celltype, filename=filename
+        lines=lines,
+        samples=reference_raster_info.samples,
+        celltype=celltype,
+        filename=filename,
     )
     output_raster_info.set_lines_axis(
         reference_raster_info.lines_start,
@@ -64,20 +67,26 @@ def create_raster_info_from_reference(
     return output_raster_info
 
 
-def create_burst_info_from_reference(reference_burst_info: metadata.BurstInfo) -> metadata.BurstInfo:
+def create_burst_info_from_reference(
+    reference_burst_info: metadata.BurstInfo,
+) -> metadata.BurstInfo:
     """Create a new BurstInfo object based on the reference BurstInfo."""
     output_burst_info = metadata.BurstInfo()
     number_of_bursts = reference_burst_info.get_number_of_bursts()
 
     for burst_index in range(number_of_bursts):
         burst = reference_burst_info.get_burst(burst_index)
-        output_burst_info.add_burst(burst.range_start_time, burst.azimuth_start_time, burst.lines)
+        output_burst_info.add_burst(
+            burst.range_start_time, burst.azimuth_start_time, burst.lines
+        )
 
     return output_burst_info
 
 
 def create_metadata_from_reference(
-    reference_metadata: metadata.MetaData, raster_info: metadata.RasterInfo, burst_info: metadata.BurstInfo
+    reference_metadata: metadata.MetaData,
+    raster_info: metadata.RasterInfo,
+    burst_info: metadata.BurstInfo,
 ) -> metadata.MetaData:
     """Create a new MetaData object based on the reference MetaData."""
     output_meta = io.create_new_metadata()
@@ -109,16 +118,23 @@ def save_SLC_aresys(pf_path_in: Path | str, pf_path_out: Path | str, data: np.nd
         lines = number_of_bursts * bi_in.lines_per_burst
 
         ri_out = create_raster_info_from_reference(
-            input_meta.get_raster_info(), celltype="FLOAT_COMPLEX", filename=output_raster_file.name, lines=lines
+            input_meta.get_raster_info(),
+            celltype="FLOAT_COMPLEX",
+            filename=output_raster_file.name,
+            lines=lines,
         )
 
         output_meta = create_metadata_from_reference(input_meta, ri_out, bi_out)
 
         io.write_metadata(output_meta, output_metadata_file)
-        io.write_raster_with_raster_info(output_raster_file, data[..., ii], output_meta.get_raster_info())
+        io.write_raster_with_raster_info(
+            output_raster_file, data[..., ii], output_meta.get_raster_info()
+        )
 
 
-def save_ph_screen_aresys(pf_path_out: Path | str, data: np.ndarray, saveAllScreens: bool = True):
+def save_ph_screen_aresys(
+    pf_path_out: Path | str, data: np.ndarray, saveAllScreens: bool = True
+):
     pf_out = io.create_product_folder(pf_path_out, overwrite_ok=True)
 
     lines, samples, Niter = data.shape
@@ -126,22 +142,33 @@ def save_ph_screen_aresys(pf_path_out: Path | str, data: np.ndarray, saveAllScre
         for ii in range(Niter):
             output_channel = ii + 1
             raster_file = pf_out.get_channel_data(output_channel)
-            ri_out = metadata.RasterInfo(lines=lines, samples=samples, celltype="FLOAT32", filename=raster_file.name)
+            ri_out = metadata.RasterInfo(
+                lines=lines,
+                samples=samples,
+                celltype="FLOAT32",
+                filename=raster_file.name,
+            )
 
             output_meta = io.create_new_metadata()
             output_meta.insert_element(ri_out)
 
             io.write_metadata(output_meta, pf_out.get_channel_metadata(output_channel))
-            io.write_raster_with_raster_info(raster_file, data[..., ii], output_meta.get_raster_info())
+            io.write_raster_with_raster_info(
+                raster_file, data[..., ii], output_meta.get_raster_info()
+            )
     else:
         raster_file = pf_out.get_channel_data(1)
-        ri_out = metadata.RasterInfo(lines=lines, samples=samples, celltype="FLOAT32", filename=raster_file.name)
+        ri_out = metadata.RasterInfo(
+            lines=lines, samples=samples, celltype="FLOAT32", filename=raster_file.name
+        )
 
         output_meta = io.create_new_metadata()
         output_meta.insert_element(ri_out)
 
         io.write_metadata(output_meta, pf_out.get_channel_metadata(1))
-        io.write_raster_with_raster_info(raster_file, data[..., -1], output_meta.get_raster_info())
+        io.write_raster_with_raster_info(
+            raster_file, data[..., -1], output_meta.get_raster_info()
+        )
 
 
 def save_ph_acc_aresys(
@@ -175,7 +202,9 @@ def save_ph_acc_aresys(
             output_meta = create_metadata_from_reference(input_meta, ri_out, bi_out)
 
             io.write_metadata(output_meta, pf_out.get_channel_metadata(output_channel))
-            io.write_raster_with_raster_info(raster_file, ph_data[..., ii], output_meta.get_raster_info())
+            io.write_raster_with_raster_info(
+                raster_file, ph_data[..., ii], output_meta.get_raster_info()
+            )
 
         for ii in range(Niter):
             output_channel = ii + Niter + 1
@@ -189,7 +218,9 @@ def save_ph_acc_aresys(
             output_meta = create_metadata_from_reference(input_meta, ri_out, bi_out)
 
             io.write_metadata(output_meta, pf_out.get_channel_metadata(output_channel))
-            io.write_raster_with_raster_info(raster_file, ph_data[..., ii], output_meta.get_raster_info())
+            io.write_raster_with_raster_info(
+                raster_file, ph_data[..., ii], output_meta.get_raster_info()
+            )
 
     else:
         aux = np.empty((lines, samples, 2), "float32")
@@ -206,7 +237,9 @@ def save_ph_acc_aresys(
             output_meta = create_metadata_from_reference(input_meta, ri_out, bi_out)
 
             io.write_metadata(output_meta, pf_out.get_channel_metadata(output_channel))
-            io.write_raster_with_raster_info(raster_file, aux[..., ii], output_meta.get_raster_info())
+            io.write_raster_with_raster_info(
+                raster_file, aux[..., ii], output_meta.get_raster_info()
+            )
 
 
 def save_fr_ph_screen_aresys(pf_path_out: Path | str, data: np.ndarray):
@@ -215,7 +248,9 @@ def save_fr_ph_screen_aresys(pf_path_out: Path | str, data: np.ndarray):
     raster_file = pf_out.get_channel_data(1)
     lines, samples = data.shape
 
-    ri_out = metadata.RasterInfo(lines=lines, samples=samples, celltype="FLOAT32", filename=raster_file.name)
+    ri_out = metadata.RasterInfo(
+        lines=lines, samples=samples, celltype="FLOAT32", filename=raster_file.name
+    )
 
     output_meta = io.create_new_metadata()
     output_meta.insert_element(ri_out)

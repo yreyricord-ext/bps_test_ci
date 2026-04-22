@@ -72,11 +72,17 @@ def read_lut_file(
                 pass
 
     # Check unexpected layers
-    unexpected_layers = set(filter(lambda layer: layer not in VALID_LUT_LAYERS, variables))
+    unexpected_layers = set(
+        filter(lambda layer: layer not in VALID_LUT_LAYERS, variables)
+    )
     if unexpected_layers:
-        raise RuntimeError(f"{lut_file:s} contains unexpected LUTs ({unexpected_layers})")
+        raise RuntimeError(
+            f"{lut_file:s} contains unexpected LUTs ({unexpected_layers})"
+        )
 
-    lut_start_time = PreciseDateTime.from_utc_string(read_lut_attribute(lut_dataset, "startTime"))
+    lut_start_time = PreciseDateTime.from_utc_string(
+        read_lut_attribute(lut_dataset, "startTime")
+    )
 
     # Backward compatibility
     old_tag_translation_map = {
@@ -112,7 +118,9 @@ def _read_lut_array(dataset, group, variable, dtype):
     return np.asarray(dataset.groups[group][variable][:], dtype=dtype)
 
 
-def read_lut_variable(dataset, group, variable) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def read_lut_variable(
+    dataset, group, variable
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Read variable with axis"""
 
     dtype = np.float64

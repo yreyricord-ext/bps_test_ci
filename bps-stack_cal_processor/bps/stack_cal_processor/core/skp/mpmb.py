@@ -90,9 +90,13 @@ def get_mpmb_unique_pairs(
         raise SkpRuntimeError("MPMB needs at least 1 image")
 
     mpmb_pair_indices = tuple(product(range(num_polarizations), range(num_images)))
-    mpmb_triu_indices = np.triu_indices(num_polarizations * num_images, 0 if include_diagonal else 1)
+    mpmb_triu_indices = np.triu_indices(
+        num_polarizations * num_images, 0 if include_diagonal else 1
+    )
 
-    mpmb_indices = ((mpmb_pair_indices[i], mpmb_pair_indices[j]) for i, j in zip(*mpmb_triu_indices))
+    mpmb_indices = (
+        (mpmb_pair_indices[i], mpmb_pair_indices[j]) for i, j in zip(*mpmb_triu_indices)
+    )
     if exclude_polarization_cross_cov:
         mpmb_indices = filter(lambda m: m[0][0] == m[1][0], mpmb_indices)
     return tuple(mpmb_indices)
@@ -379,7 +383,10 @@ def _populate_mpmb_covariance_matrix(
 
     mpmb_output_matrix[coh_i, coh_j, ...] = (
         azimuth_filter_matrix
-        @ (images[mpmb_pair_h[1]][mpmb_pair_h[0]] * np.conj(images[mpmb_pair_k[1]][mpmb_pair_k[0]]))
+        @ (
+            images[mpmb_pair_h[1]][mpmb_pair_h[0]]
+            * np.conj(images[mpmb_pair_k[1]][mpmb_pair_k[0]])
+        )
         @ range_filter_matrix
     )
 
@@ -415,7 +422,9 @@ def _normalize_mpmb_covariance_off_diagonal_matrix(
 
     # NOTE: These terms are purely real, since they are the diagonal
     # terms. We take the real part to force casting.
-    cov_ij = np.real(mpmb_output_matrix[coh_i, coh_i, ...] * mpmb_output_matrix[coh_j, coh_j, ...])
+    cov_ij = np.real(
+        mpmb_output_matrix[coh_i, coh_i, ...] * mpmb_output_matrix[coh_j, coh_j, ...]
+    )
 
     # We need to make sure that we are not dividing by zeros or doing any nasty
     # operations with NaN, inf from. This also handles possible floating point

@@ -169,7 +169,9 @@ def test_003_l2a(session: TestSession, env: Environment, data: DataRepository):
         "//Input[Input_ID/text()='Sx_STA__1S']/List_of_Selected_Inputs/Selected_Input/List_of_File_Names/File_Name[3]"
     )
 
-    job_order.set("//Output/File_Dir/text()", env.root.parent.joinpath(L2A_OUT_DIR).absolute())
+    job_order.set(
+        "//Output/File_Dir/text()", env.root.parent.joinpath(L2A_OUT_DIR).absolute()
+    )
     job_order.set(
         "//Cfg_File_Name/text()",
         data.pull(
@@ -260,7 +262,9 @@ def test_004_l2b_fh(session: TestSession, env: Environment, data: DataRepository
         "//Input[Input_ID/text()='AUX_PP2_FH']/List_of_Selected_Inputs/Selected_Input/List_of_File_Names/File_Name/text()",
         aux_pp2_fh_path,
     )
-    job_order.set("//Output/File_Dir/text()", env.root.parent.joinpath(L2B_FH_OUT_DIR).absolute())
+    job_order.set(
+        "//Output/File_Dir/text()", env.root.parent.joinpath(L2B_FH_OUT_DIR).absolute()
+    )
     job_order.set("//Processor_Version/text()", CURRENT_VERSION)
     job_order.set("//Task_Version/text()", CURRENT_VERSION)
 
@@ -319,7 +323,9 @@ def test_005_l2b_fd(session: TestSession, env: Environment, data: DataRepository
         "//Input[Input_ID/text()='AUX_PP2_FD']/List_of_Selected_Inputs/Selected_Input/List_of_File_Names/File_Name/text()",
         aux_pp2_fd_path,
     )
-    job_order.set("//Output/File_Dir/text()", env.root.parent.joinpath(L2B_FD_OUT_DIR).absolute())
+    job_order.set(
+        "//Output/File_Dir/text()", env.root.parent.joinpath(L2B_FD_OUT_DIR).absolute()
+    )
     job_order.set("//Processor_Version/text()", CURRENT_VERSION)
     job_order.set("//Task_Version/text()", CURRENT_VERSION)
 
@@ -429,7 +435,9 @@ def _dem_setup(env: Environment) -> tuple[Path, str]:
     """Setup dem in test enviroment."""
     copernicus_dem_folder = env.getenv("COPERNICUS_DEM_FOLDER")
     if copernicus_dem_folder is None:
-        raise RuntimeError("COPERNICUS_DEM_FOLDER not found in testing environment toml file.")
+        raise RuntimeError(
+            "COPERNICUS_DEM_FOLDER not found in testing environment toml file."
+        )
     assert isinstance(copernicus_dem_folder, str)
 
     copernicus_version = Path(copernicus_dem_folder).name
@@ -561,7 +569,9 @@ def _update_l1_job_order(
         job_order.set("//Output/File_Dir/text()", OUTPUT_DIR)
     if IntermediateDataDir is not None:
         job_order.set("//List_of_Intermediate_Outputs/Intermediate_Output", "")
-        job_order.set("//Intermediate_Output/Intermediate_Output_ID", "IntermediateDataDir")
+        job_order.set(
+            "//Intermediate_Output/Intermediate_Output_ID", "IntermediateDataDir"
+        )
         job_order.set(
             "//Intermediate_Output/Intermediate_Output_File",
             IntermediateDataDir,
@@ -596,13 +606,19 @@ def _update_aux_pp1(
     if bias_correction_flag is not None:
         aux_pp1.set("//biasCorrectionFlag/text()", bias_correction_flag)
     if antenna_pattern_correction1_flag is not None:
-        aux_pp1.set("//antennaPatternCorrection1Flag/text()", antenna_pattern_correction1_flag)
+        aux_pp1.set(
+            "//antennaPatternCorrection1Flag/text()", antenna_pattern_correction1_flag
+        )
     if antenna_pattern_correction2_flag is not None:
-        aux_pp1.set("//antennaPatternCorrection2Flag/text()", antenna_pattern_correction2_flag)
+        aux_pp1.set(
+            "//antennaPatternCorrection2Flag/text()", antenna_pattern_correction2_flag
+        )
     if polarimetric_correction_flag is not None:
         aux_pp1.set("//polarimetricCorrectionFlag/text()", polarimetric_correction_flag)
     if faraday_rotation_correction_flag is not None:
-        aux_pp1.set("//faradayRotationCorrectionFlag/text()", faraday_rotation_correction_flag)
+        aux_pp1.set(
+            "//faradayRotationCorrectionFlag/text()", faraday_rotation_correction_flag
+        )
     if ionospheric_phase_screen_correction_flag is not None:
         aux_pp1.set(
             "//ionosphericPhaseScreenCorrectionFlag/text()",
@@ -688,7 +704,9 @@ def _set_stack_configuration(
         aux_pps_product_dir,
     )
 
-    job_order.set("//Output/File_Dir/text()", env.root.parent.joinpath(STA_OUT_DIR).absolute())
+    job_order.set(
+        "//Output/File_Dir/text()", env.root.parent.joinpath(STA_OUT_DIR).absolute()
+    )
     job_order.set("//Cfg_File_Name/text()", data.pull("input/AUX-FNF"))
 
     job_order.set("//Processor_Version/text()", CURRENT_VERSION)
@@ -697,13 +715,19 @@ def _set_stack_configuration(
 
 def _get_l2a_tile_id(l2_product_path: Path) -> str:
     """Read the first tile ID of an L2a FH/D product."""
-    annotation_file_path = list(l2_product_path.joinpath("annotation").glob("*_annot.xml"))
+    annotation_file_path = list(
+        l2_product_path.joinpath("annotation").glob("*_annot.xml")
+    )
     if len(annotation_file_path) != 1:
-        raise RuntimeError(f"One L2 FH annotation file is expected, but found {len(annotation_file_path)}")
+        raise RuntimeError(
+            f"One L2 FH annotation file is expected, but found {len(annotation_file_path)}"
+        )
     annotation_file = xml.Document(annotation_file_path[0])
     tile_id = annotation_file.get("//product/tileID/ID[1]")
     if len(tile_id) == 0:
-        raise RuntimeError(f"No mission tile ID found in annotation file {annotation_file_path}")
+        raise RuntimeError(
+            f"No mission tile ID found in annotation file {annotation_file_path}"
+        )
     if not isinstance(tile_id, str):
         raise RuntimeError(f"tile_id is not type str, but: {type(tile_id)}")
 
@@ -730,12 +754,14 @@ def _check_products(
     *,
     pattern: str,
     expected_num_files: int,
-    product_reader: type[BIOMASSL1ProductReader]
-    | type[BIOMASSStackProductReader]
-    | type[BIOMASSL2aProductReader]
-    | type[BIOMASSL2bFHProductReader]
-    | type[BIOMASSL2bFDProductReader]
-    | None = None,
+    product_reader: (
+        type[BIOMASSL1ProductReader]
+        | type[BIOMASSStackProductReader]
+        | type[BIOMASSL2aProductReader]
+        | type[BIOMASSL2bFHProductReader]
+        | type[BIOMASSL2bFDProductReader]
+        | None
+    ) = None,
 ):
     """Verify products from root directory matching pattern."""
     found_products = _find_products(
@@ -752,7 +778,9 @@ def _check_products(
                 product_reader(product).read()
 
             except Exception as ex:
-                raise RuntimeError(f"Product {product.name} failed to read (error: {ex})") from ex
+                raise RuntimeError(
+                    f"Product {product.name} failed to read (error: {ex})"
+                ) from ex
 
 
 if __name__ == "__main__":

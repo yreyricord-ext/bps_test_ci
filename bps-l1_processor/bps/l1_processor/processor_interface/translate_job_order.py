@@ -85,7 +85,9 @@ L0_MONITORING_PRODUCT_RAW_MAP = {
     Swath.S3: L0_MONITORING_PRODUCT_RAW_S3,
 }
 
-L0_INPUT_PRODUCTS_ID_LIST = list(L0_STANDARD_PRODUCT_RAW_MAP.values()) + list(L0_MONITORING_PRODUCT_RAW_MAP.values())
+L0_INPUT_PRODUCTS_ID_LIST = list(L0_STANDARD_PRODUCT_RAW_MAP.values()) + list(
+    L0_MONITORING_PRODUCT_RAW_MAP.values()
+)
 
 L1_STANDARD_PRODUCT_SCS_S1 = "S1_SCS__1S"
 L1_STANDARD_PRODUCT_SCS_S2 = "S2_SCS__1S"
@@ -187,7 +189,9 @@ class InvalidL1JobOrder(ValueError):
     """Raised when failing to translate a joborder meant for the L1 Processor"""
 
 
-def fill_l1_auxiliary_products(products: dict[str, str], aux_tec_products: list[str]) -> L1AuxiliaryProducts:
+def fill_l1_auxiliary_products(
+    products: dict[str, str], aux_tec_products: list[str]
+) -> L1AuxiliaryProducts:
     """Fill the structure with the input products found in the input dict
 
     when found, items are removed from the products list
@@ -208,7 +212,9 @@ def fill_l1_auxiliary_products(products: dict[str, str], aux_tec_products: list[
         aux_ins_product = products.pop(AUX_INS_PRODUCT)
         aux_pp1_product = products.pop(AUX_PP1_PRODUCT)
     except KeyError as exc:
-        raise RuntimeError(f"Aux product '{exc.args[0]}' section not found in JobOrder") from exc
+        raise RuntimeError(
+            f"Aux product '{exc.args[0]}' section not found in JobOrder"
+        ) from exc
 
     parc_info_product = products.pop(AUX_PARC_INFO_PRODUCT, None)
 
@@ -218,7 +224,9 @@ def fill_l1_auxiliary_products(products: dict[str, str], aux_tec_products: list[
         [Path(p) for p in aux_tec_products],
         Path(aux_ins_product),
         Path(aux_pp1_product),
-        calibration_site_information=(Path(parc_info_product) if parc_info_product else None),
+        calibration_site_information=(
+            Path(parc_info_product) if parc_info_product else None
+        ),
     )
 
 
@@ -245,7 +253,9 @@ def retrieve_l1_input_and_aux_products(
     InvalidL1JobOrder
         in case of unexpected input products identifiers, missing required input products or mismatches in the swath
     """
-    input_products_multiple_products = flatten_input_products_allow_multiple_products(input_products_list)
+    input_products_multiple_products = flatten_input_products_allow_multiple_products(
+        input_products_list
+    )
 
     for file_id in input_products_multiple_products:
         if file_id not in L0_INPUT_PRODUCTS_ID_LIST + AUX_PRODUCTS_ID_LIST:
@@ -255,7 +265,9 @@ def retrieve_l1_input_and_aux_products(
 
     input_products = retrieve_single_input_products(input_products_multiple_products)
 
-    input_standard_product = input_products.pop(L0_STANDARD_PRODUCT_RAW_MAP[processing_swath])
+    input_standard_product = input_products.pop(
+        L0_STANDARD_PRODUCT_RAW_MAP[processing_swath]
+    )
 
     if processing_swath in STRIPMAP_SWATHS:
         monitoring_product_swath = retrieve_swath_from_products_identifiers(
@@ -271,15 +283,21 @@ def retrieve_l1_input_and_aux_products(
                 f"Invalid input L0 monitoring product swath: {monitoring_product_swath} != {processing_swath}"
             )
 
-        input_monitoring_product = input_products.pop(L0_MONITORING_PRODUCT_RAW_MAP[monitoring_product_swath])
+        input_monitoring_product = input_products.pop(
+            L0_MONITORING_PRODUCT_RAW_MAP[monitoring_product_swath]
+        )
 
         l1_input_products = L1StripmapInputProducts(
             input_standard=Path(input_standard_product),
-            input_monitoring=(Path(input_monitoring_product) if input_monitoring_product else None),
+            input_monitoring=(
+                Path(input_monitoring_product) if input_monitoring_product else None
+            ),
         )
     else:
         assert processing_swath == Swath.RO
-        l1_input_products = L1RXOnlyInputProducts(input_standard=Path(input_standard_product))
+        l1_input_products = L1RXOnlyInputProducts(
+            input_standard=Path(input_standard_product)
+        )
 
     aux_products = fill_l1_auxiliary_products(input_products, aux_tec_products)
 
@@ -312,14 +330,18 @@ def retrieve_l1_output_products(
     InvalidL1JobOrder
         in case of missing required output products
     """
-    output_products, output_directory, output_baseline = flatten_output_products(output_products_list)
+    output_products, output_directory, output_baseline = flatten_output_products(
+        output_products_list
+    )
 
     for file_id in output_products:
         if file_id not in L1_OUTPUT_PRODUCTS_ID_LIST:
             raise InvalidL1JobOrder(f"Unexpected output product identifier: {file_id}")
 
     if L1_STANDARD_PRODUCT_SCS_MAP[processing_swath] not in output_products:
-        raise InvalidL1JobOrder(f"Missing required output product: {L1_STANDARD_PRODUCT_SCS_MAP[processing_swath]}")
+        raise InvalidL1JobOrder(
+            f"Missing required output product: {L1_STANDARD_PRODUCT_SCS_MAP[processing_swath]}"
+        )
 
     if processing_swath in STRIPMAP_SWATHS:
         if L1_MONITORING_PRODUCT_SCS_MAP[processing_swath] not in output_products:
@@ -330,7 +352,8 @@ def retrieve_l1_output_products(
             output_baseline=output_baseline,
             scs_standard_required=True,
             scs_monitoring_required=True,
-            dgm_standard_required=L1_STANDARD_PRODUCT_DGM_MAP[processing_swath] in output_products,
+            dgm_standard_required=L1_STANDARD_PRODUCT_DGM_MAP[processing_swath]
+            in output_products,
         )
     else:
         assert processing_swath == Swath.RO
@@ -367,7 +390,9 @@ def retrieve_l1_processing_parameters(
 
     for param_id in parameters:
         if param_id not in PROCESSING_PARAMS_ID_LIST:
-            raise InvalidL1JobOrder(f"Unexpected input processing parameter identifier: {param_id}")
+            raise InvalidL1JobOrder(
+                f"Unexpected input processing parameter identifier: {param_id}"
+            )
 
     l1_processing_parameters = L1ProcessingParameters()
 
@@ -400,7 +425,9 @@ def retrieve_l1_processing_parameters(
         if rfi_flag.lower() in ["true", "false"]:
             l1_processing_parameters.rfi_mitigation_enabled = rfi_flag == "true"
         else:
-            raise InvalidL1JobOrder(f"Invalid input {PROCESSING_PARAMS_RFIFLAG}: cannot convert {rfi_flag} to bool")
+            raise InvalidL1JobOrder(
+                f"Invalid input {PROCESSING_PARAMS_RFIFLAG}: cannot convert {rfi_flag} to bool"
+            )
 
     if len(parameters) > 0:
         raise InvalidL1JobOrder(f"Unexpected processing parameters: {parameters}")
@@ -432,14 +459,18 @@ def retrieve_configuration_files(
 
     for conf_files_id in configuration_files:
         if conf_files_id not in CONFIGURATION_FILES_ID_LIST:
-            raise InvalidL1JobOrder(f"Unexpected configuration file identifier: {conf_files_id}")
+            raise InvalidL1JobOrder(
+                f"Unexpected configuration file identifier: {conf_files_id}"
+            )
 
     dem_dir = configuration_files.pop(CONFIGURATION_FILES_DEM_DIR, None)
     gmf_product = configuration_files.pop(CONFIGURATION_FILES_GMF_DIR, None)
     iri_dir = configuration_files.pop(CONFIGURATION_FILES_IRI_DIR, None)
 
     if len(configuration_files) > 0:
-        raise InvalidL1JobOrder(f"Unexpected configuration files: {configuration_files}")
+        raise InvalidL1JobOrder(
+            f"Unexpected configuration files: {configuration_files}"
+        )
 
     return dem_dir, gmf_product, iri_dir
 
@@ -464,7 +495,9 @@ def translate_model_to_l1_job_order(job_order: joborder_models.JobOrder) -> L1Jo
     """
 
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidL1JobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidL1JobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     assert job_order.processor_configuration is not None
     processor_configuration = retrieve_configuration_params(
@@ -478,13 +511,19 @@ def translate_model_to_l1_job_order(job_order: joborder_models.JobOrder) -> L1Jo
     device_resources = retrieve_device_resources(task)
 
     assert task.list_of_proc_parameters is not None
-    l1_processing_parameters = retrieve_l1_processing_parameters(task.list_of_proc_parameters.proc_parameter)
+    l1_processing_parameters = retrieve_l1_processing_parameters(
+        task.list_of_proc_parameters.proc_parameter
+    )
 
     assert task.list_of_cfg_files is not None
-    dem_dir, gmf_product, iri_dir = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
+    dem_dir, gmf_product, iri_dir = retrieve_configuration_files(
+        task.list_of_cfg_files.cfg_file
+    )
 
     assert task.list_of_inputs is not None
-    input_products_identifiers = list(flatten_input_products_allow_multiple_products(task.list_of_inputs.input).keys())
+    input_products_identifiers = list(
+        flatten_input_products_allow_multiple_products(task.list_of_inputs.input).keys()
+    )
 
     processing_swath = retrieve_swath_from_products_identifiers(
         input_products_identifiers,
@@ -498,10 +537,14 @@ def translate_model_to_l1_job_order(job_order: joborder_models.JobOrder) -> L1Jo
     )
 
     assert task.list_of_outputs is not None
-    l1_output_products = retrieve_l1_output_products(task.list_of_outputs.output, processing_swath)
+    l1_output_products = retrieve_l1_output_products(
+        task.list_of_outputs.output, processing_swath
+    )
 
     assert task.list_of_intermediate_outputs is not None
-    intermediate_outputs = flatten_intermediate_outputs(task.list_of_intermediate_outputs.intermediate_output)
+    intermediate_outputs = flatten_intermediate_outputs(
+        task.list_of_intermediate_outputs.intermediate_output
+    )
 
     intermediate_data_dir = intermediate_outputs.pop(INTERMEDIATE_DATA_DIR, None)
     if len(intermediate_outputs) > 0:
@@ -512,11 +555,15 @@ def translate_model_to_l1_job_order(job_order: joborder_models.JobOrder) -> L1Jo
     if processing_swath in STRIPMAP_SWATHS:
         assert isinstance(l1_input_products, L1StripmapInputProducts)
         assert isinstance(l1_output_products, L1StripmapOutputProducts)
-        io_products = L1StripmapProducts(input=l1_input_products, output=l1_output_products)
+        io_products = L1StripmapProducts(
+            input=l1_input_products, output=l1_output_products
+        )
     else:
         assert isinstance(l1_input_products, L1RXOnlyInputProducts)
         assert isinstance(l1_output_products, L1RXOnlyOutputProducts)
-        io_products = L1RXOnlyProducts(input=l1_input_products, output=l1_output_products)
+        io_products = L1RXOnlyProducts(
+            input=l1_input_products, output=l1_output_products
+        )
         assert processing_swath == Swath.RO
 
     return L1JobOrder(
@@ -528,5 +575,7 @@ def translate_model_to_l1_job_order(job_order: joborder_models.JobOrder) -> L1Jo
         iri_data_folder=Path(iri_dir) if iri_dir is not None else None,
         device_resources=device_resources,
         processor_configuration=processor_configuration,
-        intermediate_data_dir=(Path(intermediate_data_dir) if intermediate_data_dir is not None else None),
+        intermediate_data_dir=(
+            Path(intermediate_data_dir) if intermediate_data_dir is not None else None
+        ),
     )

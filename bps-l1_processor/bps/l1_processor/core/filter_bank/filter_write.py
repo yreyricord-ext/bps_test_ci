@@ -32,7 +32,9 @@ def fill_filter_bank_metadata(
         celltype=metadata.ECellType.float64,
         filename=raster_file_name,
     )
-    raster_info.set_lines_axis(lines_start=0, lines_start_unit="", lines_step=1, lines_step_unit="")
+    raster_info.set_lines_axis(
+        lines_start=0, lines_start_unit="", lines_step=1, lines_step_unit=""
+    )
     raster_info.set_samples_axis(
         samples_start=0,
         samples_start_unit="",
@@ -43,7 +45,9 @@ def fill_filter_bank_metadata(
     return channel_metadata
 
 
-def write_filter_bank_product(filter_bank: np.ndarray, product_path: Path, sampling_step: float):
+def write_filter_bank_product(
+    filter_bank: np.ndarray, product_path: Path, sampling_step: float
+):
     """Write filter bank product"""
     product = create_product_folder(product_path, overwrite_ok=True)
 

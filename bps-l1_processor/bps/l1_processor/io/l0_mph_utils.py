@@ -52,7 +52,11 @@ class L0MainProductHeader:
         sensor_info = get_sensor(root)
 
         phenomenon_time = get_phenomenon_time(root)
-        if sensor_info.swath is None or sensor_info.mission_phase is None or phenomenon_time is None:
+        if (
+            sensor_info.swath is None
+            or sensor_info.mission_phase is None
+            or phenomenon_time is None
+        ):
             raise RuntimeError(f"Error during parsing of {mph_file}")
 
         footprint = get_footprint(root)  # not always present, may be None
@@ -72,11 +76,15 @@ class L0MainProductHeader:
         """Retrieve basic swath information from product"""
         xml_content = list(filter(lambda x: x.suffix == ".xml", product.iterdir()))
         if len(xml_content) != 1:
-            raise RuntimeError(f"Error during retrieval of manifest file in product: {product}")
+            raise RuntimeError(
+                f"Error during retrieval of manifest file in product: {product}"
+            )
 
         try:
             manifest_swath_info = cls.from_file(xml_content[0])
         except Exception as exc:
-            raise RuntimeError(f"Error during parsing of manifest file: {xml_content[0]}") from exc
+            raise RuntimeError(
+                f"Error during parsing of manifest file: {xml_content[0]}"
+            ) from exc
 
         return manifest_swath_info

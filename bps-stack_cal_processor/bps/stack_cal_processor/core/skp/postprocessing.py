@@ -14,7 +14,11 @@ import numpy.typing as npt
 import scipy as sp
 from bps.common import bps_logger
 from bps.stack_cal_processor.configuration import SkpPostprocessingFilterType
-from bps.stack_cal_processor.core.skp.utils import SkpRuntimeError, window_to_azimuth_pixels, window_to_range_pixels
+from bps.stack_cal_processor.core.skp.utils import (
+    SkpRuntimeError,
+    window_to_azimuth_pixels,
+    window_to_range_pixels,
+)
 
 
 def compute_postprocessing_filter_window_size(
@@ -138,7 +142,10 @@ def apply_postprocessing_filter(
 
     if filter_type is SkpPostprocessingFilterType.MEDIAN:
         return np.array(
-            [_apply_pivotal_median_filter(phi, filter_window=filter_window) for phi in skp_calibration_phases],
+            [
+                _apply_pivotal_median_filter(phi, filter_window=filter_window)
+                for phi in skp_calibration_phases
+            ],
             dtype=skp_calibration_phases[0].dtype,
         )
 
@@ -153,9 +160,13 @@ def _apply_goldstein_filter(
 ) -> npt.NDArray[float]:
     """Apply the Goldstein filter to each calibration phase screen."""
     skp_calibration_phases = np.asarray(skp_calibration_phases)
-    phi_freq = sp.fft.fftshift(sp.fft.fft2(np.exp(1j * skp_calibration_phases)), axes=(-2, -1))
+    phi_freq = sp.fft.fftshift(
+        sp.fft.fft2(np.exp(1j * skp_calibration_phases)), axes=(-2, -1)
+    )
     power_smooth = sp.ndimage.uniform_filter(np.abs(phi_freq), size=(1, *filter_window))
-    weights = (power_smooth / (power_smooth.max(axis=(-2, -1), keepdims=True) + eps)) ** alpha
+    weights = (
+        power_smooth / (power_smooth.max(axis=(-2, -1), keepdims=True) + eps)
+    ) ** alpha
     return np.angle(sp.fft.ifft2(sp.fft.ifftshift(phi_freq * weights, axes=(-2, -1))))
 
 
@@ -165,8 +176,12 @@ def _apply_boxcar_filter(
 ) -> npt.NDArray[float]:
     """Apply a boxcar filter to each calibration phase screen."""
     return np.arctan2(
-        sp.ndimage.uniform_filter(np.sin(skp_calibration_phases), size=(1, *filter_window)),
-        sp.ndimage.uniform_filter(np.cos(skp_calibration_phases), size=(1, *filter_window)),
+        sp.ndimage.uniform_filter(
+            np.sin(skp_calibration_phases), size=(1, *filter_window)
+        ),
+        sp.ndimage.uniform_filter(
+            np.cos(skp_calibration_phases), size=(1, *filter_window)
+        ),
     )
 
 
@@ -196,7 +211,9 @@ def _apply_pivotal_median_filter(
     )
 
     # Create the filter window
-    windows = np.lib.stride_tricks.sliding_window_view(skp_calibration_phases, (win_az, win_rg))
+    windows = np.lib.stride_tricks.sliding_window_view(
+        skp_calibration_phases, (win_az, win_rg)
+    )
     filter_window = windows.reshape(*windows.shape[:2], win_az * win_rg)
 
     # Compute the pivot as the phase of the medians of real and imaginary parts.

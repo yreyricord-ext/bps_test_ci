@@ -75,7 +75,9 @@ def fill_stack_coreg_processor_config(
     """
     return CoregStackProcessorInternalConfiguration(
         coreg_mode=AUX_PPS_TO_COREG_CONF[coregistration_method],
-        full_accuracy_preproc_conf=fill_full_accuracy_preproc_conf(aux_pps.coregistration),
+        full_accuracy_preproc_conf=fill_full_accuracy_preproc_conf(
+            aux_pps.coregistration
+        ),
         full_accuracy_postproc_conf=fill_full_accuracy_postproc_conf(
             aux_pps.coregistration,
             nonstationary_flag=not (
@@ -85,7 +87,9 @@ def fill_stack_coreg_processor_config(
         ),
         coreg_output_products_conf=fill_coreg_output_products_conf(
             coregistration_execution_policy=(
-                aux_pps.coregistration.coregistration_execution_policy if execution_policy is None else execution_policy
+                aux_pps.coregistration.coregistration_execution_policy
+                if execution_policy is None
+                else execution_policy
             ),
             coregistration_method=coregistration_method,
             export_distance_product=export_distance_product,
@@ -121,24 +125,31 @@ def fill_coreg_output_products_conf(
     """
     return CoregistrationOutputProductsConfType(
         provide_coregistration_shifts=int(
-            coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
+            coregistration_execution_policy
+            is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
         ),
         provide_coregistration_accuracy_stats=int(
-            coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
+            coregistration_execution_policy
+            is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
         ),
         shifts_only_estimation=int(
-            coregistration_execution_policy is common.CoregistrationExecutionPolicyType.SHIFT_ESTIMATION_ONLY
+            coregistration_execution_policy
+            is common.CoregistrationExecutionPolicyType.SHIFT_ESTIMATION_ONLY
         ),
         provide_absolute_primary_distance=int(
             export_distance_product
-            and coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
+            and coregistration_execution_policy
+            is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
         ),
         provide_wavenumbers=int(
-            coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
+            coregistration_execution_policy
+            is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
         ),
         provide_geometry_shifts=int(
-            AUX_PPS_TO_COREG_CONF[coregistration_method] is not common.CoregistrationMethodType.GEOMETRY
-            and coregistration_execution_policy is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
+            AUX_PPS_TO_COREG_CONF[coregistration_method]
+            is not common.CoregistrationMethodType.GEOMETRY
+            and coregistration_execution_policy
+            is not common.CoregistrationExecutionPolicyType.WARPING_ONLY
         ),
     )
 
@@ -168,7 +179,9 @@ def fill_full_accuracy_preproc_conf(
         azimuth_min_overlap=coreg_conf.azimuth_min_overlap,
         range_max_shift=coreg_conf.range_max_shift,
         range_block_size=coreg_conf.range_block_size,
-        report_level=_aux_pps_debug_flag_to_coreg_report_level(coreg_conf.export_debug_products_flag),
+        report_level=_aux_pps_debug_flag_to_coreg_report_level(
+            coreg_conf.export_debug_products_flag
+        ),
     )
 
 
@@ -197,13 +210,15 @@ def fill_full_accuracy_postproc_conf(
     return FullAccuracyPostProcessingConfType(
         quality_threshold_for_automatic_mode=coreg_conf.fitting_quality_threshold,
         min_valid_blocks=coreg_conf.min_valid_blocks,
-        non_stationary_coreg_conf=NonStationaryAreasConfType(
-            low_pass_filter_type=coreg_conf.low_pass_filter_type,
-            low_pass_filter_order=coreg_conf.low_pass_filter_order,
-            low_pass_filter_std_dev=coreg_conf.low_pass_filter_std_dev,
-        )
-        if nonstationary_flag
-        else None,
+        non_stationary_coreg_conf=(
+            NonStationaryAreasConfType(
+                low_pass_filter_type=coreg_conf.low_pass_filter_type,
+                low_pass_filter_order=coreg_conf.low_pass_filter_order,
+                low_pass_filter_std_dev=coreg_conf.low_pass_filter_std_dev,
+            )
+            if nonstationary_flag
+            else None
+        ),
     )
 
 
@@ -232,8 +247,12 @@ def fill_stack_coreg_processor_input_files(
                     if index == coreg_primary_image_index
                     else coreg_proc_interface_files.coreg_config_file
                 ),
-                rg_shifts_product=(coreg_output_product.rg_shifts_product if warping_only else None),
-                az_shifts_product=(coreg_output_product.az_shifts_product if warping_only else None),
+                rg_shifts_product=(
+                    coreg_output_product.rg_shifts_product if warping_only else None
+                ),
+                az_shifts_product=(
+                    coreg_output_product.az_shifts_product if warping_only else None
+                ),
             ),
             bps_configuration_file=bps_configuration_file,
             bps_log_file=bps_log_file,

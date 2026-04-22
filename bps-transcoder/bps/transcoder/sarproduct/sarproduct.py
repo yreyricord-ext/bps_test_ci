@@ -142,7 +142,9 @@ class SARProduct:
         product.orbit_number = product.general_sar_orbit[0].orbit_number
         product.orbit_direction = product.general_sar_orbit[0].orbit_direction.value
 
-        gso = create_general_sar_orbit(product.general_sar_orbit[0], ignore_anx_after_orbit_start=True)
+        gso = create_general_sar_orbit(
+            product.general_sar_orbit[0], ignore_anx_after_orbit_start=True
+        )
         if gso.anx_times is not None and gso.anx_times.size > 0:
             product.anx_time = gso.anx_times[0]
 
@@ -157,15 +159,23 @@ class SARProduct:
                 look_direction,
             )
         )
-        product.platform_heading = compute_platform_heading(time_corners, gso, look_direction)
+        product.platform_heading = compute_platform_heading(
+            time_corners, gso, look_direction
+        )
 
         range_times, aximuth_times = product.compute_time_axis()
-        product.gcp_list.extend(compute_ground_corner_points_on_wgs84(range_times, aximuth_times, gso, look_direction))
+        product.gcp_list.extend(
+            compute_ground_corner_points_on_wgs84(
+                range_times, aximuth_times, gso, look_direction
+            )
+        )
 
         bps_logger.debug("..done")
         return product
 
-    def write(self, product_path: Path | str, *, use_eff_dc_vectors: bool = False) -> None:
+    def write(
+        self, product_path: Path | str, *, use_eff_dc_vectors: bool = False
+    ) -> None:
         """Write a sar product"""
         bps_logger.debug(f"Writing SAR product {product_path}")
 
@@ -191,7 +201,9 @@ class SARProduct:
             meta.insert_element(self.data_statistics_list[channel])
             meta.insert_element(self.general_sar_orbit[0])
             meta.insert_element(
-                self.dc_eff_vector_list[channel] if use_eff_dc_vectors else self.dc_vector_list[channel]
+                self.dc_eff_vector_list[channel]
+                if use_eff_dc_vectors
+                else self.dc_vector_list[channel]
             )
             meta.insert_element(self.dr_vector_list[channel])
             if self.slant_to_ground_list:
@@ -202,7 +214,9 @@ class SARProduct:
             meta.insert_element(self.pulse_list[channel])
 
             write_metadata(meta, pf.get_channel_metadata(channel))
-            write_raster_with_raster_info(pf.get_channel_data(channel), self.data_list[channel], raster_info)
+            write_raster_with_raster_info(
+                pf.get_channel_data(channel), self.data_list[channel], raster_info
+            )
 
         bps_logger.debug("..done")
 
@@ -212,7 +226,9 @@ class SARProduct:
         """Returns slant range time axis"""
         raster_info = self.raster_info_list[0]
         ground_to_slant_poly = (
-            genericpoly.create_sorted_poly_list(self.ground_to_slant_list[0]) if self.type == "GRD" else None
+            genericpoly.create_sorted_poly_list(self.ground_to_slant_list[0])
+            if self.type == "GRD"
+            else None
         )
         return _compute_time_corners(raster_info, ground_to_slant_poly)
 
@@ -222,7 +238,9 @@ class SARProduct:
         """Returns samples_start, samples_stop, lines_start, lines_stop"""
         raster_info = self.raster_info_list[0]
         ground_to_slant_poly = (
-            genericpoly.create_sorted_poly_list(self.ground_to_slant_list[0]) if self.type == "GRD" else None
+            genericpoly.create_sorted_poly_list(self.ground_to_slant_list[0])
+            if self.type == "GRD"
+            else None
         )
         return _compute_time_axis(raster_info, ground_to_slant_poly)
 
@@ -231,8 +249,12 @@ def _compute_time_axis(
     raster_info: metadata.RasterInfo,
     ground_to_slant_poly: genericpoly.SortedPolyList | None,
 ) -> tuple[np.ndarray, np.ndarray]:
-    range_axis = raster_info.samples_start + raster_info.samples_step * np.arange(0, raster_info.samples)
-    azimuth_axis = raster_info.lines_start + raster_info.lines_step * np.arange(0, raster_info.lines)
+    range_axis = raster_info.samples_start + raster_info.samples_step * np.arange(
+        0, raster_info.samples
+    )
+    azimuth_axis = raster_info.lines_start + raster_info.lines_step * np.arange(
+        0, raster_info.lines
+    )
 
     if ground_to_slant_poly:
         range_axis = ground_to_slant_poly.evaluate((azimuth_axis[0], range_axis))
@@ -245,12 +267,20 @@ def _compute_time_corners(
     ground_to_slant_poly: genericpoly.SortedPolyList | None,
 ) -> tuple[float, float, PreciseDateTime, PreciseDateTime]:
     samples_start = raster_info.samples_start
-    samples_stop = raster_info.samples_start + raster_info.samples_step * (raster_info.samples - 1)
+    samples_stop = raster_info.samples_start + raster_info.samples_step * (
+        raster_info.samples - 1
+    )
     lines_start = raster_info.lines_start
-    lines_stop = raster_info.lines_start + raster_info.lines_step * (raster_info.lines - 1)
+    lines_stop = raster_info.lines_start + raster_info.lines_step * (
+        raster_info.lines - 1
+    )
 
     if ground_to_slant_poly:
-        samples_start = ground_to_slant_poly.evaluate((raster_info.lines_start, samples_start))
-        samples_stop = ground_to_slant_poly.evaluate((raster_info.lines_start, samples_stop))
+        samples_start = ground_to_slant_poly.evaluate(
+            (raster_info.lines_start, samples_start)
+        )
+        samples_stop = ground_to_slant_poly.evaluate(
+            (raster_info.lines_start, samples_stop)
+        )
 
     return samples_start, samples_stop, lines_start, lines_stop  # type: ignore

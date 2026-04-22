@@ -152,7 +152,9 @@ def update_joborder(
 
     if IntermediateDataDir is not None:
         joborder.set("//List_of_Intermediate_Outputs/Intermediate_Output", "")
-        joborder.set("//Intermediate_Output/Intermediate_Output_ID", "IntermediateDataDir")
+        joborder.set(
+            "//Intermediate_Output/Intermediate_Output_ID", "IntermediateDataDir"
+        )
         joborder.set(
             "//Intermediate_Output/Intermediate_Output_File",
             str(IntermediateDataDir),
@@ -190,13 +192,19 @@ def update_aux_pp1(
     if bias_correction_flag:
         aux_pp1.set("//biasCorrectionFlag/text()", bias_correction_flag)
     if antenna_pattern_correction1_flag:
-        aux_pp1.set("//antennaPatternCorrection1Flag/text()", antenna_pattern_correction1_flag)
+        aux_pp1.set(
+            "//antennaPatternCorrection1Flag/text()", antenna_pattern_correction1_flag
+        )
     if antenna_pattern_correction2_flag:
-        aux_pp1.set("//antennaPatternCorrection2Flag/text()", antenna_pattern_correction2_flag)
+        aux_pp1.set(
+            "//antennaPatternCorrection2Flag/text()", antenna_pattern_correction2_flag
+        )
     if polarimetric_correction_flag:
         aux_pp1.set("//polarimetricCorrectionFlag/text()", polarimetric_correction_flag)
     if faraday_rotation_correction_flag:
-        aux_pp1.set("//faradayRotationCorrectionFlag/text()", faraday_rotation_correction_flag)
+        aux_pp1.set(
+            "//faradayRotationCorrectionFlag/text()", faraday_rotation_correction_flag
+        )
     if ionospheric_phase_screen_correction_flag:
         aux_pp1.set(
             "//ionosphericPhaseScreenCorrectionFlag/text()",
@@ -226,7 +234,9 @@ def test_bps_l1_001(session: TestSession, env: Environment, _: DataRepository):
     completed_process = env.run("bps_l1_processor", "--help")
 
     assert completed_process.stdout is not None
-    session.expect_true(completed_process.stdout.read_text().startswith("Usage: bps_l1_processor"))
+    session.expect_true(
+        completed_process.stdout.read_text().startswith("Usage: bps_l1_processor")
+    )
 
     if completed_process.returncode != 0:
         assert completed_process.stderr is not None
@@ -272,7 +282,9 @@ def test_bps_l1_002(session: TestSession, env: Environment, data: DataRepository
     session.expect_run_successful(l1_proc, fatal=True)
 
 
-def test_bps_l1_002_with_error(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_002_with_error(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """L1 processor: proper output and exit code on wrong input joborder"""
 
     joborder_path = data.pull("input/l1002/joborder")
@@ -321,7 +333,9 @@ def dem_setup(env: Environment) -> tuple[Path, str]:
     return dem_dir, copernicus_version
 
 
-def test_bps_l1_003_enable_intermediates(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_003_enable_intermediates(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Nominal L1 Processor execution (Stripmap mode) with outputs analysis"""
 
     joborder_path = data.pull("input/l1002/joborder")
@@ -342,7 +356,10 @@ def test_bps_l1_003_enable_intermediates(session: TestSession, env: Environment,
     aux_pp1 = xml.Document(aux_pp1_file)
 
     update_aux_pp1(
-        aux_pp1=aux_pp1, azimuth_block_overlap_lines=7654, remove_margin_flag="false", allow_dem_fallback="true"
+        aux_pp1=aux_pp1,
+        azimuth_block_overlap_lines=7654,
+        remove_margin_flag="false",
+        allow_dem_fallback="true",
     )
 
     # write in the parent dir to avoid the long test dir name to be in the path
@@ -404,13 +421,17 @@ def test_bps_l1_003_enable_intermediates(session: TestSession, env: Environment,
 
     # Test 011: analysis of L1 Post-Processing step outputs
     processor_output_products = [
-        sub_dir.name for sub_dir in output_directory.iterdir() if sub_dir.name.startswith("BIO_")
+        sub_dir.name
+        for sub_dir in output_directory.iterdir()
+        if sub_dir.name.startswith("BIO_")
     ]
 
     session.expect_true(len(processor_output_products) == 3)
 
 
-def test_bps_l1_003_disable_intermediates(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_003_disable_intermediates(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Nominal L1 Processor execution (Stripmap mode) with outputs analysis"""
 
     joborder_path = data.pull("input/l1002/joborder")
@@ -434,7 +455,10 @@ def test_bps_l1_003_disable_intermediates(session: TestSession, env: Environment
     aux_pp1 = xml.Document(aux_pp1_file)
 
     update_aux_pp1(
-        aux_pp1=aux_pp1, azimuth_block_overlap_lines=7654, remove_margin_flag="false", allow_dem_fallback="true"
+        aux_pp1=aux_pp1,
+        azimuth_block_overlap_lines=7654,
+        remove_margin_flag="false",
+        allow_dem_fallback="true",
     )
 
     update_joborder(
@@ -475,7 +499,9 @@ def test_bps_l1_003_disable_intermediates(session: TestSession, env: Environment
     not AUTOFOCUS_ENABLED,
     reason="Autofocus is available only on linux with py311",
 )
-def test_bps_l1_003_autofocus(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_003_autofocus(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Nominal L1 Processor execution (Stripmap mode) with autofocus"""
 
     joborder_path = data.pull("input/l1002/joborder")
@@ -645,7 +671,9 @@ def test_bps_l1_007(session: TestSession, env: Environment, data: DataRepository
     session.expect_run_successful(l1_proc, fatal=True)
 
 
-def test_bps_l1_restart_short(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_restart_short(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Nominal L1 Processor execution (Stripmap mode) with outputs analysis"""
 
     joborder_path = data.pull("input/l1002/joborder")
@@ -728,12 +756,16 @@ def test_bps_l1_restart_short(session: TestSession, env: Environment, data: Data
     l1_proc = env.run("bps_l1_processor", joborder_path, "--working-dir", working_dir)
     session.expect_run_failure(l1_proc, fatal=True)
     session.expect_equal(l1_proc.returncode, 128)
-    session.expect_true("BiomassL0ImportPreProc completed" in l1_proc.stdout.read_text())
+    session.expect_true(
+        "BiomassL0ImportPreProc completed" in l1_proc.stdout.read_text()
+    )
 
     # Third run
     update_joborder(joborder, IRI=data.pull("internal_resources/IRI"))
     l1_proc = env.run("bps_l1_processor", joborder_path, "--working-dir", working_dir)
-    session.expect_true("L1PreProcessor already completed" in l1_proc.stdout.read_text())
+    session.expect_true(
+        "L1PreProcessor already completed" in l1_proc.stdout.read_text()
+    )
 
     if l1_proc.returncode != 0:
         assert l1_proc.stderr is not None
@@ -745,9 +777,15 @@ def test_bps_l1_restart_short(session: TestSession, env: Environment, data: Data
     l1_proc = env.run("bps_l1_processor", joborder_path, "--working-dir", working_dir)
     assert l1_proc.stdout is not None
 
-    session.expect_true("L1PreProcessor already completed" in l1_proc.stdout.read_text())
-    session.expect_true("L1CoreProcessor already completed" in l1_proc.stdout.read_text())
-    session.expect_true("L1PostProcessor already completed" in l1_proc.stdout.read_text())
+    session.expect_true(
+        "L1PreProcessor already completed" in l1_proc.stdout.read_text()
+    )
+    session.expect_true(
+        "L1CoreProcessor already completed" in l1_proc.stdout.read_text()
+    )
+    session.expect_true(
+        "L1PostProcessor already completed" in l1_proc.stdout.read_text()
+    )
 
     if l1_proc.returncode != 0:
         assert l1_proc.stderr is not None
@@ -756,7 +794,9 @@ def test_bps_l1_restart_short(session: TestSession, env: Environment, data: Data
     session.expect_run_successful(l1_proc, fatal=True)
 
 
-def test_bps_l1_002_fixed_doppler(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_l1_002_fixed_doppler(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Nominal L1 processor execution (Stripmap mode) with fixed doppler"""
 
     joborder_path = data.pull("input/l1002/joborder")

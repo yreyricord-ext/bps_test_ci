@@ -53,7 +53,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from scipy.signal import medfilt2d
@@ -149,7 +152,9 @@ class TOMO_FH:
         self.basin_id_list = basin_id_list
         self.stack_lut_axes_dict = stack_lut_axes_dict
         self.primary_image_index = primary_image_index
-        self.acquisition_paths_selected_not_sorted = acquisition_paths_selected_not_sorted
+        self.acquisition_paths_selected_not_sorted = (
+            acquisition_paths_selected_not_sorted
+        )
         self.output_baseline = 0  # set after from job order
 
     def _initialize_processing(self):
@@ -162,7 +167,9 @@ class TOMO_FH:
         self.product_path = self.job_order.output_directory
 
         if self.job_order.output_baselines is not None:
-            for output_product, output_baseline in zip(self.job_order.output_products, self.job_order.output_baselines):
+            for output_product, output_baseline in zip(
+                self.job_order.output_products, self.job_order.output_baselines
+            ):
                 if output_product == L2A_OUTPUT_PRODUCT_TFH:
                     self.output_baseline = output_baseline
 
@@ -184,10 +191,14 @@ class TOMO_FH:
         average_wavenumbers = [np.nanmean(vw) for vw in vertical_wavenumbers]
 
         if not (
-            self.scs_pol_list_calibrated[0][0].shape[1] == vertical_wavenumbers[0].shape[0]
-            and self.scs_pol_list_calibrated[0][0].shape[2] == vertical_wavenumbers[0].shape[1]
+            self.scs_pol_list_calibrated[0][0].shape[1]
+            == vertical_wavenumbers[0].shape[0]
+            and self.scs_pol_list_calibrated[0][0].shape[2]
+            == vertical_wavenumbers[0].shape[1]
         ):
-            bps_logger.info("    preliminary interpolation to bring vertical wavenumbers onto the L1c data grid")
+            bps_logger.info(
+                "    preliminary interpolation to bring vertical wavenumbers onto the L1c data grid"
+            )
             for acq_idx in vertical_wavenumbers.keys():
                 vertical_wavenumbers[acq_idx] = parallel_reinterpolate(
                     [vertical_wavenumbers[acq_idx].T],  # function works with lists
@@ -195,23 +206,30 @@ class TOMO_FH:
                     lut_axis_sr_s,
                     scs_axis_az_s,
                     scs_axis_sr_s,
-                )[0].T  # function works with lists
+                )[
+                    0
+                ].T  # function works with lists
 
         # Coherence Estimation
         average_azimuth_velocity = np.mean(
             [
                 np.linalg.norm(velocity)
-                for velocity in self.stack_products_list[self.primary_image_index].general_sar_orbit[0].velocity_vector
+                for velocity in self.stack_products_list[self.primary_image_index]
+                .general_sar_orbit[0]
+                .velocity_vector
             ]
         )
 
         incidence_angle_rad = np.deg2rad(
-            self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(np.float32)
+            self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(
+                np.float32
+            )
         )
 
         vertical_vector = np.arange(
             self.aux_pp2_2a.tfh.vertical_range.min.value,
-            self.aux_pp2_2a.tfh.vertical_range.max.value + self.aux_pp2_2a.tfh.vertical_range.sampling,
+            self.aux_pp2_2a.tfh.vertical_range.max.value
+            + self.aux_pp2_2a.tfh.vertical_range.sampling,
             self.aux_pp2_2a.tfh.vertical_range.sampling,
         )
 
@@ -235,18 +253,22 @@ class TOMO_FH:
             for pol_name in pol_names:
                 data_SLC[acq_idx][pol_name] = None
 
-        for scs_list_current_pol, pol_name in zip(self.scs_pol_list_calibrated, pol_names):
+        for scs_list_current_pol, pol_name in zip(
+            self.scs_pol_list_calibrated, pol_names
+        ):
             for acq_idx, scs_acquisiton in enumerate(scs_list_current_pol):
                 data_SLC[acq_idx][pol_name] = scs_acquisiton.T
 
         cov_est_window_size = self.aux_pp2_2a.tfh.product_resolution
 
         # Prepare pixel spacing in meters, for BioPAL code
-        _, pixel_spacing_slant_rg_m, pixel_spacing_az_m = convert_rasterinfo_seconds_to_meters(
-            self.stack_products_list[0].first_sample_sr_time,
-            self.stack_products_list[0].rg_time_interval,
-            self.stack_products_list[0].az_time_interval,
-            average_azimuth_velocity,
+        _, pixel_spacing_slant_rg_m, pixel_spacing_az_m = (
+            convert_rasterinfo_seconds_to_meters(
+                self.stack_products_list[0].first_sample_sr_time,
+                self.stack_products_list[0].rg_time_interval,
+                self.stack_products_list[0].az_time_interval,
+                average_azimuth_velocity,
+            )
         )
 
         # BIOPAL CODE HERE:
@@ -275,11 +297,16 @@ class TOMO_FH:
 
         # This is from BPS:
         terrain_slope_rad = np.deg2rad(
-            self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(np.float32)
+            self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(
+                np.float32
+            )
         )
 
         # Preliminary interpolation: reference terrain slope
-        if not (len(az_vec_subs) == terrain_slope_rad.shape[0] and len(rg_vec_subs) == terrain_slope_rad.shape[1]):
+        if not (
+            len(az_vec_subs) == terrain_slope_rad.shape[0]
+            and len(rg_vec_subs) == terrain_slope_rad.shape[1]
+        ):
             bps_logger.info(
                 "    preliminary interpolation to bring reference terrain slope onto the computed correlation grid"
             )
@@ -289,10 +316,15 @@ class TOMO_FH:
                 lut_axis_sr_s,
                 scs_axis_az_s[az_vec_subs],
                 scs_axis_sr_s[rg_vec_subs],
-            )[0]  # function works with lists
+            )[
+                0
+            ]  # function works with lists
 
         # Preliminary interpolation: reference incidence angle
-        if not (len(az_vec_subs) == incidence_angle_rad.shape[0] and len(rg_vec_subs) == incidence_angle_rad.shape[1]):
+        if not (
+            len(az_vec_subs) == incidence_angle_rad.shape[0]
+            and len(rg_vec_subs) == incidence_angle_rad.shape[1]
+        ):
             bps_logger.info(
                 "    preliminary interpolation to bring reference incidence angle onto the computed correlation grid"
             )
@@ -302,11 +334,15 @@ class TOMO_FH:
                 lut_axis_sr_s,
                 scs_axis_az_s[az_vec_subs],
                 scs_axis_sr_s[rg_vec_subs],
-            )[0]  # function works with lists
+            )[
+                0
+            ]  # function works with lists
 
         inc_angle_terrain_corrected_rad = incidence_angle_rad - terrain_slope_rad
 
-        forest_height = forest_height * (1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad))
+        forest_height = forest_height * (
+            1 - np.tan(terrain_slope_rad) / np.tan(inc_angle_terrain_corrected_rad)
+        )
 
         forest_height_quality = evaluate_estimation_quality_matrix(forest_height.shape)
         ################## BIOPAL CODE HERE (END) ##################
@@ -317,7 +353,9 @@ class TOMO_FH:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
         # Get the DGG sampling parameters, needed for the geocoding step:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
-        invert_latitude, invert_longitude = check_lat_lon_orientation(self.fnf.lat_axis, self.fnf.lon_axis)
+        invert_latitude, invert_longitude = check_lat_lon_orientation(
+            self.fnf.lat_axis, self.fnf.lon_axis
+        )
         (
             dgg_latitude_axis_deg,
             dgg_longitude_axis_deg,
@@ -343,7 +381,9 @@ class TOMO_FH:
             self.scs_axes_dict["scs_axis_az_s"][az_vec_subs],  # sub
             self.scs_axes_dict["scs_axis_sr_s"][rg_vec_subs],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][az_vec_subs],  # sub
-            self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
+            self.stack_products_list[self.primary_image_index].general_sar_orbit[
+                0
+            ],  # SV
             self.aux_pp2_2a.fd.ground_cancellaton.emphasized_forest_height,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
@@ -385,17 +425,23 @@ class TOMO_FH:
             f"    discarding estimations out of AUX PP2 2A estimation valid values limits [m] [{self.aux_pp2_2a.tfh.estimation_valid_values_limits.min.value}, {self.aux_pp2_2a.tfh.estimation_valid_values_limits.max.value}]:"
         )
 
-        float_no_data_values_mask = processed_data_dict["quality"][0] == FLOAT_NODATA_VALUE
+        float_no_data_values_mask = (
+            processed_data_dict["quality"][0] == FLOAT_NODATA_VALUE
+        )
         valid_values_mask = np.logical_or(
-            processed_data_dict["fh"][0] < self.aux_pp2_2a.tfh.estimation_valid_values_limits.min.value,
-            processed_data_dict["fh"][0] > self.aux_pp2_2a.tfh.estimation_valid_values_limits.max.value,
+            processed_data_dict["fh"][0]
+            < self.aux_pp2_2a.tfh.estimation_valid_values_limits.min.value,
+            processed_data_dict["fh"][0]
+            > self.aux_pp2_2a.tfh.estimation_valid_values_limits.max.value,
         )
         num_nans_before_removal = np.sum(float_no_data_values_mask)
 
         processed_data_dict["fh"][0][valid_values_mask] = FLOAT_NODATA_VALUE
         processed_data_dict["quality"][0][valid_values_mask] = FLOAT_NODATA_VALUE
 
-        num_valid_values_removed_pixels = np.sum(valid_values_mask) - num_nans_before_removal
+        num_valid_values_removed_pixels = (
+            np.sum(valid_values_mask) - num_nans_before_removal
+        )
 
         size_tomo_fh = processed_data_dict["fh"][0].size
         bps_logger.warning(
@@ -406,7 +452,9 @@ class TOMO_FH:
         fh_for_footprint = np.copy(processed_data_dict["fh"][0].squeeze())
         fh_for_footprint[fh_for_footprint == FLOAT_NODATA_VALUE] = np.nan
         if AVERAGING_FACTOR_QUICKLOOKS > 1:
-            fh_for_footprint = fh_for_footprint[::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS]
+            fh_for_footprint = fh_for_footprint[
+                ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
+            ]
 
         footprint_mask_for_quicklooks = np.logical_not(np.isnan(fh_for_footprint))
 
@@ -417,12 +465,22 @@ class TOMO_FH:
             dgg_longitude_axis_deg,
             self.aux_pp2_2a.general.forest_mask_interpolation_threshold,
         )
-        lut_dict["fnf"]["fnf"][np.logical_not(footprint_mask_geocoded)] = INT_NODATA_VALUE
+        lut_dict["fnf"]["fnf"][
+            np.logical_not(footprint_mask_geocoded)
+        ] = INT_NODATA_VALUE
 
-        processed_data_dict["fh"][0][np.isnan(processed_data_dict["fh"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["fh"][0][np.isinf(processed_data_dict["fh"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["quality"][0][np.isnan(processed_data_dict["quality"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["quality"][0][np.isinf(processed_data_dict["quality"][0])] = FLOAT_NODATA_VALUE
+        processed_data_dict["fh"][0][
+            np.isnan(processed_data_dict["fh"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["fh"][0][
+            np.isinf(processed_data_dict["fh"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["quality"][0][
+            np.isnan(processed_data_dict["quality"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["quality"][0][
+            np.isinf(processed_data_dict["quality"][0])
+        ] = FLOAT_NODATA_VALUE
 
         return (
             processed_data_dict,
@@ -444,8 +502,12 @@ class TOMO_FH:
         # Refine the above search, searching the tiles footprints falling in the STA footprint
         self.tile_id_list = refine_dgg_search_tiles(
             tiles_dict,
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 0],
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 1],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 0
+            ],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 1
+            ],
         )
 
         self.radar_carrier_frequency = 435000000.0
@@ -457,7 +519,9 @@ class TOMO_FH:
             lines_interval=1,
             pixelType="8 bit Unsigned Integer",
             no_data_value=INT_NODATA_VALUE,
-            projection=(common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value),
+            projection=(
+                common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+            ),
             coordinateReferenceSystem=COORDINATE_REFERENCE_SYSTEM,
             geodeticReferenceFrame=common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value,
         )
@@ -484,11 +548,15 @@ class TOMO_FH:
         }
 
         meta_data["fh"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
         )
 
         meta_data["quality"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
         )
 
         return lut_dict, meta_data
@@ -541,7 +609,9 @@ class TOMO_FH:
         sensor_mode = common_annotation_models_l2.SensorModeType.MEASUREMENT.value
         orbit_direction = (
             self.stack_products_list[self.primary_image_index].orbit_direction[0]
-            + self.stack_products_list[self.primary_image_index].orbit_direction[1:].lower()
+            + self.stack_products_list[self.primary_image_index]
+            .orbit_direction[1:]
+            .lower()
         )
 
         start_time_l1c = self.stack_products_list[0].start_time
@@ -573,26 +643,38 @@ class TOMO_FH:
         )
 
         # main_ads_raster_image
-        projection = common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        projection = (
+            common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        )
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_dict = {
             "fh": common_types.PixelRepresentationType.FOREST_HEIGHT_M,
             "quality": common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            fh=pixel_representation_dict["fh"],
-            quality=pixel_representation_dict["quality"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                fh=pixel_representation_dict["fh"],
+                quality=pixel_representation_dict["quality"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
-            float_pixel_type=main_annotation_models_l2a_tfh.PixelTypeType("32 bit Float")
+            float_pixel_type=main_annotation_models_l2a_tfh.PixelTypeType(
+                "32 bit Float"
+            )
         )
 
-        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(float_no_data_value=FLOAT_NODATA_VALUE)
+        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
+            float_no_data_value=FLOAT_NODATA_VALUE
+        )
         main_ads_raster_image = BIOMASSL2aMainADSRasterImage(
             footprint,
             dgg_latitude_axis[0],
@@ -620,19 +702,30 @@ class TOMO_FH:
 
         acquisition_list = []
         overall_product_quality_indices = []
-        for idx, acq_folder_name in enumerate(self.acquisition_paths_selected_not_sorted):
+        for idx, acq_folder_name in enumerate(
+            self.acquisition_paths_selected_not_sorted
+        ):
             overall_product_quality_indices.append(
-                self.stack_products_list[idx].stack_quality.overall_product_quality_index
+                self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index
             )
-            if idx == self.primary_image_index:  # primary image index is ordered as the acquisitions (not sorted)
+            if (
+                idx == self.primary_image_index
+            ):  # primary image index is ordered as the acquisitions (not sorted)
                 reference_image = "true"
             else:
                 reference_image = "false"
 
             sta_quality_parameters_list = []
             assert self.stack_products_list[0].stack_quality is not None
-            assert self.stack_products_list[0].stack_quality.sta_quality_parameters_list is not None
-            for param in self.stack_products_list[0].stack_quality.sta_quality_parameters_list:
+            assert (
+                self.stack_products_list[0].stack_quality.sta_quality_parameters_list
+                is not None
+            )
+            for param in self.stack_products_list[
+                0
+            ].stack_quality.sta_quality_parameters_list:
                 sta_quality_parameters_list.append(
                     common_annotation_models_l2.StaQualityParametersType(
                         invalid_l1a_data_samples=param.invalid_l1a_data_samples,
@@ -645,17 +738,27 @@ class TOMO_FH:
                         invalid_ground_phases_screen_estimates_fraction=param.invalid_skp_calibration_phase_screen_ratio,
                         ground_phases_screen_quality_threshold=param.skp_calibration_phase_screen_quality_threshold,
                         skp_decomposition_index=param.skp_decomposition_index,
-                        polarisation=common_annotation_models_l2.PolarisationType(param.polarization),
+                        polarisation=common_annotation_models_l2.PolarisationType(
+                            param.polarization
+                        ),
                     )
                 )
 
-            sta_quality_parameters_list = common_annotation_models_l2.StaQualityParametersListType(
-                sta_quality_parameters=sta_quality_parameters_list,
-                count=len(self.stack_products_list[0].stack_quality.sta_quality_parameters_list),
+            sta_quality_parameters_list = (
+                common_annotation_models_l2.StaQualityParametersListType(
+                    sta_quality_parameters=sta_quality_parameters_list,
+                    count=len(
+                        self.stack_products_list[
+                            0
+                        ].stack_quality.sta_quality_parameters_list
+                    ),
+                )
             )
 
             sta_quality = common_annotation_models_l2.StaQualityType(
-                overall_product_quality_index=self.stack_products_list[idx].stack_quality.overall_product_quality_index,
+                overall_product_quality_index=self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index,
                 sta_quality_parameters_list=sta_quality_parameters_list,
             )
 
@@ -692,14 +795,22 @@ class TOMO_FH:
         hoa_min = 2 * np.pi / min(wavenumber_spacings)
         hoa_max = 2 * np.pi / max(wavenumber_spacings)
         height_of_ambiguity_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-            common_annotation_models_l2.FloatWithUnit(value=float(hoa_min), units=common_types.UomType.M),
-            common_annotation_models_l2.FloatWithUnit(value=float(hoa_max), units=common_types.UomType.M),
+            common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_min), units=common_types.UomType.M
+            ),
+            common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_max), units=common_types.UomType.M
+            ),
         )
 
         main_ads_input_information = BIOMASSL2aMainADSInputInformation(
             self.product_type,
-            overall_products_quality_index=(0 if sum(overall_product_quality_indices) == 0 else 1),
-            nominal_stack=str(np.logical_or(is_int_and_nominal, is_tom_and_nominal)).lower(),
+            overall_products_quality_index=(
+                0 if sum(overall_product_quality_indices) == 0 else 1
+            ),
+            nominal_stack=str(
+                np.logical_or(is_int_and_nominal, is_tom_and_nominal)
+            ).lower(),
             polarisation_list=polarisation_list,
             projection=projection,
             footprint=footprint,
@@ -712,14 +823,18 @@ class TOMO_FH:
         )
 
         # main_ads_processing_parameters
-        general_configuration = common_annotation_models_l2.GeneralConfigurationParametersType(
-            self.aux_pp2_2a.general.apply_calibration_screen.value,
-            self.aux_pp2_2a.general.forest_coverage_threshold,
-            self.aux_pp2_2a.general.forest_mask_interpolation_threshold,
-            common_annotation_models_l2.SubsettingRuleType(self.aux_pp2_2a.general.subsetting_rule.value),
-            translate_common.translate_polarisation_combination_method_to_model(
-                self.aux_pp2_2a.general.polarisation_combination_method
-            ),
+        general_configuration = (
+            common_annotation_models_l2.GeneralConfigurationParametersType(
+                self.aux_pp2_2a.general.apply_calibration_screen.value,
+                self.aux_pp2_2a.general.forest_coverage_threshold,
+                self.aux_pp2_2a.general.forest_mask_interpolation_threshold,
+                common_annotation_models_l2.SubsettingRuleType(
+                    self.aux_pp2_2a.general.subsetting_rule.value
+                ),
+                translate_common.translate_polarisation_combination_method_to_model(
+                    self.aux_pp2_2a.general.polarisation_combination_method
+                ),
+            )
         )
 
         compression_options_tomo_fh = main_annotation_models_l2a_tfh.CompressionOptionsL2A(
@@ -756,7 +871,9 @@ class TOMO_FH:
         )
 
         # lut_ads
-        lut_ads = BIOMASSL2aLutAdsTOMOFH(lut_dict["fnf"]["fnf"], lut_dict["fnf_metadata"])
+        lut_ads = BIOMASSL2aLutAdsTOMOFH(
+            lut_dict["fnf"]["fnf"], lut_dict["fnf_metadata"]
+        )
 
         # Initialize TOMO FH Product
         product_to_write = BIOMASSL2aProductTOMOFH(
@@ -884,7 +1001,9 @@ def BiomassForestHeightSKPD(
     tomo_cube = np.zeros((Nrg_subs, Naz_subs, Nz))
     Nrg_subs_string = str(Nrg_subs)
     for rg_sub_idx in np.arange(Nrg_subs):
-        bps_logger.info("   Heigth step " + str(rg_sub_idx + 1) + " of " + Nrg_subs_string)
+        bps_logger.info(
+            "   Heigth step " + str(rg_sub_idx + 1) + " of " + Nrg_subs_string
+        )
         for az_sub_idx in np.arange(Naz_subs):
             # Spectra estimation initialization
             class spectra:
@@ -894,54 +1013,79 @@ def BiomassForestHeightSKPD(
             current_MPMB_correlation = MPMB_correlation[:, :, rg_sub_idx, az_sub_idx]
 
             # SKPD processing
-            SKPD_kernel_out_str = SKPD_processing(current_MPMB_correlation, SKPD_kernel_opt_str)
+            SKPD_kernel_out_str = SKPD_processing(
+                current_MPMB_correlation, SKPD_kernel_opt_str
+            )
 
             if np.any(SKPD_kernel_out_str.error):
                 # Calibrating with respect to the linked phases of the
                 # best polarimetric channel
                 Rcoh_thin = Covariance2D2Correlation2D(
                     np.reshape(
-                        current_MPMB_correlation[wpol[0, :][:, np.newaxis] * wpol[0, :][np.newaxis, :]],
+                        current_MPMB_correlation[
+                            wpol[0, :][:, np.newaxis] * wpol[0, :][np.newaxis, :]
+                        ],
                         (num_acq, num_acq),
                     )
                 )
                 Rcoh_fat = Covariance2D2Correlation2D(
                     np.reshape(
-                        current_MPMB_correlation[wpol[1, :][:, np.newaxis] * wpol[1, :][np.newaxis, :]],
+                        current_MPMB_correlation[
+                            wpol[1, :][:, np.newaxis] * wpol[1, :][np.newaxis, :]
+                        ],
                         (num_acq, num_acq),
                     )
                 )
                 Rincoh_thin = Covariance2D2Correlation2D(
                     np.reshape(
-                        current_MPMB_correlation[wpol[2, :][:, np.newaxis] * wpol[2, :][np.newaxis, :]],
+                        current_MPMB_correlation[
+                            wpol[2, :][:, np.newaxis] * wpol[2, :][np.newaxis, :]
+                        ],
                         (num_acq, num_acq),
                     )
                 )
-                Rincoh_fat = np.random.randn(num_acq, num_acq) + 1j * np.random.randn(num_acq, num_acq)
+                Rincoh_fat = np.random.randn(num_acq, num_acq) + 1j * np.random.randn(
+                    num_acq, num_acq
+                )
 
             else:
                 # Scattering mechanisms
                 Rcoh_thin = Covariance2D2Correlation2D(SKPD_kernel_out_str.Rcoh_thin)
                 Rcoh_fat = Covariance2D2Correlation2D(SKPD_kernel_out_str.Rcoh_fat)
-                Rincoh_thin = Covariance2D2Correlation2D(SKPD_kernel_out_str.Rincoh_thin)
+                Rincoh_thin = Covariance2D2Correlation2D(
+                    SKPD_kernel_out_str.Rincoh_thin
+                )
                 Rincoh_fat = Covariance2D2Correlation2D(SKPD_kernel_out_str.Rincoh_fat)
 
             # Steering matrix
             current_kz = np.zeros((num_acq, 1))
             for b_idx, stack_curr in enumerate(kz_stack.values()):
-                current_kz[b_idx] = stack_curr[rg_vec_subs[rg_sub_idx], az_vec_subs[az_sub_idx]]
+                current_kz[b_idx] = stack_curr[
+                    rg_vec_subs[rg_sub_idx], az_vec_subs[az_sub_idx]
+                ]
 
             A = np.exp(1j * current_kz * vertical_vector) / num_acq
 
             # Spectra estimation
             for m in np.arange(4):
-                currR = (m == 0) * Rcoh_thin + (m == 1) * Rcoh_fat + (m == 2) * Rincoh_thin + (m == 3) * Rincoh_fat
+                currR = (
+                    (m == 0) * Rcoh_thin
+                    + (m == 1) * Rcoh_fat
+                    + (m == 2) * Rincoh_thin
+                    + (m == 3) * Rincoh_fat
+                )
                 if proc_conf.enable_super_resolution:
                     # Capon
-                    currR = currR + proc_conf.regularization_noise_factor * np.eye(currR.shape[0])
-                    spectra.temp[:, m] = 1 / np.diag(np.abs(A.conj().transpose() @ np.linalg.inv(currR) @ A))
+                    currR = currR + proc_conf.regularization_noise_factor * np.eye(
+                        currR.shape[0]
+                    )
+                    spectra.temp[:, m] = 1 / np.diag(
+                        np.abs(A.conj().transpose() @ np.linalg.inv(currR) @ A)
+                    )
                 else:
-                    spectra.temp[:, m] = np.diag(np.abs(A.conj().transpose() @ currR @ A))
+                    spectra.temp[:, m] = np.diag(
+                        np.abs(A.conj().transpose() @ currR @ A)
+                    )
 
             # Volume mechanism recognized thanks to its higher elevation
             max_index = np.argmax(spectra.temp, axis=0)
@@ -953,11 +1097,15 @@ def BiomassForestHeightSKPD(
         pass
 
     opt_str.z = vertical_vector
-    opt_str.thr = power_threshold  # Power decay threshold With respect to the peak value
+    opt_str.thr = (
+        power_threshold  # Power decay threshold With respect to the peak value
+    )
     out_str = UpperThresholdForestHeight(tomo_cube, opt_str)
     canopy_height = out_str.z
     power_peak = out_str.peak
-    canopy_height = medfilt2d(canopy_height.astype("float64"), kernel_size=proc_conf.median_factor)
+    canopy_height = medfilt2d(
+        canopy_height.astype("float64"), kernel_size=proc_conf.median_factor
+    )
 
     return (
         canopy_height,
@@ -1138,7 +1286,12 @@ def MPMBCovarianceEstimation(D_in, opt_str):
 
     first_level_key = next(iter(D_in.keys()))
 
-    if first_level_key == "HH" or first_level_key == "HV" or first_level_key == "VH" or first_level_key == "VV":
+    if (
+        first_level_key == "HH"
+        or first_level_key == "HV"
+        or first_level_key == "VH"
+        or first_level_key == "VV"
+    ):
         # if D_in contais ground cancelled data, there is not an acquisitions dict:,
         # need to encapsulate the input in an external dummy dictionary
         D = {"single_acq": D_in}
@@ -1180,7 +1333,9 @@ def MPMBCovarianceEstimation(D_in, opt_str):
     Fa_normalized_transposed = (Anorm @ Fa).T
 
     # Init
-    Cov_MPMB = np.zeros((num_pols * N_imm, num_pols * N_imm, N_rg_out, N_az_out), dtype=np.complex64)
+    Cov_MPMB = np.zeros(
+        (num_pols * N_imm, num_pols * N_imm, N_rg_out, N_az_out), dtype=np.complex64
+    )
     nan_mask = np.zeros((N_rg, N_az, N_imm), dtype=bool)
 
     bps_logger.info("    MPMB covariance estimation...")
@@ -1213,18 +1368,26 @@ def MPMBCovarianceEstimation(D_in, opt_str):
                         acq_id_m = acq_names[m_idx]
                         if cell_data:
                             if double_data:
-                                temp = D[acq_id_n][pol_id_i] * np.conjugate(D[acq_id_m][pol_id_j])
-                            else:
-                                temp = D[acq_id_n][pol_id_i].astype("complex128") * np.conjugate(
+                                temp = D[acq_id_n][pol_id_i] * np.conjugate(
                                     D[acq_id_m][pol_id_j]
-                                ).astype("complex128")
+                                )
+                            else:
+                                temp = D[acq_id_n][pol_id_i].astype(
+                                    "complex128"
+                                ) * np.conjugate(D[acq_id_m][pol_id_j]).astype(
+                                    "complex128"
+                                )
                         else:
                             if double_data:
-                                temp = D[acq_id_n][pol_id_i] * np.conjugate(D[acq_id_m][pol_id_j])
-                            else:
-                                temp = D[acq_id_n][pol_id_i].astype("complex128") * np.conjugate(
+                                temp = D[acq_id_n][pol_id_i] * np.conjugate(
                                     D[acq_id_m][pol_id_j]
-                                ).astype("complex128")
+                                )
+                            else:
+                                temp = D[acq_id_n][pol_id_i].astype(
+                                    "complex128"
+                                ) * np.conjugate(D[acq_id_m][pol_id_j]).astype(
+                                    "complex128"
+                                )
                         temp = Fr_normalized @ temp
                         temp = temp @ Fa_normalized_transposed
                         II[n_idx, m_idx, :, :] = temp.astype("complex64")
@@ -1232,10 +1395,13 @@ def MPMBCovarianceEstimation(D_in, opt_str):
 
     # Symmetric part generation
     diag_mask = np.tile(
-        (np.eye(num_pols * N_imm).reshape(num_pols * N_imm, num_pols * N_imm, 1, 1)) > 0,
+        (np.eye(num_pols * N_imm).reshape(num_pols * N_imm, num_pols * N_imm, 1, 1))
+        > 0,
         [1, 1, N_rg_out, N_az_out],
     )
-    Cov_MPMB = Cov_MPMB + np.conjugate(np.moveaxis(Cov_MPMB, [1, 0, 2, 3], [0, 1, 2, 3]))
+    Cov_MPMB = Cov_MPMB + np.conjugate(
+        np.moveaxis(Cov_MPMB, [1, 0, 2, 3], [0, 1, 2, 3])
+    )
     Cov_MPMB[diag_mask] = Cov_MPMB[diag_mask] / 2
 
     bps_logger.info("    ...done.\n")
@@ -1277,7 +1443,9 @@ def build_filtering_matrix(opt_str):
         shape=(Nxout, Nxin),
     )
 
-    Rnorm = csr_matrix((1 / np.sum(F.toarray(), axis=1), (np.arange(Nxout), np.arange(Nxout))))
+    Rnorm = csr_matrix(
+        (1 / np.sum(F.toarray(), axis=1), (np.arange(Nxout), np.arange(Nxout)))
+    )
 
     return F, xout, Rnorm
 
@@ -1293,7 +1461,12 @@ def covariance_options_struct_filler(
 ):
     first_level_key = next(iter(data_stack.keys()))
 
-    if first_level_key == "HH" or first_level_key == "HV" or first_level_key == "VH" or first_level_key == "VV":
+    if (
+        first_level_key == "HH"
+        or first_level_key == "HV"
+        or first_level_key == "VH"
+        or first_level_key == "VV"
+    ):
         # if data_stack contais ground cancelled data, there is not an acquisitions dict
         pol_names = list(data_stack.keys())
         Num_of_pols = len(pol_names)
@@ -1307,8 +1480,12 @@ def covariance_options_struct_filler(
     class cov_est_opt_str:
         pass
 
-    cov_est_opt_str.NW_r = np.int64(cov_est_window_size / pixel_spacing_grd_x / 2) * 2 + 1
-    cov_est_opt_str.NW_a = np.int64(cov_est_window_size / pixel_spacing_grd_y / 2) * 2 + 1
+    cov_est_opt_str.NW_r = (
+        np.int64(cov_est_window_size / pixel_spacing_grd_x / 2) * 2 + 1
+    )
+    cov_est_opt_str.NW_a = (
+        np.int64(cov_est_window_size / pixel_spacing_grd_y / 2) * 2 + 1
+    )
 
     cov_est_opt_str.NWmono_r = np.floor((cov_est_opt_str.NW_r - 1) / 2).astype("int64")
     cov_est_opt_str.NWmono_a = np.floor((cov_est_opt_str.NW_a - 1) / 2).astype("int64")
@@ -1460,7 +1637,11 @@ def SKPD_processing(Cov_MPMB, opt_str):
     out_str.Ro = Ro
     out_str.Co = Co
 
-    if np.any(np.isnan(Ro)) or np.any(np.isnan(Co)) | np.any(np.isinf(Ro)) or np.any(np.isinf(Co)):
+    if (
+        np.any(np.isnan(Ro))
+        or np.any(np.isnan(Co)) | np.any(np.isinf(Ro))
+        or np.any(np.isinf(Co))
+    ):
         out_str.error[1] = 1
         return out_str
 
@@ -1489,11 +1670,19 @@ def SKPD_processing(Cov_MPMB, opt_str):
     out_str.ax = ax
     out_str.bx = bx
 
-    out_str.Ra = list([ax[0] * Ro[0] + (1 - ax[0]) * Ro[1], ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1]])
-    out_str.Rb = list([bx[0] * Ro[0] + (1 - bx[0]) * Ro[1], bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1]])
+    out_str.Ra = list(
+        [ax[0] * Ro[0] + (1 - ax[0]) * Ro[1], ax[-1] * Ro[0] + (1 - ax[-1]) * Ro[1]]
+    )
+    out_str.Rb = list(
+        [bx[0] * Ro[0] + (1 - bx[0]) * Ro[1], bx[-1] * Ro[0] + (1 - bx[-1]) * Ro[1]]
+    )
 
-    out_str.Ca = list([-(1 - ax[0]) * Co[0] + ax[0] * Co[1], -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1]])
-    out_str.Cb = list([(1 - bx[0]) * Co[0] - bx[0] * Co[1], (1 - bx[-1]) * Co[0] - bx[-1] * Co[1]])
+    out_str.Ca = list(
+        [-(1 - ax[0]) * Co[0] + ax[0] * Co[1], -(1 - ax[-1]) * Co[0] + ax[-1] * Co[1]]
+    )
+    out_str.Cb = list(
+        [(1 - bx[0]) * Co[0] - bx[0] * Co[1], (1 - bx[-1]) * Co[0] - bx[-1] * Co[1]]
+    )
 
     out_str.full_rank_Ra = [
         np.linalg.cond(out_str.Ra[0]) < np.linalg.cond(out_str.Ra[1]),
@@ -1539,37 +1728,49 @@ def SKPD_processing(Cov_MPMB, opt_str):
         temp = OO @ out_str.Cb[k] @ OO
         out_str.Cb_coherence[k] = np.sum(np.abs(temp[triu_mask_C])) / Ntriu_mask_C
 
-    out_str.Ra_more_coherent_than_Rb = np.max(out_str.Ra_coherence) > np.max(out_str.Rb_coherence)
+    out_str.Ra_more_coherent_than_Rb = np.max(out_str.Ra_coherence) > np.max(
+        out_str.Rb_coherence
+    )
     out_str.ax_R_max_coh = [out_str.Ra_coherence[0] > out_str.Ra_coherence[1], False]
     out_str.ax_R_max_coh[1] = not (out_str.ax_R_max_coh[0])
     out_str.bx_R_max_coh = [out_str.Rb_coherence[0] > out_str.Rb_coherence[1], False]
     out_str.bx_R_max_coh[1] = not (out_str.bx_R_max_coh[0])
 
     out_str.R_most_coherent = (out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Ra[0] * out_str.ax_R_max_coh[0] + out_str.Ra[1] * out_str.ax_R_max_coh[1]
+        out_str.Ra[0] * out_str.ax_R_max_coh[0]
+        + out_str.Ra[1] * out_str.ax_R_max_coh[1]
     ) + (1 - out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Rb[0] * out_str.bx_R_max_coh[0] + out_str.Rb[1] * out_str.bx_R_max_coh[1]
+        out_str.Rb[0] * out_str.bx_R_max_coh[0]
+        + out_str.Rb[1] * out_str.bx_R_max_coh[1]
     )
 
     out_str.Rcoh_thin = (out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Ra[0] * out_str.ax_R_max_coh[0] + out_str.Ra[1] * out_str.ax_R_max_coh[1]
+        out_str.Ra[0] * out_str.ax_R_max_coh[0]
+        + out_str.Ra[1] * out_str.ax_R_max_coh[1]
     ) + (1 - out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Rb[0] * out_str.bx_R_max_coh[0] + out_str.Rb[1] * out_str.bx_R_max_coh[1]
+        out_str.Rb[0] * out_str.bx_R_max_coh[0]
+        + out_str.Rb[1] * out_str.bx_R_max_coh[1]
     )
     out_str.Rcoh_fat = (out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Ra[0] * out_str.ax_R_max_coh[1] + out_str.Ra[1] * out_str.ax_R_max_coh[0]
+        out_str.Ra[0] * out_str.ax_R_max_coh[1]
+        + out_str.Ra[1] * out_str.ax_R_max_coh[0]
     ) + (1 - out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Rb[0] * out_str.bx_R_max_coh[1] + out_str.Rb[1] * out_str.bx_R_max_coh[0]
+        out_str.Rb[0] * out_str.bx_R_max_coh[1]
+        + out_str.Rb[1] * out_str.bx_R_max_coh[0]
     )
     out_str.Rincoh_thin = (1 - out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Ra[0] * out_str.ax_R_max_coh[0] + out_str.Ra[1] * out_str.ax_R_max_coh[1]
+        out_str.Ra[0] * out_str.ax_R_max_coh[0]
+        + out_str.Ra[1] * out_str.ax_R_max_coh[1]
     ) + (out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Rb[0] * out_str.bx_R_max_coh[0] + out_str.Rb[1] * out_str.bx_R_max_coh[1]
+        out_str.Rb[0] * out_str.bx_R_max_coh[0]
+        + out_str.Rb[1] * out_str.bx_R_max_coh[1]
     )
     out_str.Rincoh_fat = (1 - out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Ra[0] * out_str.ax_R_max_coh[1] + out_str.Ra[1] * out_str.ax_R_max_coh[0]
+        out_str.Ra[0] * out_str.ax_R_max_coh[1]
+        + out_str.Ra[1] * out_str.ax_R_max_coh[0]
     ) + (out_str.Ra_more_coherent_than_Rb) * (
-        out_str.Rb[0] * out_str.bx_R_max_coh[1] + out_str.Rb[1] * out_str.bx_R_max_coh[0]
+        out_str.Rb[0] * out_str.bx_R_max_coh[1]
+        + out_str.Rb[1] * out_str.bx_R_max_coh[0]
     )
 
     return out_str
@@ -1710,7 +1911,9 @@ def LowRankKronApproximation(opt_str):
                   lambda: singular values of the decomposition
                   B: [rank x 1] cell of [Nr1 x Nc1] matrices
                   C: [rank x 1] cell of [Nr2 x Nc2] matrices"""
-    RA = np.zeros((opt_str.Nr1 * opt_str.Nc1, opt_str.Nr2 * opt_str.Nc2), dtype=np.complex128)
+    RA = np.zeros(
+        (opt_str.Nr1 * opt_str.Nc1, opt_str.Nr2 * opt_str.Nc2), dtype=np.complex128
+    )
     for p in np.arange(opt_str.Nc1):
         Ap = np.zeros((opt_str.Nr1, opt_str.Nr2 * opt_str.Nc2), dtype=np.complex128)
         ind_p = np.arange(p * opt_str.Nc2, (p + 1) * opt_str.Nc2)
@@ -1732,7 +1935,9 @@ def LowRankKronApproximation(opt_str):
     out_str.C = list()
     for k in np.arange(opt_str.rank):
         out_str.B.append(np.reshape(U[:, k], (opt_str.Nr1, opt_str.Nc1), order="F"))
-        out_str.C.append(np.reshape(np.transpose(VH)[:, k], (opt_str.Nr2, opt_str.Nc2), order="F"))  # warning !
+        out_str.C.append(
+            np.reshape(np.transpose(VH)[:, k], (opt_str.Nr2, opt_str.Nc2), order="F")
+        )  # warning !
 
     return out_str
 
@@ -1749,7 +1954,9 @@ conf_tomo_fh_est = namedtuple(
 )
 
 
-def convert_rasterinfo_seconds_to_meters(samples_start_s, samples_step_s, lines_step_s, sensor_velocity):
+def convert_rasterinfo_seconds_to_meters(
+    samples_start_s, samples_step_s, lines_step_s, sensor_velocity
+):
     lines_step_m = lines_step_s * sensor_velocity
     samples_start_m = samples_start_s * LIGHTSPEED / 2
     samples_step_m = samples_step_s * LIGHTSPEED / 2
@@ -1780,7 +1987,8 @@ def FindStep3(II, varargin):
         rise_mask_cumsum = np.cumsum(rise_mask, axis=2)
 
         linear_indices = np.sum(
-            ((rise_mask_cumsum == 1) & rise_mask) * np.arange(II.shape[2]).reshape(1, 1, II.shape[2]),
+            ((rise_mask_cumsum == 1) & rise_mask)
+            * np.arange(II.shape[2]).reshape(1, 1, II.shape[2]),
             axis=2,
         )
 
@@ -1792,7 +2000,10 @@ def FindStep3(II, varargin):
         drop_mask_cumsum = np.cumsum(drop_mask, axis=2)
 
         linear_indices = np.sum(
-            ((drop_mask_cumsum == drop_mask_cumsum[:, :, -1].reshape((Nr, Na, 1))) & drop_mask)
+            (
+                (drop_mask_cumsum == drop_mask_cumsum[:, :, -1].reshape((Nr, Na, 1)))
+                & drop_mask
+            )
             * np.arange(II.shape[2]).reshape(1, 1, II.shape[2]),
             axis=2,
         )

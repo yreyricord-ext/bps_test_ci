@@ -55,7 +55,11 @@ class BPSL1ProcessorStatusTest(unittest.TestCase):
         """Test add_state member function"""
 
         bps_status = BPSL1ProcessorStatus(states=self.partial_states)
-        bps_status.add_state(state=BPSL1ProcessorStateInfo(completed_step=BPSL1ProcessorStep.POST_PROCESSOR))
+        bps_status.add_state(
+            state=BPSL1ProcessorStateInfo(
+                completed_step=BPSL1ProcessorStep.POST_PROCESSOR
+            )
+        )
         self.assertEqual(bps_status.states, self.all_states)
 
         bps_status = BPSL1ProcessorStatus(states=self.partial_states)
@@ -70,9 +74,13 @@ class BPSL1ProcessorStatusTest(unittest.TestCase):
 
         bps_status = BPSL1ProcessorStatus(states=self.partial_states)
 
-        self.assertTrue(bps_status.is_step_completed(step=BPSL1ProcessorStep.PRE_PROCESSOR))
+        self.assertTrue(
+            bps_status.is_step_completed(step=BPSL1ProcessorStep.PRE_PROCESSOR)
+        )
 
-        self.assertFalse(bps_status.is_step_completed(step=BPSL1ProcessorStep.POST_PROCESSOR))
+        self.assertFalse(
+            bps_status.is_step_completed(step=BPSL1ProcessorStep.POST_PROCESSOR)
+        )
 
 
 class BPSL1ProcessorStepTest(unittest.TestCase):

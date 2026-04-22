@@ -9,7 +9,10 @@ from dataclasses import dataclass
 
 import numpy as np
 from arepytools.io.metadata import EPolarization
-from bps.stack_pre_processor.core.utils import common_polarizations, compute_processing_footprint
+from bps.stack_pre_processor.core.utils import (
+    common_polarizations,
+    compute_processing_footprint,
+)
 
 
 class TestCommonPolarizations(unittest.TestCase):

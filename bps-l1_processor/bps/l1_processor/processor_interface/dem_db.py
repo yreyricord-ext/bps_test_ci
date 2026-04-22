@@ -24,7 +24,9 @@ _DEM_DB_SUBDIR = {
 }
 
 
-def select_dem(job_order: L1JobOrder, aux_pp1: AuxProcessingParametersL1) -> Path | None:
+def select_dem(
+    job_order: L1JobOrder, aux_pp1: AuxProcessingParametersL1
+) -> Path | None:
     """Select the proper DEM folder, fallback on wgs84 if needed"""
     if aux_pp1.general.requested_height_model == GeneralConf.EarthModel.ELLIPSOID:
         bps_logger.info("Requested processing on WGS84 ellipsoid")
@@ -43,7 +45,9 @@ def select_dem(job_order: L1JobOrder, aux_pp1: AuxProcessingParametersL1) -> Pat
         specific_dem_dir = main_dem_db_dir.joinpath(specific_dem_dir_name)
 
         if not specific_dem_dir.exists():
-            bps_logger.warning(f"Specific DEM folder not found in DEM database: {specific_dem_dir}")
+            bps_logger.warning(
+                f"Specific DEM folder not found in DEM database: {specific_dem_dir}"
+            )
         else:
             versions = aux_pp1.general.height_model_version.split()
             assert len(versions) >= 1
@@ -51,7 +55,9 @@ def select_dem(job_order: L1JobOrder, aux_pp1: AuxProcessingParametersL1) -> Pat
 
             dem_db_candidate = specific_dem_dir.joinpath(height_model_version)
             if not dem_db_candidate.exists():
-                bps_logger.warning(f"Specific DEM version not found in DEM database: {dem_db_candidate}")
+                bps_logger.warning(
+                    f"Specific DEM version not found in DEM database: {dem_db_candidate}"
+                )
             else:
                 dem_db = dem_db_candidate
 

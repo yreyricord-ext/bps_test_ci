@@ -515,7 +515,12 @@ class ProcessingParametersL2BType:
         },
     )
     forest_masking_flag: str = field(
-        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "forestMaskingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     bps_fnf: BpsFnfType = field(
         metadata={
@@ -663,7 +668,12 @@ class ProcessingParametersL2AType:
         }
     )
     correct_terrain_slopes_flag: str = field(
-        metadata={"name": "correctTerrainSlopesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "correctTerrainSlopesFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     normalised_height_estimation_range: MinMaxType = field(
         metadata={

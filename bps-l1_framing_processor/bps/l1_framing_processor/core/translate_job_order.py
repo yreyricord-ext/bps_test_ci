@@ -73,7 +73,9 @@ L0_MONITORING_PRODUCT_RAW_MAP = {
     Swath.S3: L0_MONITORING_PRODUCT_RAW_S3,
 }
 
-L0_INPUT_PRODUCTS_ID_LIST = list(L0_STANDARD_PRODUCT_RAW_MAP.values()) + list(L0_MONITORING_PRODUCT_RAW_MAP.values())
+L0_INPUT_PRODUCTS_ID_LIST = list(L0_STANDARD_PRODUCT_RAW_MAP.values()) + list(
+    L0_MONITORING_PRODUCT_RAW_MAP.values()
+)
 
 L1_VIRTUAL_FRAME = "CPF_L1VFRA"
 L1_VIRTUAL_FRAME_MAP = {
@@ -154,7 +156,9 @@ def retrieve_l1_input_and_aux_products(
         if file_id not in L0_INPUT_PRODUCTS_ID_LIST + AUX_PRODUCTS_ID_LIST:
             raise InvalidL1FJobOrder(f"Unexpected input product identifier: {file_id}")
 
-    input_standard_product = input_products.pop(L0_STANDARD_PRODUCT_RAW_MAP[processing_swath])
+    input_standard_product = input_products.pop(
+        L0_STANDARD_PRODUCT_RAW_MAP[processing_swath]
+    )
 
     monitoring_product_swath = retrieve_swath_from_products_identifiers(
         list(input_products.keys()),
@@ -169,7 +173,9 @@ def retrieve_l1_input_and_aux_products(
             f"Invalid input L0 monitoring product swath: {monitoring_product_swath} != {processing_swath}"
         )
 
-    input_monitoring_product = input_products.pop(L0_MONITORING_PRODUCT_RAW_MAP[monitoring_product_swath])
+    input_monitoring_product = input_products.pop(
+        L0_MONITORING_PRODUCT_RAW_MAP[monitoring_product_swath]
+    )
 
     l1_input_products = L1StripmapInputProducts(
         input_standard=Path(input_standard_product),
@@ -207,14 +213,18 @@ def retrieve_l1_output_products(
     InvalidL1FJobOrder
         in case of unexpected output products identifiers, missing required output products or mismatches in the swath
     """
-    output_products, output_directory, output_baseline = flatten_output_products(output_products_list)
+    output_products, output_directory, output_baseline = flatten_output_products(
+        output_products_list
+    )
 
     for file_id in output_products:
         if file_id not in L1_OUTPUT_PRODUCTS_ID_LIST:
             raise InvalidL1FJobOrder(f"Unexpected output product identifier: {file_id}")
 
     if L1_VIRTUAL_FRAME_MAP[processing_swath] not in output_products:
-        raise InvalidL1FJobOrder(f"Missing required output product: {L1_VIRTUAL_FRAME_MAP[processing_swath]}")
+        raise InvalidL1FJobOrder(
+            f"Missing required output product: {L1_VIRTUAL_FRAME_MAP[processing_swath]}"
+        )
     output_products.remove(L1_VIRTUAL_FRAME_MAP[processing_swath])
 
     l1_output_products = L1VirtualFrameOutputProducts(
@@ -251,7 +261,9 @@ def translate_model_to_l1f_job_order(
     """
 
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidL1FJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidL1FJobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     processor_configuration = retrieve_configuration_params(
         job_order.processor_configuration,
@@ -276,9 +288,13 @@ def translate_model_to_l1f_job_order(
         task.list_of_inputs.input, processing_swath
     )
 
-    l1_output_products = retrieve_l1_output_products(task.list_of_outputs.output, processing_swath)
+    l1_output_products = retrieve_l1_output_products(
+        task.list_of_outputs.output, processing_swath
+    )
 
-    intermediate_outputs = flatten_intermediate_outputs(task.list_of_intermediate_outputs.intermediate_output)
+    intermediate_outputs = flatten_intermediate_outputs(
+        task.list_of_intermediate_outputs.intermediate_output
+    )
 
     io_products = L1StripmapProducts(input=l1_input_products, output=l1_output_products)
 

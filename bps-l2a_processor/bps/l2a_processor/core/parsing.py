@@ -72,7 +72,9 @@ def parse_aux_pp2_2a(aux_pp2_2a_content: str) -> AuxProcessingParametersL2A:
     """
 
     try:
-        model = parse(aux_pp2_2a_content, aux_pp2_2a_models.AuxiliaryL2AProcessingParameters)
+        model = parse(
+            aux_pp2_2a_content, aux_pp2_2a_models.AuxiliaryL2AProcessingParameters
+        )
     except ParsingError as exc:
         raise InvalidAuxPP2_2A from exc
 

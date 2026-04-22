@@ -66,14 +66,21 @@ def run_l1_pre_processing(
     export_ssp_headers_file = True
 
     repaired_attitude = repair_attitude_if_needed(
-        attitude_xml_file=retrieve_aux_product_data_single_content(job_order.auxiliary_files.attitude),
-        processing_interval=job_order.processor_configuration.azimuth_interval or data_interval,
+        attitude_xml_file=retrieve_aux_product_data_single_content(
+            job_order.auxiliary_files.attitude
+        ),
+        processing_interval=job_order.processor_configuration.azimuth_interval
+        or data_interval,
     )
     repaired_attitude_file = None
     if repaired_attitude is not None:
-        write_attitude_file(l1_pre_processor_outputs.repaired_attitude, repaired_attitude)
+        write_attitude_file(
+            l1_pre_processor_outputs.repaired_attitude, repaired_attitude
+        )
         repaired_attitude_file = l1_pre_processor_outputs.repaired_attitude
-        bps_logger.warning(f"Repaired attitude file written to {repaired_attitude_file}")
+        bps_logger.warning(
+            f"Repaired attitude file written to {repaired_attitude_file}"
+        )
 
     pre_processor_interface = L1PreProcessorInterface(
         input_file=fill_l1_preprocessor_input_file(
@@ -92,7 +99,9 @@ def run_l1_pre_processing(
             output_tx_power_tracking_product=l1_pre_processor_outputs.tx_power_tracking_product.absolute(),
             output_est_noise_product=l1_pre_processor_outputs.est_noise_product.absolute(),
             output_ssp_headers_file=(
-                l1_pre_processor_outputs.ssp_headers_file.absolute() if export_ssp_headers_file else None
+                l1_pre_processor_outputs.ssp_headers_file.absolute()
+                if export_ssp_headers_file
+                else None
             ),
             output_report_file=l1_pre_processor_outputs.report_file,
             repaired_attitude_file=repaired_attitude_file,
@@ -100,8 +109,12 @@ def run_l1_pre_processing(
         conf=fill_l1_preprocessor_configuration_file(aux_pp1_obj=aux_pp1),
     )
 
-    write_l1_preproc_input_file(pre_processor_interface.input_file, pre_processor_files.input_file)
-    write_l1_preproc_configuration_file(pre_processor_interface.conf, pre_processor_files.configuration_file)
+    write_l1_preproc_input_file(
+        pre_processor_interface.input_file, pre_processor_files.input_file
+    )
+    write_l1_preproc_configuration_file(
+        pre_processor_interface.conf, pre_processor_files.configuration_file
+    )
 
     run_application(
         env,
@@ -159,26 +172,45 @@ def write_core_auxiliary_input_products(
 
     antenna_patterns_required = isinstance(job_order.io_products, L1StripmapProducts)
 
-    aux_ins_chirp_required = aux_pp1.range_compression.range_reference_function_source == ChirpSource.INTERNAL
+    aux_ins_chirp_required = (
+        aux_pp1.range_compression.range_reference_function_source
+        == ChirpSource.INTERNAL
+    )
 
     noise_fallback_required = _is_noise_fallback_required(
         aux_pp1.l0_product_import.internal_calibration_estimation_flag,
         l1_pre_processor_outputs.est_noise_product,
     )
 
-    tx_power_tracking_fallback_required = not aux_pp1.l0_product_import.internal_calibration_estimation_flag
+    tx_power_tracking_fallback_required = (
+        not aux_pp1.l0_product_import.internal_calibration_estimation_flag
+    )
 
-    drift_normalization_required = l1_pre_processor_outputs.amp_phase_drift_product.exists()
+    drift_normalization_required = (
+        l1_pre_processor_outputs.amp_phase_drift_product.exists()
+    )
 
     requested_products = write_auxiliary_data.RequestedProducts(
-        chirp_replica_product=(l1_pre_processor_outputs.chirp_replica_product if aux_ins_chirp_required else None),
+        chirp_replica_product=(
+            l1_pre_processor_outputs.chirp_replica_product
+            if aux_ins_chirp_required
+            else None
+        ),
         amp_phase_drift_product=(
-            l1_pre_processor_outputs.amp_phase_drift_product if drift_normalization_required else None
+            l1_pre_processor_outputs.amp_phase_drift_product
+            if drift_normalization_required
+            else None
         ),
         tx_power_tracking_product=(
-            l1_pre_processor_outputs.tx_power_tracking_product if tx_power_tracking_fallback_required else None
+            l1_pre_processor_outputs.tx_power_tracking_product
+            if tx_power_tracking_fallback_required
+            else None
         ),
-        est_noise_product=(l1_pre_processor_outputs.est_noise_product if noise_fallback_required else None),
+        est_noise_product=(
+            l1_pre_processor_outputs.est_noise_product
+            if noise_fallback_required
+            else None
+        ),
         antenna_patterns=(
             write_auxiliary_data.RequestedProducts.AntennaPatterns(
                 ant_d1_h_product=l1_pre_processor_outputs.antenna_patterns.ant_d1_h_product,
@@ -202,5 +234,6 @@ def write_core_auxiliary_input_products(
         bps_logger.debug("Antenna patterns retrieved from AUX_INS")
 
     bps_logger.info(
-        "Chirp retrieved from " + f"{_chirp_source_message(aux_pp1.range_compression.range_reference_function_source)}"
+        "Chirp retrieved from "
+        + f"{_chirp_source_message(aux_pp1.range_compression.range_reference_function_source)}"
     )

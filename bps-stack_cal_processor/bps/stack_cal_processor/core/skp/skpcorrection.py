@@ -24,7 +24,10 @@ from bps.stack_cal_processor.core.floating_precision import (
     assert_list_numeric_types_equal,
 )
 from bps.stack_cal_processor.core.skp.utils import SkpRuntimeError
-from bps.stack_cal_processor.core.utils import interpolate_on_grid, interpolate_on_grid_nn
+from bps.stack_cal_processor.core.utils import (
+    interpolate_on_grid,
+    interpolate_on_grid_nn,
+)
 
 
 def apply_skp_correction_multithreaded(
@@ -136,9 +139,15 @@ def apply_skp_correction_multithreaded(
             )
 
         skp_removal_phases = list(
-            executor.map(upsample_skp_correction_phases_fn, skp_flattening_phases, skp_calibration_phases)
+            executor.map(
+                upsample_skp_correction_phases_fn,
+                skp_flattening_phases,
+                skp_calibration_phases,
+            )
         )
-        assert_list_numeric_types_equal(skp_removal_phases, expected_dtype=dtypes.float_dtype)
+        assert_list_numeric_types_equal(
+            skp_removal_phases, expected_dtype=dtypes.float_dtype
+        )
 
     # Remove the SKP phases.
     with ThreadPoolExecutor(max_workers=num_worker_threads) as executor:
@@ -258,8 +267,12 @@ def upsample_skp_phases_multithreaded(
         raise SkpRuntimeError("calibration phases are inconsistent with range axis")
 
     # Start with a full matrix.
-    azimuth_output_indices = np.arange(0, synth_phases[0].shape[0], output_azimuth_subsampling_step)
-    range_output_indices = np.arange(0, synth_phases[0].shape[1], output_range_subsampling_step)
+    azimuth_output_indices = np.arange(
+        0, synth_phases[0].shape[0], output_azimuth_subsampling_step
+    )
+    range_output_indices = np.arange(
+        0, synth_phases[0].shape[1], output_range_subsampling_step
+    )
 
     if dsi_azimuth_filter_window_size is None:
         dsi_azimuth_filter_window_size = _odd(output_azimuth_subsampling_step)
@@ -286,7 +299,8 @@ def upsample_skp_phases_multithreaded(
             dtype=dtypes.float_dtype,
         )
         skp_flattening_phases = tuple(
-            azimuth_filter_matrix @ phi.astype(dtypes.float_dtype) for phi in skp_flattening_phases
+            azimuth_filter_matrix @ phi.astype(dtypes.float_dtype)
+            for phi in skp_flattening_phases
         )
 
     # Downsample in range the DSI (with some lowering of resolution).
@@ -303,7 +317,8 @@ def upsample_skp_phases_multithreaded(
             dtype=dtypes.float_dtype,
         )
         skp_flattening_phases = tuple(
-            phi.astype(dtypes.float_dtype) @ range_filter_matrix for phi in skp_flattening_phases
+            phi.astype(dtypes.float_dtype) @ range_filter_matrix
+            for phi in skp_flattening_phases
         )
 
     # Apply the flattening phases to the SKP calibration phases.
@@ -322,7 +337,9 @@ def upsample_skp_phases_multithreaded(
             ).astype(dtypes.float_dtype)
 
         return (
-            tuple(executor.map(compute_skp_calibration_phases_fn, skp_calibration_phases)),
+            tuple(
+                executor.map(compute_skp_calibration_phases_fn, skp_calibration_phases)
+            ),
             skp_flattening_phases,
             azimuth_output_indices,
             range_output_indices,

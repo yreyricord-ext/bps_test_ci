@@ -54,11 +54,15 @@ def _utc_to_pdt(utc: str) -> PreciseDateTime:
 
 
 def _retrieve_validity_interval_from_fixed_header(
-    orbit_or_attitude: (aux_orb_models.EarthObservationFile | aux_att_models.EarthObservationFile),
+    orbit_or_attitude: (
+        aux_orb_models.EarthObservationFile | aux_att_models.EarthObservationFile
+    ),
 ) -> tuple[PreciseDateTime, PreciseDateTime]:
     """Retrieve validity interval from orbit or attitude"""
 
-    validity_period = orbit_or_attitude.earth_observation_header.fixed_header.validity_period
+    validity_period = (
+        orbit_or_attitude.earth_observation_header.fixed_header.validity_period
+    )
     start = _utc_to_pdt(validity_period.validity_start)
     stop = _utc_to_pdt(validity_period.validity_stop)
     return start, stop
@@ -87,14 +91,18 @@ def _retrieve_validity_interval_attitude(
 def retrieve_orbit_validity_interval(orbit_product: Path):
     """Retrieve validity interval from orbit"""
     xml_file = retrieve_aux_product_data_single_content(orbit_product)
-    model: aux_orb_models.EarthObservationFile = parse(xml_file.read_text(), aux_orb_models.EarthObservationFile)
+    model: aux_orb_models.EarthObservationFile = parse(
+        xml_file.read_text(), aux_orb_models.EarthObservationFile
+    )
     return _retrieve_validity_interval_orbit(model)
 
 
 def retrieve_attitude_validity_interval(attitude_product: Path):
     """Retrieve validity interval from attitude"""
     xml_file = retrieve_aux_product_data_single_content(attitude_product)
-    model: aux_att_models.EarthObservationFile = parse(xml_file.read_text(), aux_att_models.EarthObservationFile)
+    model: aux_att_models.EarthObservationFile = parse(
+        xml_file.read_text(), aux_att_models.EarthObservationFile
+    )
     return _retrieve_validity_interval_attitude(model)
 
 
@@ -104,6 +112,10 @@ def raise_on_inconsistent_timings(data_interval: TimeInterval, job_order: L1JobO
     _raise_on_inconsistent_timings(
         data_interval=data_interval,
         jo_interval=job_order.processor_configuration.azimuth_interval,
-        orbit_interval=retrieve_orbit_validity_interval(job_order.auxiliary_files.orbit),
-        attitude_interval=retrieve_attitude_validity_interval(job_order.auxiliary_files.attitude),
+        orbit_interval=retrieve_orbit_validity_interval(
+            job_order.auxiliary_files.orbit
+        ),
+        attitude_interval=retrieve_attitude_validity_interval(
+            job_order.auxiliary_files.attitude
+        ),
     )

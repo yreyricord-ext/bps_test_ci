@@ -52,4 +52,10 @@ def compute_vertical_wavenumbers(
         raise ValueError(f"Negative {central_frequency=}")
 
     wavelength = sp.constants.speed_of_light / central_frequency
-    return 4 * np.pi / wavelength * (incidence_angles_s - incidence_angles_p) / np.sin(incidence_angles_p)
+    return (
+        4
+        * np.pi
+        / wavelength
+        * (incidence_angles_s - incidence_angles_p)
+        / np.sin(incidence_angles_p)
+    )

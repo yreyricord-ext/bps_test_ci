@@ -28,7 +28,9 @@ class L1CoreProcessorInputFileTranslateTest(unittest.TestCase):
             output_directory=Path("output"),
         )
 
-        self.input_antenna_products = AntennaProducts(Path("d1h"), Path("d2h"), Path("d1v"), Path("d2v"), Path("TXPT"))
+        self.input_antenna_products = AntennaProducts(
+            Path("d1h"), Path("d2h"), Path("d1v"), Path("d2v"), Path("TXPT")
+        )
 
     def test_translate_core_inputs(self):
         """Translation of core processor input parameters"""
@@ -45,10 +47,14 @@ class L1CoreProcessorInputFileTranslateTest(unittest.TestCase):
             core_inputs_model.processing_parameters_file,
             str(self.core_inputs.processing_parameters_file),
         )
-        self.assertEqual(core_inputs_model.output_path, str(self.core_inputs.output_directory))
+        self.assertEqual(
+            core_inputs_model.output_path, str(self.core_inputs.output_directory)
+        )
 
     def test_translate_antenna_patterns(self):
-        antenna_patterns_model = translate_bps_antenna_patterns_to_model(self.input_antenna_products)
+        antenna_patterns_model = translate_bps_antenna_patterns_to_model(
+            self.input_antenna_products
+        )
 
         self.assertEqual(
             antenna_patterns_model.input_antenna_pattern_d1_hproduct,
@@ -85,7 +91,9 @@ class L1CoreProcessorInputFileTranslateTest(unittest.TestCase):
             input_phase_screen_product=None,
         )
 
-        input_file_model = translate_bps_l1_core_processor_input_file_to_model(input_file)
+        input_file_model = translate_bps_l1_core_processor_input_file_to_model(
+            input_file
+        )
 
         self.assertEqual(len(input_file_model.step), 1)
         self.assertEqual(input_file_model.step[0].number, 1)
@@ -98,12 +106,16 @@ class L1CoreProcessorInputFileTranslateTest(unittest.TestCase):
         self.assertIsNotNone(bps_step.input_biomass_antenna_pattern2_d)
 
         self.assertEqual(
-            input_file_model.step[0].bpsl1_core_processor.input_geomagnetic_field_model_product,
+            input_file_model.step[
+                0
+            ].bpsl1_core_processor.input_geomagnetic_field_model_product,
             str(input_file.input_geomagnetic_field_model_product),
         )
 
         self.assertEqual(
-            input_file_model.step[0].bpsl1_core_processor.input_climatological_model_file,
+            input_file_model.step[
+                0
+            ].bpsl1_core_processor.input_climatological_model_file,
             str(input_file.input_climatological_model_file),
         )
 

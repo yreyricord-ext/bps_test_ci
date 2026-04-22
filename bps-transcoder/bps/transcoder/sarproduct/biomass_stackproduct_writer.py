@@ -236,8 +236,12 @@ class BIOMASSStackProductWriter:
             is_monitoring=self.product.is_monitoring,
             exists_ok=False,
         )
-        self.source_product1_content = L1ProductContent.from_name(self.source_product1_path.name)
-        self.source_product2_content = L1ProductContent.from_name(self.source_product2_path.name)
+        self.source_product1_content = L1ProductContent.from_name(
+            self.source_product1_path.name
+        )
+        self.source_product2_content = L1ProductContent.from_name(
+            self.source_product2_path.name
+        )
         self.source_mph_tai = None
         self.source_mph_ascending_node_date = None
         self.source_mph_start_time_from_ascending_node = None
@@ -298,19 +302,31 @@ class BIOMASSStackProductWriter:
         """
         Takes some fields from L1a MPH, to be written in L1c MPH.
         """
-        tree = ET.parse(self.source_product2_path / self.source_product2_content.mph_file)
+        tree = ET.parse(
+            self.source_product2_path / self.source_product2_content.mph_file
+        )
         root = tree.getroot()
 
         meta_data_property = root.find("eop:metaDataProperty", MPH_NAMESPACES)
-        earth_observation_meta_data = meta_data_property.find("bio:EarthObservationMetaData", MPH_NAMESPACES)
-        self.source_mph_tai = earth_observation_meta_data.find("bio:TAI-UTC", MPH_NAMESPACES).text
-        self.source_mph_ref_docs = earth_observation_meta_data.findall("bio:refDoc", MPH_NAMESPACES)
+        earth_observation_meta_data = meta_data_property.find(
+            "bio:EarthObservationMetaData", MPH_NAMESPACES
+        )
+        self.source_mph_tai = earth_observation_meta_data.find(
+            "bio:TAI-UTC", MPH_NAMESPACES
+        ).text
+        self.source_mph_ref_docs = earth_observation_meta_data.findall(
+            "bio:refDoc", MPH_NAMESPACES
+        )
 
         procedure = root.find("om:procedure", MPH_NAMESPACES)
         eo_equipment = procedure.find("eop:EarthObservationEquipment", MPH_NAMESPACES)
-        acquisition_parameters = eo_equipment.find("eop:acquisitionParameters", MPH_NAMESPACES)
+        acquisition_parameters = eo_equipment.find(
+            "eop:acquisitionParameters", MPH_NAMESPACES
+        )
         acquisition = acquisition_parameters.find("bio:Acquisition", MPH_NAMESPACES)
-        self.source_mph_ascending_node_date = acquisition.find("eop:ascendingNodeDate", MPH_NAMESPACES).text
+        self.source_mph_ascending_node_date = acquisition.find(
+            "eop:ascendingNodeDate", MPH_NAMESPACES
+        ).text
         self.source_mph_start_time_from_ascending_node = acquisition.find(
             "eop:startTimeFromAscendingNode", MPH_NAMESPACES
         ).text
@@ -391,7 +407,9 @@ class BIOMASSStackProductWriter:
             attrib={"codeSpace": "urn:esa:eop:P-SAR:swathIdentifier"},
         )
         xml6.text = self.product.swath_list[0]
-        xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters")
+        xml4 = ET.SubElement(
+            xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters"
+        )
         xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}Acquisition")
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}orbitNumber")
         xml6.text = str(self.product.orbit_number)
@@ -410,7 +428,9 @@ class BIOMASSStackProductWriter:
             "{" + MPH_NAMESPACES["eop"] + "}wrsLatitudeGrid",
             attrib={"codeSpace": "urn:esa:eop:Biomass:frames"},
         )
-        xml6.text = "___" if self.product.frame_number <= 0 else str(self.product.frame_number)
+        xml6.text = (
+            "___" if self.product.frame_number <= 0 else str(self.product.frame_number)
+        )
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}ascendingNodeDate")
         xml6.text = self.source_mph_ascending_node_date
         xml6 = ET.SubElement(
@@ -427,9 +447,13 @@ class BIOMASSStackProductWriter:
         xml6.text = self.source_mph_completion_time_from_ascending_node
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationMode")
         xml6.text = "Q"
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationChannels")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationChannels"
+        )
         xml6.text = "HH, HV, VH, VV"  # NOTE: this is not accurate, awating input from ESA on compliance.
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection"
+        )
         xml6.text = "LEFT"
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}missionPhase")
         xml6.text = self.product.mission_phase_id
@@ -521,7 +545,9 @@ class BIOMASSStackProductWriter:
             xml6,
             "{" + MPH_NAMESPACES["ows"] + "}ServiceReference",
             attrib={
-                "{" + MPH_NAMESPACES["xlink"] + "}href": _relative_href_path(
+                "{"
+                + MPH_NAMESPACES["xlink"]
+                + "}href": _relative_href_path(
                     quicklook_file,
                     root_dir=product_path,
                 )
@@ -542,7 +568,9 @@ class BIOMASSStackProductWriter:
 
         files = []
         if not self.product.is_monitoring:
-            files += [(f, None) for f in self.product_structure.measurement_files.values()]
+            files += [
+                (f, None) for f in self.product_structure.measurement_files.values()
+            ]
             files += [
                 (
                     self.product_structure.vrt_file,
@@ -620,7 +648,9 @@ class BIOMASSStackProductWriter:
                 _add_file_to_mph(xml3, file_path, product_path, xsd_file)
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["eop"] + "}metaDataProperty")
-        xml3 = ET.SubElement(xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData")
+        xml3 = ET.SubElement(
+            xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData"
+        )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}identifier")
         xml4.text = self.product.name
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}doi")
@@ -632,7 +662,9 @@ class BIOMASSStackProductWriter:
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}status")
         xml4.text = "ARCHIVED"
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}processing")
-        xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation")
+        xml5 = ET.SubElement(
+            xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation"
+        )
         xml6 = ET.SubElement(
             xml5,
             "{" + MPH_NAMESPACES["eop"] + "}processingCenter",
@@ -648,10 +680,14 @@ class BIOMASSStackProductWriter:
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}processingLevel")
         xml6.text = "other: L1c"
 
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName"
+        )
         xml6.text = self.file_name_aux_pps
         if self.file_name_fnf is not None:
-            xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName")
+            xml6 = ET.SubElement(
+                xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName"
+            )
             xml6.text = self.file_name_fnf
         xml6 = ET.SubElement(
             xml5,
@@ -664,7 +700,9 @@ class BIOMASSStackProductWriter:
         for source_product_name in self.source_product_names:
             xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}sourceProduct")
             xml6.text = source_product_name
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}isCoregistrationPrimary")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["bio"] + "}isCoregistrationPrimary"
+        )
         xml6.text = "true" if self.product.is_coreg_primary else "false"
 
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["bio"] + "}TAI-UTC")
@@ -694,7 +732,9 @@ class BIOMASSStackProductWriter:
         """Write the measurement files."""
 
         stack_nodata_mask = (
-            np.isnan(self.stack_nodata_mask) if self.stack_nodata_mask is not None else np.array([], dtype=bool)
+            np.isnan(self.stack_nodata_mask)
+            if self.stack_nodata_mask is not None
+            else np.array([], dtype=bool)
         )
 
         geotiff_conf_abs = GeotiffConf(
@@ -707,17 +747,26 @@ class BIOMASSStackProductWriter:
         )
 
         geotiff_conf_phase = copy.copy(geotiff_conf_abs)
-        geotiff_conf_phase.compression_schema = self.product.product_compression_method_phase
+        geotiff_conf_phase.compression_schema = (
+            self.product.product_compression_method_phase
+        )
         geotiff_conf_phase.max_z_error = self.product.product_max_z_error_phase
 
         symmetrized_scattering = len(self.product.polarization_list) == 3
         geotiff_metadata = GeotiffMetadata(
-            polarizations=[pol.replace("/", "").replace("XX", "HV") for pol in self.product.polarization_list],
-            creation_date=no_zulu_isoformat(self.product.creation_date, timespec="microseconds"),
+            polarizations=[
+                pol.replace("/", "").replace("XX", "HV")
+                for pol in self.product.polarization_list
+            ],
+            creation_date=no_zulu_isoformat(
+                self.product.creation_date, timespec="microseconds"
+            ),
             swath=self.product.swath_list[0],
             software=f"BPS-{self.processor_name}-{self.processor_version}",
             description="BIOMASS STA",
-            matrix_representation=("SYMMETRIZED_SCATTERING" if symmetrized_scattering else "SCATTERING"),
+            matrix_representation=(
+                "SYMMETRIZED_SCATTERING" if symmetrized_scattering else "SCATTERING"
+            ),
         )
 
         abs_measurement_file = self.product_structure.measurement_files.get("abs")
@@ -759,7 +808,9 @@ class BIOMASSStackProductWriter:
         """Write the annotation file for product 1."""
         # Copy from primary image.
         shutil.copy(
-            self.source_product1_path.joinpath(self.source_product1_content.main_annotation),
+            self.source_product1_path.joinpath(
+                self.source_product1_content.main_annotation
+            ),
             self.product_structure.main_annotation1_file,
         )
 
@@ -767,7 +818,9 @@ class BIOMASSStackProductWriter:
         """Write the annotation file for product 2."""
         # Read main annotation file from secondary image.
         main_annotation1_path = Path(
-            self.source_product1_path.joinpath(self.source_product1_content.main_annotation),
+            self.source_product1_path.joinpath(
+                self.source_product1_content.main_annotation
+            ),
         )
         main_annotation1_model: main_annotation_models_l1ab.MainAnnotation = parse(
             main_annotation1_path.read_text(encoding="utf-8"),
@@ -776,7 +829,9 @@ class BIOMASSStackProductWriter:
 
         # Read main annotation file from secondary image.
         main_annotation2_path = Path(
-            self.source_product2_path.joinpath(self.source_product2_content.main_annotation),
+            self.source_product2_path.joinpath(
+                self.source_product2_content.main_annotation
+            ),
         )
         main_annotation2_model: main_annotation_models_l1ab.MainAnnotation = parse(
             main_annotation2_path.read_text(encoding="utf-8"),
@@ -787,9 +842,14 @@ class BIOMASSStackProductWriter:
         # - acquisition_information.
         acquisition_information = main_annotation2_model.acquisition_information
         acquisition_information.product_type = self.product.type
-        acquisition_information.polarisation_list = main_annotation_models.PolarisationListType(
-            polarisation=[translate_polarization_tag(pol, poltype="bps") for pol in self.product.polarization_list],
-            count=len(self.product.polarization_list),
+        acquisition_information.polarisation_list = (
+            main_annotation_models.PolarisationListType(
+                polarisation=[
+                    translate_polarization_tag(pol, poltype="bps")
+                    for pol in self.product.polarization_list
+                ],
+                count=len(self.product.polarization_list),
+            )
         )
         acquisition_information.start_time = no_zulu_isoformat(
             self.product.start_time,
@@ -806,8 +866,12 @@ class BIOMASSStackProductWriter:
         # case the data was cropped to a TOI.
         sar_image.number_of_lines = self.product.number_of_lines
 
-        sar_image.first_line_azimuth_time = no_zulu_isoformat(self.product.start_time, timespec="microseconds")
-        sar_image.last_line_azimuth_time = no_zulu_isoformat(self.product.stop_time, timespec="microseconds")
+        sar_image.first_line_azimuth_time = no_zulu_isoformat(
+            self.product.start_time, timespec="microseconds"
+        )
+        sar_image.last_line_azimuth_time = no_zulu_isoformat(
+            self.product.stop_time, timespec="microseconds"
+        )
         sar_image.no_data_value = self.product.product_nodata_value
 
         # As per PFD convention, it's not specified whether the footprint must
@@ -846,7 +910,9 @@ class BIOMASSStackProductWriter:
             for lut_layer, annot_lut_layer in STACK_LUT_LAYER_MAP.items()
             if lut_layer in self.product_lut
         ]
-        annotation_lut = main_annotation_models.LayerListType(layer=layers, count=len(layers))
+        annotation_lut = main_annotation_models.LayerListType(
+            layer=layers, count=len(layers)
+        )
 
         stack_main_annotation_model = main_annotation_models_l1c.MainAnnotation(
             acquisition_information=acquisition_information,
@@ -886,9 +952,15 @@ class BIOMASSStackProductWriter:
         )
 
         # Add attributes (global, common for all the LUT elements).
-        start_time_iso = no_zulu_isoformat(self.product.start_time, timespec="microseconds")
-        stop_time_iso = no_zulu_isoformat(self.product.stop_time, timespec="microseconds")
-        reference_time_iso = no_zulu_isoformat(self.product.start_time, timespec="microseconds")
+        start_time_iso = no_zulu_isoformat(
+            self.product.start_time, timespec="microseconds"
+        )
+        stop_time_iso = no_zulu_isoformat(
+            self.product.stop_time, timespec="microseconds"
+        )
+        reference_time_iso = no_zulu_isoformat(
+            self.product.start_time, timespec="microseconds"
+        )
 
         ncfile.mission = self.product.mission
         ncfile.swath = self.product.swath_list[0]
@@ -900,9 +972,15 @@ class BIOMASSStackProductWriter:
         ncfile.missionPhaseID = self.product.mission_phase_id[0:3]
         ncfile.driftPhaseFlag = "False"
         ncfile.sensorMode = "Measurement"
-        ncfile.globalCoverageID = np.uint16(translate_global_coverage_id(self.product.global_coverage_id))
-        ncfile.majorCycleID = np.uint16(translate_major_cycle_id(self.product.major_cycle_id))
-        ncfile.repeatCycleID = np.uint16(translate_repeat_cycle_id(self.product.repeat_cycle_id))
+        ncfile.globalCoverageID = np.uint16(
+            translate_global_coverage_id(self.product.global_coverage_id)
+        )
+        ncfile.majorCycleID = np.uint16(
+            translate_major_cycle_id(self.product.major_cycle_id)
+        )
+        ncfile.repeatCycleID = np.uint16(
+            translate_repeat_cycle_id(self.product.repeat_cycle_id)
+        )
         ncfile.absoluteOrbitNumber = np.uint16(self.product.orbit_number)
         ncfile.relativeOrbitNumber = np.uint16(self.product.track_number)
         ncfile.orbitPass = self.product.orbit_direction.title()
@@ -1018,7 +1096,9 @@ class BIOMASSStackProductWriter:
                 lut_name=f"{axis}OrbitCoregistrationShifts",
                 lut_type=np.float32,
                 lut_axes=("relativeAzimuthTime", "slantRangeTime"),
-                lut_description="{:s} Coregistration Shifts from Orbit".format(axis.capitalize()),
+                lut_description="{:s} Coregistration Shifts from Orbit".format(
+                    axis.capitalize()
+                ),
                 lut_unit="m",
                 expected_shape=tuple(ax.size for ax in self.lut_axes_primary),
                 warn_on_missing=True,
@@ -1166,11 +1246,13 @@ class BIOMASSStackProductWriter:
         )
         if ColourCodingMethod.PAULI in quicklook_rgb:
             write_quicklook_to_file(
-                quicklook_rgb[ColourCodingMethod.PAULI], self.product_structure.frame_quicklook_pauli_file
+                quicklook_rgb[ColourCodingMethod.PAULI],
+                self.product_structure.frame_quicklook_pauli_file,
             )
         if ColourCodingMethod.HSV in quicklook_rgb:
             write_quicklook_to_file(
-                quicklook_rgb[ColourCodingMethod.HSV], self.product_structure.frame_quicklook_hsv_file
+                quicklook_rgb[ColourCodingMethod.HSV],
+                self.product_structure.frame_quicklook_hsv_file,
             )
 
         if self.coherence is not None:
@@ -1340,7 +1422,9 @@ class BIOMASSStackProductWriter:
         # NOTE: We use this check to make sure that the user updates the exported.
         # LUTs from the reader.
         if lut_name not in LUT_LAYERS:
-            raise InvalidBIOMASSStackProductError(f"'{lut_name}' must be added to the LUT_LAYERS variable")
+            raise InvalidBIOMASSStackProductError(
+                f"'{lut_name}' must be added to the LUT_LAYERS variable"
+            )
 
         lut_var = root.createVariable(
             lut_name,
@@ -1396,7 +1480,10 @@ class BIOMASSStackProductWriter:
             )
 
         # Check that number of channels is consistent with the data list.
-        if self.product.channels != len(self.product.data_list) and not self.product.is_monitoring:
+        if (
+            self.product.channels != len(self.product.data_list)
+            and not self.product.is_monitoring
+        ):
             raise InvalidBIOMASSStackProductError(
                 "Channels and data list mismatch: num channels: {}, num images: {}".format(
                     self.product.channels, len(self.product.data_list)
@@ -1407,7 +1494,9 @@ class BIOMASSStackProductWriter:
         data_shapes = [d.shape for d in self.product.data_list]
         if any(sh != self.product.data_list[0].shape for sh in data_shapes):
             raise InvalidBIOMASSStackProductError(
-                "Not all frames have same shape: {}".format(dict(zip(self.product.polarization_list, data_shapes)))
+                "Not all frames have same shape: {}".format(
+                    dict(zip(self.product.polarization_list, data_shapes))
+                )
             )
 
         raster_shapes = [(r.lines, r.samples) for r in self.product.raster_info_list]
@@ -1440,7 +1529,10 @@ class BIOMASSStackProductWriter:
         eps = np.power(10.0, -np.finfo(np.float64).precision)
 
         azm_sampling_steps = [r.lines_step for r in self.product.raster_info_list]
-        if not all(np.isclose(s, self.product.az_time_interval, atol=eps) for s in azm_sampling_steps):
+        if not all(
+            np.isclose(s, self.product.az_time_interval, atol=eps)
+            for s in azm_sampling_steps
+        ):
             raise InvalidBIOMASSStackProductError(
                 "Annotated azimuth sampling step and rasters are inconsistent: rasters={}, annot={}".format(
                     azm_sampling_steps, self.product.az_time_interval
@@ -1448,7 +1540,10 @@ class BIOMASSStackProductWriter:
             )
 
         rng_sampling_steps = [r.samples_step for r in self.product.raster_info_list]
-        if not all(np.isclose(s, self.product.rg_time_interval, atol=eps) for s in rng_sampling_steps):
+        if not all(
+            np.isclose(s, self.product.rg_time_interval, atol=eps)
+            for s in rng_sampling_steps
+        ):
             raise InvalidBIOMASSStackProductError(
                 "Annotated range sampling step and rasters are inconsistent: rasters={}, annot={}".format(
                     rng_sampling_steps, self.product.rg_time_interval
@@ -1483,14 +1578,24 @@ def _add_file_to_mph(
     file_size = file_path.stat().st_size
 
     product_elem = ET.SubElement(base_element, "{" + MPH_NAMESPACES["eop"] + "}product")
-    product_information_elem = ET.SubElement(product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation")
-    file_name_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName")
+    product_information_elem = ET.SubElement(
+        product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation"
+    )
+    file_name_elem = ET.SubElement(
+        product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName"
+    )
     service_reference_elem = ET.SubElement(
         file_name_elem,
         "{" + MPH_NAMESPACES["ows"] + "}ServiceReference",
-        attrib={"{" + MPH_NAMESPACES["xlink"] + "}href": _relative_href_path(file_path, root_dir=product_path)},
+        attrib={
+            "{"
+            + MPH_NAMESPACES["xlink"]
+            + "}href": _relative_href_path(file_path, root_dir=product_path)
+        },
     )
-    ET.SubElement(service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage")
+    ET.SubElement(
+        service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage"
+    )
     size_elem = ET.SubElement(
         product_information_elem,
         "{" + MPH_NAMESPACES["eop"] + "}size",
@@ -1498,7 +1603,9 @@ def _add_file_to_mph(
     )
     size_elem.text = str(file_size)
     if rds_file is not None:
-        rds_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds")
+        rds_elem = ET.SubElement(
+            product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds"
+        )
         rds_elem.text = _relative_href_path(rds_file, root_dir=product_path)
 
 

@@ -19,7 +19,10 @@ class BiomassL1ProductTestCase(unittest.TestCase):
         )
 
         assert l1_product.name is not None
-        assert l1_product.name[:-6] == "BIO_S1_SLC__1S_20250101T000000Z_20250101T000025Z_I_G01_M01_C01_T001_F001_01_"
+        assert (
+            l1_product.name[:-6]
+            == "BIO_S1_SLC__1S_20250101T000000Z_20250101T000025Z_I_G01_M01_C01_T001_F001_01_"
+        )
 
 
 if __name__ == "__main__":

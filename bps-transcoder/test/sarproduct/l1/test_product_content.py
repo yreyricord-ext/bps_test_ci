@@ -27,7 +27,9 @@ class L1ProductContentTestCase(unittest.TestCase):
 
         self.assertEqual(
             content.mph_file,
-            Path("bio_s3_scs__1s_20170212t060330_20170212t060344_i_g01_m01_c01_t001_f001_01_c2cy70.xml"),
+            Path(
+                "bio_s3_scs__1s_20170212t060330_20170212t060344_i_g01_m01_c01_t001_f001_01_c2cy70.xml"
+            ),
         )
         self.assertEqual(content.measurement_folder, Path("measurement"))
         self.assertEqual(
@@ -109,14 +111,20 @@ class L1ProductContentTestCase(unittest.TestCase):
             ),
         )
         self.assertEqual(content.schema_folder, Path("schema"))
-        self.assertEqual(content.l1ab_main_ann_xsd, Path("schema", "bio-l1ab-main-annotation.xsd"))
-        self.assertEqual(content.l1_annotation_xsd, Path("schema", "bio-l1-annotations.xsd"))
+        self.assertEqual(
+            content.l1ab_main_ann_xsd, Path("schema", "bio-l1ab-main-annotation.xsd")
+        )
+        self.assertEqual(
+            content.l1_annotation_xsd, Path("schema", "bio-l1-annotations.xsd")
+        )
         self.assertEqual(content.l1_overlay_xsd, Path("schema", "bio-l1-overlay.xsd"))
         self.assertEqual(
             content.l1_overlay_support_xsd,
             Path("schema", "bio-l1-overlay-support.xsd"),
         )
-        self.assertEqual(content.common_types_xsd, Path("schema", "bio-common-types.xsd"))
+        self.assertEqual(
+            content.common_types_xsd, Path("schema", "bio-common-types.xsd")
+        )
         self.assertEqual(content.aux_orb_xsd, Path("schema", "bio-aux-orbit.xsd"))
         self.assertEqual(content.aux_att_xsd, Path("schema", "bio-aux-attitude.xsd"))
         self.assertEqual(content.vrt_xsd, Path("schema", "bio-l1-vrt.xsd"))

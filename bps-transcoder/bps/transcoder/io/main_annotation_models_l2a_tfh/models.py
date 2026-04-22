@@ -498,7 +498,12 @@ class ProcessingParametersL2BType:
         },
     )
     forest_masking_flag: str = field(
-        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "forestMaskingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     bps_fnf: BpsFnfType = field(
         metadata={
@@ -585,7 +590,12 @@ class ProcessingParametersL2AType:
         },
     )
     enable_super_resolution: str = field(
-        metadata={"name": "enableSuperResolution", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "enableSuperResolution",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     product_resolution: FloatWithUnit = field(
         metadata={

@@ -34,7 +34,9 @@ class BIOMASSL2bFHProductReader:
         product_type = product_folder_name[4:14]
         if product_type not in "FP_FH__L2B":
             bps_logger.error(
-                "Not recognized input L2b Product from job order, file name not valid: {}".format(product_path)
+                "Not recognized input L2b Product from job order, file name not valid: {}".format(
+                    product_path
+                )
             )
 
         self.product_path = product_path
@@ -79,8 +81,12 @@ class BIOMASSL2bFHProductReader:
 
                 # RasterXSize: longitude size
                 # RasterYSize: latitude size
-                longitude_vec = geotransform[0] + geotransform[1] * np.arange(data_driver.RasterXSize)
-                latitude_vec = geotransform[3] + geotransform[5] * np.arange(data_driver.RasterYSize)
+                longitude_vec = geotransform[0] + geotransform[1] * np.arange(
+                    data_driver.RasterXSize
+                )
+                latitude_vec = geotransform[3] + geotransform[5] * np.arange(
+                    data_driver.RasterYSize
+                )
 
             key = "fh"
             if "_i_bps_fnf.tiff" in file_path:
@@ -94,11 +100,15 @@ class BIOMASSL2bFHProductReader:
 
             # Read COG metadata
             metadata_read = data_driver.GetMetadata()
-            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")["COMPRESSION"]
+            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")[
+                "COMPRESSION"
+            ]
 
             ### TO BE REMOVED, RETRO COMPATIBILITY for OLD GEOTIFF TAGS
             if "TIFFTAG_IMAGEDESCRIPTION" not in metadata_read.keys():
-                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read["ImageDescription"]
+                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read[
+                    "ImageDescription"
+                ]
                 metadata_read["TIFFTAG_SOFTWARE"] = metadata_read["Software"]
                 metadata_read["TIFFTAG_DATETIME"] = metadata_read["DateTime"]
             ###
@@ -107,8 +117,18 @@ class BIOMASSL2bFHProductReader:
                 metadata_read["GeographicTypeGeoKey"] = 4030
 
             metadata_dict[key] = BIOMASSL2bFHProductMeasurement.MetadataCOG(
-                metadata_read["tileID"].replace("'", "").replace("[", "").replace("]", "").split(", "),
-                [metadata_read["basinID"].replace("'", "").replace("[", "").replace("]", "").split(", ")],
+                metadata_read["tileID"]
+                .replace("'", "")
+                .replace("[", "")
+                .replace("]", "")
+                .split(", "),
+                [
+                    metadata_read["basinID"]
+                    .replace("'", "")
+                    .replace("[", "")
+                    .replace("]", "")
+                    .split(", ")
+                ],
                 metadata_read["COMPRESSION"],
                 metadata_read["TIFFTAG_IMAGEDESCRIPTION"],
                 metadata_read["TIFFTAG_SOFTWARE"],
@@ -124,7 +144,9 @@ class BIOMASSL2bFHProductReader:
                     dtype=np.uint8,
                 )
                 for band_idx in range(data_driver.RasterCount):
-                    data_dict[key][:, :, band_idx] = data_driver.GetRasterBand(band_idx + 1).ReadAsArray()
+                    data_dict[key][:, :, band_idx] = data_driver.GetRasterBand(
+                        band_idx + 1
+                    ).ReadAsArray()
 
             else:
                 data_dict[key] = temp
@@ -154,14 +176,22 @@ class BIOMASSL2bFHProductReader:
         tile_id_list = [main_annotation_model.product.tile_id]  # one element list
         basin_id_list = main_annotation_model.product.basin_id.id
         product_type = main_annotation_model.product.product_type.value
-        start_time = translate_common.translate_datetime(main_annotation_model.product.start_time)
-        stop_time = translate_common.translate_datetime(main_annotation_model.product.stop_time)
-        radar_carrier_frequency = main_annotation_model.product.radar_carrier_frequency.value
+        start_time = translate_common.translate_datetime(
+            main_annotation_model.product.start_time
+        )
+        stop_time = translate_common.translate_datetime(
+            main_annotation_model.product.stop_time
+        )
+        radar_carrier_frequency = (
+            main_annotation_model.product.radar_carrier_frequency.value
+        )
         mission_phase_id = main_annotation_model.product.mission_phase_id.value
         sensor_mode = main_annotation_model.product.sensor_mode.value
         global_coverage_id = self.parsed_product_name.coverage
 
-        baseline_string = str(Path(self.product_structure.main_annotation_file).parent.parent)[-9:-7:1]
+        baseline_string = str(
+            Path(self.product_structure.main_annotation_file).parent.parent
+        )[-9:-7:1]
         if baseline_string == "__":
             baseline = 0
         else:
@@ -182,8 +212,12 @@ class BIOMASSL2bFHProductReader:
             baseline,
         )
 
-        first_latitude_value = main_annotation_model.raster_image.first_latitude_value.value
-        first_longitude_value = main_annotation_model.raster_image.first_longitude_value.value
+        first_latitude_value = (
+            main_annotation_model.raster_image.first_latitude_value.value
+        )
+        first_longitude_value = (
+            main_annotation_model.raster_image.first_longitude_value.value
+        )
         latitude_spacing = main_annotation_model.raster_image.latitude_spacing.value
         longitude_spacing = main_annotation_model.raster_image.longitude_spacing.value
         number_of_samples = main_annotation_model.raster_image.number_of_samples
@@ -219,14 +253,28 @@ class BIOMASSL2bFHProductReader:
             )
         )
 
-        processor_version = main_annotation_model.processing_parameters.processor_version
-        product_generation_time = main_annotation_model.processing_parameters.product_generation_time
-        forest_masking_flag = str_to_bool(main_annotation_model.processing_parameters.forest_masking_flag)
+        processor_version = (
+            main_annotation_model.processing_parameters.processor_version
+        )
+        product_generation_time = (
+            main_annotation_model.processing_parameters.product_generation_time
+        )
+        forest_masking_flag = str_to_bool(
+            main_annotation_model.processing_parameters.forest_masking_flag
+        )
         bps_fnf = main_annotation_model.processing_parameters.bps_fnf
-        compression_options = main_annotation_model.processing_parameters.compression_options
-        minumum_l2a_coverage = main_annotation_model.processing_parameters.minimum_l2a_coverage
-        roll_off_factor_azimuth = main_annotation_model.processing_parameters.roll_off_factor_azimuth
-        roll_off_factor_range = main_annotation_model.processing_parameters.roll_off_factor_range
+        compression_options = (
+            main_annotation_model.processing_parameters.compression_options
+        )
+        minumum_l2a_coverage = (
+            main_annotation_model.processing_parameters.minimum_l2a_coverage
+        )
+        roll_off_factor_azimuth = (
+            main_annotation_model.processing_parameters.roll_off_factor_azimuth
+        )
+        roll_off_factor_range = (
+            main_annotation_model.processing_parameters.roll_off_factor_range
+        )
 
         self.main_ads_processing_parameters = BIOMASSL2bMainADSProcessingParametersFH(
             processor_version,

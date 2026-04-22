@@ -65,7 +65,9 @@ class BPSL1ProcessorStatus:
     def _validate_inner_states(self):
         """Check the states list validity"""
 
-        if not are_steps_consecutive([status_info.completed_step for status_info in self._states]):
+        if not are_steps_consecutive(
+            [status_info.completed_step for status_info in self._states]
+        ):
             raise InvalidState("Not consecutive states")
 
     def is_step_completed(self, step: BPSL1ProcessorStep) -> bool:

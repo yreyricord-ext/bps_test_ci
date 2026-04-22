@@ -14,7 +14,10 @@ from typing import Any
 import numpy as np
 from arepytools.geometry.conversions import xyz2llh
 from arepytools.geometry.curve_protocols import TwiceDifferentiable3DCurve
-from arepytools.geometry.generalsarorbit import GSO3DCurveWrapper, create_general_sar_orbit
+from arepytools.geometry.generalsarorbit import (
+    GSO3DCurveWrapper,
+    create_general_sar_orbit,
+)
 from arepytools.geometry.geometric_functions import compute_incidence_angles
 from arepytools.io import metadata
 from arepytools.math.genericpoly import create_sorted_poly_list
@@ -40,7 +43,12 @@ from pyproj import Geod
 from scipy.constants import speed_of_light as LIGHTSPEED
 
 ZETA = LIGHTSPEED * H / (4.0 * np.pi**2 * ELECTRON_MASS * ALPHAINV)
-TEC_FACTOR = LIGHTSPEED * ELECTRON_MASS * CARRIER_FREQUENCY**2 / (ELEMENTARY_CHARGE * ZETA * 1e-9)
+TEC_FACTOR = (
+    LIGHTSPEED
+    * ELECTRON_MASS
+    * CARRIER_FREQUENCY**2
+    / (ELEMENTARY_CHARGE * ZETA * 1e-9)
+)
 PHI_FACTOR = TEC_FACTOR * 4.0 * np.pi * ZETA / (LIGHTSPEED * CARRIER_FREQUENCY)
 DELTA_R_FACTOR = LIGHTSPEED * ELECTRON_MASS / ELEMENTARY_CHARGE * 1e9
 
@@ -110,10 +118,15 @@ def _phase_screen_to_range_shifts(phase_screen: np.ndarray) -> np.ndarray:
 
 
 def _phase_screen_to_azimuth_shifts(
-    phase_screen: np.ndarray, rg_axis: np.ndarray, az_axis: np.ndarray, dr: metadata.DopplerRateVector
+    phase_screen: np.ndarray,
+    rg_axis: np.ndarray,
+    az_axis: np.ndarray,
+    dr: metadata.DopplerRateVector,
 ) -> np.ndarray:
     phase_screen_derivative = np.gradient(phase_screen, axis=0)
-    dr_values = create_sorted_poly_list(dr).evaluate((dr.get_poly(0).t_ref_az, np.array(rg_axis)))
+    dr_values = create_sorted_poly_list(dr).evaluate(
+        (dr.get_poly(0).t_ref_az, np.array(rg_axis))
+    )
     dr_values = np.tile(dr_values, (phase_screen.shape[0], 1))
     return (
         1
@@ -126,7 +139,9 @@ def _phase_screen_to_azimuth_shifts(
     )
 
 
-def _get_lat_lon_h_luts(dem_xyz: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _get_lat_lon_h_luts(
+    dem_xyz: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     output_shape = dem_xyz.shape[0:2]
     dem_llh = xyz2llh(dem_xyz.reshape(-1, 3).T)
     lat = np.rad2deg(dem_llh[0, :].reshape(output_shape))
@@ -146,7 +161,11 @@ class SARDemData:
     @classmethod
     def from_data_list(cls, data: list[np.ndarray]):
         """Map product channels to class"""
-        return cls(xyz=np.stack(data[:3], axis=-1), elevation_angles=data[3], incidence_angles=data[4])
+        return cls(
+            xyz=np.stack(data[:3], axis=-1),
+            elevation_angles=data[3],
+            incidence_angles=data[4],
+        )
 
 
 @dataclass
@@ -195,39 +214,53 @@ def compute_azimuth_terrain_slope(llh: np.ndarray) -> np.ndarray:
     slope_deg[1:-1, :] = np.degrees(np.arctan((h_next - h_prev) / distance))
 
     # Forward difference for first row
-    _, _, distanceStart = geod.inv(llh[0, :, 1], llh[0, :, 0], llh[1, :, 1], llh[1, :, 0])
-    slope_deg[0, :] = np.degrees(np.arctan((height[1, :] - height[0, :]) / distanceStart))
+    _, _, distanceStart = geod.inv(
+        llh[0, :, 1], llh[0, :, 0], llh[1, :, 1], llh[1, :, 0]
+    )
+    slope_deg[0, :] = np.degrees(
+        np.arctan((height[1, :] - height[0, :]) / distanceStart)
+    )
 
     # Backward difference for last row
-    _, _, distanceStop = geod.inv(llh[-2, :, 1], llh[-2, :, 0], llh[-1, :, 1], llh[-1, :, 0])
-    slope_deg[-1, :] = np.degrees(np.arctan((height[-1, :] - height[-2, :]) / distanceStop))
+    _, _, distanceStop = geod.inv(
+        llh[-2, :, 1], llh[-2, :, 0], llh[-1, :, 1], llh[-1, :, 0]
+    )
+    slope_deg[-1, :] = np.degrees(
+        np.arctan((height[-1, :] - height[-2, :]) / distanceStop)
+    )
 
     return slope_deg
 
 
 def compute_geometric_lut(
-    dem_data: SARDemData, trajectory: TwiceDifferentiable3DCurve, azimuth_axis: np.ndarray
+    dem_data: SARDemData,
+    trajectory: TwiceDifferentiable3DCurve,
+    azimuth_axis: np.ndarray,
 ) -> GeometricLUTData:
     """Compute geometric look up tables from SARDem product"""
 
     lat, lon, height = _get_lat_lon_h_luts(dem_data.xyz)
 
     sensor_positions = trajectory.evaluate(azimuth_axis)
-    sensor_positions = np.broadcast_to(sensor_positions.reshape(azimuth_axis.size, 1, 3), dem_data.xyz.shape).reshape(
-        -1, 3
-    )
+    sensor_positions = np.broadcast_to(
+        sensor_positions.reshape(azimuth_axis.size, 1, 3), dem_data.xyz.shape
+    ).reshape(-1, 3)
 
     # incidence angles on inflated ellipsoid
     incidence_angles = np.rad2deg(
         np.reshape(
-            compute_incidence_angles(sensor_positions=sensor_positions, points=dem_data.xyz.reshape(-1, 3)),
+            compute_incidence_angles(
+                sensor_positions=sensor_positions, points=dem_data.xyz.reshape(-1, 3)
+            ),
             dem_data.xyz.shape[:2],
         )
     )
 
     elevation_angle = np.rad2deg(dem_data.elevation_angles)
     range_terrain_slope = incidence_angles - np.rad2deg(dem_data.incidence_angles)
-    azimuth_terrain_slope = compute_azimuth_terrain_slope(np.stack((lat, lon, height), axis=-1))
+    azimuth_terrain_slope = compute_azimuth_terrain_slope(
+        np.stack((lat, lon, height), axis=-1)
+    )
     sigma_nought = np.sin(dem_data.incidence_angles)
     gamma_nought = np.tan(dem_data.incidence_angles)
 
@@ -280,7 +313,9 @@ def write_lut_file(
     ncfile.missionPhaseID = product.mission_phase_id[0:3]
     ncfile.driftPhaseFlag = "False"
     ncfile.sensorMode = "Measurement"
-    ncfile.globalCoverageID = np.uint16(translate_global_coverage_id(product.global_coverage_id))
+    ncfile.globalCoverageID = np.uint16(
+        translate_global_coverage_id(product.global_coverage_id)
+    )
     ncfile.majorCycleID = np.uint16(translate_major_cycle_id(product.major_cycle_id))
     ncfile.repeatCycleID = np.uint16(translate_repeat_cycle_id(product.repeat_cycle_id))
     ncfile.absoluteOrbitNumber = np.uint16(product.orbit_number)
@@ -297,7 +332,9 @@ def write_lut_file(
     products = LutProducts.from_dict(lut_data)
 
     # Dimensions
-    def _add_axis(name: str, units: str, values: np.ndarray, dtype: np.dtype = np.float32):
+    def _add_axis(
+        name: str, units: str, values: np.ndarray, dtype: np.dtype = np.float32
+    ):
         ncfile.createDimension(name, len(values))
         range_var = ncfile.createVariable(name, dtype, (name,))
         range_var.units = units
@@ -370,7 +407,11 @@ def write_lut_file(
         else (
             products.fr
             if products.fr
-            else (products.phase_screen_af if products.phase_screen_af else products.slc_nesz_map)
+            else (
+                products.phase_screen_af
+                if products.phase_screen_af
+                else products.slc_nesz_map
+            )
         )
     )
     if reference_slc_product is not None:
@@ -412,7 +453,11 @@ def write_lut_file(
                 dimensions=lut_var.axes,
                 compression=lut_var.compression,
                 complevel=lut_var.compression_level,
-                fill_value=0 if lut_var.data_type == "B" else product.lut_parameters.no_pixel_value,
+                fill_value=(
+                    0
+                    if lut_var.data_type == "B"
+                    else product.lut_parameters.no_pixel_value
+                ),
             )
             var.description = lut_var.description
             if lut_var.units is not None:
@@ -429,7 +474,12 @@ def write_lut_file(
     # - RFI time masks on RAW axes
     if products.rfi_time_mask is not None:
         bps_logger.debug("Exporting RFI time domain masks to LUT")
-        rfi_time_data = {pol: data for pol, data in zip(product.polarization_list, products.rfi_time_mask.data_list)}
+        rfi_time_data = {
+            pol: data
+            for pol, data in zip(
+                product.polarization_list, products.rfi_time_mask.data_list
+            )
+        }
 
         rfi_time_vars = [
             LutVar(
@@ -450,7 +500,12 @@ def write_lut_file(
     # - RFI frequency masks on RAW axes
     if products.rfi_freq_mask is not None:
         bps_logger.debug("Exporting RFI frequency domain masks to LUT")
-        rfi_freq_data = {pol: data for pol, data in zip(product.polarization_list, products.rfi_freq_mask.data_list)}
+        rfi_freq_data = {
+            pol: data
+            for pol, data in zip(
+                product.polarization_list, products.rfi_freq_mask.data_list
+            )
+        }
 
         rfi_freq_vars = [
             LutVar(
@@ -475,17 +530,35 @@ def write_lut_file(
     if products.phase_screen_bb is not None:
         bb_data_list = products.phase_screen_bb.data_list
         bb_data = bb_data_list[0]
-        ionospheric_vars.append(LutVar("phaseScreen", "Phase Screen (Bickel & Bates)", "rad", bb_data, *iono_var_info))
-        ionospheric_vars.append(LutVar("tec", "TEC", "TECU", _phase_screen_to_tec(bb_data), *iono_var_info))
         ionospheric_vars.append(
-            LutVar("rangeShifts", "Range Shifts", "m", _phase_screen_to_range_shifts(bb_data), *iono_var_info)
+            LutVar(
+                "phaseScreen",
+                "Phase Screen (Bickel & Bates)",
+                "rad",
+                bb_data,
+                *iono_var_info,
+            )
+        )
+        ionospheric_vars.append(
+            LutVar("tec", "TEC", "TECU", _phase_screen_to_tec(bb_data), *iono_var_info)
+        )
+        ionospheric_vars.append(
+            LutVar(
+                "rangeShifts",
+                "Range Shifts",
+                "m",
+                _phase_screen_to_range_shifts(bb_data),
+                *iono_var_info,
+            )
         )
         ionospheric_vars.append(
             LutVar(
                 "azimuthShifts",
                 "Azimuth Shifts",
                 "m",
-                _phase_screen_to_azimuth_shifts(bb_data, range_ax_slc, azimuth_ax_slc, product.dr_vector_list[0]),
+                _phase_screen_to_azimuth_shifts(
+                    bb_data, range_ax_slc, azimuth_ax_slc, product.dr_vector_list[0]
+                ),
                 *iono_var_info,
             )
         )
@@ -494,7 +567,13 @@ def write_lut_file(
         fp_data_list = products.fr_plane.data_list
         fp_data = fp_data_list[0]
         ionospheric_vars.append(
-            LutVar("faradayRotationPlane", "Faraday Rotation Plane", "rad", fp_data, *iono_var_info)
+            LutVar(
+                "faradayRotationPlane",
+                "Faraday Rotation Plane",
+                "rad",
+                fp_data,
+                *iono_var_info,
+            )
         )
 
     if products.fr is not None:
@@ -502,12 +581,20 @@ def write_lut_file(
         fr_data = fr_data_list[0]
         ionospheric_vars.extend(
             [
-                LutVar("faradayRotation", "Faraday Rotation", "rad", fr_data, *iono_var_info),
+                LutVar(
+                    "faradayRotation",
+                    "Faraday Rotation",
+                    "rad",
+                    fr_data,
+                    *iono_var_info,
+                ),
                 LutVar(
                     "faradayRotationStd",
                     "Faraday Rotation Std",
                     "rad",
-                    np.full(slc_shape, product.lut_parameters.no_pixel_value, dtype=float),
+                    np.full(
+                        slc_shape, product.lut_parameters.no_pixel_value, dtype=float
+                    ),
                     *iono_var_info,
                 ),
             ]
@@ -529,7 +616,9 @@ def write_lut_file(
                     "autofocusPhaseScreenStd",
                     "Phase Screen (Autofocus) Std",
                     "rad",
-                    np.full(slc_shape, product.lut_parameters.no_pixel_value, dtype=float),
+                    np.full(
+                        slc_shape, product.lut_parameters.no_pixel_value, dtype=float
+                    ),
                     *iono_var_info,
                 ),
             ]
@@ -573,7 +662,9 @@ def write_lut_file(
     # - Geometry-based info on RGC axes
     bps_logger.debug("Exporting Geometric (DEM) data to LUT")
     trajectory = GSO3DCurveWrapper(
-        create_general_sar_orbit(product.general_sar_orbit[0], ignore_anx_after_orbit_start=True)
+        create_general_sar_orbit(
+            product.general_sar_orbit[0], ignore_anx_after_orbit_start=True
+        )
     )
     sardem_data = SARDemData.from_data_list(products.sar_dem.data_list)
     geometric_data = compute_geometric_lut(sardem_data, trajectory, azimuth_ax_rgc)
@@ -584,11 +675,33 @@ def write_lut_file(
         LutVar("latitude", "Latitude", "deg", geometric_data.lat, *llh_var_info),
         LutVar("longitude", "Longitude", "deg", geometric_data.lon, *llh_var_info),
         LutVar("height", "Height", "m", geometric_data.height, *llh_var_info),
-        LutVar("incidenceAngle", "Incidence Angle", "deg", geometric_data.incidence_angle_deg, *geo_var_info),
-        LutVar("elevationAngle", "Elevation Angle", "deg", geometric_data.elevation_angle_deg, *geo_var_info),
-        LutVar("rangeTerrainSlope", "Range Terrain Slope", None, geometric_data.range_terrain_slope, *geo_var_info),
         LutVar(
-            "azimuthTerrainSlope", "Azimuth Terrain Slope", None, geometric_data.azimuth_terrain_slope, *geo_var_info
+            "incidenceAngle",
+            "Incidence Angle",
+            "deg",
+            geometric_data.incidence_angle_deg,
+            *geo_var_info,
+        ),
+        LutVar(
+            "elevationAngle",
+            "Elevation Angle",
+            "deg",
+            geometric_data.elevation_angle_deg,
+            *geo_var_info,
+        ),
+        LutVar(
+            "rangeTerrainSlope",
+            "Range Terrain Slope",
+            None,
+            geometric_data.range_terrain_slope,
+            *geo_var_info,
+        ),
+        LutVar(
+            "azimuthTerrainSlope",
+            "Azimuth Terrain Slope",
+            None,
+            geometric_data.azimuth_terrain_slope,
+            *geo_var_info,
         ),
     ]
 
@@ -598,8 +711,20 @@ def write_lut_file(
 
     radio_var_info = (np.float32, rgc_ax)
     dem_vars = [
-        LutVar("sigmaNought", "Sigma Nought", None, geometric_data.sigma_nought, *radio_var_info),
-        LutVar("gammaNought", "Gamma Nought", None, geometric_data.gamma_nought, *radio_var_info),
+        LutVar(
+            "sigmaNought",
+            "Sigma Nought",
+            None,
+            geometric_data.sigma_nought,
+            *radio_var_info,
+        ),
+        LutVar(
+            "gammaNought",
+            "Gamma Nought",
+            None,
+            geometric_data.gamma_nought,
+            *radio_var_info,
+        ),
     ]
 
     group = ncfile.createGroup("radiometry")

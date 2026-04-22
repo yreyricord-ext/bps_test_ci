@@ -306,7 +306,9 @@ def build_sparse_uniform_filter_matrix(
         for row, index in enumerate(indices):
             begin = max(index - half_window_size, 0)
             end = min(index + half_window_size + 1, input_size)
-            filter_matrix[row, begin:end] = np.full(end - begin, normalization(begin, end), dtype=dtype)
+            filter_matrix[row, begin:end] = np.full(
+                end - begin, normalization(begin, end), dtype=dtype
+            )
         return filter_matrix.tocsr(), indices.reshape(-1, 1)
     if axis == 1:
         filter_matrix = sp.sparse.lil_matrix((input_size, indices.size), dtype=dtype)

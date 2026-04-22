@@ -125,7 +125,9 @@ def compute_filter_banks_multithreaded(
     if frequencies_high.shape != frequencies_low.shape:
         raise AzfRuntimeError("Frequencies high/low have mismatching shape")
     if azimuth_sampling_step <= 0:
-        raise AzfRuntimeError(f"Invalid azimuth sampling step (step={azimuth_sampling_step})")
+        raise AzfRuntimeError(
+            f"Invalid azimuth sampling step (step={azimuth_sampling_step})"
+        )
     if num_azimuths < 1:
         raise AzfRuntimeError(f"Invalid stack shape (num_azimuths={num_azimuths})")
     if num_worker_threads < 1:
@@ -216,7 +218,9 @@ def apply_filter_bank_multithreaded(
     if frequencies_high.shape != frequencies_low.shape:
         raise AzfRuntimeError("Frequencies high/low have mismatching shape")
     if azimuth_sampling_step <= 0:
-        raise AzfRuntimeError(f"Invalid azimuth sampling step (step={azimuth_sampling_step})")
+        raise AzfRuntimeError(
+            f"Invalid azimuth sampling step (step={azimuth_sampling_step})"
+        )
     if num_worker_threads < 1:
         raise AzfRuntimeError("Number of threads must be at least 1")
 
@@ -324,7 +328,9 @@ def apply_filter_bank(
     image[...] = sp.fft.ifft(
         colwise_roll(
             sp.fft.fft(image_pad, axis=0) * filter_bank,
-            -np.round(central_frequencies * num_zero_padded_azimuths * azimuth_sampling_step).astype(np.int32),
+            -np.round(
+                central_frequencies * num_zero_padded_azimuths * azimuth_sampling_step
+            ).astype(np.int32),
         ),
         axis=0,
     )[0:num_azimuths, :]
@@ -409,7 +415,9 @@ def compute_filter_bank(
 
     # The azimuth axes (time and freq) as column vector.
     azimuth_freq_axis = (1 / azimuth_sampling_step) * np.roll(
-        np.arange(num_zero_padded_azimuths, dtype=dtypes.float_dtype) / num_zero_padded_azimuths - 0.5,
+        np.arange(num_zero_padded_azimuths, dtype=dtypes.float_dtype)
+        / num_zero_padded_azimuths
+        - 0.5,
         shift=int(num_zero_padded_azimuths / 2),
     ).reshape(-1, 1)
 
@@ -424,12 +432,19 @@ def compute_filter_bank(
         axis=0,
     )
     frequencies_dc_p1 = np.argmin(
-        np.abs(azimuth_freq_axis - doppler_centroids + central_frequencies + frequencies_xshifts),
+        np.abs(
+            azimuth_freq_axis
+            - doppler_centroids
+            + central_frequencies
+            + frequencies_xshifts
+        ),
         axis=0,
     )
 
     # Compute the filter windows.
-    centers = np.round(central_frequencies * num_zero_padded_azimuths * azimuth_sampling_step).astype(np.int32)
+    centers = np.round(
+        central_frequencies * num_zero_padded_azimuths * azimuth_sampling_step
+    ).astype(np.int32)
 
     forward_window = colwise_roll(
         _WINDOW_FUNCTION[forward_azimuth_window_type](
@@ -536,10 +551,10 @@ def compute_cross_shift_stack(
         ),
         axis=1,
     )
-    assert freqs_xshifts.shape == doppler_centroids.shape, (
-        "xshfits and DCs have mismatching shapes (xshift={}, DCs={})".format(
-            freqs_xshifts.shape, doppler_centroids.shape
-        )
+    assert (
+        freqs_xshifts.shape == doppler_centroids.shape
+    ), "xshfits and DCs have mismatching shapes (xshift={}, DCs={})".format(
+        freqs_xshifts.shape, doppler_centroids.shape
     )
 
     # Compute the upper and lower spectrum bounds. This is packed as a
@@ -548,7 +563,9 @@ def compute_cross_shift_stack(
 
     # Three vectors of shape [1 x Nrng]. We need to exclude the primaries from
     # computing the bandwidth limits.
-    azimuth_bandwidths = np.array(azimuth_bandwidths, dtype=dtypes.float_dtype).reshape(-1, 1)
+    azimuth_bandwidths = np.array(azimuth_bandwidths, dtype=dtypes.float_dtype).reshape(
+        -1, 1
+    )
     return (
         freqs_xshifts.astype(dtypes.float_dtype),
         np.min(xshifted_freqs + azimuth_bandwidths / 2, axis=0),

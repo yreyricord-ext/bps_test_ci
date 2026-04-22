@@ -30,11 +30,13 @@ CREATION_DATE_TEMPLATE_STRING = "CREATION_DATE_TEMPLATE"
 FILE_NAME_TEMPLATE_STRING = "FILE_NAME_TEMPLATE"
 
 
-def replace_template_string(template_string: str, creation_date: str, file_name: str) -> str:
+def replace_template_string(
+    template_string: str, creation_date: str, file_name: str
+) -> str:
     """Replace creation_date string and file_name string with actual content"""
-    return template_string.replace(CREATION_DATE_TEMPLATE_STRING, creation_date).replace(
-        FILE_NAME_TEMPLATE_STRING, file_name
-    )
+    return template_string.replace(
+        CREATION_DATE_TEMPLATE_STRING, creation_date
+    ).replace(FILE_NAME_TEMPLATE_STRING, file_name)
 
 
 def fill_attitude_file_template_str(arf: np.ndarray, time_array: np.ndarray) -> str:
@@ -85,14 +87,18 @@ def fill_attitude_file_template_str(arf: np.ndarray, time_array: np.ndarray) -> 
     )
 
     quaternions_list = [
-        translate_attitude_record_to_quaternion_model(AttitudeRecord(time=time, quaternion=quaternion))
+        translate_attitude_record_to_quaternion_model(
+            AttitudeRecord(time=time, quaternion=quaternion)
+        )
         for time, quaternion in zip(time_array, quaternions)
     ]
 
     data_block = aux_att_models.AttitudeDataBlockType(
         attitude_file_type="Sat_Nominal_Attitude",
         attitude_data_type="Quaternions",
-        max_gap=aux_att_models.MaxGapType(value=Decimal(str(2.0 * np.mean(np.diff(time_array))))),
+        max_gap=aux_att_models.MaxGapType(
+            value=Decimal(str(2.0 * np.mean(np.diff(time_array))))
+        ),
         attitude_angles_data=None,
         quaternion_data=aux_att_models.QuaternionDataType(
             reference_frame="EARTH_FIXED",
@@ -140,7 +146,9 @@ def fill_orbit_file_template_str(
     """
     nsv = position.shape[0]
     validity_start = start_time.isoformat(timespec="seconds")[:-1]
-    validity_stop = (start_time + (nsv - 1) * time_step).isoformat(timespec="seconds")[:-1]
+    validity_stop = (start_time + (nsv - 1) * time_step).isoformat(timespec="seconds")[
+        :-1
+    ]
 
     earth_observation_header = aux_orb_models.RestitutedOrbitHeaderType(
         fixed_header=aux_orb_models.FixedHeaderType(
@@ -151,7 +159,8 @@ def fill_orbit_file_template_str(
             file_class="OPER",
             file_type="AUX_ORB___",
             validity_period=aux_orb_models.ValidityPeriodType(
-                validity_start="UTC=" + validity_start, validity_stop="UTC=" + validity_stop
+                validity_start="UTC=" + validity_start,
+                validity_stop="UTC=" + validity_stop,
             ),
             file_version="0001",
             eoffs_version="3.0",
@@ -173,16 +182,36 @@ def fill_orbit_file_template_str(
             osv=[
                 aux_orb_models.OsvType(
                     tai="TAI="
-                    + (start_time + sv * time_step + tai_utc_difference).isoformat(timespec="microseconds")[:-1],
-                    utc="UTC=" + (start_time + sv * time_step).isoformat(timespec="microseconds")[:-1],
-                    ut1="UT1=" + (start_time + sv * time_step).isoformat(timespec="microseconds")[:-1],
+                    + (start_time + sv * time_step + tai_utc_difference).isoformat(
+                        timespec="microseconds"
+                    )[:-1],
+                    utc="UTC="
+                    + (start_time + sv * time_step).isoformat(timespec="microseconds")[
+                        :-1
+                    ],
+                    ut1="UT1="
+                    + (start_time + sv * time_step).isoformat(timespec="microseconds")[
+                        :-1
+                    ],
                     absolute_orbit=0,
-                    x=aux_orb_models.PositionComponentType(value=Decimal.from_float(float(position[sv, 0]))),
-                    y=aux_orb_models.PositionComponentType(value=Decimal.from_float(float(position[sv, 1]))),
-                    z=aux_orb_models.PositionComponentType(value=Decimal.from_float(float(position[sv, 2]))),
-                    vx=aux_orb_models.VelocityComponentType(value=Decimal.from_float(float(velocity[sv, 0]))),
-                    vy=aux_orb_models.VelocityComponentType(value=Decimal.from_float(float(velocity[sv, 1]))),
-                    vz=aux_orb_models.VelocityComponentType(value=Decimal.from_float(float(velocity[sv, 2]))),
+                    x=aux_orb_models.PositionComponentType(
+                        value=Decimal.from_float(float(position[sv, 0]))
+                    ),
+                    y=aux_orb_models.PositionComponentType(
+                        value=Decimal.from_float(float(position[sv, 1]))
+                    ),
+                    z=aux_orb_models.PositionComponentType(
+                        value=Decimal.from_float(float(position[sv, 2]))
+                    ),
+                    vx=aux_orb_models.VelocityComponentType(
+                        value=Decimal.from_float(float(velocity[sv, 0]))
+                    ),
+                    vy=aux_orb_models.VelocityComponentType(
+                        value=Decimal.from_float(float(velocity[sv, 1]))
+                    ),
+                    vz=aux_orb_models.VelocityComponentType(
+                        value=Decimal.from_float(float(velocity[sv, 2]))
+                    ),
                     quality="0000000000000",
                 )
                 for sv in range(nsv)
@@ -192,7 +221,9 @@ def fill_orbit_file_template_str(
     )
 
     earth_observation_file_model = aux_orb_models.EarthObservationFile(
-        earth_observation_header=earth_observation_header, data_block=data_block, schema_version=Decimal("3.0")
+        earth_observation_header=earth_observation_header,
+        data_block=data_block,
+        schema_version=Decimal("3.0"),
     )
 
     return serialize(earth_observation_file_model)
@@ -208,7 +239,9 @@ def compute_yaw_pitch_roll_from_antenna_reference_frame(
     """Compute yaw pitch roll from antenna reference frame"""
     initial_frame = compute_sensor_local_axis(positions, velocities, reference_frame)
 
-    return compute_euler_angles_from_antenna_reference_frame(initial_frame, antenna_reference_frame, order)
+    return compute_euler_angles_from_antenna_reference_frame(
+        initial_frame, antenna_reference_frame, order
+    )
 
 
 def translate_attitude_file_to_attitude_info(
@@ -229,11 +262,15 @@ def translate_attitude_file_to_attitude_info(
         pitch = attitude.quaternions[:, 1]
         roll = attitude.quaternions[:, 2]
     else:
-        orbit = create_general_sar_orbit(state_vectors, ignore_anx_after_orbit_start=True)
+        orbit = create_general_sar_orbit(
+            state_vectors, ignore_anx_after_orbit_start=True
+        )
         time_axis = t0 + attitude.relative_time_axis
         positions = orbit.get_position(time_axis).T
         velocities = orbit.get_velocity(time_axis).T
-        antenna_reference_frame = transform.Rotation.from_quat(attitude.quaternions).as_matrix()
+        antenna_reference_frame = transform.Rotation.from_quat(
+            attitude.quaternions
+        ).as_matrix()
 
         ypr = np.rad2deg(
             compute_yaw_pitch_roll_from_antenna_reference_frame(
@@ -248,4 +285,6 @@ def translate_attitude_file_to_attitude_info(
         pitch = ypr[..., 1]
         roll = ypr[..., 2]
 
-    return metadata.AttitudeInfo(yaw, pitch, roll, t0, delta_t, reference_frame, rotation_order)
+    return metadata.AttitudeInfo(
+        yaw, pitch, roll, t0, delta_t, reference_frame, rotation_order
+    )

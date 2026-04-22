@@ -53,21 +53,33 @@ class BIOMASSAuxPP2_2AStructure:
         if os.path.exists(self.product_path):
             # Set paths of BIOMASS AUX_PP2_2A product single files starting from an existing one
             # - MPH file
-            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[0]
+            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[
+                0
+            ]
             # - Parameters file
             self.parameters_file = (
-                glob(os.path.join(self.product_path, self.data_subfolder, "*_pp2_2a.xml")) or [None]
+                glob(
+                    os.path.join(self.product_path, self.data_subfolder, "*_pp2_2a.xml")
+                )
+                or [None]
             )[0]
             # - Schema files
-            self.schema_files = glob(os.path.join(self.product_path, self.schema_subfolder, "*.xsd"))
+            self.schema_files = glob(
+                os.path.join(self.product_path, self.schema_subfolder, "*.xsd")
+            )
         else:
             # Set paths of BIOMASS AUX_PP2_2A product single files starting from product name
             product_name = os.path.basename(self.product_path)
             # - MPH file
-            self.mph_file = os.path.join(self.product_path, product_name.lower() + ".xml")
+            self.mph_file = os.path.join(
+                self.product_path, product_name.lower() + ".xml"
+            )
             # - Parameters file
             self.parameters_file = (
-                os.path.join(self.product_path, self.data_subfolder, product_name.lower()[:-10]) + "_pp2_2a.xml"
+                os.path.join(
+                    self.product_path, self.data_subfolder, product_name.lower()[:-10]
+                )
+                + "_pp2_2a.xml"
             )
             # - Schema files
             self.schema_files = [

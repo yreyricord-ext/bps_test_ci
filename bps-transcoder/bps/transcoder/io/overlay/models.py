@@ -230,7 +230,11 @@ class GroundOverlayType:
         },
     )
     lat_lon_quad: LatLonQuad = field(
-        metadata={"name": "LatLonQuad", "type": "Element", "namespace": "http://www.google.com/kml/ext/2.2"}
+        metadata={
+            "name": "LatLonQuad",
+            "type": "Element",
+            "namespace": "http://www.google.com/kml/ext/2.2",
+        }
     )
 
 

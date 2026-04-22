@@ -109,7 +109,10 @@ def read_fnf_mask(
     lon_range = [np.min(longitudes), np.max(longitudes)]
     cross_antimeridian = np.ptp(lon_range) >= np.pi
     if cross_antimeridian:
-        lon_range = [np.max(longitudes[longitudes < 0]), np.min(longitudes[longitudes > 0])]
+        lon_range = [
+            np.max(longitudes[longitudes < 0]),
+            np.min(longitudes[longitudes > 0]),
+        ]
         pad = -pad
 
     # Retrieve the longitude indices.
@@ -130,8 +133,10 @@ def read_fnf_mask(
         )
         return FnfMask(
             mask=mask,
-            lat_axis=fnf_lat_axis[lat_min_px] + geotransform[5] * np.arange(mask.shape[0]),
-            lon_axis=fnf_lon_axis[lon_min_px] + geotransform[1] * np.arange(mask.shape[1]),
+            lat_axis=fnf_lat_axis[lat_min_px]
+            + geotransform[5] * np.arange(mask.shape[0]),
+            lon_axis=fnf_lon_axis[lon_min_px]
+            + geotransform[1] * np.arange(mask.shape[1]),
             nodata_value=np.uint8(band.GetNoDataValue()),
         )
 

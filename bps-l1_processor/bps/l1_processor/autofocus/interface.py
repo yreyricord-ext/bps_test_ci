@@ -36,7 +36,9 @@ class AutofocusConf:
     # h_iono: ionospheric height in meters, not estimated
     ionospheric_height: float = 350000.0
 
-    blocks_conf: AutofocusBlockConfiguration = field(default_factory=AutofocusBlockConfiguration)
+    blocks_conf: AutofocusBlockConfiguration = field(
+        default_factory=AutofocusBlockConfiguration
+    )
 
     num_iterations: int = 3  # Niter: number of iterations
 
@@ -66,7 +68,9 @@ class AutofocusOutputs:
     phase_screen_af: Path
 
 
-def run_autofocus(inputs: AutofocusInputs, outputs: AutofocusOutputs, conf: AutofocusConf):
+def run_autofocus(
+    inputs: AutofocusInputs, outputs: AutofocusOutputs, conf: AutofocusConf
+):
     """Run autofocus module"""
     main_autofocus_bps.run_autofocus(
         str(inputs.slc_iono_corrected),

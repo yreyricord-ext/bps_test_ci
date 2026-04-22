@@ -44,12 +44,18 @@ def _normalize_longitudes(
     antimeridian_crossed = longitude_extent > 180
     if antimeridian_crossed:
         # Longitude interval is changed from [-180, 180) to [0, 360)
-        footprint = [(lon + 360 if lon < 0 else lon, lat) for lon, lat in footprint]  # [0, 360)
-        mask_lon_axis = np.where(mask_lon_axis < 0, mask_lon_axis + 360, mask_lon_axis)  # [0, 360)
+        footprint = [
+            (lon + 360 if lon < 0 else lon, lat) for lon, lat in footprint
+        ]  # [0, 360)
+        mask_lon_axis = np.where(
+            mask_lon_axis < 0, mask_lon_axis + 360, mask_lon_axis
+        )  # [0, 360)
     return footprint, mask_lon_axis
 
 
-def _reorder_points_counterclockwise(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+def _reorder_points_counterclockwise(
+    points: list[tuple[float, float]]
+) -> list[tuple[float, float]]:
     """Reorder points in counterclockwise order, ensuring the first point is repeated at the end to close the polygon if needed."""
 
     pts = points[:-1] if points[0] == points[-1] else points
@@ -80,7 +86,9 @@ def compute_rfi_activation_mask_overlap_fraction(
     footprint, mask_lon_axis = _normalize_longitudes(footprint, mask_lon_axis)
     footprint = _reorder_points_counterclockwise(footprint)
     footprint_latlon = Polygon(footprint)
-    bps_logger.debug(f"RFI mask footprint intersection - footprint after normalization and reordering: {footprint}")
+    bps_logger.debug(
+        f"RFI mask footprint intersection - footprint after normalization and reordering: {footprint}"
+    )
 
     if not footprint_latlon.is_valid or footprint_latlon.area == 0:
         raise RuntimeError(f"Invalid footprint: {footprint}")
@@ -89,8 +97,12 @@ def compute_rfi_activation_mask_overlap_fraction(
     dlat = np.abs(mask_lat_axis[1] - mask_lat_axis[0])
 
     lon_min, lat_min, lon_max, lat_max = footprint_latlon.bounds
-    lon_indices = np.where((mask_lon_axis >= lon_min - dlon) & (mask_lon_axis <= lon_max + dlon))[0]
-    lat_indices = np.where((mask_lat_axis >= lat_min - dlat) & (mask_lat_axis <= lat_max + dlat))[0]
+    lon_indices = np.where(
+        (mask_lon_axis >= lon_min - dlon) & (mask_lon_axis <= lon_max + dlon)
+    )[0]
+    lat_indices = np.where(
+        (mask_lat_axis >= lat_min - dlat) & (mask_lat_axis <= lat_max + dlat)
+    )[0]
 
     lon_center, lat_center = footprint_latlon.centroid.x, footprint_latlon.centroid.y
     latlon_to_utm = _get_utm_converter(lon=lon_center, lat=lat_center).transform
@@ -104,7 +116,9 @@ def compute_rfi_activation_mask_overlap_fraction(
             if not activation_mask[lon_index, lat_index]:
                 continue
 
-            cell_latlon = box(lon - dlon / 2, lat - dlat / 2, lon + dlon / 2, lat + dlat / 2)
+            cell_latlon = box(
+                lon - dlon / 2, lat - dlat / 2, lon + dlon / 2, lat + dlat / 2
+            )
             cell_utm = transform(latlon_to_utm, cell_latlon)
 
             overlap_area += footprint_utm.intersection(cell_utm).area

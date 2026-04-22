@@ -90,7 +90,9 @@ class L1ProductContent:
             quicklook_pauli = preview_folder.joinpath(name_root + "_ql_pauli.png")
             quicklook_hsv = preview_folder.joinpath(name_root + "_ql_hsv.png")
         else:
-            quicklook_lexicographic = preview_folder.joinpath(name_root + "_ql_lexicographic.png")
+            quicklook_lexicographic = preview_folder.joinpath(
+                name_root + "_ql_lexicographic.png"
+            )
         overlay = preview_folder.joinpath(name_root + "_map.kml")
 
         schema_folder = Path("schema")

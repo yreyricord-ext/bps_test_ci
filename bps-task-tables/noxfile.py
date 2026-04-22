@@ -40,7 +40,9 @@ def validate_task_tables(session: nox.Session) -> None:
         "IF_PF_Proc_Task_Table.xsd",
     )
 
-    invalid_task_tables = list(filter(lambda jo: not is_valid(session, jo, schema_reference), task_tables))
+    invalid_task_tables = list(
+        filter(lambda jo: not is_valid(session, jo, schema_reference), task_tables)
+    )
     if invalid_task_tables:
         for table in invalid_task_tables:
             session.warn(f"Invalid TaskTable file: {table}")
@@ -62,7 +64,9 @@ def validate_product_metadata_mapping(session: nox.Session) -> None:
         "IF_PF_Proc_ProductMetadataMapping.xsd",
     )
 
-    invalid_pmm = list(filter(lambda jo: not is_valid(session, jo, schema_reference), pmm_files))
+    invalid_pmm = list(
+        filter(lambda jo: not is_valid(session, jo, schema_reference), pmm_files)
+    )
     if invalid_pmm:
         for pmm in invalid_pmm:
             session.warn(f"Invalid ProductMetadataMapping file: {pmm}")
@@ -74,7 +78,8 @@ def version_update(session: nox.Session) -> None:
     """rename tt and update content: nox -s version_update -- 02.21 02.22"""
     if len(session.posargs) != 2:
         raise RuntimeError(
-            "Unexpected number of input arguments, usage: " + "'python -m nox -s version_update -- 02.00 02.12"
+            "Unexpected number of input arguments, usage: "
+            + "'python -m nox -s version_update -- 02.00 02.12"
         )
 
     current_version, new_version = session.posargs[0:2]

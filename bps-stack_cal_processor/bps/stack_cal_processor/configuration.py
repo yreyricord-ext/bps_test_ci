@@ -340,7 +340,9 @@ class StackCalConf:
         nyquist_window_bounds: tuple[float, float] = (0.5, 0.9)  # [0-1]
         """Control the ratio between SKP estimation window and L1a LUT resolution."""
 
-        calibration_phase_postprocessing: SkpPostprocessingFilterType = SkpPostprocessingFilterType.NONE
+        calibration_phase_postprocessing: SkpPostprocessingFilterType = (
+            SkpPostprocessingFilterType.NONE
+        )
         """How the SKP calibration phase must be postprocessed."""
 
         postprocessing_filter_window_size: float = 1000.0  # [m].
@@ -541,22 +543,38 @@ def fill_stack_data_specs(
         sar_orbit = create_general_sar_orbit(state_vectors)
 
         azimuth_bandwidths.append(float(sampling_constants.baz_hz))
-        azimuth_sampling_starts.append(raster_info.lines_start + roi[0] * raster_info.lines_step)
-        azimuth_compression_window_types.append(ConvolutionWindowType(win_param["azimuth_window_type"].upper()))
-        azimuth_compression_window_parameters.append(float(win_param["azimuth_window_coefficient"]))
+        azimuth_sampling_starts.append(
+            raster_info.lines_start + roi[0] * raster_info.lines_step
+        )
+        azimuth_compression_window_types.append(
+            ConvolutionWindowType(win_param["azimuth_window_type"].upper())
+        )
+        azimuth_compression_window_parameters.append(
+            float(win_param["azimuth_window_coefficient"])
+        )
         azimuth_compression_window_bands.append(
             float(
                 win_param["azimuth_window_bandwidth"]
-                / win_param.get("azimuth_window_total_bandwidth", sampling_constants.faz_hz)
+                / win_param.get(
+                    "azimuth_window_total_bandwidth", sampling_constants.faz_hz
+                )
             )
         )
-        range_sampling_starts.append(float(raster_info.samples_start + roi[1] * raster_info.samples_step))
-        range_compression_window_types.append(ConvolutionWindowType(win_param["range_window_type"].upper()))
-        range_compression_window_parameters.append(float(win_param["range_window_coefficient"]))
+        range_sampling_starts.append(
+            float(raster_info.samples_start + roi[1] * raster_info.samples_step)
+        )
+        range_compression_window_types.append(
+            ConvolutionWindowType(win_param["range_window_type"].upper())
+        )
+        range_compression_window_parameters.append(
+            float(win_param["range_window_coefficient"])
+        )
         range_compression_window_bands.append(
             float(
                 win_param["range_window_bandwidth"]
-                / win_param.get("range_window_total_bandwidth", sampling_constants.frg_hz)
+                / win_param.get(
+                    "range_window_total_bandwidth", sampling_constants.frg_hz
+                )
             )
         )
 
@@ -576,13 +594,31 @@ def fill_stack_data_specs(
             compute_satellite_altitude(satellite_position),
         )
         satellite_orbital_speeds.append(float(np.linalg.norm(satellite_velocity)))
-        satellite_ground_speeds.append(float(compute_satellite_ground_speed(sar_orbit, raster_info, dataset_info, roi)))
+        satellite_ground_speeds.append(
+            float(
+                compute_satellite_ground_speed(
+                    sar_orbit, raster_info, dataset_info, roi
+                )
+            )
+        )
         target_ground_speeds.append(
-            float(compute_target_ground_speed(satellite_position, satellite_velocity, target_position))
+            float(
+                compute_target_ground_speed(
+                    satellite_position, satellite_velocity, target_position
+                )
+            )
         )
         earth_radii.append(float(compute_earth_radius(satellite_position)))
-        look_angles.append(float(compute_look_angle_from_orbit(raster_info, sar_orbit, dataset_info, roi)))
-        incidence_angles.append(float(compute_incidence_angle_from_orbit(sar_orbit, raster_info, dataset_info)))
+        look_angles.append(
+            float(
+                compute_look_angle_from_orbit(raster_info, sar_orbit, dataset_info, roi)
+            )
+        )
+        incidence_angles.append(
+            float(
+                compute_incidence_angle_from_orbit(sar_orbit, raster_info, dataset_info)
+            )
+        )
 
     return StackDataSpecs(
         azimuth_compression_window_types=azimuth_compression_window_types,

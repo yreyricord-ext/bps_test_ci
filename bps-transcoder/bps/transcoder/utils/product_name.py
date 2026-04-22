@@ -203,7 +203,9 @@ def parse_l1product_name(
         raise ValueError("Only 'str' and 'datetime' are supported")
 
     if not re.match(BPS_L1_PRODUCT_REGEX, product_name):
-        raise InvalidBIOMASSProductName(f"'{product_name}' is not a valid name for a BIOMASS product")
+        raise InvalidBIOMASSProductName(
+            f"'{product_name}' is not a valid name for a BIOMASS product"
+        )
 
     satellite_id = product_name[0:3]
     product_type = product_name[4:14]  # S1_SCS__1S
@@ -281,7 +283,9 @@ def parse_l2aproduct_name(
         raise ValueError("Only 'str' and 'datetime' are supported")
 
     if not re.match(BPS_L2A_PRODUCT_REGEX, product_name):
-        raise InvalidBIOMASSProductName(f"'{product_name}' is not a valid name for a BIOMASS product")
+        raise InvalidBIOMASSProductName(
+            f"'{product_name}' is not a valid name for a BIOMASS product"
+        )
 
     satellite_id = product_name[0:3]
     product_type = product_name[4:14]  # FP_XX__L2A
@@ -345,7 +349,9 @@ def parse_l2bproduct_name(
 
     """
     if not re.match(BPS_L2B_PRODUCT_REGEX, product_name):
-        raise InvalidBIOMASSProductName(f"'{product_name}' is not a valid name for a BIOMASS product")
+        raise InvalidBIOMASSProductName(
+            f"'{product_name}' is not a valid name for a BIOMASS product"
+        )
 
     satellite_id = product_name[0:3]
     product_type = product_name[4:14]  # FP_XXX_L2B

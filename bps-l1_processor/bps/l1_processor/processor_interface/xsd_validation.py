@@ -19,6 +19,8 @@ from bps.common.io.parsing import validate
 def validate_aux_pp1(aux_pp1_xml_file: Path):
     """Validate aux pp1"""
     main_folder = importlib.resources.files(bps.l1_processor)
-    aux_pp1_xsd_file = Path(main_folder).joinpath("xsd", "biomass-xsd", "bio-aux-pp1.xsd")
+    aux_pp1_xsd_file = Path(main_folder).joinpath(
+        "xsd", "biomass-xsd", "bio-aux-pp1.xsd"
+    )
 
     validate(xml_file=aux_pp1_xml_file, schema=aux_pp1_xsd_file)

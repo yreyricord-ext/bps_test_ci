@@ -18,7 +18,10 @@ from bps.l1_processor.post.interface import (
     fill_bps_transcoder_configuration,
 )
 from bps.l1_processor.post.rfi_masks_statistics import compute_rfi_masks_statistics
-from bps.l1_processor.processor_interface.aux_pp1 import AuxProcessingParametersL1, DopplerEstimationConf
+from bps.l1_processor.processor_interface.aux_pp1 import (
+    AuxProcessingParametersL1,
+    DopplerEstimationConf,
+)
 from bps.l1_processor.processor_interface.joborder_l1 import (
     L1JobOrder,
     L1RXOnlyOutputProducts,
@@ -40,10 +43,14 @@ def generate_export_products_list(
     if l1_core_processor_outputs.main_slc_id is None:
         raise RuntimeError("Main SLC intermediate ID not defined")
 
-    slc_product = l1_core_processor_outputs.output_products.get(l1_core_processor_outputs.main_slc_id)
+    slc_product = l1_core_processor_outputs.output_products.get(
+        l1_core_processor_outputs.main_slc_id
+    )
     assert slc_product is not None
 
-    grd_product = l1_core_processor_outputs.output_products.get(IntermediateProductID.GRD)
+    grd_product = l1_core_processor_outputs.output_products.get(
+        IntermediateProductID.GRD
+    )
 
     if isinstance(requested_products, L1RXOnlyOutputProducts):
         monitoring_required = False
@@ -86,7 +93,9 @@ def run_l1_post_processing(
 ):
     """Execute L1 post processing: export of the output products in the bps format"""
 
-    export_products = generate_export_products_list(l1_core_processor_outputs, job_order.io_products.output)
+    export_products = generate_export_products_list(
+        l1_core_processor_outputs, job_order.io_products.output
+    )
 
     dc_fallback_activated = False
     dc_annotations = None
@@ -102,26 +111,39 @@ def run_l1_post_processing(
                     combined_dc_grid=dc_grid_product.path,
                 )
             else:
-                aux_pp1.doppler_estimation.method = DopplerEstimationConf.Method.GEOMETRY
+                aux_pp1.doppler_estimation.method = (
+                    DopplerEstimationConf.Method.GEOMETRY
+                )
                 dc_fallback_activated = True
 
     bps_transcoder_configuration = fill_bps_transcoder_configuration(
         job_order, aux_pp1, l1_core_processor_outputs.extracted_raw_annotation
     )
 
-    intermediate_files = {id.name: info.path for id, info in l1_core_processor_outputs.output_products.items()}
+    intermediate_files = {
+        id.name: info.path
+        for id, info in l1_core_processor_outputs.output_products.items()
+    }
 
     auxiliary_files = job_order.auxiliary_files.get_all_aux_products_paths()
 
-    l1_pre_proc_report = parse_annotations(l1_core_processor_outputs.preprocessor_report.read_text())
+    l1_pre_proc_report = parse_annotations(
+        l1_core_processor_outputs.preprocessor_report.read_text()
+    )
 
     rfi_masks_statistics = compute_rfi_masks_statistics(
-        rfi_frequency_mask=intermediate_files.get(IntermediateProductID.RFI_FREQ_MASK.name),
+        rfi_frequency_mask=intermediate_files.get(
+            IntermediateProductID.RFI_FREQ_MASK.name
+        ),
         rfi_time_mask=intermediate_files.get(IntermediateProductID.RFI_TIME_MASK.name),
     )
 
-    iono_cal_report_file = intermediate_files.get(IntermediateProductID.IONO_CAL_REPORT.name, None)
-    iono_cal_report = read_iono_cal_report(iono_cal_report_file) if iono_cal_report_file else None
+    iono_cal_report_file = intermediate_files.get(
+        IntermediateProductID.IONO_CAL_REPORT.name, None
+    )
+    iono_cal_report = (
+        read_iono_cal_report(iono_cal_report_file) if iono_cal_report_file else None
+    )
 
     for product, add_monitoring in export_products:
         export_in_bps_format(

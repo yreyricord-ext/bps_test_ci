@@ -88,5 +88,9 @@ def raise_if_invalid_toi(toi: TimeOfInterest):
     InvalidTimeOfInterestError
 
     """
-    if toi.time_begin is not None and toi.time_end is not None and toi.time_begin >= toi.time_end:
+    if (
+        toi.time_begin is not None
+        and toi.time_end is not None
+        and toi.time_begin >= toi.time_end
+    ):
         raise InvalidTimeOfInterestError("End time must be later than start time")

@@ -19,7 +19,10 @@ import numpy.typing as npt
 from arepytools.io import open_product_folder
 from arepytools.io.metadata import EPolarization
 from bps.common import bps_logger
-from bps.common.configuration import fill_bps_configuration_file, write_bps_configuration_file
+from bps.common.configuration import (
+    fill_bps_configuration_file,
+    write_bps_configuration_file,
+)
 from bps.common.io import common
 from bps.common.roi_utils import RegionOfInterest
 from bps.common.runner_helper import run_application
@@ -41,12 +44,20 @@ from bps.stack_cal_processor.input_manager import (
     StackCalProcessorInputProducts,
     select_calibration_reference_image,
 )
-from bps.stack_coreg_processor.input_file import BPSCoregProcessorInputFile, CoregProcessorInputFile
-from bps.stack_coreg_processor.interface import write_coreg_configuration_file, write_coreg_input_file
+from bps.stack_coreg_processor.input_file import (
+    BPSCoregProcessorInputFile,
+    CoregProcessorInputFile,
+)
+from bps.stack_coreg_processor.interface import (
+    write_coreg_configuration_file,
+    write_coreg_input_file,
+)
 from bps.stack_processor import __version__ as VERSION
 from bps.stack_processor.execution.fnf import read_fnf_mask
 from bps.stack_processor.execution.utils import setup_coreg_processor_env
-from bps.stack_processor.interface.external.aux_pps import AuxiliaryStaprocessingParameters
+from bps.stack_processor.interface.external.aux_pps import (
+    AuxiliaryStaprocessingParameters,
+)
 from bps.stack_processor.interface.external.joborder_stack import StackJobOrder
 from bps.stack_processor.interface.external.utils import (
     fill_stack_cal_conf_from_aux_pps,
@@ -159,7 +170,9 @@ class StackCalExecutionManager:
             raise ValueError("Number of threads must be positive")
 
         # Store the coregistration primary imgae index.
-        coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
+        coreg_primary_image_index = stack_pre_proc_exec_products[
+            "coreg_primary_image_index"
+        ]
 
         # Select the calibration primary image index.
         calib_reference_image_index = select_calibration_reference_image(
@@ -170,7 +183,9 @@ class StackCalExecutionManager:
                 coreg_primary_image_index=coreg_primary_image_index,
             ),
             rfi_indices=stack_pre_proc_exec_products["rfi_indices"],
-            faraday_decorrelation_indices=stack_pre_proc_exec_products["faraday_rotations"],
+            faraday_decorrelation_indices=stack_pre_proc_exec_products[
+                "faraday_rotations"
+            ],
             coreg_primary_image_index=coreg_primary_image_index,
             input_stack_paths=self.job_order.input_stack,
         )
@@ -200,8 +215,12 @@ class StackCalExecutionManager:
         stack_cal_conf = fill_stack_cal_conf_from_aux_pps(
             aux_pps=self.aux_pps,
             polarizations=stack_pre_proc_exec_products["stack_polarizations"],
-            skp_lut_azimuth_decimation_factor=lut_shift_exec_products["lut_azimuth_decimation_factor"],
-            skp_lut_range_decimation_factor=lut_shift_exec_products["lut_range_decimation_factor"],
+            skp_lut_azimuth_decimation_factor=lut_shift_exec_products[
+                "lut_azimuth_decimation_factor"
+            ],
+            skp_lut_range_decimation_factor=lut_shift_exec_products[
+                "lut_range_decimation_factor"
+            ],
         )
 
         # Preparing the execution manager and kick-off the execution.
@@ -229,14 +248,20 @@ class StackCalExecutionManager:
         stack_data_specs = fill_stack_data_specs(
             coreg_products=input_manager.get_coreg_products(),
             coreg_primary_image_index=coreg_primary_image_index,
-            window_compression_parameters=stack_pre_proc_exec_products["l1a_product_focwindow_params"],
+            window_compression_parameters=stack_pre_proc_exec_products[
+                "l1a_product_focwindow_params"
+            ],
             roi=stack_pre_proc_exec_products["stack_roi"],
         )
 
         # Kick off the calibration stack.
         bps_logger.info(
             "Kicking-off the calibration stack. Running [%s]",
-            ", ".join(m for m, on in enabled_modules.items() if on) if any(enabled_modules.values()) > 0 else "nothing",
+            (
+                ", ".join(m for m, on in enabled_modules.items() if on)
+                if any(enabled_modules.values()) > 0
+                else "nothing"
+            ),
         )
 
         # Loading the data that are common to all modules.
@@ -293,7 +318,9 @@ class StackCalExecutionManager:
             ).warp_stack_multithreaded(
                 stack_pre_proc_output_products=stack_pre_proc_output_products,
                 stack_coreg_proc_output_products=stack_coreg_proc_output_products,
-                coreg_primary_image_index=stack_pre_proc_exec_products["coreg_primary_image_index"],
+                coreg_primary_image_index=stack_pre_proc_exec_products[
+                    "coreg_primary_image_index"
+                ],
                 polarizations=stack_pre_proc_exec_products["stack_polarizations"],
                 roi=stack_pre_proc_exec_products["stack_roi"],
                 max_num_threads=num_worker_threads,
@@ -371,7 +398,9 @@ class _StackWarpingManager:
 
         # Prepare the coregistration configuration. Coregistration method must
         # be set to "Geometry" otherwise the BPSStackProcessor stops.
-        self.coreg_configuration_file_path = self.breakpoint_dir / "coregWarpingConfig.xml"
+        self.coreg_configuration_file_path = (
+            self.breakpoint_dir / "coregWarpingConfig.xml"
+        )
         write_coreg_configuration_file(
             fill_stack_coreg_processor_config(
                 aux_pps=aux_pps,
@@ -446,7 +475,9 @@ class _StackWarpingManager:
 
         # If the warping was already executed. Just read the data.
         if self._status_file_path().is_file():
-            bps_logger.info("Stack without azimuth residual shifts already available. Loading stack")
+            bps_logger.info(
+                "Stack without azimuth residual shifts already available. Loading stack"
+            )
             warped_stack = self._read_warped_stack_from_status_file_multithreaded(
                 num_images=nimages,
                 polarizations=polarizations,
@@ -466,8 +497,12 @@ class _StackWarpingManager:
                         stack_pre_proc_primary_output_products=stack_pre_proc_output_products[
                             coreg_primary_image_index
                         ],
-                        stack_pre_proc_secondary_output_products=stack_pre_proc_output_products[index_s],
-                        stack_coreg_proc_secondary_output_products=stack_coreg_proc_output_products[index_s],
+                        stack_pre_proc_secondary_output_products=stack_pre_proc_output_products[
+                            index_s
+                        ],
+                        stack_coreg_proc_secondary_output_products=stack_coreg_proc_output_products[
+                            index_s
+                        ],
                         polarizations=polarizations,
                         roi=roi,
                     )
@@ -488,8 +523,16 @@ class _StackWarpingManager:
         if (
             len(warped_stack) != nimages
             or warped_stack[coreg_primary_image_index] is not None
-            or any(warped_stack[i] is None for i in range(nimages) if i != coreg_primary_image_index)
-            or any(len(warped_stack[i]) != npolarizations for i in range(nimages) if i != coreg_primary_image_index)
+            or any(
+                warped_stack[i] is None
+                for i in range(nimages)
+                if i != coreg_primary_image_index
+            )
+            or any(
+                len(warped_stack[i]) != npolarizations
+                for i in range(nimages)
+                if i != coreg_primary_image_index
+            )
         ):
             raise RuntimeError("Broken stack_cal_processor working directory.")
 
@@ -506,7 +549,9 @@ class _StackWarpingManager:
     ) -> tuple[npt.NDArray[complex], ...]:
         """Execute the image warping of a product."""
         # The output path.
-        output_pf_path = self._bps_coreg_output_pf_path(stack_pre_proc_secondary_output_products)
+        output_pf_path = self._bps_coreg_output_pf_path(
+            stack_pre_proc_secondary_output_products
+        )
         output_pf_path.parent.mkdir(exist_ok=True)
 
         # Write the coregistration input files.
@@ -536,7 +581,10 @@ class _StackWarpingManager:
         bps_logger.debug("Loading coregistered image %s", output_pf_path)
         output_pf = open_product_folder(output_pf_path)
         return tuple(
-            read_productfolder_data_by_polarization(output_pf, polarization=pol, roi=roi) for pol in polarizations
+            read_productfolder_data_by_polarization(
+                output_pf, polarization=pol, roi=roi
+            )
+            for pol in polarizations
         )
 
     def _write_status_file(
@@ -547,12 +595,16 @@ class _StackWarpingManager:
     ):
         """Write the status file with the output information."""
         warped_stack_info = {
-            f"{i:02d}": str(self._bps_coreg_output_pf_path(stack_pre_proc_output_products[i]))
+            f"{i:02d}": str(
+                self._bps_coreg_output_pf_path(stack_pre_proc_output_products[i])
+            )
             for i in range(len(stack_pre_proc_output_products))
             if i != coreg_primary_image_index
         }
         if not all(Path(pf_path).exists() for pf_path in warped_stack_info.values()):
-            raise RuntimeError("Invalid status file in stack_cal_processor's intermediate data dir")
+            raise RuntimeError(
+                "Invalid status file in stack_cal_processor's intermediate data dir"
+            )
 
         self._status_file_path().write_text(
             json.dumps(warped_stack_info, indent=2),
@@ -585,7 +637,10 @@ class _StackWarpingManager:
             def read_image_fn(i):
                 pf = open_product_folder(warped_stack_info[f"{i:02d}"])
                 warped_stack[i] = tuple(
-                    read_productfolder_data_by_polarization(pf, polarization=pol, roi=roi) for pol in polarizations
+                    read_productfolder_data_by_polarization(
+                        pf, polarization=pol, roi=roi
+                    )
+                    for pol in polarizations
                 )
 
             for _ in executor.map(
@@ -602,7 +657,9 @@ class _StackWarpingManager:
     ) -> Path:
         """The BPSStackProcessor bin appends the suffix _Cor to the output PF."""
         output_pf_name = stack_pre_proc_secondary_output_products.raw_data_product.name
-        unique_id = stack_pre_proc_secondary_output_products.raw_data_product.parent.name
+        unique_id = (
+            stack_pre_proc_secondary_output_products.raw_data_product.parent.name
+        )
         output_pf_path = self.breakpoint_dir / unique_id / f"{output_pf_name}_Cor"
         return output_pf_path.resolve()
 
@@ -628,7 +685,9 @@ def _read_skp_fnf_mask(
         return None
 
     # The Lat/Lon LUTs of the coregitration primary.
-    coreg_primary_luts = lut_shift_exec_products["lut_data"][stack_pre_proc_exec_products["coreg_primary_image_index"]]
+    coreg_primary_luts = lut_shift_exec_products["lut_data"][
+        stack_pre_proc_exec_products["coreg_primary_image_index"]
+    ]
     coreg_primary_lut_lat = np.deg2rad(coreg_primary_luts["latitude"])
     coreg_primary_lut_lon = np.deg2rad(coreg_primary_luts["longitude"])
 

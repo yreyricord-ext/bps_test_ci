@@ -12,7 +12,9 @@ from bps.transcoder.utils.quicklook_utils import compute_quicklook_from_pol_data
 
 def _random_data(num_azimuths: int, num_ranges: int) -> np.ndarray:
     """Just random complex data."""
-    return np.random.rand(num_azimuths, num_ranges) + 1j * np.random.rand(num_azimuths, num_ranges)
+    return np.random.rand(num_azimuths, num_ranges) + 1j * np.random.rand(
+        num_azimuths, num_ranges
+    )
 
 
 class QuickLookFromPolDataTest(unittest.TestCase):
@@ -25,8 +27,12 @@ class QuickLookFromPolDataTest(unittest.TestCase):
         data_vv = _random_data(2000, 100)
 
         np.testing.assert_equal(
-            compute_quicklook_from_pol_data({"H/H": zeros, "H/V": data_hv, "V/H": data_vh, "V/V": data_vv}),
-            compute_quicklook_from_pol_data({"H/V": data_hv, "V/H": data_vh, "V/V": data_vv}),
+            compute_quicklook_from_pol_data(
+                {"H/H": zeros, "H/V": data_hv, "V/H": data_vh, "V/V": data_vv}
+            ),
+            compute_quicklook_from_pol_data(
+                {"H/V": data_hv, "V/H": data_vh, "V/V": data_vv}
+            ),
         )
 
     def test_compute_quicklook_from_pol_data_missing_hv(self):
@@ -38,8 +44,12 @@ class QuickLookFromPolDataTest(unittest.TestCase):
         data_vv = _random_data(2000, 100)
 
         np.testing.assert_equal(
-            compute_quicklook_from_pol_data({"H/H": data_hh, "H/V": zeros, "V/H": data_vh, "V/V": data_vv}),
-            compute_quicklook_from_pol_data({"H/H": data_hh, "V/H": data_vh, "V/V": data_vv}),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "H/V": zeros, "V/H": data_vh, "V/V": data_vv}
+            ),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "V/H": data_vh, "V/V": data_vv}
+            ),
         )
 
     def test_compute_quicklook_from_pol_data_missing_vh(self):
@@ -51,8 +61,12 @@ class QuickLookFromPolDataTest(unittest.TestCase):
         data_vv = _random_data(2000, 100)
 
         np.testing.assert_equal(
-            compute_quicklook_from_pol_data({"H/H": data_hh, "H/V": data_hv, "V/H": zeros, "V/V": data_vv}),
-            compute_quicklook_from_pol_data({"H/H": data_hh, "H/V": data_hv, "V/V": data_vv}),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "H/V": data_hv, "V/H": zeros, "V/V": data_vv}
+            ),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "H/V": data_hv, "V/V": data_vv}
+            ),
         )
 
     def test_compute_quicklook_from_pol_data_missing_vv(self):
@@ -64,8 +78,12 @@ class QuickLookFromPolDataTest(unittest.TestCase):
         data_vh = _random_data(2000, 100)
 
         np.testing.assert_equal(
-            compute_quicklook_from_pol_data({"H/H": data_hh, "H/V": data_hv, "V/H": data_vh, "V/V": zeros}),
-            compute_quicklook_from_pol_data({"H/H": data_hh, "H/V": data_hv, "V/H": data_vh}),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "H/V": data_hv, "V/H": data_vh, "V/V": zeros}
+            ),
+            compute_quicklook_from_pol_data(
+                {"H/H": data_hh, "H/V": data_hv, "V/H": data_vh}
+            ),
         )
 
 

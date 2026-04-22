@@ -63,7 +63,9 @@ def write_coreg_input_file(input_file: BPSCoregProcessorInputFile, output_path: 
         raise OSError(f"Writing to {output_path} failed")
 
 
-def write_coreg_configuration_file(conf: CoregStackProcessorInternalConfiguration, output_path: Path):
+def write_coreg_configuration_file(
+    conf: CoregStackProcessorInternalConfiguration, output_path: Path
+):
     """
     Write the BPSStackProcessor configuration file.
 
@@ -168,7 +170,9 @@ def write_stop_and_resume_file(
                 indent=2,
             )
         if not output_path.exists():
-            bps_logger.warning("Could not export stack's state file. Resuming STA_P will not be possible")
+            bps_logger.warning(
+                "Could not export stack's state file. Resuming STA_P will not be possible"
+            )
     except Exception as err:
         bps_logger.error(
             "Error occurred while writing stack's coreg state file %s to working directory",
@@ -260,20 +264,29 @@ def load_actualized_coregistration_parameters_raise_if_invalid(
 
     coreg_params = xmltodict.parse(actualized_param_path.read_text())
     if "CoregistrationParams" not in coreg_params:
-        raise StackCoregProcessorRuntimeError(f"{actualized_param_path} misses 'CoregistrationParams'")
+        raise StackCoregProcessorRuntimeError(
+            f"{actualized_param_path} misses 'CoregistrationParams'"
+        )
     coreg_params = coreg_params["CoregistrationParams"]
 
-    missing_tags = tuple(t in coreg_params for t in expected_tags if t not in coreg_params)
+    missing_tags = tuple(
+        t in coreg_params for t in expected_tags if t not in coreg_params
+    )
     if len(missing_tags) > 0:
-        raise StackCoregProcessorRuntimeError(f"{actualized_param_path} misses {missing_tags}")
+        raise StackCoregProcessorRuntimeError(
+            f"{actualized_param_path} misses {missing_tags}"
+        )
 
     return {
         "coregistration_method": COREG_CONF_TO_L1C_CONF[
-            CoregStackProcessorInternalConfiguration.CoregMode(coreg_params["ActualizedCoregistrationMode"])
+            CoregStackProcessorInternalConfiguration.CoregMode(
+                coreg_params["ActualizedCoregistrationMode"]
+            )
         ],
         "quality_coregistration_azimuth": float(coreg_params["R2Azimuth"]),
         "quality_coregistration_range": float(coreg_params["R2Range"]),
         "quality_coregistration": float(coreg_params["R2"]),
         "valid_blocks_ratio": 0.01 * float(coreg_params["ValidBlocksPercentage"]),
-        "common_band_average_bandwidth_ratio": 0.01 * float(coreg_params["CommonBandAverageBandwidthPercentage"]),
+        "common_band_average_bandwidth_ratio": 0.01
+        * float(coreg_params["CommonBandAverageBandwidthPercentage"]),
     }

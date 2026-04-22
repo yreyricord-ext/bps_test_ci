@@ -40,7 +40,9 @@ def _translate_acquisition_mode_parameters_from_model(
 
     int_cal_params: dict[Polarization, IntCalParameters] = {}
     for param in model.int_cal_parameters_list.int_cal_parameters:
-        int_cal_params[Polarization(param.polarisation.value)] = _translate_int_cal_parameters(param)
+        int_cal_params[Polarization(param.polarisation.value)] = (
+            _translate_int_cal_parameters(param)
+        )
 
     return AcqModeParameters(
         acquisition_mode=acquisition_mode,
@@ -67,17 +69,25 @@ def translate_model_to_aux_ins_parameters(
     acq_mode_parameters: dict[AcquisitionMode, AcqModeParameters] = {}
     for acq_mode in model.acquisition_mode_list.acquisition_mode:
         acquisition_mode = _translate_acquisition_mode_string(acq_mode.acquisition_mode)
-        acq_mode_parameters[acquisition_mode] = _translate_acquisition_mode_parameters_from_model(acq_mode)
+        acq_mode_parameters[acquisition_mode] = (
+            _translate_acquisition_mode_parameters_from_model(acq_mode)
+        )
 
         # Commissioning phase uses tomographic parameters
         (swath, phase_id) = acquisition_mode
         if phase_id == MissionPhaseID.TOMOGRAPHIC:
-            acq_mode_parameters[(swath, MissionPhaseID.COMMISSIONING)] = acq_mode_parameters[acquisition_mode]
+            acq_mode_parameters[(swath, MissionPhaseID.COMMISSIONING)] = (
+                acq_mode_parameters[acquisition_mode]
+            )
 
     return AuxInsParameters(
-        radar_frequency=translate_common.translate_float_with_unit(model.radar_frequency),
+        radar_frequency=translate_common.translate_float_with_unit(
+            model.radar_frequency
+        ),
         roll_bias=translate_common.translate_float_with_unit(model.roll_bias),
         tx_start_time=translate_common.translate_float_with_unit(model.tx_start_time),
-        calibration_signals_swp=translate_common.translate_float_with_unit(model.calibration_signals_swp),
+        calibration_signals_swp=translate_common.translate_float_with_unit(
+            model.calibration_signals_swp
+        ),
         parameters=acq_mode_parameters,
     )

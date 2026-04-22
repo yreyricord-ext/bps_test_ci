@@ -33,7 +33,9 @@ from bps.common import AcquisitionMode, Polarization, bps_logger
 from bps.l1_pre_processor.aux_ins.aux_ins import AuxInsParameters
 
 
-def retrieve_noise_power(aux_ins: AuxInsParameters, acquisition_mode: AcquisitionMode) -> dict[Polarization, complex]:
+def retrieve_noise_power(
+    aux_ins: AuxInsParameters, acquisition_mode: AcquisitionMode
+) -> dict[Polarization, complex]:
     """Retrieve noise power from aux ins parameters"""
     params = aux_ins.parameters[acquisition_mode]
 
@@ -67,13 +69,17 @@ def write_estimated_noise_product(
 ):
     """Write a default estimated noise product"""
     ref_product = open_product_folder(reference_product)
-    ref_channel = read_metadata(ref_product.get_channel_metadata(ref_product.get_channels_list()[0]))
+    ref_channel = read_metadata(
+        ref_product.get_channel_metadata(ref_product.get_channels_list()[0])
+    )
     ref_raster_info = ref_channel.get_raster_info()
     ref_swath_info = ref_channel.get_swath_info()
 
     # Times
     preamble_time = ref_raster_info.lines_start
-    postamble_time = ref_raster_info.lines_start + ref_raster_info.lines_step * ref_raster_info.lines
+    postamble_time = (
+        ref_raster_info.lines_start + ref_raster_info.lines_step * ref_raster_info.lines
+    )
 
     # Output acquisition time line
     acq_time_line = AcquisitionTimeLine()

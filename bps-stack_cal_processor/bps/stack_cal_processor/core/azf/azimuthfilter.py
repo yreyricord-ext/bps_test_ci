@@ -114,7 +114,9 @@ def azimuth_spectral_filtering(
     np.set_printoptions(formatter={"float": "{:0.4f}".format})
 
     # The estimation precision.
-    estimation_dtypes = EstimationDType.from_32bit_flag(use_32bit_flag=conf.use_32bit_precision)
+    estimation_dtypes = EstimationDType.from_32bit_flag(
+        use_32bit_flag=conf.use_32bit_precision
+    )
     bps_logger.info(
         "Using %s for estimating the interferometric models",
         estimation_dtypes,

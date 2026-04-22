@@ -22,13 +22,17 @@ class _SamplingFactors:
         """Retrieve factors from configuration of given swath"""
         return cls(
             azimuth_up_sampling=processing_parameters.azimuth_upsampling_factor[swath],
-            azimuth_down_sampling=processing_parameters.azimuth_downsampling_factor[swath],
+            azimuth_down_sampling=processing_parameters.azimuth_downsampling_factor[
+                swath
+            ],
             range_up_sampling=processing_parameters.range_upsampling_factor[swath],
             range_down_sampling=processing_parameters.range_downsampling_factor[swath],
         )
 
 
-def _create_no_data_mask_from_margins(data_shape: tuple[int, int], margins: tuple[int, int]):
+def _create_no_data_mask_from_margins(
+    data_shape: tuple[int, int], margins: tuple[int, int]
+):
     nodata_mask = np.full(tuple(np.subtract(data_shape, margins)), False)
     nodata_mask = np.pad(
         nodata_mask,
@@ -80,10 +84,14 @@ class _SCSMarginsComputer:
         return overlaps
 
 
-def create_no_data_mask(data_shape, product_type: str, processing_parameters, swath: str):
+def create_no_data_mask(
+    data_shape, product_type: str, processing_parameters, swath: str
+):
     """Compute nodata mask based on processing configuration and data level"""
 
-    azimuth_focusing_margins_removed = processing_parameters.azimuth_focusing_margins_removal_flag
+    azimuth_focusing_margins_removed = (
+        processing_parameters.azimuth_focusing_margins_removal_flag
+    )
     if azimuth_focusing_margins_removed:
         return np.full(data_shape, False)
 
@@ -92,9 +100,13 @@ def create_no_data_mask(data_shape, product_type: str, processing_parameters, sw
         processing_parameters.azimuth_compression_block_overlap_samples,
     )
     if product_type == "DGM":
-        sampling_factors = _SamplingFactors.from_processing_parameters(processing_parameters, swath)
+        sampling_factors = _SamplingFactors.from_processing_parameters(
+            processing_parameters, swath
+        )
         margins_computer = _DGMMarginsComputer(sampling_factors)
     else:
         margins_computer = _SCSMarginsComputer()
 
-    return _create_no_data_mask_on_focusing_margins_kept(data_shape, margins_computer, overlaps)
+    return _create_no_data_mask_on_focusing_margins_kept(
+        data_shape, margins_computer, overlaps
+    )

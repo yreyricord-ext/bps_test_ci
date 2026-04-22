@@ -46,10 +46,15 @@ def _parse_footprint_string_with_spaces(footprint_str) -> list[list[float]]:
     if len(coords) != 8:
         raise RuntimeError(f"Cannot read footprint: {footprint_str}")
 
-    return [[coords[2 * corner_index], coords[2 * corner_index + 1]] for corner_index in range(4)]
+    return [
+        [coords[2 * corner_index], coords[2 * corner_index + 1]]
+        for corner_index in range(4)
+    ]
 
 
-def parse_footprint_string(footprint_str: str, closed: bool = False) -> list[list[float]]:
+def parse_footprint_string(
+    footprint_str: str, closed: bool = False
+) -> list[list[float]]:
     """Parse footprint string
 
     "1 2 3 4 5 6 7 8" and "1,2 3,4 5,6 7,8" are both supported

@@ -74,7 +74,8 @@ def remove_synthetic_phase_multithreaded(
         # The core routine to remove the synthetic interferogram.
         def remove_synthetic_phase_fn(img, pol):
             preproc_stack_images[img][pol] = (
-                np.exp(1j * synth_phases[img], dtype=dtypes.complex_dtype) * stack_images[img][pol]
+                np.exp(1j * synth_phases[img], dtype=dtypes.complex_dtype)
+                * stack_images[img][pol]
             )
 
         for _ in executor.map(

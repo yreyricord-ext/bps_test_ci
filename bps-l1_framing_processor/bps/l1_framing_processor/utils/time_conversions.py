@@ -104,7 +104,9 @@ def datetime64_to_compact_string(date):
     str
         Time (str, compact)
     """
-    return np.datetime_as_string(date, unit="s").item().replace("-", "").replace(":", "")
+    return (
+        np.datetime_as_string(date, unit="s").item().replace("-", "").replace(":", "")
+    )
 
 
 def base36encode(number, alphabet="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"):

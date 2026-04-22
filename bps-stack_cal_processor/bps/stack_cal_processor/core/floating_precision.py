@@ -49,7 +49,9 @@ class EstimationDType:
         elif dtype_precision is EstimationDTypePrecision.BIT_64:
             self.complex_dtype = np.complex128
         else:
-            raise InvalidEstimationDTypePrecisionError(f"Invalid floating point precision '{dtype_precision}'")
+            raise InvalidEstimationDTypePrecisionError(
+                f"Invalid floating point precision '{dtype_precision}'"
+            )
         self.float_dtype = np.finfo(self.complex_dtype).dtype
 
     @classmethod
@@ -86,7 +88,9 @@ def assert_numeric_types_equal(
     AssertionError
 
     """
-    assert variable.dtype == expected_dtype, "unexpected dtype (expected={}, got={})".format(
+    assert (
+        variable.dtype == expected_dtype
+    ), "unexpected dtype (expected={}, got={})".format(
         np.dtype(expected_dtype), variable.dtype
     )
 
@@ -113,6 +117,8 @@ def assert_list_numeric_types_equal(
 
     """
     if len(variables) > 0:
-        assert all(v.dtype == expected_dtype for v in variables), "unexpected dtype (expected={}, got={})".format(
+        assert all(
+            v.dtype == expected_dtype for v in variables
+        ), "unexpected dtype (expected={}, got={})".format(
             np.dtype(expected_dtype), variables[0].dtype
         )

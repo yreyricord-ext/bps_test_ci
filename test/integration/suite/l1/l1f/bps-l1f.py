@@ -28,7 +28,11 @@ def test_bps_l1f_001(session: TestSession, env: Environment, _: DataRepository):
     completed_process = env.run("bps_l1_framing_processor", "--help")
 
     assert completed_process.stdout is not None
-    session.expect_true(completed_process.stdout.read_text().startswith("Usage: bps_l1_framing_processor"))
+    session.expect_true(
+        completed_process.stdout.read_text().startswith(
+            "Usage: bps_l1_framing_processor"
+        )
+    )
 
     if completed_process.returncode != 0:
         assert completed_process.stderr is not None

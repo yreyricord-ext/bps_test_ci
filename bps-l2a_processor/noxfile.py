@@ -22,7 +22,10 @@ def install_bps_dependencies(session: nox.Session):
     )
 
 
-@nox.session(python=noxfile_common.UNITTEST_PYVERSIONS, venv_backend=noxfile_common.CONDABUILD_BACKEND)
+@nox.session(
+    python=noxfile_common.UNITTEST_PYVERSIONS,
+    venv_backend=noxfile_common.CONDABUILD_BACKEND,
+)
 def unittest(session: nox.Session):
     """Run unittest for current package"""
     install_bps_dependencies(session)

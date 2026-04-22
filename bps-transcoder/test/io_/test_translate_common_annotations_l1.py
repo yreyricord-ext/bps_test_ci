@@ -14,7 +14,11 @@ import unittest
 
 from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common.io import common, common_types
-from bps.transcoder.io import common_annotation_l1, common_annotation_models_l1, translate_common_annotation_l1
+from bps.transcoder.io import (
+    common_annotation_l1,
+    common_annotation_models_l1,
+    translate_common_annotation_l1,
+)
 
 
 class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
@@ -24,40 +28,72 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         """Noise gain translation"""
         model = common_annotation_models_l1.NoiseGainListType(
             noise_gain=[
-                common_types.FloatWithPolarisation(value=3, polarisation=common_types.PolarisationType.HH),
-                common_types.FloatWithPolarisation(value=5, polarisation=common_types.PolarisationType.HV),
+                common_types.FloatWithPolarisation(
+                    value=3, polarisation=common_types.PolarisationType.HH
+                ),
+                common_types.FloatWithPolarisation(
+                    value=5, polarisation=common_types.PolarisationType.HV
+                ),
             ],
             count=2,
         )
         translated = [(3, common.PolarisationType.HH), (5, common.PolarisationType.HV)]
 
-        assert translate_common_annotation_l1.translate_noise_gain_list(model) == translated
-        assert translate_common_annotation_l1.translate_noise_gain_list_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_noise_gain_list(model)
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_noise_gain_list_to_model(
+                translated
+            )
+            == model
+        )
 
     def test_translate_processing_gain_list(self):
         """Processing gain translation"""
         model = common_annotation_models_l1.ProcessingGainListType(
             processing_gain=[
-                common_types.FloatWithPolarisation(value=3, polarisation=common_types.PolarisationType.HH),
-                common_types.FloatWithPolarisation(value=5, polarisation=common_types.PolarisationType.HV),
+                common_types.FloatWithPolarisation(
+                    value=3, polarisation=common_types.PolarisationType.HH
+                ),
+                common_types.FloatWithPolarisation(
+                    value=5, polarisation=common_types.PolarisationType.HV
+                ),
             ],
             count=2,
         )
         translated = [(3, common.PolarisationType.HH), (5, common.PolarisationType.HV)]
 
-        assert translate_common_annotation_l1.translate_processing_gain_list(model) == translated
-        assert translate_common_annotation_l1.translate_processing_gain_list_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_processing_gain_list(model)
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_processing_gain_list_to_model(
+                translated
+            )
+            == model
+        )
 
     def test_translate_spectrum_processing_parameters_type(self):
         """Transalte spectrum proc params"""
         model = common_annotation_models_l1.SpectrumProcessingParametersType(
             window_type=common_annotation_models_l1.WeightingWindowType.HAMMING,
             window_coefficient=0.2,
-            total_bandwidth=common_types.DoubleWithUnit(value=1.2, units=common_types.UomType.HZ),
-            processing_bandwidth=common_types.DoubleWithUnit(value=1.1, units=common_types.UomType.HZ),
-            look_bandwidth=common_types.DoubleWithUnit(value=0.9, units=common_types.UomType.HZ),
+            total_bandwidth=common_types.DoubleWithUnit(
+                value=1.2, units=common_types.UomType.HZ
+            ),
+            processing_bandwidth=common_types.DoubleWithUnit(
+                value=1.1, units=common_types.UomType.HZ
+            ),
+            look_bandwidth=common_types.DoubleWithUnit(
+                value=0.9, units=common_types.UomType.HZ
+            ),
             number_of_looks=3,
-            look_overlap=common_types.DoubleWithUnit(value=0.5, units=common_types.UomType.HZ),
+            look_overlap=common_types.DoubleWithUnit(
+                value=0.5, units=common_types.UomType.HZ
+            ),
         )
 
         translated = common_annotation_l1.SpectrumProcessingParametersType(
@@ -70,20 +106,36 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             look_overlap=0.5,
         )
 
-        assert translate_common_annotation_l1.translate_spectrum_processing_parameters_type(model) == translated
         assert (
-            translate_common_annotation_l1.translate_spectrum_processing_parameters_type_to_model(translated) == model
+            translate_common_annotation_l1.translate_spectrum_processing_parameters_type(
+                model
+            )
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_spectrum_processing_parameters_type_to_model(
+                translated
+            )
+            == model
         )
 
     def test_translate_processing_parameters(self):
         az_param_model = common_annotation_models_l1.SpectrumProcessingParametersType(
             window_type=common_annotation_models_l1.WeightingWindowType.HAMMING,
             window_coefficient=0.2,
-            total_bandwidth=common_types.DoubleWithUnit(value=1.2, units=common_types.UomType.HZ),
-            processing_bandwidth=common_types.DoubleWithUnit(value=1.1, units=common_types.UomType.HZ),
-            look_bandwidth=common_types.DoubleWithUnit(value=0.9, units=common_types.UomType.HZ),
+            total_bandwidth=common_types.DoubleWithUnit(
+                value=1.2, units=common_types.UomType.HZ
+            ),
+            processing_bandwidth=common_types.DoubleWithUnit(
+                value=1.1, units=common_types.UomType.HZ
+            ),
+            look_bandwidth=common_types.DoubleWithUnit(
+                value=0.9, units=common_types.UomType.HZ
+            ),
             number_of_looks=3,
-            look_overlap=common_types.DoubleWithUnit(value=0.5, units=common_types.UomType.HZ),
+            look_overlap=common_types.DoubleWithUnit(
+                value=0.5, units=common_types.UomType.HZ
+            ),
         )
         az_param_translated = common_annotation_l1.SpectrumProcessingParametersType(
             window_type=common.WeightingWindowType.HAMMING,
@@ -95,7 +147,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             look_overlap=0.5,
         )
         rg_param_model = copy.copy(az_param_model)
-        rg_param_model.look_bandwidth = common_types.DoubleWithUnit(value=0.5, units=common_types.UomType.HZ)
+        rg_param_model.look_bandwidth = common_types.DoubleWithUnit(
+            value=0.5, units=common_types.UomType.HZ
+        )
         rg_param_translated = copy.copy(az_param_translated)
         rg_param_translated.look_bandwidth = 0.5
 
@@ -119,7 +173,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             range_compression_method=common_types.RangeCompressionMethodType.INVERSE_FILTER,
             extended_swath_processing_flag="false",
             dc_method=common_types.DcMethodType.COMBINED,
-            dc_value=common_types.DoubleWithUnit(value=0.2, units=common_types.UomType.HZ),
+            dc_value=common_types.DoubleWithUnit(
+                value=0.2, units=common_types.UomType.HZ
+            ),
             antenna_pattern_correction1_flag="true",
             antenna_pattern_correction2_flag="true",
             antenna_cross_talk_correction_flag="true",
@@ -131,7 +187,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             processing_gain_list=common_annotation_models_l1.ProcessingGainListType(
                 count=1,
                 processing_gain=[
-                    common_types.FloatWithPolarisation(value=1.0, polarisation=common_types.PolarisationType.HH)
+                    common_types.FloatWithPolarisation(
+                        value=1.0, polarisation=common_types.PolarisationType.HH
+                    )
                 ],
             ),
             polarimetric_correction_flag="false",
@@ -140,7 +198,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             faraday_rotation_correction_flag="false",
             ionospheric_phase_screen_correction_flag="false",
             group_delay_correction_flag="false",
-            reference_range=common_types.DoubleWithUnit(value=800000, units=common_types.UomType.M),
+            reference_range=common_types.DoubleWithUnit(
+                value=800000, units=common_types.UomType.M
+            ),
             autofocus_flag="true",
             autofocus_method=common_types.AutofocusMethodType.MAP_DRIFT,
             detection_flag="true",
@@ -148,7 +208,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             noise_gain_list=common_annotation_models_l1.NoiseGainListType(
                 count=1,
                 noise_gain=[
-                    common_types.FloatWithPolarisation(value=2.0, polarisation=common_types.PolarisationType.HV)
+                    common_types.FloatWithPolarisation(
+                        value=2.0, polarisation=common_types.PolarisationType.HV
+                    )
                 ],
             ),
             ground_projection_flag="false",
@@ -201,8 +263,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ground_projection_flag=False,
         )
 
-        assert translate_common_annotation_l1.translate_processing_parameters(model) == translated
-        assert translate_common_annotation_l1.translate_processing_parameters_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_processing_parameters(model)
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_processing_parameters_to_model(
+                translated
+            )
+            == model
+        )
 
     def test_translate_dc_estimate_type(self):
         model = common_annotation_models_l1.DcEstimateType(
@@ -216,7 +286,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             combined_dcslant_range_times=common_types.DoubleArrayWithUnits(
                 value="0.1 0.5", count=2, units=common_types.UomType.S
             ),
-            combined_dcrmserror=common_types.DoubleWithUnit(value=10, units=common_types.UomType.HZ),
+            combined_dcrmserror=common_types.DoubleWithUnit(
+                value=10, units=common_types.UomType.HZ
+            ),
             combined_dcrmserror_above_threshold="false",
         )
 
@@ -231,8 +303,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             combined_dcrmserror_above_threshold=False,
         )
 
-        assert translate_common_annotation_l1.translate_dc_estimate_type(model) == translated
-        assert translate_common_annotation_l1.translate_dc_estimate_type_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_dc_estimate_type(model)
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_dc_estimate_type_to_model(
+                translated
+            )
+            == model
+        )
 
     def test_translate_dc_estimate_list_type(self):
         model_1 = common_annotation_models_l1.DcEstimateType(
@@ -246,7 +326,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             combined_dcslant_range_times=common_types.DoubleArrayWithUnits(
                 value="0.1 0.5", count=2, units=common_types.UomType.S
             ),
-            combined_dcrmserror=common_types.DoubleWithUnit(value=10, units=common_types.UomType.HZ),
+            combined_dcrmserror=common_types.DoubleWithUnit(
+                value=10, units=common_types.UomType.HZ
+            ),
             combined_dcrmserror_above_threshold="false",
         )
 
@@ -266,11 +348,21 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         translated_2 = copy.copy(translated_1)
         translated_2.combined_dcrmserror_above_threshold = True
 
-        model = common_annotation_models_l1.DcEstimateListType(dc_estimate=[model_1, model_2], count=2)
+        model = common_annotation_models_l1.DcEstimateListType(
+            dc_estimate=[model_1, model_2], count=2
+        )
         translated = [translated_1, translated_2]
 
-        self.assertEqual(translate_common_annotation_l1.translate_dc_estimate_list_type(model), translated)
-        assert translate_common_annotation_l1.translate_dc_estimate_list_type_to_model(translated) == model
+        self.assertEqual(
+            translate_common_annotation_l1.translate_dc_estimate_list_type(model),
+            translated,
+        )
+        assert (
+            translate_common_annotation_l1.translate_dc_estimate_list_type_to_model(
+                translated
+            )
+            == model
+        )
 
         assert (
             translate_common_annotation_l1.translate_dc_estimate_list_type(
@@ -296,8 +388,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             avg_percentage_affected_bw=0.0,
             polarisation=common.PolarisationType.HH,
         )
-        assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_type(model) == translated
-        assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_type_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_rfi_isolated_fmreport_type(model)
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_rfi_isolated_fmreport_type_to_model(
+                translated
+            )
+            == model
+        )
 
     def test_translate_rfi_isolated_fmreport_type_list(self):
         """Translate rfi isolated fm report"""
@@ -330,18 +430,32 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         )
         translated = [translated_1, translated_2]
 
-        assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type(model) == translated
-        assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type_to_model(translated) == model
+        assert (
+            translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type(
+                model
+            )
+            == translated
+        )
+        assert (
+            translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type_to_model(
+                translated
+            )
+            == model
+        )
 
         assert (
             translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type(
-                common_annotation_models_l1.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
+                common_annotation_models_l1.RfiIsolatedFmreportListType(
+                    rfi_isolated_fmreport=[], count=0
+                )
             )
             == []
         )
         assert translate_common_annotation_l1.translate_rfi_isolated_fmreport_list_type_to_model(
             []
-        ) == common_annotation_models_l1.RfiIsolatedFmreportListType(rfi_isolated_fmreport=[], count=0)
+        ) == common_annotation_models_l1.RfiIsolatedFmreportListType(
+            rfi_isolated_fmreport=[], count=0
+        )
 
     def test_translate_coordinate_conversions(self):
         translated = common_annotation_l1.CoordinateConversionType(
@@ -356,13 +470,21 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             azimuth_time="2020-01-01T00:00:00.000000",
             t0=common_types.DoubleWithUnit(value=0.3, units=common_types.UomType.S),
             sr0=common_types.DoubleWithUnit(value=200.3, units=common_types.UomType.M),
-            slant_to_ground_coefficients=common_types.DoubleArray(value="1.2 3.5", count=2),
+            slant_to_ground_coefficients=common_types.DoubleArray(
+                value="1.2 3.5", count=2
+            ),
             ground_to_slant_coefficients=common_types.DoubleArray(value="", count=0),
             gr0=common_types.DoubleWithUnit(value=400.4, units=common_types.UomType.M),
         )
-        self.assertEqual(translate_common_annotation_l1.translate_coordinate_conversion_type(model), translated)
         self.assertEqual(
-            translate_common_annotation_l1.translate_coordinate_conversion_type_to_model(translated), model
+            translate_common_annotation_l1.translate_coordinate_conversion_type(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_coordinate_conversion_type_to_model(
+                translated
+            ),
+            model,
         )
 
     def test_translate_polarisation_list(self):
@@ -375,8 +497,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             count=2,
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_polarisation_list(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_polarisation_list_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarisation_list(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarisation_list_to_model(
+                translated
+            ),
+            model,
+        )
 
         translated = []
         model = common_annotation_models_l1.PolarisationListType(
@@ -384,8 +514,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             count=0,
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_polarisation_list(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_polarisation_list_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarisation_list(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarisation_list_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_acquisition_information(self):
         translated = common_annotation_l1.AcquisitionInformationType(
@@ -427,13 +565,23 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             absolute_orbit_number=99,
             relative_orbit_number=102,
             orbit_pass=common_types.OrbitPassType.DESCENDING,
-            platform_heading=common_types.DoubleWithUnit(value=0.2, units=common_types.UomType.DEG),
+            platform_heading=common_types.DoubleWithUnit(
+                value=0.2, units=common_types.UomType.DEG
+            ),
             data_take_id=888,
             frame=5,
             product_composition=common_types.ProductCompositionType.INCOMPLETE,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_acquisition_information(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_acquisition_information_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_acquisition_information(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_acquisition_information_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_sar_image(self):
         translated = common_annotation_l1.SarImageType(
@@ -477,14 +625,26 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             no_data_value=-89,
         )
         model = common_annotation_models_l1.SarImageType(
-            first_sample_slant_range_time=common_types.DoubleWithUnit(value=0.5, units=common_types.UomType.S),
-            last_sample_slant_range_time=common_types.DoubleWithUnit(value=0.6, units=common_types.UomType.S),
+            first_sample_slant_range_time=common_types.DoubleWithUnit(
+                value=0.5, units=common_types.UomType.S
+            ),
+            last_sample_slant_range_time=common_types.DoubleWithUnit(
+                value=0.6, units=common_types.UomType.S
+            ),
             first_line_azimuth_time="2020-01-01T00:00:00.000000",
             last_line_azimuth_time="2021-01-01T00:00:00.000000",
-            range_time_interval=common_types.DoubleWithUnit(value=1.0, units=common_types.UomType.S),
-            azimuth_time_interval=common_types.DoubleWithUnit(value=2.5, units=common_types.UomType.S),
-            range_pixel_spacing=common_types.FloatWithUnit(value=8.1, units=common_types.UomType.M),
-            azimuth_pixel_spacing=common_types.FloatWithUnit(value=9.2, units=common_types.UomType.M),
+            range_time_interval=common_types.DoubleWithUnit(
+                value=1.0, units=common_types.UomType.S
+            ),
+            azimuth_time_interval=common_types.DoubleWithUnit(
+                value=2.5, units=common_types.UomType.S
+            ),
+            range_pixel_spacing=common_types.FloatWithUnit(
+                value=8.1, units=common_types.UomType.M
+            ),
+            azimuth_pixel_spacing=common_types.FloatWithUnit(
+                value=9.2, units=common_types.UomType.M
+            ),
             number_of_samples=158,
             number_of_lines=898,
             projection=common_types.ProjectionType.GROUND_RANGE,
@@ -492,19 +652,39 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 coordinate_conversion=[
                     common_annotation_models_l1.CoordinateConversionType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        t0=common_types.DoubleWithUnit(value=0.3, units=common_types.UomType.S),
-                        sr0=common_types.DoubleWithUnit(value=200.3, units=common_types.UomType.M),
-                        slant_to_ground_coefficients=common_types.DoubleArray(value="1.2 3.5", count=2),
-                        ground_to_slant_coefficients=common_types.DoubleArray(value="", count=0),
-                        gr0=common_types.DoubleWithUnit(value=400.4, units=common_types.UomType.M),
+                        t0=common_types.DoubleWithUnit(
+                            value=0.3, units=common_types.UomType.S
+                        ),
+                        sr0=common_types.DoubleWithUnit(
+                            value=200.3, units=common_types.UomType.M
+                        ),
+                        slant_to_ground_coefficients=common_types.DoubleArray(
+                            value="1.2 3.5", count=2
+                        ),
+                        ground_to_slant_coefficients=common_types.DoubleArray(
+                            value="", count=0
+                        ),
+                        gr0=common_types.DoubleWithUnit(
+                            value=400.4, units=common_types.UomType.M
+                        ),
                     ),
                     common_annotation_models_l1.CoordinateConversionType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        t0=common_types.DoubleWithUnit(value=2.3, units=common_types.UomType.S),
-                        sr0=common_types.DoubleWithUnit(value=800.3, units=common_types.UomType.M),
-                        slant_to_ground_coefficients=common_types.DoubleArray(value="", count=0),
-                        ground_to_slant_coefficients=common_types.DoubleArray(value="1.2 3.5", count=2),
-                        gr0=common_types.DoubleWithUnit(value=21.4, units=common_types.UomType.M),
+                        t0=common_types.DoubleWithUnit(
+                            value=2.3, units=common_types.UomType.S
+                        ),
+                        sr0=common_types.DoubleWithUnit(
+                            value=800.3, units=common_types.UomType.M
+                        ),
+                        slant_to_ground_coefficients=common_types.DoubleArray(
+                            value="", count=0
+                        ),
+                        ground_to_slant_coefficients=common_types.DoubleArray(
+                            value="1.2 3.5", count=2
+                        ),
+                        gr0=common_types.DoubleWithUnit(
+                            value=21.4, units=common_types.UomType.M
+                        ),
                     ),
                 ],
                 count=2,
@@ -522,16 +702,29 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             no_data_value=-89,
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_sar_image(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_sar_image_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_sar_image(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_sar_image_to_model(translated),
+            model,
+        )
 
     def test_translate_tx_pulse(self):
         model = common_annotation_models_l1.TxPulseType(
             azimuth_time="2021-01-01T00:00:00.000000",
-            tx_pulse_length=common_types.DoubleWithUnit(value=1.2, units=common_types.UomType.S),
-            tx_pulse_start_frequency=common_types.DoubleWithUnit(value=2.3, units=common_types.UomType.HZ),
-            tx_pulse_start_phase=common_types.DoubleWithUnit(value=4.5, units=common_types.UomType.RAD),
-            tx_pulse_ramp_rate=common_types.DoubleWithUnit(value=5.6, units=common_types.UomType.HZ_S),
+            tx_pulse_length=common_types.DoubleWithUnit(
+                value=1.2, units=common_types.UomType.S
+            ),
+            tx_pulse_start_frequency=common_types.DoubleWithUnit(
+                value=2.3, units=common_types.UomType.HZ
+            ),
+            tx_pulse_start_phase=common_types.DoubleWithUnit(
+                value=4.5, units=common_types.UomType.RAD
+            ),
+            tx_pulse_ramp_rate=common_types.DoubleWithUnit(
+                value=5.6, units=common_types.UomType.HZ_S
+            ),
         )
         translated = common_annotation_l1.TxPulseType(
             azimuth_time=PreciseDateTime.from_numeric_datetime(2021),
@@ -540,8 +733,13 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             tx_pulse_start_phase=4.5,
             tx_pulse_ramp_rate=5.6,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_tx_pulse(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_tx_pulse_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_tx_pulse(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_tx_pulse_to_model(translated),
+            model,
+        )
 
     def test_translate_data_format(self):
         translated = common_annotation_l1.DataFormatType(
@@ -555,10 +753,19 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             echo_format=common_types.DataFormatModeType.BAQ_4_BIT,
             calibration_format=common_types.DataFormatModeType.BAQ_5_BIT,
             noise_format=common_types.DataFormatModeType.BAQ_6_BIT,
-            mean_bit_rate=common_types.DoubleWithUnit(value=10.4, units=common_types.UomType.MBPS),
+            mean_bit_rate=common_types.DoubleWithUnit(
+                value=10.4, units=common_types.UomType.MBPS
+            ),
         )
-        self.assertEqual(translate_common_annotation_l1.translate_data_format_type(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_data_format_type_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_data_format_type(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_data_format_type_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_instrument_parameters(self):
         translated = common_annotation_l1.InstrumentParametersType(
@@ -566,7 +773,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 common.PolarisationType.HV: PreciseDateTime.from_numeric_datetime(2021),
                 common.PolarisationType.VV: PreciseDateTime.from_numeric_datetime(2024),
             },
-            last_line_sensing_time_list={common.PolarisationType.VH: PreciseDateTime.from_numeric_datetime(2022)},
+            last_line_sensing_time_list={
+                common.PolarisationType.VH: PreciseDateTime.from_numeric_datetime(2022)
+            },
             number_of_input_samples=52,
             number_of_input_lines=89,
             swp_list=[
@@ -579,12 +788,19 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             prf_list=[],
             rank=8,
             tx_pulse_list=[
-                common_annotation_l1.TxPulseType(PreciseDateTime.from_numeric_datetime(2020), 2.3, 3.5, 5.4, 9.2),
-                common_annotation_l1.TxPulseType(PreciseDateTime.from_numeric_datetime(2021), 2.4, 3.6, 5.5, 9.3),
+                common_annotation_l1.TxPulseType(
+                    PreciseDateTime.from_numeric_datetime(2020), 2.3, 3.5, 5.4, 9.2
+                ),
+                common_annotation_l1.TxPulseType(
+                    PreciseDateTime.from_numeric_datetime(2021), 2.4, 3.6, 5.5, 9.3
+                ),
             ],
             instrument_configuration_id=9,
             radar_carrier_frequency=500.5,
-            rx_gain_list={common.PolarisationType.H: 1.0, common.PolarisationType.V: 2.0},
+            rx_gain_list={
+                common.PolarisationType.H: 1.0,
+                common.PolarisationType.V: 2.0,
+            },
             preamble_flag=True,
             postamble_flag=False,
             interleaved_calibration_flag=False,
@@ -625,11 +841,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 swp=[
                     common_types.StateType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        value=common_types.FloatWithUnit(value=4.5, units=common_types.UomType.S),
+                        value=common_types.FloatWithUnit(
+                            value=4.5, units=common_types.UomType.S
+                        ),
                     ),
                     common_types.StateType(
                         azimuth_time="2022-01-01T00:00:00.000000",
-                        value=common_types.FloatWithUnit(value=5.4, units=common_types.UomType.S),
+                        value=common_types.FloatWithUnit(
+                            value=5.4, units=common_types.UomType.S
+                        ),
                     ),
                 ],
                 count=2,
@@ -638,7 +858,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 swl=[
                     common_types.StateType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        value=common_types.FloatWithUnit(value=6.5, units=common_types.UomType.S),
+                        value=common_types.FloatWithUnit(
+                            value=6.5, units=common_types.UomType.S
+                        ),
                     ),
                 ],
                 count=1,
@@ -649,27 +871,49 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 tx_pulse=[
                     common_annotation_models_l1.TxPulseType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        tx_pulse_length=common_types.DoubleWithUnit(value=2.3, units=common_types.UomType.S),
-                        tx_pulse_start_frequency=common_types.DoubleWithUnit(value=3.5, units=common_types.UomType.HZ),
-                        tx_pulse_start_phase=common_types.DoubleWithUnit(value=5.4, units=common_types.UomType.RAD),
-                        tx_pulse_ramp_rate=common_types.DoubleWithUnit(value=9.2, units=common_types.UomType.HZ_S),
+                        tx_pulse_length=common_types.DoubleWithUnit(
+                            value=2.3, units=common_types.UomType.S
+                        ),
+                        tx_pulse_start_frequency=common_types.DoubleWithUnit(
+                            value=3.5, units=common_types.UomType.HZ
+                        ),
+                        tx_pulse_start_phase=common_types.DoubleWithUnit(
+                            value=5.4, units=common_types.UomType.RAD
+                        ),
+                        tx_pulse_ramp_rate=common_types.DoubleWithUnit(
+                            value=9.2, units=common_types.UomType.HZ_S
+                        ),
                     ),
                     common_annotation_models_l1.TxPulseType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        tx_pulse_length=common_types.DoubleWithUnit(value=2.4, units=common_types.UomType.S),
-                        tx_pulse_start_frequency=common_types.DoubleWithUnit(value=3.6, units=common_types.UomType.HZ),
-                        tx_pulse_start_phase=common_types.DoubleWithUnit(value=5.5, units=common_types.UomType.RAD),
-                        tx_pulse_ramp_rate=common_types.DoubleWithUnit(value=9.3, units=common_types.UomType.HZ_S),
+                        tx_pulse_length=common_types.DoubleWithUnit(
+                            value=2.4, units=common_types.UomType.S
+                        ),
+                        tx_pulse_start_frequency=common_types.DoubleWithUnit(
+                            value=3.6, units=common_types.UomType.HZ
+                        ),
+                        tx_pulse_start_phase=common_types.DoubleWithUnit(
+                            value=5.5, units=common_types.UomType.RAD
+                        ),
+                        tx_pulse_ramp_rate=common_types.DoubleWithUnit(
+                            value=9.3, units=common_types.UomType.HZ_S
+                        ),
                     ),
                 ],
                 count=2,
             ),
             instrument_configuration_id=9,
-            radar_carrier_frequency=common_types.DoubleWithUnit(value=500.5, units=common_types.UomType.HZ),
+            radar_carrier_frequency=common_types.DoubleWithUnit(
+                value=500.5, units=common_types.UomType.HZ
+            ),
             rx_gain_list=common_annotation_models_l1.RxGainListType(
                 rx_gain=[
-                    common_types.FloatWithPolarisation(value=1.0, polarisation=common_types.PolarisationType.H),
-                    common_types.FloatWithPolarisation(value=2.0, polarisation=common_types.PolarisationType.V),
+                    common_types.FloatWithPolarisation(
+                        value=1.0, polarisation=common_types.PolarisationType.H
+                    ),
+                    common_types.FloatWithPolarisation(
+                        value=2.0, polarisation=common_types.PolarisationType.V
+                    ),
                 ],
                 count=2,
             ),
@@ -680,12 +924,22 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 echo_format=common_types.DataFormatModeType.BAQ_4_BIT,
                 calibration_format=common_types.DataFormatModeType.BAQ_5_BIT,
                 noise_format=common_types.DataFormatModeType.BAQ_6_BIT,
-                mean_bit_rate=common_types.DoubleWithUnit(value=10.4, units=common_types.UomType.MBPS),
+                mean_bit_rate=common_types.DoubleWithUnit(
+                    value=10.4, units=common_types.UomType.MBPS
+                ),
             ),
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_instrument_parameters(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_instrument_parameters_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_instrument_parameters(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_instrument_parameters_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_ionosphere_correction_to_model(self):
         translated = common_annotation_l1.IonosphereCorrection(
@@ -700,8 +954,12 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             autofocus_shifts_applied=True,
         )
         model = common_annotation_models_l1.IonosphereCorrectionType(
-            ionosphere_height_used=common_types.FloatWithUnit(value=350_000.0, units=common_types.UomType.M),
-            ionosphere_height_estimated=common_types.FloatWithUnit(value=1.0, units=common_types.UomType.M),
+            ionosphere_height_used=common_types.FloatWithUnit(
+                value=350_000.0, units=common_types.UomType.M
+            ),
+            ionosphere_height_estimated=common_types.FloatWithUnit(
+                value=1.0, units=common_types.UomType.M
+            ),
             ionosphere_height_estimation_method_selected=common_types.IonosphereHeightEstimationMethodType.AUTOMATIC,
             ionosphere_height_estimation_latitude_value=common_types.FloatWithUnit(
                 value=34.0, units=common_types.UomType.DEG
@@ -713,8 +971,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             autofocus_shifts_applied="true",
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_ionosphere_correction(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_ionosphere_correction_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_ionosphere_correction(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_ionosphere_correction_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_fm_rate_estimate_list(self):
         translated = [
@@ -733,19 +999,31 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             fm_rate_estimate=[
                 common_types.SlantRangePolynomialType(
                     azimuth_time="2021-01-01T00:00:00.000000",
-                    t0=common_types.DoubleWithUnit(value=4.5, units=common_types.UomType.S),
+                    t0=common_types.DoubleWithUnit(
+                        value=4.5, units=common_types.UomType.S
+                    ),
                     polynomial=common_types.DoubleArray(value="1.3 4.5", count=2),
                 ),
                 common_types.SlantRangePolynomialType(
                     azimuth_time="2022-01-01T00:00:00.000000",
-                    t0=common_types.DoubleWithUnit(value=9, units=common_types.UomType.S),
+                    t0=common_types.DoubleWithUnit(
+                        value=9, units=common_types.UomType.S
+                    ),
                     polynomial=common_types.DoubleArray(value="2.3 2.5", count=2),
                 ),
             ],
             count=2,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_fm_rate_estimate_list(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_fm_rate_estimate_list_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_fm_rate_estimate_list(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_fm_rate_estimate_list_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_doppler_parameters(self):
         translated = common_annotation_l1.DopplerParametersType(
@@ -775,16 +1053,24 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 dc_estimate=[
                     common_annotation_models_l1.DcEstimateType(
                         azimuth_time="2020-01-01T00:00:00.000000",
-                        t0=common_types.DoubleWithUnit(value=0.5, units=common_types.UomType.S),
-                        geometry_dcpolynomial=common_types.FloatArray(value="8.0", count=1),
-                        combined_dcpolynomial=common_types.FloatArray(value="", count=0),
+                        t0=common_types.DoubleWithUnit(
+                            value=0.5, units=common_types.UomType.S
+                        ),
+                        geometry_dcpolynomial=common_types.FloatArray(
+                            value="8.0", count=1
+                        ),
+                        combined_dcpolynomial=common_types.FloatArray(
+                            value="", count=0
+                        ),
                         combined_dcvalues=common_types.DoubleArrayWithUnits(
                             value="1.0 5.0", count=2, units=common_types.UomType.HZ
                         ),
                         combined_dcslant_range_times=common_types.DoubleArrayWithUnits(
                             value="0.1 0.5", count=2, units=common_types.UomType.S
                         ),
-                        combined_dcrmserror=common_types.DoubleWithUnit(value=10, units=common_types.UomType.HZ),
+                        combined_dcrmserror=common_types.DoubleWithUnit(
+                            value=10, units=common_types.UomType.HZ
+                        ),
                         combined_dcrmserror_above_threshold="false",
                     )
                 ],
@@ -794,7 +1080,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 fm_rate_estimate=[
                     common_types.SlantRangePolynomialType(
                         azimuth_time="2021-01-01T00:00:00.000000",
-                        t0=common_types.DoubleWithUnit(value=4.5, units=common_types.UomType.S),
+                        t0=common_types.DoubleWithUnit(
+                            value=4.5, units=common_types.UomType.S
+                        ),
                         polynomial=common_types.DoubleArray(value="1.3 4.5", count=2),
                     )
                 ],
@@ -802,14 +1090,31 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ),
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_doppler_parameters(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_doppler_parameters_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_doppler_parameters(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_doppler_parameters_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_error_counters(self):
         translated = common_annotation_l1.ErrorCountersType(1, 2)
-        model = common_annotation_models_l1.ErrorCountersType(num_isp_header_errors=1, num_isp_missing=2)
-        self.assertEqual(translate_common_annotation_l1.translate_error_counters(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_error_counters_to_model(translated), model)
+        model = common_annotation_models_l1.ErrorCountersType(
+            num_isp_header_errors=1, num_isp_missing=2
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_error_counters(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_error_counters_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_raw_data_statistics(self):
         translated = common_annotation_l1.RawDataStatisticsType(
@@ -826,8 +1131,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             iq_gain_imbalance=4.4,
             polarisation=common_types.PolarisationType.HV,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_statistics(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_statistics_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_raw_data_statistics_list(self):
         translated = [
@@ -865,8 +1178,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ],
             count=2,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics_list(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_statistics_list_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_statistics_list(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_statistics_list_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_raw_data_analysis(self):
         translated = common_annotation_l1.RawDataAnalysisType(
@@ -890,7 +1211,8 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             {
                 common.PolarisationType.HH: [
                     common_annotation_l1.PowerRatioType(
-                        azimuth_time=PreciseDateTime.from_numeric_datetime(2021), value=1.0
+                        azimuth_time=PreciseDateTime.from_numeric_datetime(2021),
+                        value=1.0,
                     )
                 ]
             },
@@ -935,8 +1257,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 count=1,
             ),
         )
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_analysis(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_raw_data_analysis_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_analysis(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_raw_data_analysis_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_internal_calibration_sequence(self):
         translated = common_annotation_l1.InternalCalibrationSequenceType(
@@ -969,33 +1299,67 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         model = common_annotation_models_l1.InternalCalibrationSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             drift_amplitude=1.1,
-            drift_phase=common_types.FloatWithUnit(value=2.2, units=common_types.UomType.RAD),
+            drift_phase=common_types.FloatWithUnit(
+                value=2.2, units=common_types.UomType.RAD
+            ),
             model_drift_amplitude=3.3,
-            model_drift_phase=common_types.FloatWithUnit(value=4.4, units=common_types.UomType.RAD),
+            model_drift_phase=common_types.FloatWithUnit(
+                value=4.4, units=common_types.UomType.RAD
+            ),
             relative_drift_valid_flag="true",
             absolute_drift_valid_flag="false",
-            cross_correlation_bandwidth=common_types.FloatWithUnit(value=5.5, units=common_types.UomType.HZ),
-            cross_correlation_pslr=common_types.FloatWithUnit(value=6.6, units=common_types.UomType.D_B),
-            cross_correlation_islr=common_types.FloatWithUnit(value=7.7, units=common_types.UomType.D_B),
-            cross_correlation_peak_location=common_types.FloatWithUnit(value=8.8, units=common_types.UomType.SAMPLES),
+            cross_correlation_bandwidth=common_types.FloatWithUnit(
+                value=5.5, units=common_types.UomType.HZ
+            ),
+            cross_correlation_pslr=common_types.FloatWithUnit(
+                value=6.6, units=common_types.UomType.D_B
+            ),
+            cross_correlation_islr=common_types.FloatWithUnit(
+                value=7.7, units=common_types.UomType.D_B
+            ),
+            cross_correlation_peak_location=common_types.FloatWithUnit(
+                value=8.8, units=common_types.UomType.SAMPLES
+            ),
             reconstructed_replica_valid_flag="true",
-            internal_time_delay=common_types.FloatWithUnit(value=9.9, units=common_types.UomType.S),
+            internal_time_delay=common_types.FloatWithUnit(
+                value=9.9, units=common_types.UomType.S
+            ),
             internal_tx_channel_imbalance_amplitude=13.4,
-            internal_tx_channel_imbalance_phase=common_types.FloatWithUnit(value=10.1, units=common_types.UomType.RAD),
+            internal_tx_channel_imbalance_phase=common_types.FloatWithUnit(
+                value=10.1, units=common_types.UomType.RAD
+            ),
             internal_rx_channel_imbalance_amplitude=13.4,
-            internal_rx_channel_imbalance_phase=common_types.FloatWithUnit(value=10.1, units=common_types.UomType.RAD),
+            internal_rx_channel_imbalance_phase=common_types.FloatWithUnit(
+                value=10.1, units=common_types.UomType.RAD
+            ),
             transmit_power_tracking_d1_amplitude=11.2,
-            transmit_power_tracking_d1_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            transmit_power_tracking_d1_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             receive_power_tracking_d1_amplitude=11.2,
-            receive_power_tracking_d1_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            receive_power_tracking_d1_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             transmit_power_tracking_d2_amplitude=11.2,
-            transmit_power_tracking_d2_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            transmit_power_tracking_d2_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             receive_power_tracking_d2_amplitude=11.2,
-            receive_power_tracking_d2_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            receive_power_tracking_d2_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
         )
-        self.assertEqual(translate_common_annotation_l1.translate_internal_calibration_sequence(model), translated)
         self.assertEqual(
-            translate_common_annotation_l1.translate_internal_calibration_sequence_to_model(translated), model
+            translate_common_annotation_l1.translate_internal_calibration_sequence(
+                model
+            ),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_internal_calibration_sequence_to_model(
+                translated
+            ),
+            model,
         )
 
     def test_translate_internal_calibration_sequence_list(self):
@@ -1029,29 +1393,55 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         model_s_1 = common_annotation_models_l1.InternalCalibrationSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             drift_amplitude=1.1,
-            drift_phase=common_types.FloatWithUnit(value=2.2, units=common_types.UomType.RAD),
+            drift_phase=common_types.FloatWithUnit(
+                value=2.2, units=common_types.UomType.RAD
+            ),
             model_drift_amplitude=3.3,
-            model_drift_phase=common_types.FloatWithUnit(value=4.4, units=common_types.UomType.RAD),
+            model_drift_phase=common_types.FloatWithUnit(
+                value=4.4, units=common_types.UomType.RAD
+            ),
             relative_drift_valid_flag="true",
             absolute_drift_valid_flag="false",
-            cross_correlation_bandwidth=common_types.FloatWithUnit(value=5.5, units=common_types.UomType.HZ),
-            cross_correlation_pslr=common_types.FloatWithUnit(value=6.6, units=common_types.UomType.D_B),
-            cross_correlation_islr=common_types.FloatWithUnit(value=7.7, units=common_types.UomType.D_B),
-            cross_correlation_peak_location=common_types.FloatWithUnit(value=8.8, units=common_types.UomType.SAMPLES),
+            cross_correlation_bandwidth=common_types.FloatWithUnit(
+                value=5.5, units=common_types.UomType.HZ
+            ),
+            cross_correlation_pslr=common_types.FloatWithUnit(
+                value=6.6, units=common_types.UomType.D_B
+            ),
+            cross_correlation_islr=common_types.FloatWithUnit(
+                value=7.7, units=common_types.UomType.D_B
+            ),
+            cross_correlation_peak_location=common_types.FloatWithUnit(
+                value=8.8, units=common_types.UomType.SAMPLES
+            ),
             reconstructed_replica_valid_flag="true",
-            internal_time_delay=common_types.FloatWithUnit(value=9.9, units=common_types.UomType.S),
+            internal_time_delay=common_types.FloatWithUnit(
+                value=9.9, units=common_types.UomType.S
+            ),
             internal_tx_channel_imbalance_amplitude=13.4,
-            internal_tx_channel_imbalance_phase=common_types.FloatWithUnit(value=10.1, units=common_types.UomType.RAD),
+            internal_tx_channel_imbalance_phase=common_types.FloatWithUnit(
+                value=10.1, units=common_types.UomType.RAD
+            ),
             internal_rx_channel_imbalance_amplitude=13.4,
-            internal_rx_channel_imbalance_phase=common_types.FloatWithUnit(value=10.1, units=common_types.UomType.RAD),
+            internal_rx_channel_imbalance_phase=common_types.FloatWithUnit(
+                value=10.1, units=common_types.UomType.RAD
+            ),
             transmit_power_tracking_d1_amplitude=11.2,
-            transmit_power_tracking_d1_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            transmit_power_tracking_d1_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             receive_power_tracking_d1_amplitude=11.2,
-            receive_power_tracking_d1_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            receive_power_tracking_d1_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             transmit_power_tracking_d2_amplitude=11.2,
-            transmit_power_tracking_d2_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            transmit_power_tracking_d2_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
             receive_power_tracking_d2_amplitude=11.2,
-            receive_power_tracking_d2_phase=common_types.FloatWithUnit(value=12.3, units=common_types.UomType.RAD),
+            receive_power_tracking_d2_phase=common_types.FloatWithUnit(
+                value=12.3, units=common_types.UomType.RAD
+            ),
         )
         translated_s_2 = copy.deepcopy(translated_s_1)
         model_s_2 = copy.deepcopy(model_s_1)
@@ -1065,7 +1455,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             polarisation=common_types.PolarisationType.HV,
         )
         self.assertEqual(
-            translate_common_annotation_l1.translate_internal_calibration_sequence_list(model),
+            translate_common_annotation_l1.translate_internal_calibration_sequence_list(
+                model
+            ),
             (common.PolarisationType.HV, translated),
         )
         self.assertEqual(
@@ -1076,19 +1468,32 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         )
 
     def test_translate_noise_sequence(self):
-        translated = common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250)
+        translated = common_annotation_l1.NoiseSequenceType(
+            PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250
+        )
         model = common_annotation_models_l1.NoiseSequenceType(
             azimuth_time="2021-01-01T00:00:00.000000",
             noise_power_correction_factor=5.4,
             number_of_noise_lines=1250,
         )
-        self.assertEqual(translate_common_annotation_l1.translate_noise_sequence(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_noise_sequence_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_noise_sequence(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_noise_sequence_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_noise_sequence_list(self):
         translated = [
-            common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250),
-            common_annotation_l1.NoiseSequenceType(PreciseDateTime.from_numeric_datetime(2022), 5.6, 320),
+            common_annotation_l1.NoiseSequenceType(
+                PreciseDateTime.from_numeric_datetime(2021), 5.4, 1250
+            ),
+            common_annotation_l1.NoiseSequenceType(
+                PreciseDateTime.from_numeric_datetime(2022), 5.6, 320
+            ),
         ]
         model = common_annotation_models_l1.NoiseSequenceListType(
             noise_sequence=[
@@ -1127,19 +1532,33 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
         model = common_annotation_models_l1.RadiometricCalibrationType(
             absolute_calibration_constant_list=common_annotation_models_l1.CalibrationConstantListType(
                 absolute_calibration_constant=[
-                    common_types.FloatWithPolarisation(value=34.5, polarisation=common_types.PolarisationType.HH),
-                    common_types.FloatWithPolarisation(value=4.5, polarisation=common_types.PolarisationType.HV),
+                    common_types.FloatWithPolarisation(
+                        value=34.5, polarisation=common_types.PolarisationType.HH
+                    ),
+                    common_types.FloatWithPolarisation(
+                        value=4.5, polarisation=common_types.PolarisationType.HV
+                    ),
                 ],
                 count=2,
             )
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_radiometric_calibration(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_radiometric_calibration_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_radiometric_calibration(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_radiometric_calibration_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_geometry(self):
         translated = common_annotation_l1.GeometryType(
-            height_model=common.HeightModelType(common.HeightModelBaseType.COPERNICUS_DEM, version="version"),
+            height_model=common.HeightModelType(
+                common.HeightModelBaseType.COPERNICUS_DEM, version="version"
+            ),
             height_model_used_flag=True,
             roll_bias=0.2,
         )
@@ -1148,11 +1567,18 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 value=common_types.HeightModelBaseType.COPERNICUS_DEM, version="version"
             ),
             height_model_used_flag="true",
-            roll_bias=common_types.FloatWithUnit(value=0.2, units=common_types.UomType.DEG),
+            roll_bias=common_types.FloatWithUnit(
+                value=0.2, units=common_types.UomType.DEG
+            ),
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_geometry(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_geometry_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_geometry(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_geometry_to_model(translated),
+            model,
+        )
 
     def test_translate_quality_params(self):
         translated = common_annotation_l1.QualityParametersType(
@@ -1195,15 +1621,27 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             max_invalid_drift_fraction=0.5,
             invalid_replica_fraction=0.6,
             invalid_dcestimates_fraction=0.7,
-            dc_rmserror_threshold=common_types.FloatWithUnit(value=52.2, units=common_types.UomType.HZ),
-            residual_ionospheric_phase_screen_std=common_types.FloatWithUnit(value=2.1, units=common_types.UomType.RAD),
+            dc_rmserror_threshold=common_types.FloatWithUnit(
+                value=52.2, units=common_types.UomType.HZ
+            ),
+            residual_ionospheric_phase_screen_std=common_types.FloatWithUnit(
+                value=2.1, units=common_types.UomType.RAD
+            ),
             invalid_blocks_percentage=0.5,
             invalid_blocks_percentage_threshold=0.6,
             polarisation=common_types.PolarisationType.HV,
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_quality_parameters(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_quality_parameters_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_quality_parameters(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_quality_parameters_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_quality(self):
         translated = common_annotation_l1.QualityType(
@@ -1278,7 +1716,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                         max_invalid_drift_fraction=0.5,
                         invalid_replica_fraction=0.6,
                         invalid_dcestimates_fraction=0.7,
-                        dc_rmserror_threshold=common_types.FloatWithUnit(value=52.2, units=common_types.UomType.HZ),
+                        dc_rmserror_threshold=common_types.FloatWithUnit(
+                            value=52.2, units=common_types.UomType.HZ
+                        ),
                         residual_ionospheric_phase_screen_std=common_types.FloatWithUnit(
                             value=2.1, units=common_types.UomType.RAD
                         ),
@@ -1303,7 +1743,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                         max_invalid_drift_fraction=0.5,
                         invalid_replica_fraction=0.6,
                         invalid_dcestimates_fraction=0.7,
-                        dc_rmserror_threshold=common_types.FloatWithUnit(value=52.2, units=common_types.UomType.HZ),
+                        dc_rmserror_threshold=common_types.FloatWithUnit(
+                            value=52.2, units=common_types.UomType.HZ
+                        ),
                         residual_ionospheric_phase_screen_std=common_types.FloatWithUnit(
                             value=2.1, units=common_types.UomType.RAD
                         ),
@@ -1316,8 +1758,12 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ),
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_quality(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_quality_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_quality(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_quality_to_model(translated), model
+        )
 
     def test_translate_polarimetric_distortion(self):
         translated = common_annotation_l1.PolarimetricDistortionType(
@@ -1327,7 +1773,9 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 vh_rx=complex(2.2, -1.2),
                 vh_tx=complex(3, 1.2),
             ),
-            channel_imbalance=common.ChannelImbalanceList(complex(3.2, 3.4), complex(4.2, 1.4)),
+            channel_imbalance=common.ChannelImbalanceList(
+                complex(3.2, 3.4), complex(4.2, 1.4)
+            ),
         )
 
         model = common_annotation_models_l1.PolarimetricDistortionType(
@@ -1342,8 +1790,16 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
                 channel_imbal_hvtx=common_types.Complex(re=4.2, im=1.4),
             ),
         )
-        self.assertEqual(translate_common_annotation_l1.translate_polarimetric_distortion(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_polarimetric_distortion_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarimetric_distortion(model),
+            translated,
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_polarimetric_distortion_to_model(
+                translated
+            ),
+            model,
+        )
 
     def test_translate_rfi_mitigation(self):
         translated = common_annotation_l1.RfiMitigationType(
@@ -1357,8 +1813,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             rfi_persistent_fmreport_list=None,
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_rfi_mitigation(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_rfi_mitigation_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_rfi_mitigation(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_rfi_mitigation_to_model(
+                translated
+            ),
+            model,
+        )
 
         translated = common_annotation_l1.RfiMitigationType(
             rfi_tmreport_list=[
@@ -1422,8 +1885,15 @@ class CommonAnnotationL1TranslateTestCase(unittest.TestCase):
             ),
         )
 
-        self.assertEqual(translate_common_annotation_l1.translate_rfi_mitigation(model), translated)
-        self.assertEqual(translate_common_annotation_l1.translate_rfi_mitigation_to_model(translated), model)
+        self.assertEqual(
+            translate_common_annotation_l1.translate_rfi_mitigation(model), translated
+        )
+        self.assertEqual(
+            translate_common_annotation_l1.translate_rfi_mitigation_to_model(
+                translated
+            ),
+            model,
+        )
 
 
 if __name__ == "__main__":

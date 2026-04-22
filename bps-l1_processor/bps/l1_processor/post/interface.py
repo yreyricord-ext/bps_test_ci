@@ -71,7 +71,9 @@ def translate_earth_model(
     if earth_model == GeneralConf.EarthModel.SRTM:
         return common.HeightModelBaseType.SRTM
 
-    raise RuntimeError(f"Current earth model not supported in l1 output writer {earth_model}")
+    raise RuntimeError(
+        f"Current earth model not supported in l1 output writer {earth_model}"
+    )
 
 
 def fill_bps_l1_processing_parameters(
@@ -89,17 +91,27 @@ def fill_bps_l1_processing_parameters(
     BIOMASSL1ProcessingParameters
         _description_
     """
-    internal_calibration_estimation_flag = aux_pp1.l0_product_import.internal_calibration_estimation_flag
-    internal_calibration_correction_flag = aux_pp1.internal_calibration_correction.internal_calibration_correction_flag
-    range_spreading_loss_compensation_flag = aux_pp1.radiometric_calibration.range_spreading_loss_compensation_enabled
-    ionospheric_phase_screen_correction_flag = aux_pp1.ionosphere_calibration.ionospheric_phase_screen_correction_flag
+    internal_calibration_estimation_flag = (
+        aux_pp1.l0_product_import.internal_calibration_estimation_flag
+    )
+    internal_calibration_correction_flag = (
+        aux_pp1.internal_calibration_correction.internal_calibration_correction_flag
+    )
+    range_spreading_loss_compensation_flag = (
+        aux_pp1.radiometric_calibration.range_spreading_loss_compensation_enabled
+    )
+    ionospheric_phase_screen_correction_flag = (
+        aux_pp1.ionosphere_calibration.ionospheric_phase_screen_correction_flag
+    )
 
     assert aux_pp1.rfi_mitigation.activation_mode in ("Enabled", "Disabled")
     processing_parameters = BIOMASSL1ProcessingParameters(
         raw_data_correction_flag=aux_pp1.raw_data_correction.raw_data_correction_flag,
         rfi_detection_flag=aux_pp1.rfi_mitigation.detection_flag,
         rfi_correction_flag=aux_pp1.rfi_mitigation.activation_mode == "Enabled",
-        rfi_mitigation_method=common.RfiMitigationMethodType[aux_pp1.rfi_mitigation.mitigation_method.name],
+        rfi_mitigation_method=common.RfiMitigationMethodType[
+            aux_pp1.rfi_mitigation.mitigation_method.name
+        ],
         rfi_mask=common.RfiMaskType[aux_pp1.rfi_mitigation.mask.name],
         rfi_mask_generation_method=common.RfiMaskGenerationMethodType[
             aux_pp1.rfi_mitigation.mask_generation_method.name
@@ -124,7 +136,8 @@ def fill_bps_l1_processing_parameters(
             for k, v in aux_pp1.range_compression.parameters.items()
         },
         range_window_coefficient={
-            k.value: v.window_coefficient for k, v in aux_pp1.range_compression.parameters.items()
+            k.value: v.window_coefficient
+            for k, v in aux_pp1.range_compression.parameters.items()
         },
         extended_swath_processing=aux_pp1.range_compression.extended_swath_processing,
         dc_method=common.DcMethodType[aux_pp1.doppler_estimation.method.name],
@@ -141,7 +154,8 @@ def fill_bps_l1_processing_parameters(
             for k, v in aux_pp1.azimuth_compression.parameters.items()
         },
         azimuth_window_coefficient={
-            k.value: v.window_coefficient for k, v in aux_pp1.azimuth_compression.parameters.items()
+            k.value: v.window_coefficient
+            for k, v in aux_pp1.azimuth_compression.parameters.items()
         },
         bistatic_delay_correction_flag=aux_pp1.azimuth_compression.bistatic_delay_correction,
         bistatic_delay_correction_method=common.BistaticDelayCorrectionMethodType[
@@ -159,16 +173,24 @@ def fill_bps_l1_processing_parameters(
         ionospheric_phase_screen_correction_flag=ionospheric_phase_screen_correction_flag,
         group_delay_correction_flag=aux_pp1.ionosphere_calibration.group_delay_correction_flag,
         autofocus_flag=aux_pp1.autofocus.autofocus_flag,
-        autofocus_method=common.AutofocusMethodType[aux_pp1.autofocus.autofocus_method.name],
-        range_upsampling_factor={k.value: v.upsampling_factor for k, v in aux_pp1.multilook.range_parameters.items()},
+        autofocus_method=common.AutofocusMethodType[
+            aux_pp1.autofocus.autofocus_method.name
+        ],
+        range_upsampling_factor={
+            k.value: v.upsampling_factor
+            for k, v in aux_pp1.multilook.range_parameters.items()
+        },
         range_downsampling_factor={
-            k.value: v.downsampling_factor for k, v in aux_pp1.multilook.range_parameters.items()
+            k.value: v.downsampling_factor
+            for k, v in aux_pp1.multilook.range_parameters.items()
         },
         azimuth_upsampling_factor={
-            k.value: v.upsampling_factor for k, v in aux_pp1.multilook.azimuth_parameters.items()
+            k.value: v.upsampling_factor
+            for k, v in aux_pp1.multilook.azimuth_parameters.items()
         },
         azimuth_downsampling_factor={
-            k.value: v.downsampling_factor for k, v in aux_pp1.multilook.azimuth_parameters.items()
+            k.value: v.downsampling_factor
+            for k, v in aux_pp1.multilook.azimuth_parameters.items()
         },
         detection_flag=aux_pp1.multilook.apply_detection,
         thermal_denoising_flag=aux_pp1.thermal_denoising.thermal_denoising_flag,
@@ -176,9 +198,12 @@ def fill_bps_l1_processing_parameters(
             aux_pp1.thermal_denoising.noise_parameters_source.value
         ],
         ground_projection_flag=aux_pp1.ground_projection.ground_projection_flag,
-        requested_height_model=translate_earth_model(aux_pp1.general.requested_height_model),
+        requested_height_model=translate_earth_model(
+            aux_pp1.general.requested_height_model
+        ),
         requested_height_model_version=aux_pp1.general.requested_height_model_version,
-        requested_height_model_used=aux_pp1.general.requested_height_model == aux_pp1.general.height_model,
+        requested_height_model_used=aux_pp1.general.requested_height_model
+        == aux_pp1.general.height_model,
         absolute_calibration_constants={
             common.PolarisationType(pol.name): value
             for pol, value in aux_pp1.radiometric_calibration.absolute_calibration_constant.items()
@@ -307,7 +332,8 @@ def fill_quicklook_parameters(
         ql_azimuth_decimation_factor=aux_pp1.l1_product_export.ql_azimuth_decimation_factor,
         ql_azimuth_averaging_factor=aux_pp1.l1_product_export.ql_azimuth_averaging_factor,
         ql_absolute_scaling_factor={
-            k.value: v for k, v in aux_pp1.l1_product_export.ql_absolute_scaling_factor_list.items()
+            k.value: v
+            for k, v in aux_pp1.l1_product_export.ql_absolute_scaling_factor_list.items()
         },
     )
     return quicklook_parameters
@@ -363,9 +389,15 @@ def fill_bps_transcoder_configuration(
         product_baseline=job_order.io_products.output.output_baseline,
         processing_parameters=fill_bps_l1_processing_parameters(aux_pp1),
         acquisition_raster_info=(
-            get_acquisition_raster_info(reference_raw_metadata) if reference_raw_metadata else None
+            get_acquisition_raster_info(reference_raw_metadata)
+            if reference_raw_metadata
+            else None
         ),
-        acquisition_timeline=(fill_acquisition_info(reference_raw_metadata) if reference_raw_metadata else None),
+        acquisition_timeline=(
+            fill_acquisition_info(reference_raw_metadata)
+            if reference_raw_metadata
+            else None
+        ),
         sar_image_parameters=fill_sar_image_parameters(aux_pp1),
         lut_parameters=fill_lut_parameters(aux_pp1),
         quicklook_parameters=fill_quicklook_parameters(aux_pp1),
@@ -378,7 +410,11 @@ def read_intermediate_products(
 ) -> dict[ProductLUTID, GenericProduct | None]:
     """Read intermediate products"""
     return {
-        product_id: (GenericProduct.read_from_product_path(product_path) if product_path.is_dir() else None)
+        product_id: (
+            GenericProduct.read_from_product_path(product_path)
+            if product_path.is_dir()
+            else None
+        )
         for product_id, product_path in products_path_dict.items()
     }
 
@@ -390,7 +426,9 @@ def decimate_product_lut(
 ) -> None:
     """Apply decimation factor to available LUTs"""
 
-    def get_factor_by_product_id(product_id: ProductLUTID, factors: LUTParameters.LutDecimationFactors) -> int:
+    def get_factor_by_product_id(
+        product_id: ProductLUTID, factors: LUTParameters.LutDecimationFactors
+    ) -> int:
         """Return decimation factors"""
         mapping = {
             ProductLUTID.SAR_DEM: factors.dem_based_quantity,
@@ -419,13 +457,19 @@ def decimate_product_lut(
                 azimuth_axes,
             )
         ):
-            data_list[channel] = data[::azimuth_decimation_factor, ::range_decimation_factor]
+            data_list[channel] = data[
+                ::azimuth_decimation_factor, ::range_decimation_factor
+            ]
             samples_axes[channel] = samples_axis[::range_decimation_factor]
             azimuth_axes[channel] = lines_axis[::azimuth_decimation_factor]
 
     for product_id, value in products.items():
-        range_decimation = get_factor_by_product_id(product_id, range_decimation_factor_list)
-        azimuth_decimation = get_factor_by_product_id(product_id, azimuth_decimation_factor_list)
+        range_decimation = get_factor_by_product_id(
+            product_id, range_decimation_factor_list
+        )
+        azimuth_decimation = get_factor_by_product_id(
+            product_id, azimuth_decimation_factor_list
+        )
         subsample(
             value.data_list,
             value.samples_axis_list,
@@ -509,7 +553,9 @@ def export_in_bps_format(
     source_product = read_l0_product(source_product_path)
 
     source_monitoring_product = (
-        read_l0_product(source_monitoring_product_path) if source_monitoring_product_path else None
+        read_l0_product(source_monitoring_product_path)
+        if source_monitoring_product_path
+        else None
     )
 
     source_auxiliary_names = [file.name for file in auxiliary_files if file.is_dir()]
@@ -520,12 +566,22 @@ def export_in_bps_format(
         IntermediateProductID.SLC_NESZ_MAP.name: ProductLUTID.SLC_NESZ_MAP,
     }
     if configuration.lut_parameters.lut_layers_completeness_flag:
-        intermediate_id_to_lut_id[IntermediateProductID.RFI_TIME_MASK.name] = ProductLUTID.RFI_TIME_MASK
-        intermediate_id_to_lut_id[IntermediateProductID.RFI_FREQ_MASK.name] = ProductLUTID.RFI_FREQ_MASK
+        intermediate_id_to_lut_id[IntermediateProductID.RFI_TIME_MASK.name] = (
+            ProductLUTID.RFI_TIME_MASK
+        )
+        intermediate_id_to_lut_id[IntermediateProductID.RFI_FREQ_MASK.name] = (
+            ProductLUTID.RFI_FREQ_MASK
+        )
         intermediate_id_to_lut_id[IntermediateProductID.FR.name] = ProductLUTID.FR
-        intermediate_id_to_lut_id[IntermediateProductID.FR_PLANE.name] = ProductLUTID.FR_PLANE
-        intermediate_id_to_lut_id[IntermediateProductID.PHASE_SCREEN_BB.name] = ProductLUTID.PHASE_SCREEN_BB
-        intermediate_id_to_lut_id[IntermediateProductID.PHASE_SCREEN_AF.name] = ProductLUTID.PHASE_SCREEN_AF
+        intermediate_id_to_lut_id[IntermediateProductID.FR_PLANE.name] = (
+            ProductLUTID.FR_PLANE
+        )
+        intermediate_id_to_lut_id[IntermediateProductID.PHASE_SCREEN_BB.name] = (
+            ProductLUTID.PHASE_SCREEN_BB
+        )
+        intermediate_id_to_lut_id[IntermediateProductID.PHASE_SCREEN_AF.name] = (
+            ProductLUTID.PHASE_SCREEN_AF
+        )
 
     intermediate_lut_products_dict = {
         intermediate_id_to_lut_id[id]: path
@@ -541,17 +597,21 @@ def export_in_bps_format(
     # No need to update the current footprint in the ellipsoid case
     if (
         configuration.processing_parameters.requested_height_model_used
-        and configuration.processing_parameters.requested_height_model != common.HeightModelBaseType.ELLIPSOID
+        and configuration.processing_parameters.requested_height_model
+        != common.HeightModelBaseType.ELLIPSOID
     ):
         input_product.footprint = compute_footprint_from_dem_lut(input_product, dem_lut)
         input_product.gcp_list = compute_gcp_from_dem_lut(input_product, dem_lut)
 
-    products_to_subsample = {key: value for key, value in product_lut.items() if value is not None}
+    products_to_subsample = {
+        key: value for key, value in product_lut.items() if value is not None
+    }
 
     # In the ellipsoid case the LUT is already sampled
     if (
         not configuration.processing_parameters.requested_height_model_used
-        or configuration.processing_parameters.requested_height_model == common.HeightModelBaseType.ELLIPSOID
+        or configuration.processing_parameters.requested_height_model
+        == common.HeightModelBaseType.ELLIPSOID
     ):
         del products_to_subsample[ProductLUTID.SAR_DEM]
 
@@ -590,12 +650,16 @@ def export_in_bps_format(
         l1b_colour_coding_method=configuration.quicklook_parameters.l1b_ql_colour_coding_method,
         range_decimation_factor=configuration.quicklook_parameters.ql_range_decimation_factor,
         range_averaging_factor=configuration.quicklook_parameters.ql_range_averaging_factor,
-        azimuth_decimation_factor=configuration.quicklook_parameters.ql_azimuth_decimation_factor
-        if input_product.type == "SLC"
-        else configuration.quicklook_parameters.ql_range_decimation_factor,
-        azimuth_averaging_factor=configuration.quicklook_parameters.ql_azimuth_averaging_factor
-        if input_product.type == "SLC"
-        else configuration.quicklook_parameters.ql_range_averaging_factor,
+        azimuth_decimation_factor=(
+            configuration.quicklook_parameters.ql_azimuth_decimation_factor
+            if input_product.type == "SLC"
+            else configuration.quicklook_parameters.ql_range_decimation_factor
+        ),
+        azimuth_averaging_factor=(
+            configuration.quicklook_parameters.ql_azimuth_averaging_factor
+            if input_product.type == "SLC"
+            else configuration.quicklook_parameters.ql_range_averaging_factor
+        ),
         absolute_scaling_factor=configuration.quicklook_parameters.ql_absolute_scaling_factor,
     )
 
@@ -609,31 +673,42 @@ def export_in_bps_format(
         quicklook_conf,
     )
 
-    standard_quicklook_pauli_file = standard_quicklook_hsv_file = standard_quicklook_lexicographic_file = None
+    standard_quicklook_pauli_file = standard_quicklook_hsv_file = (
+        standard_quicklook_lexicographic_file
+    ) = None
     if quicklook_utils.ColourCodingMethod.PAULI in quicklook_rgb:
-        standard_quicklook_pauli_file = standard_bps_product_writer.product_path.joinpath(
-            standard_bps_product_writer.content.quicklook_pauli
+        standard_quicklook_pauli_file = (
+            standard_bps_product_writer.product_path.joinpath(
+                standard_bps_product_writer.content.quicklook_pauli
+            )
         )
         quicklook_utils.write_quicklook_to_file(
-            quicklook_rgb[quicklook_utils.ColourCodingMethod.PAULI], Path(standard_quicklook_pauli_file)
+            quicklook_rgb[quicklook_utils.ColourCodingMethod.PAULI],
+            Path(standard_quicklook_pauli_file),
         )
     if quicklook_utils.ColourCodingMethod.HSV in quicklook_rgb:
         standard_quicklook_hsv_file = standard_bps_product_writer.product_path.joinpath(
             standard_bps_product_writer.content.quicklook_hsv
         )
         quicklook_utils.write_quicklook_to_file(
-            quicklook_rgb[quicklook_utils.ColourCodingMethod.HSV], Path(standard_quicklook_hsv_file)
+            quicklook_rgb[quicklook_utils.ColourCodingMethod.HSV],
+            Path(standard_quicklook_hsv_file),
         )
     if quicklook_utils.ColourCodingMethod.LEXICOGRAPHIC in quicklook_rgb:
-        standard_quicklook_lexicographic_file = standard_bps_product_writer.product_path.joinpath(
-            standard_bps_product_writer.content.quicklook_lexicographic
+        standard_quicklook_lexicographic_file = (
+            standard_bps_product_writer.product_path.joinpath(
+                standard_bps_product_writer.content.quicklook_lexicographic
+            )
         )
         quicklook_utils.write_quicklook_to_file(
-            quicklook_rgb[quicklook_utils.ColourCodingMethod.LEXICOGRAPHIC], Path(standard_quicklook_lexicographic_file)
+            quicklook_rgb[quicklook_utils.ColourCodingMethod.LEXICOGRAPHIC],
+            Path(standard_quicklook_lexicographic_file),
         )
 
     # Write standard product
-    standard_bps_product_writer.write(orbit_xml_template_string, attitude_xml_template_string)
+    standard_bps_product_writer.write(
+        orbit_xml_template_string, attitude_xml_template_string
+    )
 
     # If required, export monitoring product too
     if add_monitoring_product:
@@ -661,7 +736,15 @@ def export_in_bps_format(
         ).write(
             orbit_xml_template_string,
             attitude_xml_template_string,
-            Path(standard_quicklook_pauli_file) if standard_quicklook_pauli_file else None,
+            (
+                Path(standard_quicklook_pauli_file)
+                if standard_quicklook_pauli_file
+                else None
+            ),
             Path(standard_quicklook_hsv_file) if standard_quicklook_hsv_file else None,
-            Path(standard_quicklook_lexicographic_file) if standard_quicklook_lexicographic_file else None,
+            (
+                Path(standard_quicklook_lexicographic_file)
+                if standard_quicklook_lexicographic_file
+                else None
+            ),
         )

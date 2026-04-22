@@ -56,7 +56,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 
@@ -149,7 +152,9 @@ class GN:
         self.basin_id_list = basin_id_list
         self.stack_lut_axes_dict = stack_lut_axes_dict
         self.primary_image_index = primary_image_index
-        self.acquisition_paths_selected_not_sorted = acquisition_paths_selected_not_sorted
+        self.acquisition_paths_selected_not_sorted = (
+            acquisition_paths_selected_not_sorted
+        )
         self.output_baseline = 0  # set after from job order
 
     def _initialize_processing(self):
@@ -162,7 +167,9 @@ class GN:
         self.product_path = self.job_order.output_directory
 
         if self.job_order.output_baselines is not None:
-            for output_product, output_baseline in zip(self.job_order.output_products, self.job_order.output_baselines):
+            for output_product, output_baseline in zip(
+                self.job_order.output_products, self.job_order.output_baselines
+            ):
                 if output_product == L2A_OUTPUT_PRODUCT_GN:
                     self.output_baseline = output_baseline
 
@@ -172,7 +179,9 @@ class GN:
         """Execute core GN (AGB) L2a processing"""
 
         # Ground Cancellation
-        vertical_wavenumbers = [lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list]
+        vertical_wavenumbers = [
+            lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list
+        ]
 
         average_wavenumbers = [np.nanmean(vw) for vw in vertical_wavenumbers]
 
@@ -196,7 +205,9 @@ class GN:
         average_azimuth_velocity = np.mean(
             [
                 np.linalg.norm(velocity)
-                for velocity in self.stack_products_list[self.primary_image_index].general_sar_orbit[0].velocity_vector
+                for velocity in self.stack_products_list[self.primary_image_index]
+                .general_sar_orbit[0]
+                .velocity_vector
             ]
         )
 
@@ -207,8 +218,16 @@ class GN:
             axis_rg_subsampling_indexes,
         ) = sigma_naught_normalisation(
             ground_cancelled,
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(np.float32)),
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(np.float32)),
+            np.deg2rad(
+                self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(
+                    np.float32
+                )
+            ),
+            np.deg2rad(
+                self.stack_lut_list[self.primary_image_index][
+                    "rangeTerrainSlope"
+                ].astype(np.float32)
+            ),
             self.stack_lut_axes_dict["axis_primary_az_s"],
             self.stack_lut_axes_dict["axis_primary_sr_s"],
             self.scs_axes_dict["scs_axis_az_s"],
@@ -223,7 +242,9 @@ class GN:
 
         # Get the DGG sampling parameters, needed for the geocoding step:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
-        invert_latitude, invert_longitude = check_lat_lon_orientation(self.fnf.lat_axis, self.fnf.lon_axis)
+        invert_latitude, invert_longitude = check_lat_lon_orientation(
+            self.fnf.lat_axis, self.fnf.lon_axis
+        )
         (
             dgg_latitude_axis_deg,
             dgg_longitude_axis_deg,
@@ -249,7 +270,9 @@ class GN:
             self.scs_axes_dict["scs_axis_az_s"][axis_az_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_sr_s"][axis_rg_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][axis_az_subsampling_indexes],  # sub
-            self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
+            self.stack_products_list[self.primary_image_index].general_sar_orbit[
+                0
+            ],  # SV
             self.aux_pp2_2a.fd.ground_cancellaton.emphasized_forest_height,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
@@ -284,7 +307,9 @@ class GN:
             geocoded_list[3].astype(type(local_inc_angle_rad_multilook[0, 0]))
         )
         # replacing no data values with FLOAT_NODATA_VALUE after conversion to degrees
-        no_data_values_mask = np.logical_or(geocoded_list[3] == FLOAT_NODATA_VALUE, np.isnan(geocoded_list[3]))
+        no_data_values_mask = np.logical_or(
+            geocoded_list[3] == FLOAT_NODATA_VALUE, np.isnan(geocoded_list[3])
+        )
         local_inc_angle_deg_multilook_geocoded[no_data_values_mask] = FLOAT_NODATA_VALUE
         del geocoded_list  # free memory
 
@@ -296,19 +321,25 @@ class GN:
                 dgg_longitude_axis_deg.astype(np.float32),
                 self.aux_pp2_2a.general.forest_mask_interpolation_threshold,
             ),
-            "local_incidence_angle": local_inc_angle_deg_multilook_geocoded.astype(np.float32),
+            "local_incidence_angle": local_inc_angle_deg_multilook_geocoded.astype(
+                np.float32
+            ),
         }
 
         not_footprint_mask = gn_multilooked_geocoded["gn"][0] == FLOAT_NODATA_VALUE
         lut_dict["fnf"]["fnf"][not_footprint_mask] = INT_NODATA_VALUE
 
-        lut_dict["local_incidence_angle"][np.isnan(lut_dict["local_incidence_angle"])] = FLOAT_NODATA_VALUE
+        lut_dict["local_incidence_angle"][
+            np.isnan(lut_dict["local_incidence_angle"])
+        ] = FLOAT_NODATA_VALUE
 
         # Footprint mask for quick looks transparency
         gn_for_footprint = np.copy(gn_multilooked_geocoded["gn"][0])
         gn_for_footprint[gn_for_footprint == FLOAT_NODATA_VALUE] = np.nan
         if AVERAGING_FACTOR_QUICKLOOKS > 1:
-            gn_for_footprint = gn_for_footprint[::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS]
+            gn_for_footprint = gn_for_footprint[
+                ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
+            ]
         footprint_mask_for_quicklooks = np.logical_not(np.isnan(gn_for_footprint))
 
         return (
@@ -334,8 +365,12 @@ class GN:
         # Refine the above search, searching the tiles footprints falling in the STA footprint
         self.tile_id_list = refine_dgg_search_tiles(
             tiles_dict,
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 0],
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 1],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 0
+            ],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 1
+            ],
         )
 
         self.radar_carrier_frequency = 435000000.0
@@ -347,7 +382,9 @@ class GN:
             lines_interval=1,
             pixelType="8 bit Unsigned Integer",
             no_data_value=INT_NODATA_VALUE,
-            projection=(common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value),
+            projection=(
+                common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+            ),
             coordinateReferenceSystem=COORDINATE_REFERENCE_SYSTEM,
             geodeticReferenceFrame=common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value,
         )
@@ -433,7 +470,9 @@ class GN:
         sensor_mode = common_annotation_models_l2.SensorModeType.MEASUREMENT.value
         orbit_direction = (
             self.stack_products_list[self.primary_image_index].orbit_direction[0]
-            + self.stack_products_list[self.primary_image_index].orbit_direction[1:].lower()
+            + self.stack_products_list[self.primary_image_index]
+            .orbit_direction[1:]
+            .lower()
         )
 
         start_time_l1c = self.stack_products_list[0].start_time
@@ -467,20 +506,30 @@ class GN:
         )
 
         # main_ads_raster_image
-        projection = common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        projection = (
+            common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        )
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            gn=common_types.PixelRepresentationType.GROUND_CANCELLED_BACKSCATTER
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                gn=common_types.PixelRepresentationType.GROUND_CANCELLED_BACKSCATTER
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
             float_pixel_type=main_annotation_models_l2a_gn.PixelTypeType("32 bit Float")
         )
-        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(float_no_data_value=FLOAT_NODATA_VALUE)
+        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
+            float_no_data_value=FLOAT_NODATA_VALUE
+        )
         main_ads_raster_image = BIOMASSL2aMainADSRasterImage(
             footprint,
             dgg_latitude_axis[0],
@@ -508,19 +557,30 @@ class GN:
 
         acquisition_list = []
         overall_product_quality_indices = []
-        for idx, acq_folder_name in enumerate(self.acquisition_paths_selected_not_sorted):
+        for idx, acq_folder_name in enumerate(
+            self.acquisition_paths_selected_not_sorted
+        ):
             overall_product_quality_indices.append(
-                self.stack_products_list[idx].stack_quality.overall_product_quality_index
+                self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index
             )
-            if idx == self.primary_image_index:  # primary image index is ordered as the acquisitions (not sorted)
+            if (
+                idx == self.primary_image_index
+            ):  # primary image index is ordered as the acquisitions (not sorted)
                 reference_image = "true"
             else:
                 reference_image = "false"
 
             sta_quality_parameters_list = []
             assert self.stack_products_list[0].stack_quality is not None
-            assert self.stack_products_list[0].stack_quality.sta_quality_parameters_list is not None
-            for param in self.stack_products_list[0].stack_quality.sta_quality_parameters_list:
+            assert (
+                self.stack_products_list[0].stack_quality.sta_quality_parameters_list
+                is not None
+            )
+            for param in self.stack_products_list[
+                0
+            ].stack_quality.sta_quality_parameters_list:
                 sta_quality_parameters_list.append(
                     common_annotation_models_l2.StaQualityParametersType(
                         invalid_l1a_data_samples=param.invalid_l1a_data_samples,
@@ -533,17 +593,27 @@ class GN:
                         invalid_ground_phases_screen_estimates_fraction=param.invalid_skp_calibration_phase_screen_ratio,
                         ground_phases_screen_quality_threshold=param.skp_calibration_phase_screen_quality_threshold,
                         skp_decomposition_index=param.skp_decomposition_index,
-                        polarisation=common_annotation_models_l2.PolarisationType(param.polarization),
+                        polarisation=common_annotation_models_l2.PolarisationType(
+                            param.polarization
+                        ),
                     )
                 )
 
-            sta_quality_parameters_list = common_annotation_models_l2.StaQualityParametersListType(
-                sta_quality_parameters=sta_quality_parameters_list,
-                count=len(self.stack_products_list[0].stack_quality.sta_quality_parameters_list),
+            sta_quality_parameters_list = (
+                common_annotation_models_l2.StaQualityParametersListType(
+                    sta_quality_parameters=sta_quality_parameters_list,
+                    count=len(
+                        self.stack_products_list[
+                            0
+                        ].stack_quality.sta_quality_parameters_list
+                    ),
+                )
             )
 
             sta_quality = common_annotation_models_l2.StaQualityType(
-                overall_product_quality_index=self.stack_products_list[idx].stack_quality.overall_product_quality_index,
+                overall_product_quality_index=self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index,
                 sta_quality_parameters_list=sta_quality_parameters_list,
             )
 
@@ -580,14 +650,22 @@ class GN:
         hoa_min = 2 * np.pi / min(wavenumber_spacings)
         hoa_max = 2 * np.pi / max(wavenumber_spacings)
         height_of_ambiguity_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-            min=common_annotation_models_l2.FloatWithUnit(value=float(hoa_min), units=common_types.UomType.M),
-            max=common_annotation_models_l2.FloatWithUnit(value=float(hoa_max), units=common_types.UomType.M),
+            min=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_min), units=common_types.UomType.M
+            ),
+            max=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_max), units=common_types.UomType.M
+            ),
         )
 
         main_ads_input_information = BIOMASSL2aMainADSInputInformation(
             self.product_type,
-            overall_products_quality_index=(0 if sum(overall_product_quality_indices) == 0 else 1),
-            nominal_stack=str(np.logical_or(is_int_and_nominal, is_tom_and_nominal)).lower(),
+            overall_products_quality_index=(
+                0 if sum(overall_product_quality_indices) == 0 else 1
+            ),
+            nominal_stack=str(
+                np.logical_or(is_int_and_nominal, is_tom_and_nominal)
+            ).lower(),
             polarisation_list=polarisation_list,
             projection=projection,
             footprint=footprint,
@@ -612,7 +690,9 @@ class GN:
             ),
         )
 
-        least_significant_digit = self.aux_pp2_2a.agb.compression_options.ads.incidence_angle.least_significant_digit
+        least_significant_digit = (
+            self.aux_pp2_2a.agb.compression_options.ads.incidence_angle.least_significant_digit
+        )
 
         compression_options_gn = main_annotation_models_l2a_gn.CompressionOptionsL2A(
             mds=main_annotation_models_l2a_gn.CompressionOptionsL2A.Mds(
@@ -635,7 +715,10 @@ class GN:
         )
 
         images_pair_selection = None
-        if self.aux_pp2_2a.agb.ground_cancellaton.operational_mode == OperationalModeType.INSAR_PAIR:
+        if (
+            self.aux_pp2_2a.agb.ground_cancellaton.operational_mode
+            == OperationalModeType.INSAR_PAIR
+        ):
             main_ads_input_information.acquisition_list.acquisition
 
         main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersGN(
@@ -787,7 +870,9 @@ def sigma_naught_normalisation(
 
     # Logging
     bps_logger.info("Sigma Naught Normalisation:")
-    bps_logger.info(f"    using AUX PP2 2A product resolution: {product_resolution} [m]")
+    bps_logger.info(
+        f"    using AUX PP2 2A product resolution: {product_resolution} [m]"
+    )
     bps_logger.info(f"    using AUX PP2 2A upsampling factor: {upsampling_factor}")
 
     # Compute averraging windows sizes, decimation factors and number of looks
@@ -801,12 +886,22 @@ def sigma_naught_normalisation(
         np.nanmean(incidence_angle_rad),
     )
 
-    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(np.uint8)
-    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(np.uint8)
-    bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
-    bps_logger.info(f"    decimation factor used in azimuth direction: {decimation_factor_az}")
+    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(
+        np.uint8
+    )
+    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(
+        np.uint8
+    )
+    bps_logger.info(
+        f"    decimation factor used in range direction: {decimation_factor_rg}"
+    )
+    bps_logger.info(
+        f"    decimation factor used in azimuth direction: {decimation_factor_az}"
+    )
 
-    bps_logger.info("    preliminary interpolation to bring incidence angle onto the same L1c grid")
+    bps_logger.info(
+        "    preliminary interpolation to bring incidence angle onto the same L1c grid"
+    )
 
     incidence_angle_rad = parallel_reinterpolate(
         [incidence_angle_rad],  # function works with lists
@@ -814,16 +909,22 @@ def sigma_naught_normalisation(
         lut_axis_sr_s,
         scs_axis_az_s,
         scs_axis_sr_s,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
-    bps_logger.info("    preliminary interpolation to bring terrain slope onto the same L1c grid")
+    bps_logger.info(
+        "    preliminary interpolation to bring terrain slope onto the same L1c grid"
+    )
     terrain_slope_rad = parallel_reinterpolate(
         [terrain_slope_rad],  # function works with lists
         lut_axis_az_s,
         lut_axis_sr_s,
         scs_axis_az_s,
         scs_axis_sr_s,
-    )[0]  # function works with lists
+    )[
+        0
+    ]  # function works with lists
 
     # local incidence angle (wrt. ground surface normal)
     bps_logger.info("    computing local incidence angle (theta - slope)")
@@ -848,13 +949,17 @@ def sigma_naught_normalisation(
 
     if radiometric_calibration_flag:
         # local incidence angle (wrt. ground surface normal) radiometric correction
-        bps_logger.info("    applying local incidence angle for radiometric calibration, as enabled in AUX PP2")
+        bps_logger.info(
+            "    applying local incidence angle for radiometric calibration, as enabled in AUX PP2"
+        )
         ground_cancelled_squared_list = [
             local_incidence_angle_rad * ground_cancelled_squared
             for ground_cancelled_squared in ground_cancelled_squared_list
         ]
     else:
-        bps_logger.info("    radiometric calibration using local incidence angle is disabled from AUX PP2")
+        bps_logger.info(
+            "    radiometric calibration using local incidence angle is disabled from AUX PP2"
+        )
 
     # Input to sigma_naught_normalisation_core should be a list of pols containing one acq
     bps_logger.info("    performing sigma naught normalisation and multilooking:")
@@ -884,7 +989,9 @@ def sigma_naught_normalisation(
 
     stop_time = datetime.now()
     elapsed_time = (stop_time - start_time).total_seconds()
-    bps_logger.info(f"Sigma Naught Normalisation processing time: {elapsed_time:2.1f} s")
+    bps_logger.info(
+        f"Sigma Naught Normalisation processing time: {elapsed_time:2.1f} s"
+    )
 
     return (
         ground_canc_norm_multilook,

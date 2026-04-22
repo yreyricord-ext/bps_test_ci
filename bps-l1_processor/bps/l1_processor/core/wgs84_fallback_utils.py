@@ -71,10 +71,17 @@ def write_slant_dem_product_on_ellipsoid(
     geocoding_side = product_metadata.get_dataset_info().side_looking
     assert geocoding_side is not None
 
-    gso = create_general_sar_orbit(product_metadata.get_state_vectors(), ignore_anx_after_orbit_start=True)
+    gso = create_general_sar_orbit(
+        product_metadata.get_state_vectors(), ignore_anx_after_orbit_start=True
+    )
 
-    azimuth_axis = raster_info.lines_start + np.arange(raster_info.lines) * raster_info.lines_step
-    range_axis = raster_info.samples_start + np.arange(raster_info.samples) * raster_info.samples_step
+    azimuth_axis = (
+        raster_info.lines_start + np.arange(raster_info.lines) * raster_info.lines_step
+    )
+    range_axis = (
+        raster_info.samples_start
+        + np.arange(raster_info.samples) * raster_info.samples_step
+    )
 
     positions = gso.get_position(azimuth_axis).T
     velocities = gso.get_velocity(azimuth_axis).T
@@ -94,8 +101,12 @@ def write_slant_dem_product_on_ellipsoid(
     look_angles = np.empty((azimuth_axis.size, range_axis.size))
     incidence_angles = np.empty((azimuth_axis.size, range_axis.size))
     for azimuth_index, pos in enumerate(positions):
-        look_angles[azimuth_index, :] = compute_look_angles(pos, -pos, ground_points[azimuth_index])
-        incidence_angles[azimuth_index, :] = compute_incidence_angles(pos, ground_points[azimuth_index])
+        look_angles[azimuth_index, :] = compute_look_angles(
+            pos, -pos, ground_points[azimuth_index]
+        )
+        incidence_angles[azimuth_index, :] = compute_incidence_angles(
+            pos, ground_points[azimuth_index]
+        )
 
     data = [
         coordinates[0],

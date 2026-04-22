@@ -167,7 +167,9 @@ def remove_background_ionosphere(
     reference_position = stack_specs.satellite_positions[calib_reference_image_index]
     if np.abs(xyz2llh(reference_position)[0]) > conf.ionosphere_latitude_threshold:
         quality_bitset[:, 3] = 1
-        bps_logger.warning("Calibration reference image is outside of region affected by ionosphere: Skipped")
+        bps_logger.warning(
+            "Calibration reference image is outside of region affected by ionosphere: Skipped"
+        )
         return {
             "slow_ionosphere_removal_azimuth_phase_screens": None,
             "slow_ionosphere_removal_range_phase_screens": None,
@@ -181,11 +183,15 @@ def remove_background_ionosphere(
     # bitset accordingly.
     if conf.compensate_l1_iono_phase_screen_flag:
         missing_l1_iono_data = [
-            i for i, (ph, dr) in enumerate(zip(l1_iono_phases, l1_iono_shifts)) if ph is None or dr is None
+            i
+            for i, (ph, dr) in enumerate(zip(l1_iono_phases, l1_iono_shifts))
+            if ph is None or dr is None
         ]
         quality_bitset[missing_l1_iono_data, 0] = 1
         if len(missing_l1_iono_data) > 0:
-            bps_logger.warning("Missing L1 iono data for stack images %s", missing_l1_iono_data)
+            bps_logger.warning(
+                "Missing L1 iono data for stack images %s", missing_l1_iono_data
+            )
     else:
         # We simply disable the L1 iono data.
         l1_iono_phases = [None] * num_images
@@ -195,7 +201,9 @@ def remove_background_ionosphere(
     # single or double precision. Using double precision for the IOB is anyways
     # discouraged since there is a significant memory overhead whilst the
     # increase in accuracy is negligible.
-    estimation_dtypes = EstimationDType.from_32bit_flag(use_32bit_flag=conf.use_32bit_precision)
+    estimation_dtypes = EstimationDType.from_32bit_flag(
+        use_32bit_flag=conf.use_32bit_precision
+    )
     bps_logger.info(
         "Using %s for estimating the interferometric models",
         estimation_dtypes,
@@ -205,7 +213,11 @@ def remove_background_ionosphere(
     # possibly, the L1 iono correction.
     bps_logger.info(
         "Compute phase biases due to coregistration%s",
-        ("" if not conf.compensate_l1_iono_phase_screen_flag else " and L1 iono corrections"),
+        (
+            ""
+            if not conf.compensate_l1_iono_phase_screen_flag
+            else " and L1 iono corrections"
+        ),
     )
     split_spectrum_biases = tuple(
         compute_split_spectrum_biases(
@@ -215,7 +227,9 @@ def remove_background_ionosphere(
             l1_iono_shifts=l1_shifts,
             stack_specs=stack_specs,
         )
-        for rg_shifts, dsi, l1_phi, l1_shifts in zip(range_coreg_shifts, synth_phases, l1_iono_phases, l1_iono_shifts)
+        for rg_shifts, dsi, l1_phi, l1_shifts in zip(
+            range_coreg_shifts, synth_phases, l1_iono_phases, l1_iono_shifts
+        )
     )
 
     # Run the preprocessing step in parallel. In this step we remove the
@@ -281,7 +295,9 @@ def remove_background_ionosphere(
     )
 
     # Flag in the quality bit if there are invalid pairwise estimations.
-    quality_bitset[has_failed_pairwise_estimations(iob_estimations, calib_reference_image_index), 2] = 1
+    quality_bitset[
+        has_failed_pairwise_estimations(iob_estimations, calib_reference_image_index), 2
+    ] = 1
 
     # Set the estimations w/ quality below threshold and update the
     # quality bitset accordingly.

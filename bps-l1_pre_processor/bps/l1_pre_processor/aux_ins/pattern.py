@@ -179,9 +179,13 @@ def write_antenna_patterns_to_product_folder(
             ),
         ]
 
-        antenna_product_folder = create_product_folder(output_product_path, overwrite_ok=True)
+        antenna_product_folder = create_product_folder(
+            output_product_path, overwrite_ok=True
+        )
 
-        for channel_index, (doublet, polarization, pattern) in enumerate(output_pattern_list):
+        for channel_index, (doublet, polarization, pattern) in enumerate(
+            output_pattern_list
+        ):
             ch_idx = channel_index + 1
             raster_name = antenna_product_folder.get_channel_data(ch_idx)
             meta = create_new_metadata()
@@ -195,7 +199,11 @@ def write_antenna_patterns_to_product_folder(
             raster_info.set_lines_axis(
                 lines_start=pattern.lines_axis[0],
                 lines_start_unit="rad",
-                lines_step=float(pattern.lines_axis[1] - pattern.lines_axis[0] if pattern.lines_axis.size > 1 else 0),
+                lines_step=float(
+                    pattern.lines_axis[1] - pattern.lines_axis[0]
+                    if pattern.lines_axis.size > 1
+                    else 0
+                ),
                 lines_step_unit="rad",
             )
 
@@ -203,7 +211,9 @@ def write_antenna_patterns_to_product_folder(
                 samples_start=pattern.samples_axis[0],
                 samples_start_unit="rad",
                 samples_step=float(
-                    pattern.samples_axis[1] - pattern.samples_axis[0] if pattern.samples_axis.size > 1 else 0
+                    pattern.samples_axis[1] - pattern.samples_axis[0]
+                    if pattern.samples_axis.size > 1
+                    else 0
                 ),
                 samples_step_unit="rad",
             )
@@ -212,11 +222,15 @@ def write_antenna_patterns_to_product_folder(
             antenna_info = fill_bps_antenna_info(doublet, polarization)
             meta.insert_element(antenna_info)
 
-            write_metadata(meta, metadata_file=antenna_product_folder.get_channel_metadata(ch_idx))
+            write_metadata(
+                meta, metadata_file=antenna_product_folder.get_channel_metadata(ch_idx)
+            )
             write_raster_with_raster_info(
                 raster_file=raster_name,
                 data=np.reshape(
-                    np.conj(pattern.pattern),  # apply complex conjugate operator to input antenna patterns
+                    np.conj(
+                        pattern.pattern
+                    ),  # apply complex conjugate operator to input antenna patterns
                     (pattern.lines_axis.size, pattern.samples_axis.size),
                 ),
                 raster_info=raster_info,
@@ -246,14 +260,20 @@ def read_antenna_patterns(
 
     dataset = netcdf_utils.get_dataset(antenna_pattern_netcdf_file)
 
-    samples_axis = np.deg2rad(netcdf_utils.read_dimension(dataset, NETCDF_ELEVATION_AXIS_NAME))
-    lines_axis = np.deg2rad(netcdf_utils.read_dimension(dataset, NETCDF_AZIMUTH_AXIS_NAME))
+    samples_axis = np.deg2rad(
+        netcdf_utils.read_dimension(dataset, NETCDF_ELEVATION_AXIS_NAME)
+    )
+    lines_axis = np.deg2rad(
+        netcdf_utils.read_dimension(dataset, NETCDF_AZIMUTH_AXIS_NAME)
+    )
     if samples_axis is None or lines_axis is None:
         raise InvalidAntennaPatternsNETCDFFile(antenna_pattern_netcdf_file)
 
     output_patterns: dict[PatternID, BiomassAntennaPattern] = {}
     for pattern_id, variable_name in NETCDF_ANTENNA_PATTERNS_VARIABLES.items():
-        pattern = netcdf_utils.read_group_variable(dataset, NETCDF_ANTENNA_PATTERNS_GROUP, variable_name)
+        pattern = netcdf_utils.read_group_variable(
+            dataset, NETCDF_ANTENNA_PATTERNS_GROUP, variable_name
+        )
         if pattern is None:
             raise InvalidAntennaPatternsNETCDFFile(antenna_pattern_netcdf_file)
 

@@ -49,7 +49,10 @@ from bps.transcoder.sarproduct.biomass_l2bfhproduct_writer import (
     INT_NODATA_VALUE,
     BIOMASSL2bFHProductWriter,
 )
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 
 
 class FHL2B:
@@ -106,7 +109,9 @@ class FHL2B:
                     l2a_product.main_ads_input_information.product_type
                 ),
                 overall_products_quality_index=l2a_product.main_ads_input_information.overall_products_quality_index,
-                nominal_stack=str(l2a_product.main_ads_input_information.nominal_stack).lower(),
+                nominal_stack=str(
+                    l2a_product.main_ads_input_information.nominal_stack
+                ).lower(),
                 polarisation_list=l2a_product.main_ads_input_information.polarisation_list,
                 projection=common_annotation_models_l2.ProjectionType(
                     l2a_product.main_ads_input_information.projection
@@ -120,7 +125,9 @@ class FHL2B:
             l2a_inputs_list.append(
                 common_annotation_models_l2.InputInformationL2BL3ListType.L2AInputs(
                     l2a_product_folder_name=str(self.job_order.input_l2a_products[idx]),
-                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(timespec="microseconds"),
+                    l2a_product_date=l2a_product.main_ads_product.start_time.isoformat(
+                        timespec="microseconds"
+                    ),
                     l1_inputs=l1_inputs,
                 )
             )
@@ -129,7 +136,10 @@ class FHL2B:
                 mission_phase_id = l2a_product.main_ads_product.mission_phase_id
                 global_coverage_id = l2a_product.main_ads_product.global_coverage_id
             else:
-                if not mission_phase_id == l2a_product.main_ads_product.mission_phase_id:
+                if (
+                    not mission_phase_id
+                    == l2a_product.main_ads_product.mission_phase_id
+                ):
                     raise ValueError(
                         "Input L2a products should be of the same phase: found some INT and some TOM phase L2a products."
                     )
@@ -158,7 +168,9 @@ class FHL2B:
                 self.output_baseline = self.job_order.output_baseline
 
         self.product_type = (
-            L2B_OUTPUT_PRODUCT_FH if self.job_order.output_product == L2B_OUTPUT_PRODUCT_FH else L2B_OUTPUT_PRODUCT_TFH
+            L2B_OUTPUT_PRODUCT_FH
+            if self.job_order.output_product == L2B_OUTPUT_PRODUCT_FH
+            else L2B_OUTPUT_PRODUCT_TFH
         )
 
     def _core_processing(self):
@@ -198,7 +210,9 @@ class FHL2B:
 
             data_footprint_list = []
             for l2a_product in self.l2a_fh_products_list:
-                data_footprint_list.append(np.array(l2a_product.main_ads_input_information.footprint))
+                data_footprint_list.append(
+                    np.array(l2a_product.main_ads_input_information.footprint)
+                )
 
             # Average
             (
@@ -217,7 +231,9 @@ class FHL2B:
             )
             l2b_data_final_d["fh"] = l2b_data_final_d["fh"].astype(np.float32)
             l2b_data_final_d["quality"] = l2b_data_final_d["quality"].astype(np.float32)
-            l2b_data_final_d["heat_map"] = l2b_data_final_d["heat_map"].astype(np.float32)
+            l2b_data_final_d["heat_map"] = l2b_data_final_d["heat_map"].astype(
+                np.float32
+            )
 
             l2b_data_final_d["bps_fnf"] = data_3d_mat_dict["bps_fnf"]
             # Construct main_ads_input_information_l2b, for the L2b FH writer:
@@ -236,7 +252,9 @@ class FHL2B:
             )
 
             # Compute additional heat map:
-            l2b_data_final_d["acquisition_id_image"] = compute_l2a_contributing_heat_map(data_3d_mat_dict, "fh")
+            l2b_data_final_d["acquisition_id_image"] = (
+                compute_l2a_contributing_heat_map(data_3d_mat_dict, "fh")
+            )
 
         else:
             l2b_data_final_d = None
@@ -254,7 +272,9 @@ class FHL2B:
         start_time_l2a = self.l2a_fh_products_list[0].main_ads_product.start_time
         stop_time_l2a = self.l2a_fh_products_list[0].main_ads_product.stop_time
         for l2a_product in self.l2a_fh_products_list:
-            start_time_l2a = min(start_time_l2a, l2a_product.main_ads_product.start_time)
+            start_time_l2a = min(
+                start_time_l2a, l2a_product.main_ads_product.start_time
+            )
             stop_time_l2a = max(stop_time_l2a, l2a_product.main_ads_product.stop_time)
 
         # Footprint mask for quick looks transparency
@@ -284,7 +304,9 @@ class FHL2B:
         # TEMP = Fill needed fields with dummy values:
         # fixed values (i.e. "mission=BIOMASS") are directly set in _write_to_output function
 
-        meta_data_dict = {}  # one metadata for each tile, and one for each product (fh, fh quality, bps fnf, heat_map)
+        meta_data_dict = (
+            {}
+        )  # one metadata for each tile, and one for each product (fh, fh quality, bps fnf, heat_map)
 
         # fill common fileds
         meta_data_temp = [
@@ -308,28 +330,40 @@ class FHL2B:
             "acquisition_id_image": meta_data_temp[4],
         }
         meta_data_dict["fh"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
         )
 
         meta_data_dict["quality"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
         )
 
         meta_data_dict["bps_fnf"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_MASK.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_MASK.value
         )
 
-        meta_data_dict["bps_fnf"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_dict["bps_fnf"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         meta_data_dict["heat_map"].image_description = (
-            f"BIOMASS L2b {self.product_type}" + ": " + common_types.PixelRepresentationType.HEAT_MAP.value
+            f"BIOMASS L2b {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.HEAT_MAP.value
         )
 
         meta_data_dict["acquisition_id_image"].image_description = (
             f"BIOMASS L2b {self.product_type}" + ": " + "acquisition id image"
         )
 
-        meta_data_dict["acquisition_id_image"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
+        meta_data_dict["acquisition_id_image"].compression = [
+            COMPRESSION_EXIF_CODES_LERC_ZSTD[1]
+        ]  # [ZSTD]
 
         return meta_data_dict
 
@@ -394,10 +428,14 @@ class FHL2B:
         # main_ads_raster_image
         projection = common_annotation_models_l2.ProjectionType.DGG.value
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_dict = {
             "fh": common_types.PixelRepresentationType.FOREST_HEIGHT_M,
@@ -406,16 +444,22 @@ class FHL2B:
             "heat_map": [common_types.PixelRepresentationType.HEAT_MAP],
             "acquisition_id_image": common_types.PixelRepresentationType.ACQUISITION_ID_IMAGE,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            fh=pixel_representation_dict["fh"],
-            quality=pixel_representation_dict["quality"],
-            bps_fnf=pixel_representation_dict["bps_fnf"],
-            fh_heat_map=pixel_representation_dict["heat_map"],
-            acquisition_id_image=pixel_representation_dict["acquisition_id_image"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                fh=pixel_representation_dict["fh"],
+                quality=pixel_representation_dict["quality"],
+                bps_fnf=pixel_representation_dict["bps_fnf"],
+                fh_heat_map=pixel_representation_dict["heat_map"],
+                acquisition_id_image=pixel_representation_dict["acquisition_id_image"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
-            float_pixel_type=main_annotation_models_l2b_fh.PixelTypeType("32 bit Float"),
-            int_pixel_type=main_annotation_models_l2b_fh.PixelTypeType("8 bit Unsigned Integer"),
+            float_pixel_type=main_annotation_models_l2b_fh.PixelTypeType(
+                "32 bit Float"
+            ),
+            int_pixel_type=main_annotation_models_l2b_fh.PixelTypeType(
+                "8 bit Unsigned Integer"
+            ),
         )
 
         no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
@@ -496,7 +540,11 @@ class FHL2B:
             start_time_l2a,
             stop_time_l2a,
             footprint_mask_for_quicklooks,
-            (self.job_order.input_l2b_fd_product.name if self.job_order.input_l2b_fd_product else None),
+            (
+                self.job_order.input_l2b_fd_product.name
+                if self.job_order.input_l2b_fd_product
+                else None
+            ),
         )
         write_obj.write()
 
@@ -591,18 +639,26 @@ def average_weighted(
         Dimensions: [num_lat_dgg_tile, num_lon_dff_tile]
     """
 
-    bps_logger.info("        Forest height aggregation at pixel level by weighted average:")
+    bps_logger.info(
+        "        Forest height aggregation at pixel level by weighted average:"
+    )
 
     if not forest_masking_flag:
-        bps_logger.info("            without forest mask masking, due to AUX PP2 FH forest masking flag set to False")
+        bps_logger.info(
+            "            without forest mask masking, due to AUX PP2 FH forest masking flag set to False"
+        )
         forest_mask = 1
     else:
         bps_logger.info("        forest masking flag is True in AUX PP FH")
 
         if l2b_product_is_present:
-            bps_logger.info("        masking using input provided CFM, from L2B FD product")
+            bps_logger.info(
+                "        masking using input provided CFM, from L2B FD product"
+            )
         else:
-            bps_logger.info("        masking using external FNF (CFM from L2B FD product not provided as input)")
+            bps_logger.info(
+                "        masking using external FNF (CFM from L2B FD product not provided as input)"
+            )
         # Usage of the Forest Mask:
         # Where is 0 or no data value, place a nan. Valid only where it is 1
         forest_mask = np.where(
@@ -614,7 +670,9 @@ def average_weighted(
             data_3d_mat_dict["bps_fnf"],
         ).astype(np.float64)
 
-    bps_logger.info(f"        using roll off factor azimuth of {roll_off_factor_azimuth}")
+    bps_logger.info(
+        f"        using roll off factor azimuth of {roll_off_factor_azimuth}"
+    )
     bps_logger.info(f"        using roll off factor range of {roll_off_factor_range}")
 
     # creation of the feathering weights
@@ -633,7 +691,9 @@ def average_weighted(
     denomimator[denomimator == 0.0] = np.nan  # avoid divide by zero
     if l2b_product_is_present:
         # For CFM , forest masks are all equal (replicas)
-        forest_mask = forest_mask[:, :, 0] if len(forest_mask.shape) == 3 else forest_mask
+        forest_mask = (
+            forest_mask[:, :, 0] if len(forest_mask.shape) == 3 else forest_mask
+        )
         # Formula with l2b product CFM as forest_mask
         fh_average = (
             forest_mask
@@ -670,7 +730,10 @@ def average_weighted(
 
         fhquality_average = (
             np.nansum(
-                (1 / (0.01 + data_3d_mat_dict["quality"])) * weights * data_3d_mat_dict["quality"] * forest_mask,
+                (1 / (0.01 + data_3d_mat_dict["quality"]))
+                * weights
+                * data_3d_mat_dict["quality"]
+                * forest_mask,
                 axis=2,
             )
             / denomimator
@@ -683,7 +746,9 @@ def average_weighted(
 
     # convert nan to FLOAT_NODATA_VALUE
     fh_average = np.where(np.isnan(fh_average), FLOAT_NODATA_VALUE, fh_average)
-    fhquality_average = np.where(np.isnan(fhquality_average), FLOAT_NODATA_VALUE, fhquality_average)
+    fhquality_average = np.where(
+        np.isnan(fhquality_average), FLOAT_NODATA_VALUE, fhquality_average
+    )
     heat_map_average = np.where(np.isnan(heat_map_average), 0.0, heat_map_average)
 
     return fh_average, fhquality_average, heat_map_average
@@ -702,7 +767,9 @@ def raised_cosine_nb(x, roll_off):
 
 
 @nb.njit(nogil=True, cache=True, parallel=True)
-def feathering_weights_core(y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_off_factor_range):
+def feathering_weights_core(
+    y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_off_factor_range
+):
     """Core function of feathering_weights
     See feathering_weights() for more details.
 
@@ -718,7 +785,9 @@ def feathering_weights_core(y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_
     my_FP = np.mean(np.array([ne[1], se[1], sw[1], nw[1]]))
 
     # find direction
-    azimuth = np.arctan2((nw[0] + ne[0] - sw[0] - se[0]) / 2.0, (nw[1] + ne[1] - sw[1] - se[1]) / 2.0)
+    azimuth = np.arctan2(
+        (nw[0] + ne[0] - sw[0] - se[0]) / 2.0, (nw[1] + ne[1] - sw[1] - se[1]) / 2.0
+    )
 
     cos_az = np.cos(azimuth)
     sin_az = np.sin(-azimuth)
@@ -778,7 +847,9 @@ def feathering_weights_core(y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_
     return weights
 
 
-def feathering_weights_core_serial(y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_off_factor_range):
+def feathering_weights_core_serial(
+    y, x, ne, se, sw, nw, roll_off_factor_azimuth, roll_off_factor_range
+):
     """Core function of feathering_weights
     See feathering_weights() for more details.
 
@@ -794,7 +865,9 @@ def feathering_weights_core_serial(y, x, ne, se, sw, nw, roll_off_factor_azimuth
     my_FP = np.mean(np.array([ne[1], se[1], sw[1], nw[1]]))
 
     # find direction
-    azimuth = np.arctan2((nw[0] + ne[0] - sw[0] - se[0]) / 2.0, (nw[1] + ne[1] - sw[1] - se[1]) / 2.0)
+    azimuth = np.arctan2(
+        (nw[0] + ne[0] - sw[0] - se[0]) / 2.0, (nw[1] + ne[1] - sw[1] - se[1]) / 2.0
+    )
 
     cos_az = np.cos(azimuth)
     sin_az = np.sin(-azimuth)

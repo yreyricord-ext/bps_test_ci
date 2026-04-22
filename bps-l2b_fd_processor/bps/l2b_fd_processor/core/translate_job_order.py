@@ -97,7 +97,9 @@ def translate_l2b_fd_list_of_inputs(
             raise InvalidL2bFDJobOrder(f"Unexpected input identifier: {file_id}")
 
     input_l2a_products = input_products.pop(L2A_PRODUCT_FD)
-    input_l2a_products = tuple(Path(input_l2a_path) for input_l2a_path in input_l2a_products)
+    input_l2a_products = tuple(
+        Path(input_l2a_path) for input_l2a_path in input_l2a_products
+    )
 
     aux_pp2_fd_path = Path(input_products.pop(AUX_PP_INPUT)[0])
 
@@ -131,14 +133,18 @@ def retrieve_configuration_files(
 
     for conf_files_id in configuration_files:
         if conf_files_id not in CONFIGURATION_FILES_ID_LIST:
-            raise InvalidL2bFDJobOrder(f"Unexpected configuration file identifier: {conf_files_id}")
+            raise InvalidL2bFDJobOrder(
+                f"Unexpected configuration file identifier: {conf_files_id}"
+            )
 
     l2b_p_conf = configuration_files.pop(CONFIGURATION_FILES_L2BFDPCONF, None)
     if l2b_p_conf is not None:
         l2b_p_conf = Path(l2b_p_conf)
 
     if len(configuration_files) > 0:
-        raise InvalidL2bFDJobOrder(f"Unexpected configuration files: {configuration_files}")
+        raise InvalidL2bFDJobOrder(
+            f"Unexpected configuration files: {configuration_files}"
+        )
 
     return l2b_p_conf
 
@@ -167,7 +173,9 @@ def retrieve_l2b_fd_processing_parameters(
 
     for param_id in parameters:
         if param_id not in PROCESSING_PARAMS_ID_LIST:
-            raise InvalidL2bFDJobOrder(f"Unexpected input processing parameter identifier: {param_id}")
+            raise InvalidL2bFDJobOrder(
+                f"Unexpected input processing parameter identifier: {param_id}"
+            )
 
     l2b_fd_processing_parameters = L2BFDProcessingParameters()
 
@@ -202,11 +210,17 @@ def retrieve_l2b_fd_output_directory(
         in case of unexpected output products identifiers, missing required output products or mismatches in the swath
     """
 
-    output_products, output_directory, output_baselines = flatten_output_products(output_products_list)
-    output_baselines = list(np.ones(len(output_products)).astype(int) * int(output_baselines))
+    output_products, output_directory, output_baselines = flatten_output_products(
+        output_products_list
+    )
+    output_baselines = list(
+        np.ones(len(output_products)).astype(int) * int(output_baselines)
+    )
 
     if len(output_products) > 1:
-        raise InvalidL2bFDJobOrder("Too many output products specified: just one is requested.")
+        raise InvalidL2bFDJobOrder(
+            "Too many output products specified: just one is requested."
+        )
 
     output_baseline = output_baselines[0]
 
@@ -245,7 +259,9 @@ def translate_model_to_l2b_fd_job_order(
     """
 
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidL2bFDJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidL2bFDJobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     processor_configuration = retrieve_configuration_params(
         job_order.processor_configuration,
@@ -257,7 +273,9 @@ def translate_model_to_l2b_fd_job_order(
 
     device_resources = retrieve_device_resources(task)
 
-    l2b_fh_processing_parameters = retrieve_l2b_fd_processing_parameters(task.list_of_proc_parameters.proc_parameter)
+    l2b_fh_processing_parameters = retrieve_l2b_fd_processing_parameters(
+        task.list_of_proc_parameters.proc_parameter
+    )
 
     l2b_fd_p_conf = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
 

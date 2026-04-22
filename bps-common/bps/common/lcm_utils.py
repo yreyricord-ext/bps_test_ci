@@ -24,7 +24,9 @@ gdal.UseExceptions()
 
 # The regex to match the AUX-LCM product and the time stamps.
 AUX_LCM_TIMESTAMP_REGEX = "[0-9]{8}T[0-9]{6}"
-AUX_LCM_PRODUCT_REGEX = f"^BIO_AUX_(.)*LCM_{AUX_LCM_TIMESTAMP_REGEX}_{AUX_LCM_TIMESTAMP_REGEX}_"
+AUX_LCM_PRODUCT_REGEX = (
+    f"^BIO_AUX_(.)*LCM_{AUX_LCM_TIMESTAMP_REGEX}_{AUX_LCM_TIMESTAMP_REGEX}_"
+)
 
 
 class InvalidAuxLCMProductError(RuntimeError):
@@ -159,9 +161,13 @@ def retrieve_aux_lcm_content(
 
     """
     if not lcm_entry_point_path.exists():
-        raise InvalidAuxLCMProductError(f"Specified AUX-LCM entry point {lcm_entry_point_path} does not exist")
+        raise InvalidAuxLCMProductError(
+            f"Specified AUX-LCM entry point {lcm_entry_point_path} does not exist"
+        )
     if not lcm_entry_point_path.is_dir():
-        raise InvalidAuxLCMProductError(f"Specified AUX-LCM entry point {lcm_entry_point_path} is not valid")
+        raise InvalidAuxLCMProductError(
+            f"Specified AUX-LCM entry point {lcm_entry_point_path} is not valid"
+        )
 
     return retrieve_product_content(
         lcm_entry_point_path,

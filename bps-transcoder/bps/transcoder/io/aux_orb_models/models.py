@@ -75,7 +75,12 @@ class SourceType:
         },
     )
     creation_date: str = field(
-        metadata={"name": "Creation_Date", "type": "Element", "length": 23, "pattern": r"UTC=.*"}
+        metadata={
+            "name": "Creation_Date",
+            "type": "Element",
+            "length": 23,
+            "pattern": r"UTC=.*",
+        }
     )
 
 
@@ -85,10 +90,20 @@ class ValidityPeriodType:
         name = "Validity_Period_Type"
 
     validity_start: str = field(
-        metadata={"name": "Validity_Start", "type": "Element", "length": 23, "pattern": r"UTC=.*"}
+        metadata={
+            "name": "Validity_Start",
+            "type": "Element",
+            "length": 23,
+            "pattern": r"UTC=.*",
+        }
     )
     validity_stop: str = field(
-        metadata={"name": "Validity_Stop", "type": "Element", "length": 23, "pattern": r"UTC=.*"}
+        metadata={
+            "name": "Validity_Stop",
+            "type": "Element",
+            "length": 23,
+            "pattern": r"UTC=.*",
+        }
     )
 
 
@@ -114,7 +129,11 @@ class FixedHeaderType:
         name = "Fixed_Header_Type"
 
     file_name: str = field(
-        metadata={"name": "File_Name", "type": "Element", "pattern": r"(bio_aux_orb____.+)|(bio_.+_orb)"}
+        metadata={
+            "name": "File_Name",
+            "type": "Element",
+            "pattern": r"(bio_aux_orb____.+)|(bio_.+_orb)",
+        }
     )
     file_description: str = field(
         metadata={
@@ -128,16 +147,24 @@ class FixedHeaderType:
             "type": "Element",
         },
     )
-    mission: str = field(metadata={"name": "Mission", "type": "Element", "pattern": r"BIOMASS"})
-    file_class: str = field(metadata={"name": "File_Class", "type": "Element", "pattern": r"OPER"})
-    file_type: str = field(metadata={"name": "File_Type", "type": "Element", "pattern": r"AUX_ORB___"})
+    mission: str = field(
+        metadata={"name": "Mission", "type": "Element", "pattern": r"BIOMASS"}
+    )
+    file_class: str = field(
+        metadata={"name": "File_Class", "type": "Element", "pattern": r"OPER"}
+    )
+    file_type: str = field(
+        metadata={"name": "File_Type", "type": "Element", "pattern": r"AUX_ORB___"}
+    )
     validity_period: ValidityPeriodType = field(
         metadata={
             "name": "Validity_Period",
             "type": "Element",
         },
     )
-    file_version: str = field(metadata={"name": "File_Version", "type": "Element", "pattern": r"[0-9]{4}"})
+    file_version: str = field(
+        metadata={"name": "File_Version", "type": "Element", "pattern": r"[0-9]{4}"}
+    )
     eoffs_version: str = field(
         metadata={
             "name": "EOFFS_Version",

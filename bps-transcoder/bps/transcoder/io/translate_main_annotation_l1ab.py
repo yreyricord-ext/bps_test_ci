@@ -22,19 +22,27 @@ def translate_main_annotation_l1ab(
         acquisition_information=translate_common_annotation_l1.translate_acquisition_information(
             annotation.acquisition_information
         ),
-        sar_image=translate_common_annotation_l1.translate_sar_image(annotation.sar_image),
+        sar_image=translate_common_annotation_l1.translate_sar_image(
+            annotation.sar_image
+        ),
         instrument_parameters=translate_common_annotation_l1.translate_instrument_parameters(
             annotation.instrument_parameters
         ),
-        raw_data_analysis=translate_common_annotation_l1.translate_raw_data_analysis(annotation.raw_data_analysis),
+        raw_data_analysis=translate_common_annotation_l1.translate_raw_data_analysis(
+            annotation.raw_data_analysis
+        ),
         processing_parameters=translate_common_annotation_l1.translate_processing_parameters(
             annotation.processing_parameters
         ),
         internal_calibration=translate_common_annotation_l1.translate_internal_calibration(
             annotation.internal_calibration
         ),
-        rfi_mitigation=translate_common_annotation_l1.translate_rfi_mitigation(annotation.rfi_mitigation),
-        doppler_parameters=translate_common_annotation_l1.translate_doppler_parameters(annotation.doppler_parameters),
+        rfi_mitigation=translate_common_annotation_l1.translate_rfi_mitigation(
+            annotation.rfi_mitigation
+        ),
+        doppler_parameters=translate_common_annotation_l1.translate_doppler_parameters(
+            annotation.doppler_parameters
+        ),
         radiometric_calibration=translate_common_annotation_l1.translate_radiometric_calibration(
             annotation.radiometric_calibration
         ),
@@ -58,7 +66,9 @@ def translate_main_annotation_l1ab_to_model(
         acquisition_information=translate_common_annotation_l1.translate_acquisition_information_to_model(
             annotation.acquisition_information
         ),
-        sar_image=translate_common_annotation_l1.translate_sar_image_to_model(annotation.sar_image),
+        sar_image=translate_common_annotation_l1.translate_sar_image_to_model(
+            annotation.sar_image
+        ),
         instrument_parameters=translate_common_annotation_l1.translate_instrument_parameters_to_model(
             annotation.instrument_parameters
         ),
@@ -71,7 +81,9 @@ def translate_main_annotation_l1ab_to_model(
         internal_calibration=translate_common_annotation_l1.translate_internal_calibration_to_model(
             annotation.internal_calibration
         ),
-        rfi_mitigation=translate_common_annotation_l1.translate_rfi_mitigation_to_model(annotation.rfi_mitigation),
+        rfi_mitigation=translate_common_annotation_l1.translate_rfi_mitigation_to_model(
+            annotation.rfi_mitigation
+        ),
         doppler_parameters=translate_common_annotation_l1.translate_doppler_parameters_to_model(
             annotation.doppler_parameters
         ),
@@ -84,7 +96,13 @@ def translate_main_annotation_l1ab_to_model(
         ionosphere_correction=translate_common_annotation_l1.translate_ionosphere_correction_to_model(
             annotation.ionosphere_correction
         ),
-        geometry=translate_common_annotation_l1.translate_geometry_to_model(annotation.geometry),
-        quality=translate_common_annotation_l1.translate_quality_to_model(annotation.quality),
-        annotation_lut=translate_common.translate_layer_list_to_model(annotation.annotation_lut),
+        geometry=translate_common_annotation_l1.translate_geometry_to_model(
+            annotation.geometry
+        ),
+        quality=translate_common_annotation_l1.translate_quality_to_model(
+            annotation.quality
+        ),
+        annotation_lut=translate_common.translate_layer_list_to_model(
+            annotation.annotation_lut
+        ),
     )

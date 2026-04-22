@@ -151,7 +151,9 @@ class FootprintSarPoints:
                 FootprintSarPoints.SarPoint(sample=far_range, line=start_azimuth),
                 FootprintSarPoints.SarPoint(sample=far_range, line=stop_azimuth),
             ),
-            center=FootprintSarPoints.SarPoint(sample=central_range, line=central_azimuth),
+            center=FootprintSarPoints.SarPoint(
+                sample=central_range, line=central_azimuth
+            ),
         )
 
 
@@ -161,11 +163,14 @@ def _compute_from_dem(
     dem_lut = GenericProduct.read_from_product_path(dem_product)
 
     corners_llh = tuple(
-        np.array(read_from_dem_lut(dem_lut, sample=point.sample, line=point.line)) for point in points.corners
+        np.array(read_from_dem_lut(dem_lut, sample=point.sample, line=point.line))
+        for point in points.corners
     )
     assert len(corners_llh) == 4
 
-    center_llh = np.array(read_from_dem_lut(dem_lut, sample=points.center.sample, line=points.center.line))
+    center_llh = np.array(
+        read_from_dem_lut(dem_lut, sample=points.center.sample, line=points.center.line)
+    )
     return corners_llh, center_llh
 
 
@@ -176,12 +181,19 @@ def _compute_from_ellipsoid(
     assert side_looking is not None
     look_direction = side_looking.value
 
-    gso = create_general_sar_orbit(reference_metadata.get_state_vectors(), ignore_anx_after_orbit_start=True)
+    gso = create_general_sar_orbit(
+        reference_metadata.get_state_vectors(), ignore_anx_after_orbit_start=True
+    )
 
-    corners_llh = tuple(xyz2llh(gso.sat2earth(point.line, point.sample, look_direction)) for point in points.corners)
+    corners_llh = tuple(
+        xyz2llh(gso.sat2earth(point.line, point.sample, look_direction))
+        for point in points.corners
+    )
     assert len(corners_llh) == 4
 
-    center_llh = xyz2llh(gso.sat2earth(points.center.line, points.center.sample, look_direction))
+    center_llh = xyz2llh(
+        gso.sat2earth(points.center.line, points.center.sample, look_direction)
+    )
     return corners_llh, center_llh
 
 
@@ -190,7 +202,9 @@ def _retrieve_reference_metadata(product: Path) -> metadata.MetaData:
     return read_metadata(pf.get_channel_metadata(pf.get_channels_list()[0]))
 
 
-def _compute_footprint(reference_metadata: metadata.MetaData, footprint_computer) -> FootprintPoints:
+def _compute_footprint(
+    reference_metadata: metadata.MetaData, footprint_computer
+) -> FootprintPoints:
     """Compute footprint from reference product"""
     points = FootprintSarPoints.from_raster_info(reference_metadata.get_raster_info())
 
@@ -210,8 +224,14 @@ def _copy_file_to_destinations(source_file: Path, destinations: list[Path]) -> N
         shutil.copy2(str(source_file), str(destination))
 
 
-def _write_footprint_file_into_products(products: list[Path], corners: metadata.GroundCornerPoints):
-    footprint_files = [product.joinpath(FOOTPRINT_FILE_NAME) for product in products if product.is_dir()]
+def _write_footprint_file_into_products(
+    products: list[Path], corners: metadata.GroundCornerPoints
+):
+    footprint_files = [
+        product.joinpath(FOOTPRINT_FILE_NAME)
+        for product in products
+        if product.is_dir()
+    ]
 
     if not footprint_files:
         return
@@ -221,7 +241,9 @@ def _write_footprint_file_into_products(products: list[Path], corners: metadata.
     _copy_file_to_destinations(footprint_files[0], footprint_files[1:])
 
 
-def compute_footprint_from_product(product: Path, dem_product: Path | None = None) -> FootprintPoints:
+def compute_footprint_from_product(
+    product: Path, dem_product: Path | None = None
+) -> FootprintPoints:
     """Compute footprint from a product, using DEM if available"""
     reference_metadata = _retrieve_reference_metadata(product)
 
@@ -248,6 +270,10 @@ def add_footprint_file_to_intermediate_products(
     slc_product = core_outputs.output_products.get(core_outputs.main_slc_id)
     assert slc_product is not None
 
-    footprint = compute_footprint_from_product(slc_product.path, dem_product=dem_lut.path)
+    footprint = compute_footprint_from_product(
+        slc_product.path, dem_product=dem_lut.path
+    )
 
-    _write_footprint_file_into_products(core_outputs.list_products() + additional_products, footprint.to_metadata())
+    _write_footprint_file_into_products(
+        core_outputs.list_products() + additional_products, footprint.to_metadata()
+    )

@@ -66,7 +66,7 @@ then
 fi
 MINOR=$(echo $BPS_VERSION | awk -F"." '{print $2}')
 PATCH=$(echo $BPS_VERSION | awk -F"." '{print $3}')
-if [ ${#PATCH} -gt 1 ] 
+if [ ${#PATCH} -gt 1 ]
 then
     PATCH=${PATCH:0:1}
 fi

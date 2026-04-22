@@ -55,10 +55,16 @@ def compute_scene_center(
     else:
         az_start = reference_raster_info.lines_start
         assert isinstance(az_start, PreciseDateTime)
-        az_stop = az_start + reference_raster_info.lines_step * reference_raster_info.lines
+        az_stop = (
+            az_start + reference_raster_info.lines_step * reference_raster_info.lines
+        )
 
     rg_start = reference_raster_info.samples_start
-    rg_stop = rg_start + reference_raster_info.samples_step * reference_raster_info.samples - pulse_length
+    rg_stop = (
+        rg_start
+        + reference_raster_info.samples_step * reference_raster_info.samples
+        - pulse_length
+    )
 
     bps_logger.debug("%s azimuth start          : %s", log_prefix, az_start)
     bps_logger.debug("%s azimuth stop           : %s", log_prefix, az_stop)
@@ -68,7 +74,9 @@ def compute_scene_center(
     azimuth_center = az_start + (az_stop - az_start) / 2.0
     range_center = rg_start + (rg_stop - rg_start) / 2.0
 
-    gso = create_general_sar_orbit(reference_state_vectors, ignore_anx_after_orbit_start=True)
+    gso = create_general_sar_orbit(
+        reference_state_vectors, ignore_anx_after_orbit_start=True
+    )
     central_point = gso.sat2earth(azimuth_center, range_center, side_looking.value)
     central_point_llh = xyz2llh(central_point).squeeze()
     central_point_llh[0:2] = np.rad2deg(central_point_llh[0:2])

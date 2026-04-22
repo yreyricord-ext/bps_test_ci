@@ -185,7 +185,9 @@ def initialize_aux_pps(aux_pps_path: str | Path):
         validate_aux_pps_xsd_schema(aux_pps_path)
     except AuxPPSInvalidSchema as exc:
         print(exc)
-        print(f"\n\nInvalid AUX-PPS template (AUX_FMT v{AUX_FMT_VERSION}). Update the template in {__file__}\n\n")
+        print(
+            f"\n\nInvalid AUX-PPS template (AUX_FMT v{AUX_FMT_VERSION}). Update the template in {__file__}\n\n"
+        )
         sys.exit(1)
 
 

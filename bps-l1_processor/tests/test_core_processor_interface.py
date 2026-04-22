@@ -39,31 +39,35 @@ from bps.l1_processor.processor_interface import aux_pp1
 
 class FillRFIMitigatorConfTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.aux_time_domain_processing_parameters = aux_pp1.RFIMitigationConf.TimeDomainParams(
-            block_lines=256,
-            median_filter_length=5,
-            box_samples=19,
-            box_lines=19,
-            percentile_threshold=0.99,
-            morphological_open_operator_samples=1,
-            morphological_open_operator_lines=3,
-            morphological_close_operator_samples=1,
-            morphological_close_operator_lines=9,
-            max_rfi_percentage=0.5,
+        self.aux_time_domain_processing_parameters = (
+            aux_pp1.RFIMitigationConf.TimeDomainParams(
+                block_lines=256,
+                median_filter_length=5,
+                box_samples=19,
+                box_lines=19,
+                percentile_threshold=0.99,
+                morphological_open_operator_samples=1,
+                morphological_open_operator_lines=3,
+                morphological_close_operator_samples=1,
+                morphological_close_operator_lines=9,
+                max_rfi_percentage=0.5,
+            )
         )
 
-        self.aux_freq_domain_processing_parameters = aux_pp1.RFIMitigationConf.FreqDomainParams(
-            block_lines=512,
-            block_overlap=0,
-            persistent_rfi_threshold=2.0,
-            isolated_rfi_threshold=4.0,
-            isolated_rfi_psd_std_threshold=7,
-            max_rfi_percentage=0.5,
-            periodgram_size=128,
-            enable_power_loss_compensation=False,
-            power_loss_threshold=0.3,
-            chirp_source=aux_pp1.ChirpSource.NOMINAL,
-            mitigation_method="NOTCH_FILTER",
+        self.aux_freq_domain_processing_parameters = (
+            aux_pp1.RFIMitigationConf.FreqDomainParams(
+                block_lines=512,
+                block_overlap=0,
+                persistent_rfi_threshold=2.0,
+                isolated_rfi_threshold=4.0,
+                isolated_rfi_psd_std_threshold=7,
+                max_rfi_percentage=0.5,
+                periodgram_size=128,
+                enable_power_loss_compensation=False,
+                power_loss_threshold=0.3,
+                chirp_source=aux_pp1.ChirpSource.NOMINAL,
+                mitigation_method="NOTCH_FILTER",
+            )
         )
 
         self.rfi_mitigator_conf = RFIMitigationConf(
@@ -111,16 +115,24 @@ class FillRFIMitigatorConfTest(unittest.TestCase):
     def test_mask_single(self):
         self.aux_rfi_mitigator.mask = aux_pp1.RFIMitigationConf.MaskType.SINGLE
 
-        self.aux_rfi_mitigator.mask_generation_method = aux_pp1.RFIMitigationConf.MaskGenerationMethod.AND
-        self.rfi_mitigator_conf.rfi_mask_composition_method = RFIMitigationConf.MaskCompositionMethod.AND
+        self.aux_rfi_mitigator.mask_generation_method = (
+            aux_pp1.RFIMitigationConf.MaskGenerationMethod.AND
+        )
+        self.rfi_mitigator_conf.rfi_mask_composition_method = (
+            RFIMitigationConf.MaskCompositionMethod.AND
+        )
 
         self.assertEqual(
             fill_rfi_mitigation_conf(self.aux_rfi_mitigator, "S1"),
             self.rfi_mitigator_conf,
         )
 
-        self.aux_rfi_mitigator.mask_generation_method = aux_pp1.RFIMitigationConf.MaskGenerationMethod.OR
-        self.rfi_mitigator_conf.rfi_mask_composition_method = RFIMitigationConf.MaskCompositionMethod.OR
+        self.aux_rfi_mitigator.mask_generation_method = (
+            aux_pp1.RFIMitigationConf.MaskGenerationMethod.OR
+        )
+        self.rfi_mitigator_conf.rfi_mask_composition_method = (
+            RFIMitigationConf.MaskCompositionMethod.OR
+        )
 
         self.assertEqual(
             fill_rfi_mitigation_conf(self.aux_rfi_mitigator, "S1"),
@@ -129,9 +141,13 @@ class FillRFIMitigatorConfTest(unittest.TestCase):
 
     def test_mask_multiple(self):
         self.aux_rfi_mitigator.mask = aux_pp1.RFIMitigationConf.MaskType.MULTIPLE
-        self.aux_rfi_mitigator.mask_generation_method = aux_pp1.RFIMitigationConf.MaskGenerationMethod.AND
+        self.aux_rfi_mitigator.mask_generation_method = (
+            aux_pp1.RFIMitigationConf.MaskGenerationMethod.AND
+        )
 
-        self.rfi_mitigator_conf.rfi_mask_composition_method = RFIMitigationConf.MaskCompositionMethod.NONE
+        self.rfi_mitigator_conf.rfi_mask_composition_method = (
+            RFIMitigationConf.MaskCompositionMethod.NONE
+        )
 
         self.assertEqual(
             fill_rfi_mitigation_conf(self.aux_rfi_mitigator, "S1"),
@@ -139,9 +155,13 @@ class FillRFIMitigatorConfTest(unittest.TestCase):
         )
 
         self.aux_rfi_mitigator.mask = aux_pp1.RFIMitigationConf.MaskType.MULTIPLE
-        self.aux_rfi_mitigator.mask_generation_method = aux_pp1.RFIMitigationConf.MaskGenerationMethod.OR
+        self.aux_rfi_mitigator.mask_generation_method = (
+            aux_pp1.RFIMitigationConf.MaskGenerationMethod.OR
+        )
 
-        self.rfi_mitigator_conf.rfi_mask_composition_method = RFIMitigationConf.MaskCompositionMethod.NONE
+        self.rfi_mitigator_conf.rfi_mask_composition_method = (
+            RFIMitigationConf.MaskCompositionMethod.NONE
+        )
 
         self.assertEqual(
             fill_rfi_mitigation_conf(self.aux_rfi_mitigator, "S1"),
@@ -220,12 +240,20 @@ class AzimuthConfTest(unittest.TestCase):
 
     def test_fill_azimuth_conf(self):
         self.assertEqual(
-            fill_azimuth_conf(self.aux_azimuth_compression_conf, "S1", ionospheric_correction_enabled=False),
+            fill_azimuth_conf(
+                self.aux_azimuth_compression_conf,
+                "S1",
+                ionospheric_correction_enabled=False,
+            ),
             self.azimuth_conf,
         )
 
     def test_apply_pol_channels_coregistration(self):
-        aziumuth_conf = fill_azimuth_conf(self.aux_azimuth_compression_conf, "S1", ionospheric_correction_enabled=False)
+        aziumuth_conf = fill_azimuth_conf(
+            self.aux_azimuth_compression_conf,
+            "S1",
+            ionospheric_correction_enabled=False,
+        )
 
         self.assertEqual(aziumuth_conf.apply_pol_channels_coregistration, False)
 
@@ -276,7 +304,10 @@ class RangeFocuserConfTest(unittest.TestCase):
     def test_fill_range_focuser_conf(self):
         self.assertEqual(
             fill_range_focuser_conf(
-                conf=self.aux_range_compression_conf, output_prf_value=None, instrument_swst_bias=1.0, swath="S1"
+                conf=self.aux_range_compression_conf,
+                output_prf_value=None,
+                instrument_swst_bias=1.0,
+                swath="S1",
             ),
             self.range_focuser_conf,
         )
@@ -284,9 +315,15 @@ class RangeFocuserConfTest(unittest.TestCase):
     def test_translate_output_prf_value_to_model(self):
         value = 1600.0
 
-        output_prf = RangeConfType.PostProcessing.AzimuthResampling.OutputPrf(value=value)
-        azimuth_resampling = RangeConfType.PostProcessing.AzimuthResampling(output_prf=output_prf)
-        model_range_focuser_post_processing = RangeConfType.PostProcessing(azimuth_resampling=azimuth_resampling)
+        output_prf = RangeConfType.PostProcessing.AzimuthResampling.OutputPrf(
+            value=value
+        )
+        azimuth_resampling = RangeConfType.PostProcessing.AzimuthResampling(
+            output_prf=output_prf
+        )
+        model_range_focuser_post_processing = RangeConfType.PostProcessing(
+            azimuth_resampling=azimuth_resampling
+        )
 
         self.assertEqual(
             translate_output_prf_value_to_model(value=1600.0),
@@ -296,22 +333,24 @@ class RangeFocuserConfTest(unittest.TestCase):
 
 class PolarimetricCalibrationConfTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.aux_polarimetric_processing_parameters = aux_pp1.PolarimetricCalibrationConf(
-            polarimetric_correction_flag=True,
-            tx_distortion_matrix_correction_flag=True,
-            rx_distortion_matrix_correction_flag=True,
-            cross_talk_correction_flag=True,
-            cross_talk=common.CrossTalkList(
-                hv_rx=complex(0.0, 0.0),
-                vh_rx=complex(0.0, 0.0),
-                vh_tx=complex(0.0, 0.0),
-                hv_tx=complex(0.0, 0.0),
-            ),
-            channel_imbalance_correction_flag=True,
-            channel_imbalance=common.ChannelImbalanceList(
-                hv_rx=complex(1.0, 0.0),
-                hv_tx=complex(1.0, 0.0),
-            ),
+        self.aux_polarimetric_processing_parameters = (
+            aux_pp1.PolarimetricCalibrationConf(
+                polarimetric_correction_flag=True,
+                tx_distortion_matrix_correction_flag=True,
+                rx_distortion_matrix_correction_flag=True,
+                cross_talk_correction_flag=True,
+                cross_talk=common.CrossTalkList(
+                    hv_rx=complex(0.0, 0.0),
+                    vh_rx=complex(0.0, 0.0),
+                    vh_tx=complex(0.0, 0.0),
+                    hv_tx=complex(0.0, 0.0),
+                ),
+                channel_imbalance_correction_flag=True,
+                channel_imbalance=common.ChannelImbalanceList(
+                    hv_rx=complex(1.0, 0.0),
+                    hv_tx=complex(1.0, 0.0),
+                ),
+            )
         )
 
         self.polarimetric_processor_conf = PolarimetricProcessorConf(
@@ -335,7 +374,9 @@ class PolarimetricCalibrationConfTest(unittest.TestCase):
 
     def test_fill_polarimetric_processor_conf(self):
         self.assertEqual(
-            fill_polarimetric_processor_conf(conf=self.aux_polarimetric_processing_parameters, swath="S1"),
+            fill_polarimetric_processor_conf(
+                conf=self.aux_polarimetric_processing_parameters, swath="S1"
+            ),
             self.polarimetric_processor_conf,
         )
 
@@ -356,13 +397,17 @@ class PolarimetricCalibrationConfTest(unittest.TestCase):
         )
 
         self.assertEqual(
-            translate_polarimetric_processor_conf_to_model(self.polarimetric_processor_conf),
+            translate_polarimetric_processor_conf_to_model(
+                self.polarimetric_processor_conf
+            ),
             model_polarimetric_processor,
         )
 
     def test_translate_complex_to_model(self):
         complex_number_translated_a = translate_complex_to_model(complex(5.0, -2.0))
-        complex_number_model_a = ComplexNumberType(amplitude=5.385164807134504, phase=-0.3805063771123649)
+        complex_number_model_a = ComplexNumberType(
+            amplitude=5.385164807134504, phase=-0.3805063771123649
+        )
 
         assert complex_number_translated_a.amplitude is not None
         assert complex_number_model_a.amplitude is not None
@@ -383,15 +428,19 @@ class PolarimetricCalibrationConfTest(unittest.TestCase):
         )
 
     def test_translate_calibration_constants_conf_to_model(self):
-        channel_imbalance_values = CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues(
-            rx=translate_complex_to_model(complex_number=complex(1.0, 0.0)),
-            tx=translate_complex_to_model(complex_number=complex(1.0, 0.0)),
+        channel_imbalance_values = (
+            CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues(
+                rx=translate_complex_to_model(complex_number=complex(1.0, 0.0)),
+                tx=translate_complex_to_model(complex_number=complex(1.0, 0.0)),
+            )
         )
-        cross_talk_correction = CalibrationConstantsConfType.Radiometric.CrossTalkCorrection(
-            xtalk1=translate_complex_to_model(complex(0.0)),
-            xtalk2=translate_complex_to_model(complex(0.0)),
-            xtalk3=translate_complex_to_model(complex(0.0)),
-            xtalk4=translate_complex_to_model(complex(0.0)),
+        cross_talk_correction = (
+            CalibrationConstantsConfType.Radiometric.CrossTalkCorrection(
+                xtalk1=translate_complex_to_model(complex(0.0)),
+                xtalk2=translate_complex_to_model(complex(0.0)),
+                xtalk3=translate_complex_to_model(complex(0.0)),
+                xtalk4=translate_complex_to_model(complex(0.0)),
+            )
         )
 
         radiometric = CalibrationConstantsConfType.Radiometric(
@@ -405,10 +454,14 @@ class PolarimetricCalibrationConfTest(unittest.TestCase):
             internal_delay_vv=0.0,
         )
 
-        model_calibration_constants = CalibrationConstantsConfType(radiometric=radiometric, geometric=geometric)
+        model_calibration_constants = CalibrationConstantsConfType(
+            radiometric=radiometric, geometric=geometric
+        )
 
         self.assertEqual(
-            translate_calibration_constants_conf_to_model(self.polarimetric_calibration_constants_conf),
+            translate_calibration_constants_conf_to_model(
+                self.polarimetric_calibration_constants_conf
+            ),
             model_calibration_constants,
         )
 

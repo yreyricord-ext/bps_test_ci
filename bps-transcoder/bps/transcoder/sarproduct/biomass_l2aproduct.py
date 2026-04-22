@@ -75,32 +75,65 @@ class BIOMASSL2aProductStructure:
         if os.path.exists(self.product_path):
             # Set paths of BIOMASS L2a product single files starting from an existing SAR product
             # - MPH file
-            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[0]
+            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[
+                0
+            ]
             # - STAC file
-            self.stac_file = (glob(os.path.join(self.product_path, "*.json")) or [None])[0]
+            self.stac_file = (
+                glob(os.path.join(self.product_path, "*.json")) or [None]
+            )[0]
             # - Measurement files
-            self.measurement_files = glob(os.path.join(self.product_path, self.measurement_subfolder, "*.tiff"))
-            self.vrt_file = (glob(os.path.join(self.product_path, self.measurement_subfolder, "*_i.vrt")) or [None])[0]
+            self.measurement_files = glob(
+                os.path.join(self.product_path, self.measurement_subfolder, "*.tiff")
+            )
+            self.vrt_file = (
+                glob(
+                    os.path.join(
+                        self.product_path, self.measurement_subfolder, "*_i.vrt"
+                    )
+                )
+                or [None]
+            )[0]
             # - Annotation files
             self.main_annotation_file = (
-                glob(os.path.join(self.product_path, self.annotation_subfolder, "*_annot.xml")) or [None]
+                glob(
+                    os.path.join(
+                        self.product_path, self.annotation_subfolder, "*_annot.xml"
+                    )
+                )
+                or [None]
             )[0]
             self.lut_annotation_file = (
-                glob(os.path.join(self.product_path, self.annotation_subfolder, "*_lut.nc")) or [None]
+                glob(
+                    os.path.join(
+                        self.product_path, self.annotation_subfolder, "*_lut.nc"
+                    )
+                )
+                or [None]
             )[0]
             # - Quick-look files
-            self.quicklook_files = glob(os.path.join(self.product_path, self.preview_subfolder, "*_ql.png")) or [None]
+            self.quicklook_files = glob(
+                os.path.join(self.product_path, self.preview_subfolder, "*_ql.png")
+            ) or [None]
             # - Overlay files
-            self.overlay_files = glob(os.path.join(self.product_path, self.preview_subfolder, "*_map.kml")) or [None]
+            self.overlay_files = glob(
+                os.path.join(self.product_path, self.preview_subfolder, "*_map.kml")
+            ) or [None]
             # - Schema files
-            self.schema_files = glob(os.path.join(self.product_path, self.schema_subfolder, "*.xsd"))
+            self.schema_files = glob(
+                os.path.join(self.product_path, self.schema_subfolder, "*.xsd")
+            )
         else:
             # Set paths of BIOMASS L1 product single files starting from product name
             product_name = os.path.basename(self.product_path)
             # - MPH file
-            self.mph_file = os.path.join(self.product_path, product_name.lower() + ".xml")
+            self.mph_file = os.path.join(
+                self.product_path, product_name.lower() + ".xml"
+            )
             # - STAC file
-            self.stac_file = os.path.join(self.product_path, product_name.lower()[:-10] + ".json")
+            self.stac_file = os.path.join(
+                self.product_path, product_name.lower()[:-10] + ".json"
+            )
             # - Measurement files
             measurement_file_root = os.path.join(
                 self.product_path,
@@ -138,7 +171,9 @@ class BIOMASSL2aProductStructure:
             self.lut_annotation_file = annotation_file_root + "_lut.nc"
 
             # - Quick-look files and Overlay files
-            preview_file_root = os.path.join(self.product_path, self.preview_subfolder, product_name.lower()[:-10])
+            preview_file_root = os.path.join(
+                self.product_path, self.preview_subfolder, product_name.lower()[:-10]
+            )
             if self.product_type == "FP_FD__L2A":
                 self.quicklook_files = [
                     preview_file_root + "_fd_ql.png",
@@ -178,12 +213,18 @@ class BIOMASSL2aProductStructure:
 
             # - Schema files
             schema_dir = Path(self.product_path, self.schema_subfolder)
-            self.l2l3_common_ann_xsd = schema_dir.joinpath("bio-l2l3-common-annotations.xsd")
+            self.l2l3_common_ann_xsd = schema_dir.joinpath(
+                "bio-l2l3-common-annotations.xsd"
+            )
             self.common_xsd = schema_dir.joinpath("bio-common-types.xsd")
 
             if self.product_type == "FP_FD__L2A":
-                self.l2a_fd_main_ann_xsd = schema_dir.joinpath("bio-l2a-fd-main-annotation.xsd")
-                self.l2l3_fd_proc_ann_xsd = schema_dir.joinpath("bio-l2l3-fd-proc-annotations.xsd")
+                self.l2a_fd_main_ann_xsd = schema_dir.joinpath(
+                    "bio-l2a-fd-main-annotation.xsd"
+                )
+                self.l2l3_fd_proc_ann_xsd = schema_dir.joinpath(
+                    "bio-l2l3-fd-proc-annotations.xsd"
+                )
 
                 self.schema_files = [
                     str(self.l2a_fd_main_ann_xsd),
@@ -193,8 +234,12 @@ class BIOMASSL2aProductStructure:
                 ]
 
             if self.product_type == "FP_FH__L2A":
-                self.l2a_fh_main_ann_xsd = schema_dir.joinpath("bio-l2a-fh-main-annotation.xsd")
-                self.l2l3_fh_proc_ann_xsd = schema_dir.joinpath("bio-l2l3-fh-proc-annotations.xsd")
+                self.l2a_fh_main_ann_xsd = schema_dir.joinpath(
+                    "bio-l2a-fh-main-annotation.xsd"
+                )
+                self.l2l3_fh_proc_ann_xsd = schema_dir.joinpath(
+                    "bio-l2l3-fh-proc-annotations.xsd"
+                )
 
                 self.schema_files = [
                     str(self.l2a_fh_main_ann_xsd),
@@ -204,8 +249,12 @@ class BIOMASSL2aProductStructure:
                 ]
 
             if self.product_type == "FP_GN__L2A":
-                self.l2a_gn_main_ann_xsd = schema_dir.joinpath("bio-l2a-gn-main-annotation.xsd")
-                self.l2l3_agb_proc_ann_xsd = schema_dir.joinpath("bio-l2l3-agb-proc-annotations.xsd")
+                self.l2a_gn_main_ann_xsd = schema_dir.joinpath(
+                    "bio-l2a-gn-main-annotation.xsd"
+                )
+                self.l2l3_agb_proc_ann_xsd = schema_dir.joinpath(
+                    "bio-l2l3-agb-proc-annotations.xsd"
+                )
 
                 self.schema_files = [
                     str(self.l2a_gn_main_ann_xsd),
@@ -215,8 +264,12 @@ class BIOMASSL2aProductStructure:
                 ]
 
             if self.product_type == "FP_TFH_L2A":
-                self.l2a_tomo_fh_main_ann_xsd = schema_dir.joinpath("bio-l2a-tfh-main-annotation.xsd")
-                self.l2l3_tomo_fh_proc_ann_xsd = schema_dir.joinpath("bio-l2l3-tfh-proc-annotations.xsd")
+                self.l2a_tomo_fh_main_ann_xsd = schema_dir.joinpath(
+                    "bio-l2a-tfh-main-annotation.xsd"
+                )
+                self.l2l3_tomo_fh_proc_ann_xsd = schema_dir.joinpath(
+                    "bio-l2l3-tfh-proc-annotations.xsd"
+                )
 
                 self.schema_files = [
                     str(self.l2a_tomo_fh_main_ann_xsd),
@@ -305,7 +358,9 @@ class BIOMASSL2aMainADSInputInformation:
 class BIOMASSL2aMainADSProcessingParametersFD:
     processor_version: str
     product_generation_time: PreciseDateTime
-    general_configuration: common_annotation_models_l2.GeneralConfigurationParametersType
+    general_configuration: (
+        common_annotation_models_l2.GeneralConfigurationParametersType
+    )
     compression_options: main_annotation_models_l2a_fd.CompressionOptionsL2A
 
     emphasized_forest_height: float
@@ -322,7 +377,9 @@ class BIOMASSL2aMainADSProcessingParametersFD:
 class BIOMASSL2aMainADSProcessingParametersFH:
     processor_version: str
     product_generation_time: PreciseDateTime
-    general_configuration: common_annotation_models_l2.GeneralConfigurationParametersType
+    general_configuration: (
+        common_annotation_models_l2.GeneralConfigurationParametersType
+    )
     compression_options: main_annotation_models_l2a_fh.CompressionOptionsL2A
 
     vertical_reflectivity_option: str
@@ -341,14 +398,18 @@ class BIOMASSL2aMainADSProcessingParametersFH:
     vertical_wavenumber_valid_values_limits: main_annotation_models_l2a_fh.MinMaxType
     lower_height_limit: float
     upsampling_factor: int
-    vertical_reflectivity_default_profile: main_annotation_models_l2a_fh.VerticalReflectivityProfileType
+    vertical_reflectivity_default_profile: (
+        main_annotation_models_l2a_fh.VerticalReflectivityProfileType
+    )
 
 
 @dataclass
 class BIOMASSL2aMainADSProcessingParametersGN:
     processor_version: str
     product_generation_time: PreciseDateTime
-    general_configuration: common_annotation_models_l2.GeneralConfigurationParametersType
+    general_configuration: (
+        common_annotation_models_l2.GeneralConfigurationParametersType
+    )
     compression_options: main_annotation_models_l2a_gn.CompressionOptionsL2A
 
     least_significant_digit_inc_angle: int
@@ -389,7 +450,9 @@ class BIOMASSL2aLutAdsFD:
 class BIOMASSL2aMainADSProcessingParametersTOMOFH:
     processor_version: str
     product_generation_time: PreciseDateTime
-    general_configuration: common_annotation_models_l2.GeneralConfigurationParametersType
+    general_configuration: (
+        common_annotation_models_l2.GeneralConfigurationParametersType
+    )
     compression_options: main_annotation_models_l2a_tfh.CompressionOptionsL2A
 
     enable_super_resolution: bool
@@ -489,8 +552,12 @@ class BIOMASSL2aProduct:
         baseline_id = 0
         if self.main_ads_product.baseline is not None:
             baseline_id = self.main_ads_product.baseline
-        global_coverage_id_str = encode_product_name_id_value(self.main_ads_product.global_coverage_id, npad=2)
-        major_cycle_id_str = encode_product_name_id_value(self.main_ads_product.major_cycle_id, npad=2)
+        global_coverage_id_str = encode_product_name_id_value(
+            self.main_ads_product.global_coverage_id, npad=2
+        )
+        major_cycle_id_str = encode_product_name_id_value(
+            self.main_ads_product.major_cycle_id, npad=2
+        )
 
         self.name = "_".join(
             [
@@ -499,8 +566,18 @@ class BIOMASSL2aProduct:
                 pdt_to_compact_string(self.main_ads_product.start_time),
                 pdt_to_compact_string(self.main_ads_product.stop_time),
                 str(self.main_ads_product.mission_phase_id)[0],
-                "G" + ("__" if self.main_ads_product.mission_phase_id[0] == "C" else global_coverage_id_str),
-                "M" + ("__" if self.main_ads_product.mission_phase_id[0] == "C" else major_cycle_id_str),
+                "G"
+                + (
+                    "__"
+                    if self.main_ads_product.mission_phase_id[0] == "C"
+                    else global_coverage_id_str
+                ),
+                "M"
+                + (
+                    "__"
+                    if self.main_ads_product.mission_phase_id[0] == "C"
+                    else major_cycle_id_str
+                ),
                 "C__",
                 "T"
                 + (
@@ -508,7 +585,12 @@ class BIOMASSL2aProduct:
                     if self.main_ads_product.mission_phase_id[0] == "C"
                     else f"{translate_com_phase_negative_values(self.main_ads_product.relative_orbit_number):03d}"
                 ),
-                "F" + ("___" if self.main_ads_product.frame == 0 else f"{self.main_ads_product.frame:03d}"),
+                "F"
+                + (
+                    "___"
+                    if self.main_ads_product.frame == 0
+                    else f"{self.main_ads_product.frame:03d}"
+                ),
                 ("__" if baseline_id == 0 else f"{baseline_id:02d}"),
                 pdt_to_compact_date(self.creation_date),
             ]

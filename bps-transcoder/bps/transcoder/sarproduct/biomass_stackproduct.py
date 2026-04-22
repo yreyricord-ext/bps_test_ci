@@ -155,13 +155,23 @@ class BIOMASSStackProcessingParameters:
             primary_image_selection_method=annot.primary_image_selection_method,
             coregistration_method=annot.coregistration_method,
             height_model=annot.height_model,
-            rfi_degradation_estimation_flag=translate_bool(annot.rfi_degradation_estimation_flag),
-            azimuth_spectral_filtering_flag=translate_bool(annot.azimuth_spectral_filtering_flag),
+            rfi_degradation_estimation_flag=translate_bool(
+                annot.rfi_degradation_estimation_flag
+            ),
+            azimuth_spectral_filtering_flag=translate_bool(
+                annot.azimuth_spectral_filtering_flag
+            ),
             polarization_used_for_slow_ionosphere_removal=annot.polarisation_used_for_slow_ionosphere_removal,
             polarization_used_for_multi_squint_calibration=annot.polarisation_used_for_multi_squint_calibration,
-            calibration_primary_image_flag=translate_bool(annot.calibration_primary_image_flag),
-            slow_ionosphere_removal_flag=translate_bool(annot.slow_ionosphere_removal_flag),
-            multi_squint_calibration_flag=translate_bool(annot.multi_squint_calibration_flag),
+            calibration_primary_image_flag=translate_bool(
+                annot.calibration_primary_image_flag
+            ),
+            slow_ionosphere_removal_flag=translate_bool(
+                annot.slow_ionosphere_removal_flag
+            ),
+            multi_squint_calibration_flag=translate_bool(
+                annot.multi_squint_calibration_flag
+            ),
             multi_squint_calibration_force_ionosphere_correction_flag=translate_bool(
                 annot.multi_squint_calibration_force_ionosphere_correction_flag
             ),
@@ -178,24 +188,38 @@ class BIOMASSStackProcessingParameters:
             multi_squint_calibration_multi_squint_low_res_coherence_range_window_size=annot.multi_squint_calibration_multi_squint_low_res_coherence_range_window_size.value,
             skp_phase_calibration_flag=translate_bool(annot.skp_phase_calibration_flag),
             skp_phase_correction_flag=translate_bool(annot.skp_phase_correction_flag),
-            skp_phase_correction_flattening_only_flag=translate_bool(annot.skp_phase_correction_flattening_only_flag),
+            skp_phase_correction_flattening_only_flag=translate_bool(
+                annot.skp_phase_correction_flattening_only_flag
+            ),
             skp_estimation_window_size=annot.skp_estimation_window_size.value,
             skp_calibration_phase_postprocessing=annot.skp_calibration_phase_postprocessing.value,
             skp_postprocessing_filter_window_size=annot.skp_postprocessing_filter_window_size.value,
             skp_goldstein_filter_window_size=annot.skp_goldstein_filter_window_size,
             slow_ionosphere_removal_multi_baseline_threshold=annot.slow_ionosphere_removal_multi_baseline_threshold,
-            azimuth_spectral_filtering_use_32bit_flag=translate_bool(annot.azimuth_spectral_filtering_use32_bit_flag),
-            slow_ionosphere_removal_use_32bit_flag=translate_bool(annot.slow_ionosphere_removal_use32_bit_flag),
-            multi_squint_estimation_use_32bit_flag=translate_bool(annot.multi_squint_estimation_use32_bit_flag),
-            multi_squint_correction_use_32bit_flag=translate_bool(annot.multi_squint_correction_use32_bit_flag),
-            skp_phase_calibration_use_32bit_flag=translate_bool(annot.skp_phase_calibration_use32_bit_flag),
+            azimuth_spectral_filtering_use_32bit_flag=translate_bool(
+                annot.azimuth_spectral_filtering_use32_bit_flag
+            ),
+            slow_ionosphere_removal_use_32bit_flag=translate_bool(
+                annot.slow_ionosphere_removal_use32_bit_flag
+            ),
+            multi_squint_estimation_use_32bit_flag=translate_bool(
+                annot.multi_squint_estimation_use32_bit_flag
+            ),
+            multi_squint_correction_use_32bit_flag=translate_bool(
+                annot.multi_squint_correction_use32_bit_flag
+            ),
+            skp_phase_calibration_use_32bit_flag=translate_bool(
+                annot.skp_phase_calibration_use32_bit_flag
+            ),
         )
 
     def to_l1c_annotation(self) -> l1c_annotations.StaProcessingParametersType:
         """Marshall to related L1c annotation."""
         return l1c_annotations.StaProcessingParametersType(
             processor_version=self.processor_version,
-            product_generation_time=no_zulu_isoformat(self.product_generation_time, timespec="microseconds"),
+            product_generation_time=no_zulu_isoformat(
+                self.product_generation_time, timespec="microseconds"
+            ),
             polarisations_used=self.polarizations_used,
             polarisation_combination_method=self.polarization_combination_method,
             polarisation_used_for_slow_ionosphere_removal=self.polarization_used_for_slow_ionosphere_removal,
@@ -216,10 +240,12 @@ class BIOMASSStackProcessingParameters:
                 units=common_models.UomType.M,
             ),
             multi_squint_calibration_coherence_azimuth_window_size=main_annotation_models.FloatWithUnit(
-                value=self.multi_squint_calibration_coherence_azimuth_window_size, units=common_models.UomType.M
+                value=self.multi_squint_calibration_coherence_azimuth_window_size,
+                units=common_models.UomType.M,
             ),
             multi_squint_calibration_coherence_range_window_size=main_annotation_models.FloatWithUnit(
-                value=self.multi_squint_calibration_coherence_range_window_size, units=common_models.UomType.M
+                value=self.multi_squint_calibration_coherence_range_window_size,
+                units=common_models.UomType.M,
             ),
             multi_squint_calibration_multi_squint_high_res_coherence_azimuth_window_size=main_annotation_models.FloatWithUnit(
                 value=self.multi_squint_calibration_multi_squint_high_res_coherence_azimuth_window_size,
@@ -241,13 +267,15 @@ class BIOMASSStackProcessingParameters:
             skp_phase_correction_flag=self.skp_phase_correction_flag,
             skp_phase_correction_flattening_only_flag=self.skp_phase_correction_flattening_only_flag,
             skp_estimation_window_size=main_annotation_models.FloatWithUnit(
-                value=float(self.skp_estimation_window_size), units=common_models.UomType.M
+                value=float(self.skp_estimation_window_size),
+                units=common_models.UomType.M,
             ),
             skp_calibration_phase_postprocessing=common_models.SkpPhaseCalibrationPostprocessingType(
                 self.skp_calibration_phase_postprocessing.capitalize()
             ),
             skp_postprocessing_filter_window_size=main_annotation_models.FloatWithUnit(
-                value=float(self.skp_postprocessing_filter_window_size), units=common_models.UomType.M
+                value=float(self.skp_postprocessing_filter_window_size),
+                units=common_models.UomType.M,
             ),
             skp_goldstein_filter_window_size=self.skp_goldstein_filter_window_size,
             slow_ionosphere_removal_multi_baseline_threshold=self.slow_ionosphere_removal_multi_baseline_threshold,
@@ -297,10 +325,12 @@ class BIOMASSStackCoregistrationParameters:
             secondary_image=self.secondary_image,
             primary_image_selection_information=self.primary_image_selection_information,
             average_azimuth_coregistration_shift=main_annotation_models.FloatWithUnit(
-                value=float(self.average_azimuth_coregistration_shift), units=common_models.UomType.M
+                value=float(self.average_azimuth_coregistration_shift),
+                units=common_models.UomType.M,
             ),
             average_range_coregistration_shift=main_annotation_models.FloatWithUnit(
-                value=float(self.average_range_coregistration_shift), units=common_models.UomType.M
+                value=float(self.average_range_coregistration_shift),
+                units=common_models.UomType.M,
             ),
             normal_baseline=main_annotation_models.FloatWithUnit(
                 value=float(self.normal_baseline), units=common_models.UomType.M
@@ -335,7 +365,9 @@ class BIOMASSStackInSARParameters:
     skp_calibration_phase_screen_mad: float
 
     @classmethod
-    def from_l1c_main_annotation(cls, l1c_annotation: l1c_annotations.MainAnnotation) -> BIOMASSStackInSARParameters:
+    def from_l1c_main_annotation(
+        cls, l1c_annotation: l1c_annotations.MainAnnotation
+    ) -> BIOMASSStackInSARParameters:
         """Unmarshall from L1c main annotation object."""
         annot = l1c_annotation.sta_in_sarparameters
         return cls(
@@ -374,51 +406,71 @@ class BIOMASSStackInSARParameters:
         return l1c_annotations.StaInSarparametersType(
             calibration_primary_image=self.calibration_primary_image,
             azimuth_common_bandwidth=main_annotation_models.FloatWithUnit(
-                value=float(self.azimuth_common_bandwidth), units=common_models.UomType.HZ
+                value=float(self.azimuth_common_bandwidth),
+                units=common_models.UomType.HZ,
             ),
             azimuth_central_frequency=main_annotation_models.FloatWithUnit(
-                value=float(self.azimuth_central_frequency), units=common_models.UomType.HZ
+                value=float(self.azimuth_central_frequency),
+                units=common_models.UomType.HZ,
             ),
             slow_ionosphere_azimuth_phase_screen=main_annotation_models.FloatWithUnit(
-                value=float(self.slow_ionosphere_azimuth_phase_screen), units=common_models.UomType.RAD_S
+                value=float(self.slow_ionosphere_azimuth_phase_screen),
+                units=common_models.UomType.RAD_S,
             ),
             slow_ionosphere_range_phase_screen=main_annotation_models.FloatWithUnit(
-                value=float(self.slow_ionosphere_range_phase_screen), units=common_models.UomType.RAD_S
+                value=float(self.slow_ionosphere_range_phase_screen),
+                units=common_models.UomType.RAD_S,
             ),
             slow_ionosphere_quality=float(self.slow_ionosphere_quality),
             slow_ionosphere_removal_interferometric_pairs=translate_interferometric_pair_list_to_model(
                 self.slow_ionosphere_removal_interferometric_pairs
             ),
-            multi_squint_calibration_low_resolution_flag=bool(self.multi_squint_calibration_low_resolution_flag),
+            multi_squint_calibration_low_resolution_flag=bool(
+                self.multi_squint_calibration_low_resolution_flag
+            ),
             multi_squint_calibration_azimuth_phase_slope=main_annotation_models.FloatWithUnit(
-                value=float(self.multi_squint_calibration_azimuth_phase_slope), units=common_models.UomType.RAD_S
+                value=float(self.multi_squint_calibration_azimuth_phase_slope),
+                units=common_models.UomType.RAD_S,
             ),
             multi_squint_calibration_range_phase_slope=main_annotation_models.FloatWithUnit(
-                value=float(self.multi_squint_calibration_range_phase_slope), units=common_models.UomType.RAD_S
+                value=float(self.multi_squint_calibration_range_phase_slope),
+                units=common_models.UomType.RAD_S,
             ),
             multi_squint_calibration_azimuth_shift=main_annotation_models.FloatWithUnit(
-                value=float(self.multi_squint_calibration_azimuth_shift), units=common_models.UomType.M
+                value=float(self.multi_squint_calibration_azimuth_shift),
+                units=common_models.UomType.M,
             ),
             multi_squint_calibration_azimuth_frequency_centroid=main_annotation_models.FloatWithUnit(
                 value=float(self.multi_squint_calibration_azimuth_frequency_centroid),
                 units=common_models.UomType.VALUE_1_M,
             ),
             multi_squint_calibration_ionospheric_layer_altitudes=translate_float_array_with_units_to_model(
-                [float(h) for h in self.multi_squint_calibration_ionospheric_layer_altitudes],
+                [
+                    float(h)
+                    for h in self.multi_squint_calibration_ionospheric_layer_altitudes
+                ],
                 units=common.UomType.M,
             ),
-            multi_squint_calibration_coherence_check_value=float(self.multi_squint_calibration_coherence_check_value),
+            multi_squint_calibration_coherence_check_value=float(
+                self.multi_squint_calibration_coherence_check_value
+            ),
             multi_squint_calibration_ionosphere_correction_flag=bool(
                 self.multi_squint_calibration_ionosphere_correction_flag
             ),
             baseline_ordering_index=int(self.baseline_ordering_index),
             skp_calibration_phase_screen_mean=main_annotation_models.FloatWithUnit(
-                value=float(self.skp_calibration_phase_screen_mean), units=common_models.UomType.RAD
+                value=float(self.skp_calibration_phase_screen_mean),
+                units=common_models.UomType.RAD,
             ),
-            skp_calibration_phase_screen_std=float(self.skp_calibration_phase_screen_std),
-            skp_calibration_phase_screen_var=float(self.skp_calibration_phase_screen_var),
+            skp_calibration_phase_screen_std=float(
+                self.skp_calibration_phase_screen_std
+            ),
+            skp_calibration_phase_screen_var=float(
+                self.skp_calibration_phase_screen_var
+            ),
             skp_calibration_phase_screen_mad=main_annotation_models.FloatWithUnit(
-                value=float(self.skp_calibration_phase_screen_mad), units=common_models.UomType.RAD
+                value=float(self.skp_calibration_phase_screen_mad),
+                units=common_models.UomType.RAD,
             ),
         )
 
@@ -442,7 +494,9 @@ class BIOMASSStackQualityParameters:
                 pdf_values=np.array(translate_float_array(annot.pdf_values)),
             )
 
-        def to_l1c_annotation(self) -> l1c_annotations.StaQualityParametersType.CoherenceHistogram:
+        def to_l1c_annotation(
+            self,
+        ) -> l1c_annotations.StaQualityParametersType.CoherenceHistogram:
             """Marshall to an L1c annotation."""
             return l1c_annotations.StaQualityParametersType.CoherenceHistogram(
                 bins=translate_float_array_to_model(self.bins.tolist()),
@@ -450,10 +504,14 @@ class BIOMASSStackQualityParameters:
             )
 
         @classmethod
-        def from_coherence_abs(cls, coherence: np.ndarray) -> BIOMASSStackQualityParameters.CoherenceHistogram:
+        def from_coherence_abs(
+            cls, coherence: np.ndarray
+        ) -> BIOMASSStackQualityParameters.CoherenceHistogram:
             """Compute bins and pdf of the coherence"""
             hist, bins = np.histogram(
-                coherence[np.logical_and(coherence > 0, coherence <= 1.0)],  # It also excludes nan, +inf, and -inf.
+                coherence[
+                    np.logical_and(coherence > 0, coherence <= 1.0)
+                ],  # It also excludes nan, +inf, and -inf.
                 bins=np.linspace(0, 1, 51),
                 density=True,
             )
@@ -481,7 +539,9 @@ class BIOMASSStackQualityParameters:
     coherence_histogram: CoherenceHistogram
 
     @classmethod
-    def from_l1c_main_annotation(cls, annot: l1c_annotations.StaQualityParametersType) -> BIOMASSStackQualityParameters:
+    def from_l1c_main_annotation(
+        cls, annot: l1c_annotations.StaQualityParametersType
+    ) -> BIOMASSStackQualityParameters:
         """Unmarshall from L1c main annotation object."""
         return cls(
             polarization=annot.polarisation,
@@ -515,9 +575,15 @@ class BIOMASSStackQualityParameters:
             faraday_decorrelation=float(self.faraday_decorrelation),
             faraday_decorrelation_threshold=float(self.faraday_decorrelation_threshold),
             invalid_residual_shifts_ratio=float(self.invalid_residual_shifts_ratio),
-            residual_shifts_quality_threshold=float(self.residual_shifts_quality_threshold),
-            invalid_skp_calibration_phase_screen_ratio=float(self.invalid_skp_calibration_phase_screen_ratio),
-            skp_calibration_phase_screen_quality_threshold=float(self.skp_calibration_phase_screen_quality_threshold),
+            residual_shifts_quality_threshold=float(
+                self.residual_shifts_quality_threshold
+            ),
+            invalid_skp_calibration_phase_screen_ratio=float(
+                self.invalid_skp_calibration_phase_screen_ratio
+            ),
+            skp_calibration_phase_screen_quality_threshold=float(
+                self.skp_calibration_phase_screen_quality_threshold
+            ),
             skp_decomposition_index=int(self.skp_decomposition_index),
             coherence_mean=float(self.coherence_mean),
             coherence_std=float(self.coherence_std),
@@ -535,10 +601,14 @@ class BIOMASSStackQuality:
     """Data struct for the BIOMASS Stack quality parameters."""
 
     overall_product_quality_index: int
-    sta_quality_parameters_list: list[BIOMASSStackQualityParameters] = field(default_factory=list)
+    sta_quality_parameters_list: list[BIOMASSStackQualityParameters] = field(
+        default_factory=list
+    )
 
     @classmethod
-    def from_l1c_main_annotation(cls, l1c_annotation: l1c_annotations.MainAnnotation) -> BIOMASSStackQuality:
+    def from_l1c_main_annotation(
+        cls, l1c_annotation: l1c_annotations.MainAnnotation
+    ) -> BIOMASSStackQuality:
         """Unmarshall from L1c main annotation object."""
         annot = l1c_annotation.sta_quality
         return cls(
@@ -554,7 +624,10 @@ class BIOMASSStackQuality:
         return l1c_annotations.StaQualityType(
             overall_product_quality_index=self.overall_product_quality_index,
             sta_quality_parameters_list=l1c_annotations.StaQualityParametersListType(
-                sta_quality_parameters=[sta_q.to_l1c_annotation() for sta_q in self.sta_quality_parameters_list],
+                sta_quality_parameters=[
+                    sta_q.to_l1c_annotation()
+                    for sta_q in self.sta_quality_parameters_list
+                ],
                 count=len(self.sta_quality_parameters_list),
             ),
         )
@@ -569,7 +642,9 @@ class BIOMASSStackProduct(SARProduct):
         product: SARProduct | None = None,
         product_primary: SARProduct | None = None,
         stack_processing_parameters: BIOMASSStackProcessingParameters | None = None,
-        stack_coregistration_parameters: (BIOMASSStackCoregistrationParameters | None) = None,
+        stack_coregistration_parameters: (
+            BIOMASSStackCoregistrationParameters | None
+        ) = None,
         stack_in_sarparameters: BIOMASSStackInSARParameters | None = None,
         stack_quality: BIOMASSStackQuality | None = None,
         is_monitoring: bool | None = False,
@@ -718,8 +793,12 @@ class BIOMASSStackProduct(SARProduct):
             self.baseline_id = configuration.product_baseline
             self.product_doi = configuration.product_doi
             self.product_nodata_value = configuration.product_nodata_value
-            self.product_compression_method_abs = configuration.product_compression_method_abs
-            self.product_compression_method_phase = configuration.product_compression_method_phase
+            self.product_compression_method_abs = (
+                configuration.product_compression_method_abs
+            )
+            self.product_compression_method_phase = (
+                configuration.product_compression_method_phase
+            )
             self.product_max_z_error_abs = configuration.product_max_z_error_abs
             self.product_max_z_error_phase = configuration.product_max_z_error_phase
 
@@ -730,7 +809,8 @@ class BIOMASSStackProduct(SARProduct):
     def is_coreg_primary(self) -> bool:
         """Whether the current product is the coregistration primary of the stack."""
         return (
-            self.stack_coregistration_parameters.primary_image == self.stack_coregistration_parameters.secondary_image
+            self.stack_coregistration_parameters.primary_image
+            == self.stack_coregistration_parameters.secondary_image
         )
 
     def __set_default_missing_attributes(self):
@@ -746,8 +826,12 @@ class BIOMASSStackProduct(SARProduct):
         self.frame_status = _value_or(self.frame_status, "NOMINAL")
         self.baseline_id = _value_or(self.baseline_id, 1)
         self.product_nodata_value = _value_or(self.product_nodata_value, -9999.0)
-        self.product_compression_method_abs = _value_or(self.product_compression_method_abs, "DEFAULT")
-        self.product_compression_method_phase = _value_or(self.product_compression_method_phase, "DEFAULT")
+        self.product_compression_method_abs = _value_or(
+            self.product_compression_method_abs, "DEFAULT"
+        )
+        self.product_compression_method_phase = _value_or(
+            self.product_compression_method_phase, "DEFAULT"
+        )
         self.platform_heading = _value_or(self.platform_heading, 0.0)
         self.number_of_samples = _value_or(self.number_of_samples, 1)
         self.number_of_lines = _value_or(self.number_of_lines, 1)
@@ -765,11 +849,21 @@ class BIOMASSStackProduct(SARProduct):
                 pdt_to_compact_string(self.start_time),
                 pdt_to_compact_string(self.stop_time),
                 self.mission_phase_id[0],
-                "G{}".format(encode_product_name_id_value(self.global_coverage_id, npad=2)),
+                "G{}".format(
+                    encode_product_name_id_value(self.global_coverage_id, npad=2)
+                ),
                 "M{}".format(encode_product_name_id_value(self.major_cycle_id, npad=2)),
-                "C{}".format(encode_product_name_id_value(self.repeat_cycle_id, npad=2)),
-                "T{}".format("___" if self.mission_phase_id[0] == "C" else f"{self.track_number:03d}"),
-                "F{}".format("___" if self.frame_number == 0 else f"{self.frame_number:03d}"),
+                "C{}".format(
+                    encode_product_name_id_value(self.repeat_cycle_id, npad=2)
+                ),
+                "T{}".format(
+                    "___"
+                    if self.mission_phase_id[0] == "C"
+                    else f"{self.track_number:03d}"
+                ),
+                "F{}".format(
+                    "___" if self.frame_number == 0 else f"{self.frame_number:03d}"
+                ),
                 f"{self.baseline_id:02d}",
                 pdt_to_compact_date(self.creation_date),
             ]

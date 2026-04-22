@@ -47,10 +47,14 @@ FRAMES_TOM_TEST = 7
 DEFAULT_IOS_HEIGHT = 250000
 
 # Procuct name L1a frame, used to find TDS in the testplan dataset.
-TOM_REDUCED_FRAME_NAME = "BIO_S3_SCS__1S_20170213T015412_20170213T015417_T_G03_M03_C03_T000_F001_01_DNNMT7"
+TOM_REDUCED_FRAME_NAME = (
+    "BIO_S3_SCS__1S_20170213T015412_20170213T015417_T_G03_M03_C03_T000_F001_01_DNNMT7"
+)
 
 
-def test_bps_sta_001_int_with_4_polarizations(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_001_int_with_4_polarizations(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT Stack Processor execution with 4 polarizations
     and "polarisationCombinationMethod" set to "None".
@@ -73,7 +77,9 @@ def test_bps_sta_001_int_with_4_polarizations(session: TestSession, env: Environ
     _read_l1c(env.root)
 
 
-def test_bps_sta_002_int_with_coreg_geometry(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_002_int_with_coreg_geometry(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT Stack Processor execution with
     "coregistrationMethod" set to "Geometry" aka Orbit,
@@ -170,7 +176,9 @@ def test_bps_sta_004_int_with_coreg_automatic_below_fitting_quality_threshold(
     for l1c_summary in _read_l1c(env.root):
         if not l1c_summary["is_primary"]:
             quality_index = StackQualityIndex.decode(l1c_summary["quality_index"])
-            fail = fail or not quality_index.coregistration_fitting_quality_below_threshold
+            fail = (
+                fail or not quality_index.coregistration_fitting_quality_below_threshold
+            )
 
     if fail:
         raise RuntimeError(
@@ -180,7 +188,9 @@ def test_bps_sta_004_int_with_coreg_automatic_below_fitting_quality_threshold(
         )
 
 
-def test_bps_sta_005_tom_with_4_polarizations(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_005_tom_with_4_polarizations(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     TOM Stack Processor execution with 4 polarizations
     and "polarisationCombinationMethod" set to "None".
@@ -203,7 +213,9 @@ def test_bps_sta_005_tom_with_4_polarizations(session: TestSession, env: Environ
     _read_l1c(env.root)
 
 
-def test_bps_sta_006_tom_with_coreg_geometry(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_006_tom_with_coreg_geometry(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     TOM Stack Processor execution with
     "coregistrationMethod" set to "Geometry" aka Orbit,
@@ -288,7 +300,9 @@ def test_bps_sta_008_tom_with_coreg_automatic_below_fitting_quality_threshold(
     _read_l1c(env.root)
 
 
-def test_bps_sta_009_int_polarizations_used(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_009_int_polarizations_used(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//coregistration/polarisationUsed/text()", "VV")
@@ -310,7 +324,9 @@ def test_bps_sta_009_int_polarizations_used(session: TestSession, env: Environme
     _read_l1c(env.root)
 
 
-def test_bps_sta_010_int_dem_bias_compensation(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_010_int_dem_bias_compensation(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT test but set 'false' the DEM bias compensation."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//general/flatteningPhaseBiasCompensationFlag/text()", "true")
@@ -329,7 +345,9 @@ def test_bps_sta_010_int_dem_bias_compensation(session: TestSession, env: Enviro
     _read_l1c(env.root)
 
 
-def test_bps_sta_011_int_coreg_block_quality_threshold(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_011_int_coreg_block_quality_threshold(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT test with non default block quality threshold."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//coregistration/blockQualityThreshold/text()", "0.95")
@@ -350,7 +368,9 @@ def test_bps_sta_011_int_coreg_block_quality_threshold(session: TestSession, env
     _read_l1c(env.root)
 
 
-def test_bps_sta_012_int_skp_and_dsi_correction_flags(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_012_int_skp_and_dsi_correction_flags(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT Stack Processor execution with
     only SKP+DSI correction activated.
@@ -375,7 +395,9 @@ def test_bps_sta_012_int_skp_and_dsi_correction_flags(session: TestSession, env:
     _read_l1c(env.root)
 
 
-def test_bps_sta_013_int_skp_correction_goldstein_filter(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_013_int_skp_correction_goldstein_filter(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT Stack Processor execution with SKP correction and post-processing via
     Goldstein filter.
@@ -383,7 +405,9 @@ def test_bps_sta_013_int_skp_correction_goldstein_filter(session: TestSession, e
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//azimuthSpectralFilteringFlag/text()", "false")
     aux_pps.set("//skpPhaseCalibration/phaseCorrection/text()", "Ground Phase Screen")
-    aux_pps.set("//skpPhaseCalibration/calibrationPhasePostprocessing/text()", "Goldstein")
+    aux_pps.set(
+        "//skpPhaseCalibration/calibrationPhasePostprocessing/text()", "Goldstein"
+    )
     aux_pps.set("//skpPhaseCalibration/goldsteinFilterWindowSize/text()", 5)
 
     # Run the stack.
@@ -402,7 +426,9 @@ def test_bps_sta_013_int_skp_correction_goldstein_filter(session: TestSession, e
     _read_l1c(env.root)
 
 
-def test_bps_sta_014_int_skp_correction_boxcar_filter(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_014_int_skp_correction_boxcar_filter(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT Stack Processor execution with SKP correction and post-processing via
     boxcar filter.
@@ -429,7 +455,9 @@ def test_bps_sta_014_int_skp_correction_boxcar_filter(session: TestSession, env:
     _read_l1c(env.root)
 
 
-def test_bps_sta_015_int_skp_median_filter(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_015_int_skp_median_filter(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT test with data Median filter on SKP phase screens.
     """
@@ -454,7 +482,9 @@ def test_bps_sta_015_int_skp_median_filter(session: TestSession, env: Environmen
     _read_l1c(env.root)
 
 
-def test_bps_sta_016_4frames_allow_duplicates(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_016_4frames_allow_duplicates(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """4 Frames stack with duplicates allowed."""
     aux_pps, job_order_filename, l1a_frame_list = _initialize_stack_int_nominal_test(
         data,
@@ -488,7 +518,9 @@ def test_bps_sta_016_4frames_allow_duplicates(session: TestSession, env: Environ
     _read_l1c(env.root)
 
 
-def test_bps_sta_017_4frames_forbid_duplicates(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_017_4frames_forbid_duplicates(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """4 Frames stack with duplicates not allowed."""
     aux_pps, job_order_filename, l1a_frame_list = _initialize_stack_int_nominal_test(
         data,
@@ -517,7 +549,9 @@ def test_bps_sta_017_4frames_forbid_duplicates(session: TestSession, env: Enviro
     session.expect_run_failure(stack_processor, fatal=True)
 
 
-def test_bps_sta_018_int_l1c_lut_compression(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_018_int_l1c_lut_compression(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Test that the LUTs are compressed as expected (zlib, level 4)."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
 
@@ -550,7 +584,10 @@ def test_bps_sta_018_int_l1c_lut_compression(session: TestSession, env: Environm
         for lut_group in netcdf_object.groups.keys():
             for lut_name in netcdf_object[lut_group].variables.keys():
                 lut_filter = netcdf_object.groups[lut_group][lut_name].filters()
-                if not lut_filter["zlib"] or lut_filter["complevel"] != ZLIB_L1C_COMPLEVEL:
+                if (
+                    not lut_filter["zlib"]
+                    or lut_filter["complevel"] != ZLIB_L1C_COMPLEVEL
+                ):
                     raise RuntimeError(
                         FAIL_FORMAT_STR.format(
                             f"Found LUT with unexpected compression: lut={lut_name}, filter={lut_filter}"
@@ -558,11 +595,15 @@ def test_bps_sta_018_int_l1c_lut_compression(session: TestSession, env: Environm
                     )
 
 
-def test_bps_sta_019_int_nondefault_l1c_config(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_019_int_nondefault_l1c_config(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """4 Frames stack with duplicates not allowed."""
     no_data_value = -1234567.0
 
-    aux_pps, job_order_filename, l1a_frame_list = _initialize_stack_int_nominal_test(data, coreg_primary_index=0)
+    aux_pps, job_order_filename, l1a_frame_list = _initialize_stack_int_nominal_test(
+        data, coreg_primary_index=0
+    )
     aux_pps.set("//azimuthSpectralFilteringFlag/text()", "false")
     aux_pps.set("//skpPhaseEstimationFlag/text()", "false")
     aux_pps.set("//noPixelValue/text()", no_data_value)
@@ -597,7 +638,9 @@ def test_bps_sta_019_int_nondefault_l1c_config(session: TestSession, env: Enviro
         if netcdf_object.noDataValue != no_data_value:
             raise RuntimeError(
                 FAIL_FORMAT_STR.format(
-                    "Wrong noDataValue: ncdf={}, aux_pps={}".format(netcdf_object.noDataValue, no_data_value)
+                    "Wrong noDataValue: ncdf={}, aux_pps={}".format(
+                        netcdf_object.noDataValue, no_data_value
+                    )
                 )
             )
 
@@ -627,14 +670,19 @@ def test_bps_sta_020_int_use_nondefault_floating_point_config(
     _read_l1c(env.root)
 
 
-def test_bps_sta_021_tom_disable_pol_cross_covariance(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_021_tom_disable_pol_cross_covariance(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     SKP on TOM stack with only polarization auto-covariances.
     """
     aux_pps, job_order_filename = _initialize_stack_tom_nominal_test(data)
     aux_pps.set("//azimuthSpectralFilteringFlag/text()", "false")
     aux_pps.set("//skpPhaseEstimationFlag/text()", "true")
-    aux_pps.set("//skpPhaseCalibration/excludeMPMBPolarizationCrossCovarianceFlag/text()", "true")
+    aux_pps.set(
+        "//skpPhaseCalibration/excludeMPMBPolarizationCrossCovarianceFlag/text()",
+        "true",
+    )
 
     stack_processor = env.run(
         "bps_stack_processor",
@@ -651,7 +699,9 @@ def test_bps_sta_021_tom_disable_pol_cross_covariance(session: TestSession, env:
     _read_l1c(env.root)
 
 
-def test_bps_sta_022_int_disable_model_based_fit_average(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_022_int_disable_model_based_fit_average(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT test with data coregistration and no model based fit. All calibration modules on.
     """
@@ -677,7 +727,9 @@ def test_bps_sta_022_int_disable_model_based_fit_average(session: TestSession, e
     _read_l1c(env.root)
 
 
-def test_bps_sta_023_int_disable_model_based_fit_gaussian(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_023_int_disable_model_based_fit_gaussian(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     INT test with data coregistration and no model based fit. All calibration modules on.
     """
@@ -703,7 +755,9 @@ def test_bps_sta_023_int_disable_model_based_fit_gaussian(session: TestSession, 
     _read_l1c(env.root)
 
 
-def test_bps_sta_024_tom_iob_only(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_024_tom_iob_only(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     IOB on a TOM.
     """
@@ -727,7 +781,9 @@ def test_bps_sta_024_tom_iob_only(session: TestSession, env: Environment, data: 
     _read_l1c(env.root)
 
 
-def test_bps_sta_025_tom_do_not_export_extra_ql(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_025_tom_do_not_export_extra_ql(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """
     IOB on a TOM.
     """
@@ -753,7 +809,9 @@ def test_bps_sta_025_tom_do_not_export_extra_ql(session: TestSession, env: Envir
     _read_l1c(env.root)
 
 
-def test_bps_sta_026_int_msc_calibration(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_026_int_msc_calibration(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//azimuthSpectralFilteringFlag/text()", "false")
@@ -778,7 +836,9 @@ def test_bps_sta_026_int_msc_calibration(session: TestSession, env: Environment,
     _read_l1c(env.root)
 
 
-def test_bps_sta_027_int_msc_ms_coh_low_res(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_027_int_msc_ms_coh_low_res(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//azimuthSpectralFilteringFlag/text()", "false")
@@ -804,7 +864,9 @@ def test_bps_sta_027_int_msc_ms_coh_low_res(session: TestSession, env: Environme
     _read_l1c(env.root)
 
 
-def test_bps_sta_028_int_hsv_ql(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_028_int_hsv_ql(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//polarisationCombinationMethod/text()", "Average")
@@ -829,7 +891,9 @@ def test_bps_sta_028_int_hsv_ql(session: TestSession, env: Environment, data: Da
     _read_l1c(env.root)
 
 
-def test_bps_sta_029_int_skp_cross_pol_merging(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_029_int_skp_cross_pol_merging(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//polarisationCombinationMethod/text()", "None")
@@ -854,7 +918,9 @@ def test_bps_sta_029_int_skp_cross_pol_merging(session: TestSession, env: Enviro
     _read_l1c(env.root)
 
 
-def test_bps_sta_030_int_skp_cross_pol_merging_only_copol(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_030_int_skp_cross_pol_merging_only_copol(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Execute a minimal INT but use non-default polarization for coreg."""
     aux_pps, job_order_filename, _ = _initialize_stack_int_nominal_test(data)
     aux_pps.set("//polarisationCombinationMethod/text()", "None")
@@ -880,7 +946,9 @@ def test_bps_sta_030_int_skp_cross_pol_merging_only_copol(session: TestSession, 
     _read_l1c(env.root)
 
 
-def _initialize_stack_tom_nominal_test(data, coreg_primary_index=1, calibration_primary_index=None):
+def _initialize_stack_tom_nominal_test(
+    data, coreg_primary_index=1, calibration_primary_index=None
+):
     """Initialize TOM phase test with nominal configuration on a reduced dataset (5k x 1k)."""
     # Fetch the JobOrder.
     job_order_filename = data.pull("input/sta_tom/joborder")
@@ -916,7 +984,9 @@ def _initialize_stack_tom_nominal_test(data, coreg_primary_index=1, calibration_
     return aux_pps, job_order_filename
 
 
-def _initialize_stack_int_nominal_test(data, coreg_primary_index=1, calibration_primary_index=None):
+def _initialize_stack_int_nominal_test(
+    data, coreg_primary_index=1, calibration_primary_index=None
+):
     """Initialize INT phase test with nominal configuration on a reduced dataset (5k x 1k)."""
     # Fetch the JobOrder.
     job_order_filename = data.pull("input/sta_int/joborder")
@@ -964,7 +1034,9 @@ def _read_l1c(
 ) -> list[dict]:
     """Check by reading the L1c product and LUT ADS"""
     errors = []
-    l1c_product_paths = list(root_path.glob(str(Path(OUTPUT_DIR).joinpath("BIO*__1S*"))))
+    l1c_product_paths = list(
+        root_path.glob(str(Path(OUTPUT_DIR).joinpath("BIO*__1S*")))
+    )
     if len(l1c_product_paths) == 0:
         errors.append(
             FAIL_FORMAT_STR.format(
@@ -993,13 +1065,17 @@ def _read_l1c(
             )
 
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}")
+            )
             traceback.print_exc()
 
         try:
             stack_product_reader.read_lut_annotation()
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}")
+            )
             traceback.print_exc()
 
     if errors:
@@ -1019,7 +1095,9 @@ def _find_frame_index(
         if frame.name in product_name:
             frame_index = i
     if frame_index is None:
-        raise RuntimeError(f"Product name {product_name} was not found in {l1a_frame_list}")
+        raise RuntimeError(
+            f"Product name {product_name} was not found in {l1a_frame_list}"
+        )
     return frame_index
 
 
@@ -1143,7 +1221,9 @@ def _pull_wrap(
     keeping its original name.
     """
     try:
-        frame_path = data.pull(str(l1a_frame_list[frame_index]), str(l1a_frame_list[frame_index].name))
+        frame_path = data.pull(
+            str(l1a_frame_list[frame_index]), str(l1a_frame_list[frame_index].name)
+        )
 
     except Exception as ex:
         raise RuntimeError(f"Failed to pull frame (error: {ex})") from ex
@@ -1184,7 +1264,12 @@ def _get_ci_frame_list(
     """
     try:
         l1a_frame_list = sorted(
-            [p for p in data.fetch_data(str(Path(tds_path).joinpath(product_name))).parent.parent.glob("BIO_*")]
+            [
+                p
+                for p in data.fetch_data(
+                    str(Path(tds_path).joinpath(product_name))
+                ).parent.parent.glob("BIO_*")
+            ]
         )
 
     except Exception as ex:

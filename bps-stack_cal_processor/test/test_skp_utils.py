@@ -90,7 +90,13 @@ class TestComputeSkpCalibrationPhasesStatistics(unittest.TestCase):
             for field in fields(SkpPhaseScreenStats):
                 np.testing.assert_almost_equal(
                     np.angle(
-                        np.exp(1j * (getattr(out_stats, field.name) - getattr(exp_stats, field.name))),
+                        np.exp(
+                            1j
+                            * (
+                                getattr(out_stats, field.name)
+                                - getattr(exp_stats, field.name)
+                            )
+                        ),
                     ),
                     0,
                     err_msg=f"Field '{field.name}' mismatch: "
@@ -157,7 +163,13 @@ class TestComputeSkpCalibrationPhasesStatistics(unittest.TestCase):
             for field in fields(SkpPhaseScreenStats):
                 np.testing.assert_almost_equal(
                     np.angle(
-                        np.exp(1j * (getattr(out_stats, field.name) - getattr(exp_stats, field.name))),
+                        np.exp(
+                            1j
+                            * (
+                                getattr(out_stats, field.name)
+                                - getattr(exp_stats, field.name)
+                            )
+                        ),
                     ),
                     0,
                     err_msg=f"Field '{field.name}' mismatch: "
@@ -225,7 +237,9 @@ class TestCrossPolMerging(unittest.TestCase):
         for i in range(3):
             np.testing.assert_equal(data[i, 1, ...], dut[i][0])  # Test HH.
             np.testing.assert_equal(data[i, 3, ...], dut[i][2])  # Test VV.
-            np.testing.assert_equal(0.5 * (data[i, 0, ...] + data[i, 2, ...]), dut[i][1])  # Test XX.
+            np.testing.assert_equal(
+                0.5 * (data[i, 0, ...] + data[i, 2, ...]), dut[i][1]
+            )  # Test XX.
 
 
 if __name__ == "__main__":

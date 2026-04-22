@@ -35,7 +35,11 @@ class VRTInfo:
 
 def translate_metadata(metadata: dict[str, str]) -> vrt.MetadataType:
     """Translate metadata to corresponding xsdata object"""
-    return vrt.MetadataType(any_element=[vrt.Mditype(value=value, key=key) for key, value in metadata.items()])
+    return vrt.MetadataType(
+        any_element=[
+            vrt.Mditype(value=value, key=key) for key, value in metadata.items()
+        ]
+    )
 
 
 def translate_vrt_file(vrt_info: VRTInfo) -> vrt.Vrtdataset:
@@ -57,13 +61,18 @@ def translate_vrt_file(vrt_info: VRTInfo) -> vrt.Vrtdataset:
             z=float(llh[2]),
         )
 
-    gcp_list = [gcp_to_gcp_type(gcp_count, gcp) for gcp_count, gcp in enumerate(vrt_info.ground_corner_points_ecef)]
+    gcp_list = [
+        gcp_to_gcp_type(gcp_count, gcp)
+        for gcp_count, gcp in enumerate(vrt_info.ground_corner_points_ecef)
+    ]
     gcp_vrt_list = [vrt.GcplistType(gcp=gcp_list, projection=get_wgs84_wkt())]
 
     data_type = vrt.DataTypeType.CFLOAT32
     pixel_function_type_list = ["polar"]
     pixel_function_arguments_list = [
-        vrt.VrtrasterBandType.PixelFunctionArguments(any_attributes={"amplitude_type": "AMPLITUDE"})
+        vrt.VrtrasterBandType.PixelFunctionArguments(
+            any_attributes={"amplitude_type": "AMPLITUDE"}
+        )
     ]
 
     vrtraster_band_list = []
@@ -81,7 +90,11 @@ def translate_vrt_file(vrt_info: VRTInfo) -> vrt.Vrtdataset:
         simple_source_list = []
         for file in measurement_files:
             if file.exists():
-                source_filename = [vrt.SourceFilenameType(value=file.name, relative_to_vrt=vrt.ZeroOrOne.VALUE_1)]
+                source_filename = [
+                    vrt.SourceFilenameType(
+                        value=file.name, relative_to_vrt=vrt.ZeroOrOne.VALUE_1
+                    )
+                ]
                 source_band = [str(band)]
                 source_properties = [
                     vrt.SourcePropertiesType(

@@ -342,7 +342,12 @@ class AuxiliaryL2BAbprocessingParametersType:
         },
     )
     forest_masking_flag: str = field(
-        metadata={"name": "forestMaskingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "forestMaskingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     rejected_landcover_classes: IntArray = field(
         metadata={
@@ -415,7 +420,12 @@ class AuxiliaryL2BAbprocessingParametersType:
         },
     )
     use_constant_n: str = field(
-        metadata={"name": "useConstantN", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "useConstantN",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     values_constant_n: FloatArray = field(
         metadata={

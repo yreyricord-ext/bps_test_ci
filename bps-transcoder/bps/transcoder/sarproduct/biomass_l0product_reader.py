@@ -53,7 +53,9 @@ def read_l0_mph(mph_file: Path) -> MPHL0:
 def read_l0_product(product_path: Path | str) -> BIOMASSL0Product:
     product_path = Path(product_path)
     if not product_path.exists():
-        raise RuntimeError(f"Cannot read product {product_path}: product does not exist")
+        raise RuntimeError(
+            f"Cannot read product {product_path}: product does not exist"
+        )
 
     content = L0ProductContent.from_name(product_path.name)
     mph_file = _retrieve_xml_file(product_path, content)

@@ -79,7 +79,9 @@ def joint_diagonalization(
         The diagonalizing matrix U.
 
     """
-    _, eigenvectors = np.linalg.eig(hermitian_matrix_1 @ np.linalg.inv(hermitian_matrix_0))
+    _, eigenvectors = np.linalg.eig(
+        hermitian_matrix_1 @ np.linalg.inv(hermitian_matrix_0)
+    )
     return np.linalg.inv(eigenvectors.conj().T)
 
 
@@ -336,7 +338,13 @@ def window_to_range_pixels(
         raise ValueError("Range sampling step must be positive")
     if incidence_angle == 0:
         raise ValueError("Incidence angle must be nonzero")
-    return round(abs(2 * (np.sin(incidence_angle) * window_size) / (range_sampling_step * constants.speed_of_light)))
+    return round(
+        abs(
+            2
+            * (np.sin(incidence_angle) * window_size)
+            / (range_sampling_step * constants.speed_of_light)
+        )
+    )
 
 
 def compute_skp_calibration_phases_statistics(
@@ -358,7 +366,10 @@ def compute_skp_calibration_phases_statistics(
         The computed statistics for each calibration phase.
     """
 
-    return tuple(SkpPhaseScreenStats.from_phase_screen(phase_screen) for phase_screen in skp_calibration_phases)
+    return tuple(
+        SkpPhaseScreenStats.from_phase_screen(phase_screen)
+        for phase_screen in skp_calibration_phases
+    )
 
 
 def merge_cross_polarizations(

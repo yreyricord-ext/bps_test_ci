@@ -28,7 +28,9 @@ MPH_NAMESPACES = {
 }
 
 
-def get_phenomenon_time(root: ET.Element) -> tuple[PreciseDateTime, PreciseDateTime] | None:
+def get_phenomenon_time(
+    root: ET.Element,
+) -> tuple[PreciseDateTime, PreciseDateTime] | None:
     phenomenon_time = root.find("om:phenomenonTime", MPH_NAMESPACES)
     if phenomenon_time is None:
         return None
@@ -63,12 +65,18 @@ def get_sensor(root: ET.Element):
 
 
 def _get_time_period(elem: ET.Element) -> tuple[PreciseDateTime, PreciseDateTime]:
-    sensing_start_time_elem = elem.find("gml:TimePeriod/gml:beginPosition", MPH_NAMESPACES)
-    assert sensing_start_time_elem is not None and sensing_start_time_elem.text is not None
+    sensing_start_time_elem = elem.find(
+        "gml:TimePeriod/gml:beginPosition", MPH_NAMESPACES
+    )
+    assert (
+        sensing_start_time_elem is not None and sensing_start_time_elem.text is not None
+    )
     sensing_start_time = PreciseDateTime.fromisoformat(sensing_start_time_elem.text)
 
     sensing_stop_time_elem = elem.find("gml:TimePeriod/gml:endPosition", MPH_NAMESPACES)
-    assert sensing_stop_time_elem is not None and sensing_stop_time_elem.text is not None
+    assert (
+        sensing_stop_time_elem is not None and sensing_stop_time_elem.text is not None
+    )
     sensing_stop_time = PreciseDateTime.fromisoformat(sensing_stop_time_elem.text)
     return sensing_start_time, sensing_stop_time
 
@@ -91,7 +99,8 @@ class MPHAcquisition:
 
 def get_acquisition(root: ET.Element) -> MPHAcquisition:
     acquisition = root.find(
-        "om:procedure/eop:EarthObservationEquipment/eop:acquisitionParameters/bio:Acquisition", MPH_NAMESPACES
+        "om:procedure/eop:EarthObservationEquipment/eop:acquisitionParameters/bio:Acquisition",
+        MPH_NAMESPACES,
     )
     assert acquisition is not None
 
@@ -101,7 +110,9 @@ def get_acquisition(root: ET.Element) -> MPHAcquisition:
     slice_number_elem = acquisition.find("eop:wrsLatitudeGrid", MPH_NAMESPACES)
     anx_time_elem = acquisition.find("eop:ascendingNodeDate", MPH_NAMESPACES)
     mission_phase_id_elem = acquisition.find("bio:missionPhase", MPH_NAMESPACES)
-    instrument_configuration_id_elem = acquisition.find("bio:instrumentConfID", MPH_NAMESPACES)
+    instrument_configuration_id_elem = acquisition.find(
+        "bio:instrumentConfID", MPH_NAMESPACES
+    )
     datatake_id_elem = acquisition.find("bio:dataTakeID", MPH_NAMESPACES)
     orbit_drift_flag_elem = acquisition.find("bio:orbitDriftFlag", MPH_NAMESPACES)
     global_coverage_id_elem = acquisition.find("bio:globalCoverageID", MPH_NAMESPACES)
@@ -171,7 +182,9 @@ class MPHProductInformation:
 
 
 def get_product_information(root: ET.Element) -> MPHProductInformation:
-    prod_list = root.findall("om:result/eop:EarthObservationResult/eop:product", MPH_NAMESPACES)
+    prod_list = root.findall(
+        "om:result/eop:EarthObservationResult/eop:product", MPH_NAMESPACES
+    )
 
     baseline_id = 1
     file_sizes: dict[str, int] = {}
@@ -280,7 +293,16 @@ class MPHFootprint:
 
     def to_list(self) -> list[float]:
         """To list in proper ordering"""
-        return [self.ne_lat, self.ne_lon, self.se_lat, self.se_lon, self.sw_lat, self.sw_lon, self.nw_lat, self.nw_lon]
+        return [
+            self.ne_lat,
+            self.ne_lon,
+            self.se_lat,
+            self.se_lon,
+            self.sw_lat,
+            self.sw_lon,
+            self.nw_lat,
+            self.nw_lon,
+        ]
 
     @classmethod
     def from_list(cls, footprint_list) -> Self:
@@ -306,7 +328,9 @@ class MPHFootprint:
         return lat_min, lat_max, lon_min, lon_max
 
 
-def compute_coverage(footprints: list[MPHFootprint]) -> tuple[float, float, float, float]:
+def compute_coverage(
+    footprints: list[MPHFootprint],
+) -> tuple[float, float, float, float]:
     """return (lat_min, lat_max, lon_min, lon_max)"""
     values = [coord for footprint in footprints for coord in footprint.to_list()]
     latitudes = values[0::2]
@@ -333,12 +357,21 @@ def read_coverage_and_footprint(
 ) -> tuple[list[float], list[MPHFootprint]]:
     """Fast read the stack MPH file, without passing through the whole product reading"""
 
-    footprints = [MPHFootprint.from_list(get_footprint(ET.parse(mph_path).getroot())) for mph_path in mph_files]
+    footprints = [
+        MPHFootprint.from_list(get_footprint(ET.parse(mph_path).getroot()))
+        for mph_path in mph_files
+    ]
 
     # [lat_min, lat_max, lon_min, lon_max]
     latlon_coverage = list(compute_coverage(footprints))
 
-    bps_logger.info(f"Computing latitude longitude coverage from #{len(mph_files)} product footprints:")
-    bps_logger.info(f"    latitude [min, max] = [{latlon_coverage[0]:2.2f}, {latlon_coverage[1]:2.2f}] deg")
-    bps_logger.info(f"    longitude [min, max] = [{latlon_coverage[2]:2.2f}, {latlon_coverage[3]:2.2f}] deg")
+    bps_logger.info(
+        f"Computing latitude longitude coverage from #{len(mph_files)} product footprints:"
+    )
+    bps_logger.info(
+        f"    latitude [min, max] = [{latlon_coverage[0]:2.2f}, {latlon_coverage[1]:2.2f}] deg"
+    )
+    bps_logger.info(
+        f"    longitude [min, max] = [{latlon_coverage[2]:2.2f}, {latlon_coverage[3]:2.2f}] deg"
+    )
     return latlon_coverage, footprints

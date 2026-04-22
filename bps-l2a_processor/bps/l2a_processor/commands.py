@@ -108,7 +108,9 @@ def run_l2a_processing(
 
     # Input parsing: aux_pp2_2a
     bps_logger.info("AUX PP2 2A configuration: %s", job_order.aux_pp2_2a_path)
-    aux_pp2_2a_file = retrieve_aux_product_data_single_content(job_order.aux_pp2_2a_path)
+    aux_pp2_2a_file = retrieve_aux_product_data_single_content(
+        job_order.aux_pp2_2a_path
+    )
     validate_aux_pp2_2a(aux_pp2_2a_file)
     aux_pp2_2a = parse_aux_pp2_2a(aux_pp2_2a_file.read_text())
 
@@ -125,7 +127,8 @@ def run_l2a_processing(
 
     # Perform INT subsetting in case of TOM phase
     if (
-        aux_pp2_2a.general.subsetting_rule.value == GeneralConf.SubsettingRules.MAINTAIN_ALL.value
+        aux_pp2_2a.general.subsetting_rule.value
+        == GeneralConf.SubsettingRules.MAINTAIN_ALL.value
         and (aux_pp2_2a.fd.enable_product_flag or aux_pp2_2a.fh.enable_product_flag)
         and len(job_order.input_stack_acquisitions) > 3
     ):
@@ -156,32 +159,53 @@ def run_l2a_processing(
     counter = 0
     input_baselines_indices = []
     for acquisition_path in job_order.input_stack_acquisitions:
-        input_baselines_indices.append(fast_read_baseline_ordering_index(acquisition_path))
+        input_baselines_indices.append(
+            fast_read_baseline_ordering_index(acquisition_path)
+        )
 
     baselines_sorted_as_read = []  # used for debugging
     for acquisition_path, current_baseline_ordering_index in zip(
         job_order.input_stack_acquisitions, input_baselines_indices
     ):
         if current_baseline_ordering_index in selected_baselines_indices:
-            bps_logger.debug(f"Reading acquisition with baseline indice #{current_baseline_ordering_index}")
+            bps_logger.debug(
+                f"Reading acquisition with baseline indice #{current_baseline_ordering_index}"
+            )
             baselines_sorted_as_read.append(current_baseline_ordering_index)
 
             # read only the products selected by int subsetting routine
-            stack_product_obj = BIOMASSStackProductReader(acquisition_path, nodata_fill_value=np.nan)
+            stack_product_obj = BIOMASSStackProductReader(
+                acquisition_path, nodata_fill_value=np.nan
+            )
 
             stack_products_list.append(stack_product_obj.read())
             acquisition_paths_selected.append(acquisition_path)
 
-            decoded_quality = StackQualityIndex.decode(stack_product_obj.stack_quality.overall_product_quality_index)
-            decoded_quality_string = [k.replace("_", " ") for k, v in decoded_quality.__dict__.items() if v is True]
+            decoded_quality = StackQualityIndex.decode(
+                stack_product_obj.stack_quality.overall_product_quality_index
+            )
+            decoded_quality_string = [
+                k.replace("_", " ")
+                for k, v in decoded_quality.__dict__.items()
+                if v is True
+            ]
             if len(decoded_quality_string):
                 bps_logger.warning(
                     f"Input L1c acquisition staQuality overallProductQualityIndex={stack_product_obj.stack_quality.overall_product_quality_index}: {decoded_quality_string[0]}"
                 )
             if stack_product_obj.stack_processing_parameters.skp_phase_correction_flag:
-                bps_logger.debug(f"SKP phase correction has been applied to input L1c acquisition {acquisition_path}")
-                if counter == 0 and aux_pp2_2a.general.apply_calibration_screen != CalibrationScreenType.NONE:
-                    if aux_pp2_2a.general.apply_calibration_screen == CalibrationScreenType.GEOMETRY:
+                bps_logger.debug(
+                    f"SKP phase correction has been applied to input L1c acquisition {acquisition_path}"
+                )
+                if (
+                    counter == 0
+                    and aux_pp2_2a.general.apply_calibration_screen
+                    != CalibrationScreenType.NONE
+                ):
+                    if (
+                        aux_pp2_2a.general.apply_calibration_screen
+                        == CalibrationScreenType.GEOMETRY
+                    ):
                         raise ValueError(
                             f"SKP phase correction has been applied to input L1c acquisitions, but L2 AUX PP specifies apply_calibration_screen = {CalibrationScreenType.GEOMETRY.value}"
                         )
@@ -189,7 +213,9 @@ def run_l2a_processing(
                     bps_logger.warning(
                         "Disabling apply calibration screen flag: SKP phase correction has been already applied to input L1c acquisitions"
                     )
-                    aux_pp2_2a.general.apply_calibration_screen = CalibrationScreenType.NONE
+                    aux_pp2_2a.general.apply_calibration_screen = (
+                        CalibrationScreenType.NONE
+                    )
 
             else:
                 bps_logger.debug(
@@ -272,7 +298,9 @@ def run_l2a_processing(
         bps_logger.info(
             f"Cross polarisation merging using AUX PP2 2A polarisation combination method '{aux_pp2_2a.general.polarisation_combination_method.value}'"
         )
-        for stack_data, lut_data, lut_axes in zip(stack_products_list, stack_lut_list, lut_axes_primary_list):
+        for stack_data, lut_data, lut_axes in zip(
+            stack_products_list, stack_lut_list, lut_axes_primary_list
+        ):
             _ = cross_pol_merging(
                 data_list=stack_data.data_list,
                 swath_info_list=stack_data.swath_info_list,
@@ -301,15 +329,22 @@ def run_l2a_processing(
     skp_phases_screen = None
     geometry_phases_screen = None
     if aux_pp2_2a.general.apply_calibration_screen == CalibrationScreenType.SKP:
-        skp_phases_screen = [lut["skpCalibrationPhaseScreen"].astype(np.float64) for lut in stack_lut_list]
-        geometry_phases_screen = [lut["flatteningPhaseScreen"].astype(np.float64) for lut in stack_lut_list]
+        skp_phases_screen = [
+            lut["skpCalibrationPhaseScreen"].astype(np.float64)
+            for lut in stack_lut_list
+        ]
+        geometry_phases_screen = [
+            lut["flatteningPhaseScreen"].astype(np.float64) for lut in stack_lut_list
+        ]
         assert skp_phases_screen is not None
         assert geometry_phases_screen is not None
         assert skp_phases_screen[0].shape == stack_lut_list[0]["waveNumbers"].shape
         assert geometry_phases_screen[0].shape == stack_lut_list[0]["waveNumbers"].shape
 
     if aux_pp2_2a.general.apply_calibration_screen == CalibrationScreenType.GEOMETRY:
-        geometry_phases_screen = [lut["flatteningPhaseScreen"].astype(np.float64) for lut in stack_lut_list]
+        geometry_phases_screen = [
+            lut["flatteningPhaseScreen"].astype(np.float64) for lut in stack_lut_list
+        ]
         assert geometry_phases_screen is not None
         assert geometry_phases_screen[0].shape == stack_lut_list[0]["waveNumbers"].shape
 
@@ -322,30 +357,52 @@ def run_l2a_processing(
         )
 
         # re fill the stack_lut_list with recomputed wavenumbers
-        for original_luts, lut_wavenumber_reset in zip(stack_lut_list, lut_wavenumbers_reset):
+        for original_luts, lut_wavenumber_reset in zip(
+            stack_lut_list, lut_wavenumbers_reset
+        ):
             original_luts["waveNumbers"] = lut_wavenumber_reset
 
     # Sort read inputs basing on wavenumbers
-    wavenumbers_sorting_indices = np.argsort([np.mean(lut["waveNumbers"]) for lut in stack_lut_list])
-    stack_products_list = [stack_products_list[idx] for idx in wavenumbers_sorting_indices]
-    acquisition_paths_selected = [acquisition_paths_selected[idx] for idx in wavenumbers_sorting_indices]
+    wavenumbers_sorting_indices = np.argsort(
+        [np.mean(lut["waveNumbers"]) for lut in stack_lut_list]
+    )
+    stack_products_list = [
+        stack_products_list[idx] for idx in wavenumbers_sorting_indices
+    ]
+    acquisition_paths_selected = [
+        acquisition_paths_selected[idx] for idx in wavenumbers_sorting_indices
+    ]
     stack_lut_list = [stack_lut_list[idx] for idx in wavenumbers_sorting_indices]
     primary_image_index = list(wavenumbers_sorting_indices).index(primary_image_index)
-    input_stack_mph_files_sub = [input_stack_mph_files_sub[idx] for idx in wavenumbers_sorting_indices]
-    lut_axes_primary_list = [lut_axes_primary_list[idx] for idx in wavenumbers_sorting_indices]
+    input_stack_mph_files_sub = [
+        input_stack_mph_files_sub[idx] for idx in wavenumbers_sorting_indices
+    ]
+    lut_axes_primary_list = [
+        lut_axes_primary_list[idx] for idx in wavenumbers_sorting_indices
+    ]
     if skp_phases_screen is not None:
-        skp_phases_screen = [skp_phases_screen[idx] for idx in wavenumbers_sorting_indices]
+        skp_phases_screen = [
+            skp_phases_screen[idx] for idx in wavenumbers_sorting_indices
+        ]
     if geometry_phases_screen is not None:
-        geometry_phases_screen = [geometry_phases_screen[idx] for idx in wavenumbers_sorting_indices]
+        geometry_phases_screen = [
+            geometry_phases_screen[idx] for idx in wavenumbers_sorting_indices
+        ]
 
     # Fast MPH parsing to get input L1c stack cumulative footprint
-    latlon_coverage, footprints_list = read_coverage_and_footprint(input_stack_mph_files_sub)
+    latlon_coverage, footprints_list = read_coverage_and_footprint(
+        input_stack_mph_files_sub
+    )
 
     # Get BASINS IDs
-    basin_id_list = get_basins(latlon_coverage, stack_products_list[primary_image_index].footprint)
+    basin_id_list = get_basins(
+        latlon_coverage, stack_products_list[primary_image_index].footprint
+    )
 
     # Read input FNF, basing on footprint
-    bps_logger.info(f"Reading input FNF from {retrieve_fnf_content(job_order.fnf_directory)}")
+    bps_logger.info(
+        f"Reading input FNF from {retrieve_fnf_content(job_order.fnf_directory)}"
+    )
     fnf_mask_obj = read_fnf_mask(
         retrieve_fnf_content(job_order.fnf_directory),
         latlon_coverage,
@@ -375,7 +432,9 @@ def run_l2a_processing(
             len(scs_axes_dict["scs_axis_sr_s"]),
         )
 
-        stack_lut_axes_dict = create_lut_axis(lut_axes_primary_list[primary_image_index], scs_axes_dict)
+        stack_lut_axes_dict = create_lut_axis(
+            lut_axes_primary_list[primary_image_index], scs_axes_dict
+        )
 
         if aux_pp2_2a.general.apply_calibration_screen != CalibrationScreenType.NONE:
             assert geometry_phases_screen[0].shape == (
@@ -519,7 +578,9 @@ def run_l2a_processing(
     )
 
 
-def _rebuild_subsampled_axis(regular_axis: np.ndarray, subsampled_axis: np.ndarray) -> np.ndarray:
+def _rebuild_subsampled_axis(
+    regular_axis: np.ndarray, subsampled_axis: np.ndarray
+) -> np.ndarray:
     """From L1 PFD:
     all LUTs except the fast-ionosphere-LUTs will be defined on a grid obtained by subsampling
     the primary data grid using range and azimuth steps that best approximate the target resolution for each axis
@@ -527,9 +588,15 @@ def _rebuild_subsampled_axis(regular_axis: np.ndarray, subsampled_axis: np.ndarr
     This function is used to reconstruct LUT axis using from SCS data regular axis sampling
     """
 
-    subsampled_axis_sampling = (subsampled_axis[-1] - subsampled_axis[0]) / (subsampled_axis.size - 1)
-    regular_axis_sampling = (regular_axis[-1] - regular_axis[0]) / (regular_axis.size - 1)
-    subsampling_factor = np.rint(subsampled_axis_sampling / regular_axis_sampling).astype(int)
+    subsampled_axis_sampling = (subsampled_axis[-1] - subsampled_axis[0]) / (
+        subsampled_axis.size - 1
+    )
+    regular_axis_sampling = (regular_axis[-1] - regular_axis[0]) / (
+        regular_axis.size - 1
+    )
+    subsampling_factor = np.rint(
+        subsampled_axis_sampling / regular_axis_sampling
+    ).astype(int)
 
     return regular_axis[0::subsampling_factor]
 
@@ -574,8 +641,12 @@ def create_lut_axis(
 
     # Resample the axis basing on regular SCS data axis
     stack_lut_axes_dict = {}
-    stack_lut_axes_dict["axis_primary_az_s"] = _rebuild_subsampled_axis(scs_axes_dict["scs_axis_az_s"], lut_axis_az_s)
-    stack_lut_axes_dict["axis_primary_sr_s"] = _rebuild_subsampled_axis(scs_axes_dict["scs_axis_sr_s"], lut_axis_rg_s)
+    stack_lut_axes_dict["axis_primary_az_s"] = _rebuild_subsampled_axis(
+        scs_axes_dict["scs_axis_az_s"], lut_axis_az_s
+    )
+    stack_lut_axes_dict["axis_primary_sr_s"] = _rebuild_subsampled_axis(
+        scs_axes_dict["scs_axis_sr_s"], lut_axis_rg_s
+    )
 
     return stack_lut_axes_dict
 
@@ -607,11 +678,17 @@ def reset_primary_image(
     """
 
     bps_logger.info("Reference image not found in read BIOMASS L1c products:")
-    bps_logger.info("    resetting reference image to the L1c Product having lower median vertical wavenumber value")
+    bps_logger.info(
+        "    resetting reference image to the L1c Product having lower median vertical wavenumber value"
+    )
     # get the median value of each vertical wavenumber LUT
     median_vert_wn_values = [np.nanmedian(vw) for vw in lut_wavenumbers_list]
-    medians_string = str([f"{median_value:2.2f}" for median_value in median_vert_wn_values])[1:-1].replace("'", "")
-    bps_logger.info(f"    median values of each vertical wavenumber from L1c LUTs: {medians_string} [deg/m]")
+    medians_string = str(
+        [f"{median_value:2.2f}" for median_value in median_vert_wn_values]
+    )[1:-1].replace("'", "")
+    bps_logger.info(
+        f"    median values of each vertical wavenumber from L1c LUTs: {medians_string} [deg/m]"
+    )
     # Get the crescent vertical wavenumber order indexing, basing on median value:
     # Wavenumber of first index will be new reference
     ordered_vert_wn_indices = np.argsort(median_vert_wn_values)
@@ -622,19 +699,29 @@ def reset_primary_image(
     )
 
     # Rescale the verticsal wavenumbers
-    bps_logger.info("    rescaling vertical wavenumbers values of each L1c Product, basing on new reference")
+    bps_logger.info(
+        "    rescaling vertical wavenumbers values of each L1c Product, basing on new reference"
+    )
     new_primary_original_vert_wavenumber = lut_wavenumbers_list[primary_image_index]
     nan_mask = np.isnan(new_primary_original_vert_wavenumber)
     for idx in range(len(lut_wavenumbers_list)):
         if idx == primary_image_index:
-            lut_wavenumbers_list[idx] = np.zeros(new_primary_original_vert_wavenumber.shape, dtype=np.float32)
+            lut_wavenumbers_list[idx] = np.zeros(
+                new_primary_original_vert_wavenumber.shape, dtype=np.float32
+            )
             lut_wavenumbers_list[idx][nan_mask] = np.nan
         else:
-            lut_wavenumbers_list[idx] = lut_wavenumbers_list[idx] - new_primary_original_vert_wavenumber
+            lut_wavenumbers_list[idx] = (
+                lut_wavenumbers_list[idx] - new_primary_original_vert_wavenumber
+            )
 
     median_vert_wn_values = [np.nanmean(vw) for vw in lut_wavenumbers_list]
-    means_string = str([f"{mean_value:2.2f}" for mean_value in median_vert_wn_values])[1:-1].replace("'", "")
-    bps_logger.info(f"    mean values of the vertical wavenumbers LUTs after reset: {means_string} [deg/m]")
+    means_string = str([f"{mean_value:2.2f}" for mean_value in median_vert_wn_values])[
+        1:-1
+    ].replace("'", "")
+    bps_logger.info(
+        f"    mean values of the vertical wavenumbers LUTs after reset: {means_string} [deg/m]"
+    )
     return primary_image_index, lut_wavenumbers_list
 
 
@@ -754,11 +841,17 @@ def get_basins(latlon_coverage: list[float], sta_footprint: list[float]) -> list
         lon_sign = 1 if tile_id[3] == "E" else -1
         world_basins_lat_idx = lat_sign * int(tile_id[1:3]) + 90
         world_basins_lon_idx = lon_sign * int(tile_id[4:7]) + 180
-        basin_id = f"B{world_basin_ids[world_basins_lon_idx, world_basins_lat_idx]}".ljust(4, "0")
+        basin_id = (
+            f"B{world_basin_ids[world_basins_lon_idx, world_basins_lat_idx]}".ljust(
+                4, "0"
+            )
+        )
         if basin_id not in basin_id_list:
             basin_id_list.append(basin_id)
 
-    bps_logger.info(f"Input stack geographic location is in Basins {', '.join(basin_id_list)}")
+    bps_logger.info(
+        f"Input stack geographic location is in Basins {', '.join(basin_id_list)}"
+    )
 
     return basin_id_list
 
@@ -835,15 +928,19 @@ def _prepare_basin_id_lut():
 
         # Lat Lon footprints of the country:
         # each contry in the SPH file can have one or more footprints
-        country_swath_coordinates = _sph_geometry_to_lat_lon(country_sph.GetGeometryRef())
+        country_swath_coordinates = _sph_geometry_to_lat_lon(
+            country_sph.GetGeometryRef()
+        )
 
         for lon_idx in lon_indices:
             for lat_idx in lat_indices:
                 if basin_ids_lut[lon_idx, lat_idx] == 0:
-                    is_in_this_country, data_min_latitude, data_max_latitude = _basin_check_intersection(
-                        country_swath_coordinates,
-                        lon_idx,
-                        lat_idx,
+                    is_in_this_country, data_min_latitude, data_max_latitude = (
+                        _basin_check_intersection(
+                            country_swath_coordinates,
+                            lon_idx,
+                            lat_idx,
+                        )
                     )
                     if is_in_this_country:
                         # If STA product is in this country, create the basin_id and exit

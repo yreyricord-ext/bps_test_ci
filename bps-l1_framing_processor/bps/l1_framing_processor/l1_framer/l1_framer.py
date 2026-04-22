@@ -140,9 +140,13 @@ class Frame:
         bool
             True if overlaps, False otherwise
         """
-        return (self.start_time <= start_time <= self.stop_time) or (start_time <= self.start_time <= stop_time)
+        return (self.start_time <= start_time <= self.stop_time) or (
+            start_time <= self.start_time <= stop_time
+        )
 
-    def update_frame(self, start_time=None, stop_time=None, start_angle=None, stop_angle=None):
+    def update_frame(
+        self, start_time=None, stop_time=None, start_angle=None, stop_angle=None
+    ):
         """Update frame attributes
 
         Parameters
@@ -283,7 +287,9 @@ class L1Framer:
             (to_mjd2000(self.dt_stop_time) + 1) / SECONDS_PER_DAY,
             1 / SECONDS_PER_DAY,
         )
-        time_axis = np.asarray([t for t in time_axis if self._orbit.start_time < t < self._orbit.stop_time])
+        time_axis = np.asarray(
+            [t for t in time_axis if self._orbit.start_time < t < self._orbit.stop_time]
+        )
 
         pos, vel, acc = self._orbit.get_pos_vel_acc(time_axis)
         angle_axis = self._orbit.get_ops_angle(time_axis, pos, vel, acc)
@@ -292,8 +298,12 @@ class L1Framer:
 
         angle_axis = np.unwrap(angle_axis, period=360)
 
-        self._time2angle = interp1d(time_axis, angle_axis, bounds_error=False, fill_value="extrapolate")
-        self._angle2time = interp1d(angle_axis, time_axis, bounds_error=False, fill_value="extrapolate")
+        self._time2angle = interp1d(
+            time_axis, angle_axis, bounds_error=False, fill_value="extrapolate"
+        )
+        self._angle2time = interp1d(
+            angle_axis, time_axis, bounds_error=False, fill_value="extrapolate"
+        )
 
         return True
 
@@ -320,11 +330,16 @@ class L1Framer:
 
         # Compute frames start and stop times
         frame_start_time = np.atleast_1d(
-            to_datetime64(self._angle2time(np.unwrap(frame_start_angle_wrapped, period=360)) * SECONDS_PER_DAY)
+            to_datetime64(
+                self._angle2time(np.unwrap(frame_start_angle_wrapped, period=360))
+                * SECONDS_PER_DAY
+            )
         )
         frame_stop_time = np.atleast_1d(
             to_datetime64(
-                self._angle2time(np.unwrap(frame_stop_angle_wrapped, period=360)) * SECONDS_PER_DAY + FRAME_OVERLAP
+                self._angle2time(np.unwrap(frame_stop_angle_wrapped, period=360))
+                * SECONDS_PER_DAY
+                + FRAME_OVERLAP
             )
         )
 
@@ -352,7 +367,9 @@ class L1Framer:
             frame_start_angle_wrapped,
             frame_stop_angle_wrapped,
         ):
-            self.frames_list.append(Frame(index, start_time, stop_time, start_angle, stop_angle))
+            self.frames_list.append(
+                Frame(index, start_time, stop_time, start_angle, stop_angle)
+            )
 
         return self.frames_list
 
@@ -416,7 +433,9 @@ class L1Framer:
         frames_in_slice_list = [
             frame
             for frame in self.frames_list
-            if frame.overlaps_with_interval(slice_sensing_start_time, slice_sensing_stop_time)
+            if frame.overlaps_with_interval(
+                slice_sensing_start_time, slice_sensing_stop_time
+            )
         ]
         frames_in_slice = len(frames_in_slice_list)
 
@@ -457,13 +476,23 @@ class L1Framer:
             # Set attributes
             # - Start and stop times: cut first and last L1 frames according to L0 slice boundaries
             if index == 0:
-                slice_start_angle = self._time2angle(to_mjd2000(slice_sensing_start_time) / SECONDS_PER_DAY).item()
-                frame.update_frame(start_time=slice_sensing_start_time, start_angle=slice_start_angle)
+                slice_start_angle = self._time2angle(
+                    to_mjd2000(slice_sensing_start_time) / SECONDS_PER_DAY
+                ).item()
+                frame.update_frame(
+                    start_time=slice_sensing_start_time, start_angle=slice_start_angle
+                )
             elif index == frames_in_slice - 1:
-                slice_stop_angle = self._time2angle(to_mjd2000(slice_sensing_stop_time) / SECONDS_PER_DAY).item()
-                frame.update_frame(stop_time=slice_sensing_stop_time, stop_angle=slice_stop_angle)
+                slice_stop_angle = self._time2angle(
+                    to_mjd2000(slice_sensing_stop_time) / SECONDS_PER_DAY
+                ).item()
+                frame.update_frame(
+                    stop_time=slice_sensing_stop_time, stop_angle=slice_stop_angle
+                )
             # - Position in the data-take
-            if (index == 0) and (slice_dt_position in [DataTakePosition.FIRST, DataTakePosition.UNIQUE]):
+            if (index == 0) and (
+                slice_dt_position in [DataTakePosition.FIRST, DataTakePosition.UNIQUE]
+            ):
                 frame.set_dt_position(DataTakePosition.FIRST)
             elif (index == frames_in_slice - 1) and (
                 slice_dt_position in [DataTakePosition.LAST, DataTakePosition.UNIQUE]
@@ -472,7 +501,9 @@ class L1Framer:
             else:
                 frame.set_dt_position(DataTakePosition.CENTRAL)
             # - Data-loss position (if any) w.r.t. frame
-            if (index == frames_in_slice - 1) and (slice_dl_position == DataLossPosition.RIGHT):
+            if (index == frames_in_slice - 1) and (
+                slice_dl_position == DataLossPosition.RIGHT
+            ):
                 frame.set_dl_position(DataLossPosition.RIGHT)
             elif (index == 0) and (slice_dl_position == DataLossPosition.LEFT):
                 frame.set_dl_position(DataLossPosition.LEFT)
@@ -491,9 +522,15 @@ class L1Framer:
             # - merge short L1 frames at beginning/end of L0 slice
             # - discard short L1 frames in the middle of datatake
             # - merge frames in case of short datatake
-            if frame.duration < MINIMUM_FRAME_LENGTH + 2 * L1_PROCESSING_MARGIN or short_datatake_flag is True:
+            if (
+                frame.duration < MINIMUM_FRAME_LENGTH + 2 * L1_PROCESSING_MARGIN
+                or short_datatake_flag is True
+            ):
                 if merge_short_frames_flag and frames_in_slice > 1:
-                    if frame.dt_position == DataTakePosition.FIRST or frame.dl_position == DataLossPosition.LEFT:
+                    if (
+                        frame.dt_position == DataTakePosition.FIRST
+                        or frame.dl_position == DataLossPosition.LEFT
+                    ):
                         frames_in_slice_list[index + 1].update_frame(
                             start_time=frame.start_time,
                             start_angle=frame.start_angle,
@@ -501,7 +538,10 @@ class L1Framer:
                         frames_in_slice_list[index + 1].set_status(FrameStatus.MERGED)
                         if frame.duration > frames_in_slice_list[index + 1].duration:
                             frames_in_slice_list[index + 1].index = frame.index
-                    if frame.dt_position == DataTakePosition.LAST or frame.dl_position == DataLossPosition.RIGHT:
+                    if (
+                        frame.dt_position == DataTakePosition.LAST
+                        or frame.dl_position == DataLossPosition.RIGHT
+                    ):
                         frames_in_slice_list[index - 1].update_frame(
                             stop_time=frame.stop_time,
                             stop_angle=frame.stop_angle,
@@ -524,16 +564,22 @@ class L1Framer:
                     frame.start_time - np.timedelta64(L1_PROCESSING_MARGIN, "s"),
                     slice_sensing_start_time,
                 )
-                start_angle = self._time2angle(to_mjd2000(start_time) / SECONDS_PER_DAY).item()
+                start_angle = self._time2angle(
+                    to_mjd2000(start_time) / SECONDS_PER_DAY
+                ).item()
                 frame.update_frame(start_time=start_time, start_angle=start_angle)
                 stop_time = min(
                     frame.stop_time + np.timedelta64(L1_PROCESSING_MARGIN, "s"),
                     slice_sensing_stop_time,
                 )
-                stop_angle = self._time2angle(to_mjd2000(stop_time) / SECONDS_PER_DAY).item()
+                stop_angle = self._time2angle(
+                    to_mjd2000(stop_time) / SECONDS_PER_DAY
+                ).item()
                 frame.update_frame(stop_time=stop_time, stop_angle=stop_angle)
                 if frame.status == FrameStatus.NOMINAL and frame.duration < (
-                    NOMINAL_FRAME_LENGTH + 2 * L1_PROCESSING_MARGIN - NOMINAL_FRAME_LENGTH_MARGIN
+                    NOMINAL_FRAME_LENGTH
+                    + 2 * L1_PROCESSING_MARGIN
+                    - NOMINAL_FRAME_LENGTH_MARGIN
                 ):
                     frame.set_status(FrameStatus.PARTIAL)
 

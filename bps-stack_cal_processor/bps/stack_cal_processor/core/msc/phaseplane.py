@@ -105,8 +105,12 @@ def estimate_phase_slopes_pairwise(
 
     """
     # The azimuth and range 0-padding size.
-    azm_pad_size = sp.fft.next_fast_len(ceil(image_p.shape[0] * fft2_zero_padding_upsampling_factor))
-    rng_pad_size = sp.fft.next_fast_len(ceil(image_p.shape[1] * fft2_zero_padding_upsampling_factor))
+    azm_pad_size = sp.fft.next_fast_len(
+        ceil(image_p.shape[0] * fft2_zero_padding_upsampling_factor)
+    )
+    rng_pad_size = sp.fft.next_fast_len(
+        ceil(image_p.shape[1] * fft2_zero_padding_upsampling_factor)
+    )
 
     # Compute the FFT2.
     spectrum = np.abs(
@@ -129,7 +133,9 @@ def estimate_phase_slopes_pairwise(
 
     peak_azm, peak_rng = np.unravel_index(np.argmax(spectrum), spectrum.shape)
     delta_peak_azm, delta_peak_rng, _ = refine_peak(
-        spectrum[peak_azm - win : peak_azm + win + 1, peak_rng - win : peak_rng + win + 1],
+        spectrum[
+            peak_azm - win : peak_azm + win + 1, peak_rng - win : peak_rng + win + 1
+        ],
     )
     peak_azm += delta_peak_azm
     peak_rng += delta_peak_rng

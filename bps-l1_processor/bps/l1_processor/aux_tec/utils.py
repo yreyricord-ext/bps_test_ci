@@ -38,10 +38,14 @@ def decompress_ionex_if_needed(ionex_file: Path, decompressed_ionex_file: Path) 
     return decompressed_ionex_file
 
 
-def retrieve_single_decompressed_ionex_file(aux_tec_products: list[Path], ionex_layout: IonexFiles) -> Path:
+def retrieve_single_decompressed_ionex_file(
+    aux_tec_products: list[Path], ionex_layout: IonexFiles
+) -> Path:
     """From one or two AUX_TEC product, retrieve a single ionex text file. Possibly decompressing."""
     if len(aux_tec_products) not in (1, 2):
-        raise RuntimeError(f"Unexpected number of AUX TEC products provided: {len(aux_tec_products)} != 1 or 2")
+        raise RuntimeError(
+            f"Unexpected number of AUX TEC products provided: {len(aux_tec_products)} != 1 or 2"
+        )
     aux_tec_from_same_day = False
     if len(aux_tec_products) == 2:
         if aux_tec_products[0].name[15:46] == aux_tec_products[1].name[15:46]:
@@ -50,7 +54,10 @@ def retrieve_single_decompressed_ionex_file(aux_tec_products: list[Path], ionex_
             )
             aux_tec_from_same_day = True
 
-    ionex_files = [retrieve_aux_product_data_single_content(product) for product in aux_tec_products]
+    ionex_files = [
+        retrieve_aux_product_data_single_content(product)
+        for product in aux_tec_products
+    ]
 
     decompressed_ionex_files = [
         decompress_ionex_if_needed(file, decompressed_map)

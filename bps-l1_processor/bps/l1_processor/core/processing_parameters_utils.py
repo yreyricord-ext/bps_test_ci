@@ -39,7 +39,9 @@ def _translate_filtering_method(
     raise RuntimeError(f"Unknown aux pp1 filtering method: {method}")
 
 
-def fill_rfi_mitigation_conf(conf: aux_pp1.RFIMitigationConf, swath: str) -> configuration.RFIMitigationConf:
+def fill_rfi_mitigation_conf(
+    conf: aux_pp1.RFIMitigationConf, swath: str
+) -> configuration.RFIMitigationConf:
     """Fill RFI mitigation configuration"""
     time_domain_conf = configuration.RFIMitigationConf.TimeDomainConf(
         correction_mode=configuration.RFIMitigationConf.TimeDomainConf.CorrectionMode.NEAREST,
@@ -61,21 +63,29 @@ def fill_rfi_mitigation_conf(conf: aux_pp1.RFIMitigationConf, swath: str) -> con
         threshold_std=conf.freq_domain_processing_parameters.isolated_rfi_psd_std_threshold,
         percentile_low=0.25,
         percentile_high=0.25,
-        power_loss_threshold=conf.freq_domain_processing_parameters.power_loss_threshold
-        if conf.freq_domain_processing_parameters.enable_power_loss_compensation
-        else None,
+        power_loss_threshold=(
+            conf.freq_domain_processing_parameters.power_loss_threshold
+            if conf.freq_domain_processing_parameters.enable_power_loss_compensation
+            else None
+        ),
         remove_interferences=True,
-        filtering_mode=_translate_filtering_method(conf.freq_domain_processing_parameters.mitigation_method),
+        filtering_mode=_translate_filtering_method(
+            conf.freq_domain_processing_parameters.mitigation_method
+        ),
     )
 
     rfi_composition_method = (
-        configuration.RFIMitigationConf.MaskCompositionMethod(conf.mask_generation_method.name)
+        configuration.RFIMitigationConf.MaskCompositionMethod(
+            conf.mask_generation_method.name
+        )
         if conf.mask is aux_pp1.RFIMitigationConf.MaskType.SINGLE
         else configuration.RFIMitigationConf.MaskCompositionMethod.NONE
     )
 
     return configuration.RFIMitigationConf(
-        rfi_mitigation_method=configuration.RFIMitigationConf.Method(conf.mitigation_method.name),
+        rfi_mitigation_method=configuration.RFIMitigationConf.Method(
+            conf.mitigation_method.name
+        ),
         rfi_mask_composition_method=rfi_composition_method,
         time_domain_conf=time_domain_conf,
         frequency_domain_conf=freq_domain_conf,
@@ -84,7 +94,10 @@ def fill_rfi_mitigation_conf(conf: aux_pp1.RFIMitigationConf, swath: str) -> con
 
 
 def fill_range_focuser_conf(
-    conf: aux_pp1.RangeCompressionConf, output_prf_value: float | None, instrument_swst_bias: float, swath: str
+    conf: aux_pp1.RangeCompressionConf,
+    output_prf_value: float | None,
+    instrument_swst_bias: float,
+    swath: str,
 ) -> configuration.RangeFocuserConf:
     """Fill range focuser configuration"""
     params = conf.parameters.get(Swath(swath))
@@ -113,10 +126,14 @@ def fill_range_focuser_conf(
         swst_bias=params.time_bias + instrument_swst_bias,
         range_decimation_factor=None,
         apply_rx_gain_correction=None,
-        focusing_method=configuration.RangeFocuserConf.Method(conf.range_compression_method.name),
+        focusing_method=configuration.RangeFocuserConf.Method(
+            conf.range_compression_method.name
+        ),
         output_prf_value=output_prf_value,
         output_range_border_policy=(
-            configuration.BorderPolicy.DATA if conf.extended_swath_processing else configuration.BorderPolicy.CUT
+            configuration.BorderPolicy.DATA
+            if conf.extended_swath_processing
+            else configuration.BorderPolicy.CUT
         ),
         swath=swath,
     )
@@ -173,13 +190,17 @@ def fill_doppler_estimator_conf(
 
 
 def fill_azimuth_conf(
-    conf: aux_pp1.AzimuthCompressionConf, swath: str, ionospheric_correction_enabled: bool
+    conf: aux_pp1.AzimuthCompressionConf,
+    swath: str,
+    ionospheric_correction_enabled: bool,
 ) -> configuration.AzimuthConf:
     """Fill azimuth configuration"""
     params = conf.parameters.get(Swath(swath))
 
     if params is None:
-        raise MissingSwathParams(f"Missing azimuth configuration parameters for swath {swath}")
+        raise MissingSwathParams(
+            f"Missing azimuth configuration parameters for swath {swath}"
+        )
 
     processing_bandwidth = configuration.Quantity(
         params.processing_bandwidth,
@@ -194,12 +215,24 @@ def fill_azimuth_conf(
         window_transition_bandwidth=processing_bandwidth,
     )
 
-    bistatic_delay_correction_mode = configuration.AzimuthConf.BistaticDelayCorrectionMode.BIAS_ONLY
+    bistatic_delay_correction_mode = (
+        configuration.AzimuthConf.BistaticDelayCorrectionMode.BIAS_ONLY
+    )
     if conf.bistatic_delay_correction:
-        if conf.bistatic_delay_correction_method == aux_pp1.AzimuthCompressionConf.Method.FULL:
-            bistatic_delay_correction_mode = configuration.AzimuthConf.BistaticDelayCorrectionMode.RANGE_DEPENDENT
-        if conf.bistatic_delay_correction_method == aux_pp1.AzimuthCompressionConf.Method.BULK:
-            bistatic_delay_correction_mode = configuration.AzimuthConf.BistaticDelayCorrectionMode.SCENE_CENTER
+        if (
+            conf.bistatic_delay_correction_method
+            == aux_pp1.AzimuthCompressionConf.Method.FULL
+        ):
+            bistatic_delay_correction_mode = (
+                configuration.AzimuthConf.BistaticDelayCorrectionMode.RANGE_DEPENDENT
+            )
+        if (
+            conf.bistatic_delay_correction_method
+            == aux_pp1.AzimuthCompressionConf.Method.BULK
+        ):
+            bistatic_delay_correction_mode = (
+                configuration.AzimuthConf.BistaticDelayCorrectionMode.SCENE_CENTER
+            )
 
     keep_margin_during_azimuth_focusing = (
         not conf.azimuth_focusing_margins_removal_flag or ionospheric_correction_enabled
@@ -207,7 +240,11 @@ def fill_azimuth_conf(
 
     pad_result_keep_margin = 3
     pad_result_remove_margin = 0
-    pad_result = pad_result_keep_margin if keep_margin_during_azimuth_focusing else pad_result_remove_margin
+    pad_result = (
+        pad_result_keep_margin
+        if keep_margin_during_azimuth_focusing
+        else pad_result_remove_margin
+    )
 
     return configuration.AzimuthConf(
         lines_in_block=conf.block_lines,
@@ -334,7 +371,9 @@ def fill_calibration_constants_conf(
     channel_imbalance = (
         channel_imbalance
         if channel_imbalance is not None
-        else ChannelImbalanceProcessingParametersL1(tx=conf.channel_imbalance.hv_tx, rx=conf.channel_imbalance.hv_rx)
+        else ChannelImbalanceProcessingParametersL1(
+            tx=conf.channel_imbalance.hv_tx, rx=conf.channel_imbalance.hv_rx
+        )
     )
 
     assert channel_imbalance.tx is not None
@@ -359,19 +398,27 @@ def fill_calibration_constants_conf(
     )
 
 
-def fill_multilooker_conf(conf: aux_pp1.MultilookConf, swath: str) -> configuration.MultilookerConf:
+def fill_multilooker_conf(
+    conf: aux_pp1.MultilookConf, swath: str
+) -> configuration.MultilookerConf:
     """Fill multilooker configuration"""
     range_params = conf.range_parameters.get(Swath(swath))
     if range_params is None:
-        raise MissingSwathParams(f"Multilooker range parameters missing for swath {swath}")
+        raise MissingSwathParams(
+            f"Multilooker range parameters missing for swath {swath}"
+        )
 
     azimuth_params = conf.azimuth_parameters.get(Swath(swath))
     if azimuth_params is None:
-        raise MissingSwathParams(f"Multilooker azimuth parameters missing for swath {swath}")
+        raise MissingSwathParams(
+            f"Multilooker azimuth parameters missing for swath {swath}"
+        )
 
     def fill_multilooker_single_direction(
         params: aux_pp1.MultilookConf.Parameters,
-    ) -> configuration.MultilookerConf.MultilookerDoubleDirectionConf.MultilookerSingleDirectionConf:
+    ) -> (
+        configuration.MultilookerConf.MultilookerDoubleDirectionConf.MultilookerSingleDirectionConf
+    ):
         """Fill multilooker direction based configuration"""
         window = configuration.WindowConf(
             window_type=configuration.WindowConf.Type(params.window_type.name),
@@ -411,14 +458,22 @@ def fill_multilooker_conf(conf: aux_pp1.MultilookConf, swath: str) -> configurat
     )
 
 
-def fill_noise_map_conf(conf: aux_pp1.ThermalDenoisingConf, swath: str) -> configuration.NoiseMapConf:
+def fill_noise_map_conf(
+    conf: aux_pp1.ThermalDenoisingConf, swath: str
+) -> configuration.NoiseMapConf:
     """Fill noise map generator configuration"""
-    return configuration.NoiseMapConf(noise_normalization_constant=conf.noise_gain_list[Polarization.HH], swath=swath)
+    return configuration.NoiseMapConf(
+        noise_normalization_constant=conf.noise_gain_list[Polarization.HH], swath=swath
+    )
 
 
-def fill_slant_to_ground_conf(conf: aux_pp1.GroundProjectionConf, swath: str) -> configuration.SlantToGroundConf:
+def fill_slant_to_ground_conf(
+    conf: aux_pp1.GroundProjectionConf, swath: str
+) -> configuration.SlantToGroundConf:
     """Fill slant to ground configuration"""
-    return configuration.SlantToGroundConf(ground_step=conf.range_pixel_spacing, swath=swath)
+    return configuration.SlantToGroundConf(
+        ground_step=conf.range_pixel_spacing, swath=swath
+    )
 
 
 def fill_sarfoc_processing_parameters(
@@ -445,12 +500,16 @@ def fill_sarfoc_processing_parameters(
 
     output_prf_value = (
         pp1.azimuth_compression.azimuth_resampling_frequency
-        if pp1.azimuth_compression.azimuth_resampling and pp1.azimuth_compression.azimuth_resampling_frequency
+        if pp1.azimuth_compression.azimuth_resampling
+        and pp1.azimuth_compression.azimuth_resampling_frequency
         else None
     )
 
     return configuration.SarfocProcessingParameters(
-        rfi_mitigation_conf=[fill_rfi_mitigation_conf(pp1.rfi_mitigation, swath.name) for swath in STRIPMAP_SWATHS],
+        rfi_mitigation_conf=[
+            fill_rfi_mitigation_conf(pp1.rfi_mitigation, swath.name)
+            for swath in STRIPMAP_SWATHS
+        ],
         range_focuser_conf=[
             fill_range_focuser_conf(
                 pp1.range_compression,
@@ -461,7 +520,8 @@ def fill_sarfoc_processing_parameters(
             for swath in STRIPMAP_SWATHS
         ],
         doppler_estimator_conf=[
-            fill_doppler_estimator_conf(pp1.doppler_estimation, swath.name) for swath in STRIPMAP_SWATHS
+            fill_doppler_estimator_conf(pp1.doppler_estimation, swath.name)
+            for swath in STRIPMAP_SWATHS
         ],
         azimuth_conf=[
             fill_azimuth_conf(
@@ -472,15 +532,20 @@ def fill_sarfoc_processing_parameters(
             for swath in STRIPMAP_SWATHS
         ],
         radiometric_calibration_conf=[
-            fill_radiometric_calibration_conf(pp1.radiometric_calibration, swath.name) for swath in STRIPMAP_SWATHS
+            fill_radiometric_calibration_conf(pp1.radiometric_calibration, swath.name)
+            for swath in STRIPMAP_SWATHS
         ],
         polarimetric_processor_conf=[
-            fill_polarimetric_processor_conf(pp1.polarimetric_calibration, swath.name) for swath in STRIPMAP_SWATHS
+            fill_polarimetric_processor_conf(pp1.polarimetric_calibration, swath.name)
+            for swath in STRIPMAP_SWATHS
         ],
         ionospheric_calibration_conf=[
-            fill_ionospheric_calibration_conf(pp1.ionosphere_calibration, swath.name) for swath in STRIPMAP_SWATHS
+            fill_ionospheric_calibration_conf(pp1.ionosphere_calibration, swath.name)
+            for swath in STRIPMAP_SWATHS
         ],
-        calibration_constants_conf=fill_calibration_constants_conf(pp1.polarimetric_calibration, channel_imbalance),
+        calibration_constants_conf=fill_calibration_constants_conf(
+            pp1.polarimetric_calibration, channel_imbalance
+        ),
         multilooker_conf=[
             fill_multilooker_conf(
                 pp1.multilook,
@@ -488,8 +553,12 @@ def fill_sarfoc_processing_parameters(
             )
             for swath in STRIPMAP_SWATHS
         ],
-        noise_map_conf=[fill_noise_map_conf(pp1.thermal_denoising, swath.name) for swath in STRIPMAP_SWATHS],
+        noise_map_conf=[
+            fill_noise_map_conf(pp1.thermal_denoising, swath.name)
+            for swath in STRIPMAP_SWATHS
+        ],
         slant_to_ground_conf=[
-            fill_slant_to_ground_conf(pp1.ground_projection, swath.name) for swath in STRIPMAP_SWATHS
+            fill_slant_to_ground_conf(pp1.ground_projection, swath.name)
+            for swath in STRIPMAP_SWATHS
         ],
     )

@@ -118,7 +118,9 @@ class CoregStackProcessorInternalConfiguration:
     full_accuracy_postproc_conf: FullAccuracyPostProcessingConfType = field(
         default_factory=FullAccuracyPostProcessingConfType
     )
-    reinterp_conf: ReinterpolationConfType = field(default_factory=ReinterpolationConfType)
+    reinterp_conf: ReinterpolationConfType = field(
+        default_factory=ReinterpolationConfType
+    )
     coreg_output_products_conf: CoregistrationOutputProductsConfType = field(
         default_factory=CoregistrationOutputProductsConfType
     )

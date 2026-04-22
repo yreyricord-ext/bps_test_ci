@@ -81,4 +81,6 @@ def validate(*, xml_file: Path, schema: Path):
     try:
         xmlschema.validate(xml_file, schema=schema)
     except xmlschema.XMLSchemaValidationError as validation_error:
-        raise ParsingError(f"XML file {xml_file} does not validate: {validation_error.reason}") from validation_error
+        raise ParsingError(
+            f"XML file {xml_file} does not validate: {validation_error.reason}"
+        ) from validation_error

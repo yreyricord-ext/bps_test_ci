@@ -55,7 +55,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 from scipy.stats import chi2
@@ -156,7 +159,9 @@ class FD:
         self.l2a_fd_product = l2a_fd_product
         self.stack_lut_axes_dict = stack_lut_axes_dict
         self.primary_image_index = primary_image_index
-        self.acquisition_paths_selected_not_sorted = acquisition_paths_selected_not_sorted
+        self.acquisition_paths_selected_not_sorted = (
+            acquisition_paths_selected_not_sorted
+        )
         self.output_baseline = 0  # set after from job order
 
     def _initialize_processing(self):
@@ -169,7 +174,9 @@ class FD:
         self.product_path = self.job_order.output_directory
 
         if self.job_order.output_baselines is not None:
-            for output_product, output_baseline in zip(self.job_order.output_products, self.job_order.output_baselines):
+            for output_product, output_baseline in zip(
+                self.job_order.output_products, self.job_order.output_baselines
+            ):
                 if output_product == L2A_OUTPUT_PRODUCT_FD:
                     self.output_baseline = output_baseline
 
@@ -179,7 +186,9 @@ class FD:
         """Execute core FD L2a processing"""
 
         # Ground Cancellation
-        vertical_wavenumbers = [lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list]
+        vertical_wavenumbers = [
+            lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list
+        ]
 
         average_wavenumbers = [np.nanmean(vw) for vw in vertical_wavenumbers]
 
@@ -204,7 +213,9 @@ class FD:
         average_azimuth_velocity = np.mean(
             [
                 np.linalg.norm(velocity)
-                for velocity in self.stack_products_list[self.primary_image_index].general_sar_orbit[0].velocity_vector
+                for velocity in self.stack_products_list[self.primary_image_index]
+                .general_sar_orbit[0]
+                .velocity_vector
             ]
         )
         (
@@ -214,9 +225,17 @@ class FD:
             axis_rg_subsampling_indexes,
         ) = polarimetric_covariance_matrix_computation(
             ground_cancelled,
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(np.float32)),
-            self.stack_products_list[self.primary_image_index].sampling_constants_list[0].baz_hz,
-            self.stack_products_list[self.primary_image_index].sampling_constants_list[0].brg_hz,
+            np.deg2rad(
+                self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(
+                    np.float32
+                )
+            ),
+            self.stack_products_list[self.primary_image_index]
+            .sampling_constants_list[0]
+            .baz_hz,
+            self.stack_products_list[self.primary_image_index]
+            .sampling_constants_list[0]
+            .brg_hz,
             self.scs_axes_dict["scs_axis_az_s"],
             self.scs_axes_dict["scs_axis_sr_s"],
             average_azimuth_velocity,
@@ -226,7 +245,9 @@ class FD:
 
         # Get the DGG sampling parameters, needed for the geocoding step:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
-        invert_latitude, invert_longitude = check_lat_lon_orientation(self.fnf.lat_axis, self.fnf.lon_axis)
+        invert_latitude, invert_longitude = check_lat_lon_orientation(
+            self.fnf.lat_axis, self.fnf.lon_axis
+        )
         (
             dgg_latitude_axis_deg,
             dgg_longitude_axis_deg,
@@ -252,7 +273,9 @@ class FD:
             self.scs_axes_dict["scs_axis_az_s"][axis_az_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_sr_s"][axis_rg_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][axis_az_subsampling_indexes],  # sub
-            self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
+            self.stack_products_list[self.primary_image_index].general_sar_orbit[
+                0
+            ],  # SV
             self.aux_pp2_2a.fd.ground_cancellaton.emphasized_forest_height,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
@@ -344,7 +367,9 @@ class FD:
         fd_for_footprint = cov_geocoded_vec_9x[0, :, :]
         fd_for_footprint[fd_for_footprint == FLOAT_NODATA_VALUE] = np.nan
         if AVERAGING_FACTOR_QUICKLOOKS > 1:
-            fd_for_footprint = fd_for_footprint[::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS]
+            fd_for_footprint = fd_for_footprint[
+                ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
+            ]
         footprint_mask_for_quicklooks = np.logical_not(np.isnan(fd_for_footprint))
 
         return (
@@ -371,8 +396,12 @@ class FD:
         # Refine the above search, searching the tiles footprints falling in the STA footprint
         self.tile_id_list = refine_dgg_search_tiles(
             tiles_dict,
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 0],
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 1],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 0
+            ],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 1
+            ],
         )
 
         self.radar_carrier_frequency = 435000000.0
@@ -384,13 +413,17 @@ class FD:
             lines_interval=1,
             pixelType="8 bit Unsigned Integer",
             no_data_value=INT_NODATA_VALUE,
-            projection=(common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value),
+            projection=(
+                common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+            ),
             coordinateReferenceSystem=COORDINATE_REFERENCE_SYSTEM,
             geodeticReferenceFrame=common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value,
         )
         lut_dict["fnf_metadata"] = deepcopy(lut_metadata)
         lut_dict["number_of_averages_metadata"] = deepcopy(lut_metadata)
-        lut_metadata.least_significant_digit = self.aux_pp2_2a.fd.compression_options.ads.acm.least_significant_digit
+        lut_metadata.least_significant_digit = (
+            self.aux_pp2_2a.fd.compression_options.ads.acm.least_significant_digit
+        )
 
         lut_metadata.pixelType = "32 bit Float"
         lut_metadata.no_data_value = FLOAT_NODATA_VALUE
@@ -418,17 +451,23 @@ class FD:
             "cfm": deepcopy(meta_data_temp[2]),
         }
         meta_data["fd"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_DISTURBANCE.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_DISTURBANCE.value
         )
 
         meta_data["fd"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
 
         meta_data["probability_ofchange"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.PROBABILITY_OF_CHANGE.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.PROBABILITY_OF_CHANGE.value
         )
 
         meta_data["cfm"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.COMPUTED_FOREST_MASK.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.COMPUTED_FOREST_MASK.value
         )
         meta_data["cfm"].compression = [COMPRESSION_EXIF_CODES_LERC_ZSTD[1]]  # [ZSTD]
 
@@ -485,7 +524,9 @@ class FD:
         sensor_mode = common_annotation_models_l2.SensorModeType.MEASUREMENT.value
         orbit_direction = (
             self.stack_products_list[self.primary_image_index].orbit_direction[0]
-            + self.stack_products_list[self.primary_image_index].orbit_direction[1:].lower()
+            + self.stack_products_list[self.primary_image_index]
+            .orbit_direction[1:]
+            .lower()
         )
 
         start_time_l1c = self.stack_products_list[0].start_time
@@ -519,26 +560,38 @@ class FD:
         )
 
         # main_ads_raster_image
-        projection = common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        projection = (
+            common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        )
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_dict = {
             "fd": common_types.PixelRepresentationType.FOREST_DISTURBANCE,
             "probability_ofchange": common_types.PixelRepresentationType.PROBABILITY_OF_CHANGE,
             "cfm": common_types.PixelRepresentationType.COMPUTED_FOREST_MASK,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            fd=pixel_representation_dict["fd"],
-            cfm=pixel_representation_dict["cfm"],
-            probability_of_change=pixel_representation_dict["probability_ofchange"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                fd=pixel_representation_dict["fd"],
+                cfm=pixel_representation_dict["cfm"],
+                probability_of_change=pixel_representation_dict["probability_ofchange"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
-            float_pixel_type=main_annotation_models_l2a_fd.PixelTypeType("32 bit Float"),
-            int_pixel_type=main_annotation_models_l2a_fd.PixelTypeType("8 bit Unsigned Integer"),
+            float_pixel_type=main_annotation_models_l2a_fd.PixelTypeType(
+                "32 bit Float"
+            ),
+            int_pixel_type=main_annotation_models_l2a_fd.PixelTypeType(
+                "8 bit Unsigned Integer"
+            ),
         )
 
         no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
@@ -572,19 +625,30 @@ class FD:
 
         acquisition_list = []
         overall_product_quality_indices = []
-        for idx, acq_folder_name in enumerate(self.acquisition_paths_selected_not_sorted):
+        for idx, acq_folder_name in enumerate(
+            self.acquisition_paths_selected_not_sorted
+        ):
             overall_product_quality_indices.append(
-                self.stack_products_list[idx].stack_quality.overall_product_quality_index
+                self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index
             )
-            if idx == self.primary_image_index:  # primary image index is ordered as the acquisitions (not sorted)
+            if (
+                idx == self.primary_image_index
+            ):  # primary image index is ordered as the acquisitions (not sorted)
                 reference_image = "true"
             else:
                 reference_image = "false"
 
             sta_quality_parameters_list = []
             assert self.stack_products_list[0].stack_quality is not None
-            assert self.stack_products_list[0].stack_quality.sta_quality_parameters_list is not None
-            for param in self.stack_products_list[0].stack_quality.sta_quality_parameters_list:
+            assert (
+                self.stack_products_list[0].stack_quality.sta_quality_parameters_list
+                is not None
+            )
+            for param in self.stack_products_list[
+                0
+            ].stack_quality.sta_quality_parameters_list:
                 sta_quality_parameters_list.append(
                     common_annotation_models_l2.StaQualityParametersType(
                         invalid_l1a_data_samples=param.invalid_l1a_data_samples,
@@ -597,17 +661,27 @@ class FD:
                         invalid_ground_phases_screen_estimates_fraction=param.invalid_skp_calibration_phase_screen_ratio,
                         ground_phases_screen_quality_threshold=param.skp_calibration_phase_screen_quality_threshold,
                         skp_decomposition_index=param.skp_decomposition_index,
-                        polarisation=common_annotation_models_l2.PolarisationType(param.polarization),
+                        polarisation=common_annotation_models_l2.PolarisationType(
+                            param.polarization
+                        ),
                     )
                 )
 
-            sta_quality_parameters_list = common_annotation_models_l2.StaQualityParametersListType(
-                sta_quality_parameters=sta_quality_parameters_list,
-                count=len(self.stack_products_list[0].stack_quality.sta_quality_parameters_list),
+            sta_quality_parameters_list = (
+                common_annotation_models_l2.StaQualityParametersListType(
+                    sta_quality_parameters=sta_quality_parameters_list,
+                    count=len(
+                        self.stack_products_list[
+                            0
+                        ].stack_quality.sta_quality_parameters_list
+                    ),
+                )
             )
 
             sta_quality = common_annotation_models_l2.StaQualityType(
-                overall_product_quality_index=self.stack_products_list[idx].stack_quality.overall_product_quality_index,
+                overall_product_quality_index=self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index,
                 sta_quality_parameters_list=sta_quality_parameters_list,
             )
 
@@ -645,14 +719,22 @@ class FD:
         hoa_min = 2 * np.pi / min(wavenumber_spacings)
         hoa_max = 2 * np.pi / max(wavenumber_spacings)
         height_of_ambiguity_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-            min=common_annotation_models_l2.FloatWithUnit(value=float(hoa_min), units=common_types.UomType.M),
-            max=common_annotation_models_l2.FloatWithUnit(value=float(hoa_max), units=common_types.UomType.M),
+            min=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_min), units=common_types.UomType.M
+            ),
+            max=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_max), units=common_types.UomType.M
+            ),
         )
 
         main_ads_input_information = BIOMASSL2aMainADSInputInformation(
             self.product_type,
-            overall_products_quality_index=(0 if sum(overall_product_quality_indices) == 0 else 1),
-            nominal_stack=str(np.logical_or(is_int_and_nominal, is_tom_and_nominal)).lower(),
+            overall_products_quality_index=(
+                0 if sum(overall_product_quality_indices) == 0 else 1
+            ),
+            nominal_stack=str(
+                np.logical_or(is_int_and_nominal, is_tom_and_nominal)
+            ).lower(),
             polarisation_list=polarisation_list,
             projection=projection,
             footprint=footprint,
@@ -679,7 +761,9 @@ class FD:
             ),
         )
 
-        least_significant_digit_acm = self.aux_pp2_2a.fd.compression_options.ads.acm.least_significant_digit
+        least_significant_digit_acm = (
+            self.aux_pp2_2a.fd.compression_options.ads.acm.least_significant_digit
+        )
 
         compression_options_fd = main_annotation_models_l2a_fd.CompressionOptionsL2A(
             mds=main_annotation_models_l2a_fd.CompressionOptionsL2A.Mds(
@@ -757,7 +841,11 @@ class FD:
             self.job_order.aux_pp2_2a_path.name,
             self.job_order.fnf_directory.name,
             footprint_mask_for_quicklooks,
-            (self.job_order.input_l2a_fd_product.name if self.job_order.input_l2a_fd_product else None),
+            (
+                self.job_order.input_l2a_fd_product.name
+                if self.job_order.input_l2a_fd_product
+                else None
+            ),
         )
         write_obj.write()
 
@@ -867,7 +955,9 @@ def polarimetric_covariance_matrix_computation(
 
     # Logging
     bps_logger.info("Compute polarimetric covariance matrix:")
-    bps_logger.info(f"    using AUX PP2 2A product resolution: {product_resolution} [m]")
+    bps_logger.info(
+        f"    using AUX PP2 2A product resolution: {product_resolution} [m]"
+    )
     bps_logger.info(f"    using AUX PP2 2A upsampling factor: {upsampling_factor}")
 
     # Compute averraging windows sizes, decimation factors and number of looks
@@ -885,11 +975,19 @@ def polarimetric_covariance_matrix_computation(
         average_az_velocity,
         average_incidence_angle_rad,
     )
-    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(np.uint8)
-    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(np.uint8)
+    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(
+        np.uint8
+    )
+    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(
+        np.uint8
+    )
 
-    bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
-    bps_logger.info(f"    decimation factor used in azimuth direction: {decimation_factor_az}")
+    bps_logger.info(
+        f"    decimation factor used in range direction: {decimation_factor_rg}"
+    )
+    bps_logger.info(
+        f"    decimation factor used in azimuth direction: {decimation_factor_az}"
+    )
     bps_logger.info(f"    computed number of looks value: {number_of_looks}")
 
     # prepare sparse matriced for the MPMB covariance estimation
@@ -923,7 +1021,9 @@ def polarimetric_covariance_matrix_computation(
 
     stop_time = datetime.now()
     elapsed_time = (stop_time - start_time).total_seconds()
-    bps_logger.info(f"Polarimetric covariance matrix processing time: {elapsed_time:2.1f} s")
+    bps_logger.info(
+        f"Polarimetric covariance matrix processing time: {elapsed_time:2.1f} s"
+    )
     return (
         cov,
         number_of_looks,
@@ -993,12 +1093,16 @@ def _covariance_matrix_mat2vec(matrix_in: np.ndarray) -> np.ndarray:
         matrix_out = np.abs(matrix_in.reshape((9, N, M))[extraction_indexes])
 
         # than insert the angle values in the correct positions
-        matrix_out[angle_indexes_out, :, :] = np.angle(matrix_in.reshape((9, N, M))[angle_indexes_in])
+        matrix_out[angle_indexes_out, :, :] = np.angle(
+            matrix_in.reshape((9, N, M))[angle_indexes_in]
+        )
 
     else:
         # [3x3] case
         matrix_out = abs(matrix_in.reshape((9))[extraction_indexes]).astype(np.float64)
-        matrix_out[angle_indexes_out] = np.angle(matrix_in.reshape((9))[angle_indexes_in]).astype(np.float64)
+        matrix_out[angle_indexes_out] = np.angle(
+            matrix_in.reshape((9))[angle_indexes_in]
+        ).astype(np.float64)
 
     return matrix_out
 
@@ -1149,23 +1253,39 @@ def change_detection(
     start_time = datetime.now()
     bps_logger.info("Compute change detection:")
     second_cycle_run = False
-    if previous_fd_acm is not None and previous_fd_cfm is not None and previous_fd_number_of_averages is not None:
+    if (
+        previous_fd_acm is not None
+        and previous_fd_cfm is not None
+        and previous_fd_number_of_averages is not None
+    ):
         second_cycle_run = True
 
     # Generate a mask for not valid pixels (where input covariance is NaN)
-    pixel_is_not_valid = np.zeros((covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])).astype(bool)
+    pixel_is_not_valid = np.zeros(
+        (covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])
+    ).astype(bool)
     for covariance_curr_vec_i in covariance_curr_vec_9x:
-        pixel_is_not_valid = np.logical_or(pixel_is_not_valid, np.isnan(covariance_curr_vec_i))
+        pixel_is_not_valid = np.logical_or(
+            pixel_is_not_valid, np.isnan(covariance_curr_vec_i)
+        )
 
     if second_cycle_run:
-        bps_logger.info("    algorithm considering previous cycle computation (from FD product specified in job order)")
-        bps_logger.info(f"    using AUX PP2 2A significance level: {significance_level_percent}%")
+        bps_logger.info(
+            "    algorithm considering previous cycle computation (from FD product specified in job order)"
+        )
+        bps_logger.info(
+            f"    using AUX PP2 2A significance level: {significance_level_percent}%"
+        )
 
         # update the pixel_is_not_valid mask considering also previous ACM
         # (where input ACM is FLOAT_NODATA_VALUE)
-        acm_is_not_valid = np.zeros((covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])).astype(bool)
+        acm_is_not_valid = np.zeros(
+            (covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])
+        ).astype(bool)
         for covariance_curr_vec_i in previous_fd_acm:
-            acm_is_not_valid = np.logical_or(acm_is_not_valid, covariance_curr_vec_i == FLOAT_NODATA_VALUE)
+            acm_is_not_valid = np.logical_or(
+                acm_is_not_valid, covariance_curr_vec_i == FLOAT_NODATA_VALUE
+            )
         pixel_is_not_valid = np.logical_or(pixel_is_not_valid, acm_is_not_valid)
 
         # Convert FLOAT_NODATA_VALUE to NaN for the ACM, because it is used
@@ -1176,7 +1296,9 @@ def change_detection(
         # because it is used during the computation
         # Note that INT_NODATA_VALUE is set after the computation
         number_of_averages = previous_fd_number_of_averages
-        number_of_averages[pixel_is_not_valid] = 1  # INT_NODATA_VALUE is set after the FD computation
+        number_of_averages[pixel_is_not_valid] = (
+            1  # INT_NODATA_VALUE is set after the FD computation
+        )
 
         # FD computation algorithm: matrix commputation without for cycles
 
@@ -1187,9 +1309,13 @@ def change_detection(
         # numerical problems checked (as det_ are semi-definite positive matrices)
         det_x = np.where(det_x < fd_determinant_limit, fd_determinant_limit, det_x)
         det_y = np.where(det_y < fd_determinant_limit, fd_determinant_limit, det_y)
-        det_x_p_y = np.where(det_x_p_y < fd_determinant_limit, fd_determinant_limit, det_x_p_y)
+        det_x_p_y = np.where(
+            det_x_p_y < fd_determinant_limit, fd_determinant_limit, det_x_p_y
+        )
         # Compute the rho and omega2
-        rho, omega2 = funs_rho_omega_wishart_SU(number_of_averages + 1, number_of_looks, num_pols)
+        rho, omega2 = funs_rho_omega_wishart_SU(
+            number_of_averages + 1, number_of_looks, num_pols
+        )
 
         # Algorithm core, compute statistics
         test_statistic = (
@@ -1208,18 +1334,23 @@ def change_detection(
 
         # compute the probability of no change
         probability_no_change = 1 - (
-            chi2.cdf(test_statistic, num_pols**2) * (1 - omega2) + omega2 * chi2.cdf(test_statistic, num_pols**2 + 4)
+            chi2.cdf(test_statistic, num_pols**2) * (1 - omega2)
+            + omega2 * chi2.cdf(test_statistic, num_pols**2 + 4)
         )
 
         # update the no valid mask, adding new no valid values coming from computation
-        pixel_is_not_valid = np.logical_or(pixel_is_not_valid, np.isnan(probability_no_change))
+        pixel_is_not_valid = np.logical_or(
+            pixel_is_not_valid, np.isnan(probability_no_change)
+        )
 
         # compute all the optputs, from the probability of no change
         probability_of_change = (1 - probability_no_change).astype(np.float64)
         probability_of_change[test_statistic_is_not_positive] = 0
         probability_of_change[pixel_is_not_valid] = FLOAT_NODATA_VALUE
 
-        fd_map = np.where(probability_no_change < significance_level_percent / 100, 1, 0).astype(np.uint8)
+        fd_map = np.where(
+            probability_no_change < significance_level_percent / 100, 1, 0
+        ).astype(np.uint8)
         fd_map[test_statistic_is_not_positive] = 0
 
         number_of_averages = np.where(
@@ -1235,10 +1366,14 @@ def change_detection(
             previous_fd_acm + covariance_curr_vec_9x,  # "Y+X"
         ).astype(np.float64)
         # ACM is saved il LUT with the FLOAT_NODATA_VALUE
-        acm_updated[np.repeat(pixel_is_not_valid[np.newaxis, :, :], 9, axis=0)] = FLOAT_NODATA_VALUE
+        acm_updated[np.repeat(pixel_is_not_valid[np.newaxis, :, :], 9, axis=0)] = (
+            FLOAT_NODATA_VALUE
+        )
 
     else:
-        bps_logger.info("    algorithm is at first cycle (previous FD product not specified in job order)")
+        bps_logger.info(
+            "    algorithm is at first cycle (previous FD product not specified in job order)"
+        )
         bps_logger.info(
             f"    AUX PP2 2A significance level '{significance_level_percent}'% value ignored at first cycle"
         )
@@ -1263,15 +1398,17 @@ def change_detection(
         )
 
         # Initialize number of averages, all ones, and no data values where input is not valid
-        number_of_averages = np.ones((covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])).astype(
-            np.uint8
-        )
+        number_of_averages = np.ones(
+            (covariance_curr_vec_9x.shape[1], covariance_curr_vec_9x.shape[2])
+        ).astype(np.uint8)
         number_of_averages[pixel_is_not_valid] = INT_NODATA_VALUE
 
         # Initialize ACM: in this case it is the one in input, no update
         acm_updated = covariance_curr_vec_9x
         # ACM is saved il LUT with the FLOAT_NODATA_VALUE
-        acm_updated[np.repeat(pixel_is_not_valid[np.newaxis, :, :], 9, axis=0)] = FLOAT_NODATA_VALUE
+        acm_updated[np.repeat(pixel_is_not_valid[np.newaxis, :, :], 9, axis=0)] = (
+            FLOAT_NODATA_VALUE
+        )
 
     # the FNF needs to be extracted from the whole one, over the Product latitude longitude vectors
     lut_fnf_interp_dict = interpolate_fnf(
@@ -1401,13 +1538,19 @@ def funs_rho_omega_wishart_SU(
         omega2 for each pixel, [n_lat x n_lon]
     """
 
-    rho = 1 - (2 * num_pols**2 - 1) * (1 + 1 / (number_of_averages * (number_of_averages + 1))) / (
-        6 * num_pols * number_of_looks
-    )
+    rho = 1 - (2 * num_pols**2 - 1) * (
+        1 + 1 / (number_of_averages * (number_of_averages + 1))
+    ) / (6 * num_pols * number_of_looks)
 
-    omega2 = -(num_pols**2) * (1 - 1 / rho) ** 2 / 4 + num_pols**2 * (num_pols**2 - 1) * (
-        1 + (2 * number_of_averages + 1) / ((number_of_averages + 1) ** 2 * number_of_averages**2)
-    ) / (24 * number_of_looks**2 * rho**2)
+    omega2 = -(num_pols**2) * (1 - 1 / rho) ** 2 / 4 + num_pols**2 * (
+        num_pols**2 - 1
+    ) * (
+        1
+        + (2 * number_of_averages + 1)
+        / ((number_of_averages + 1) ** 2 * number_of_averages**2)
+    ) / (
+        24 * number_of_looks**2 * rho**2
+    )
 
     return rho, omega2
 
@@ -1446,8 +1589,16 @@ def det_mat_3x3_real_imag(x: np.ndarray) -> np.ndarray:
 
     d = (
         (x[0, ...] * x[5, ...] * x[8, ...])
-        + ((x[1, ...] + 1j * x[2, ...]) * (x[6, ...] + 1j * x[7, ...]) * (x[3, ...] - 1j * x[4, ...]))
-        + ((x[1, ...] - 1j * x[2, ...]) * (x[6, ...] - 1j * x[7, ...]) * (x[3, ...] + 1j * x[4, ...]))
+        + (
+            (x[1, ...] + 1j * x[2, ...])
+            * (x[6, ...] + 1j * x[7, ...])
+            * (x[3, ...] - 1j * x[4, ...])
+        )
+        + (
+            (x[1, ...] - 1j * x[2, ...])
+            * (x[6, ...] - 1j * x[7, ...])
+            * (x[3, ...] + 1j * x[4, ...])
+        )
         - ((x[3, ...] ** 2 + x[4, ...] ** 2) * x[5, ...])
         - ((x[1, ...] ** 2 + x[2, ...] ** 2) * x[8, ...])
         - ((x[6, ...] ** 2 + x[7, ...] ** 2) * x[0, ...])
@@ -1492,7 +1643,10 @@ def det_mat_3x3_abs_angle(x: np.ndarray) -> np.ndarray:
         (x[0, ...] * x[5, ...] * x[8, ...])
         + (
             (x[1, ...] * x[6, ...] * x[3, ...])
-            * (np.exp(1j * (x[2, ...] - x[4, ...] + x[7, ...])) + np.exp(-1j * (x[2, ...] - x[4, ...] + x[7, ...])))
+            * (
+                np.exp(1j * (x[2, ...] - x[4, ...] + x[7, ...]))
+                + np.exp(-1j * (x[2, ...] - x[4, ...] + x[7, ...]))
+            )
         )
         - (x[5, ...] * x[3, ...] * x[3, ...])
         - (x[1, ...] * x[1, ...] * x[8, ...])

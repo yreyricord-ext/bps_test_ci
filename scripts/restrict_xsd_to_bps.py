@@ -229,7 +229,9 @@ def restrict_generic_input_file(root: Et.Element):
     assert step_elem.get("name", default="") == "Step"
 
     choice_elem = step_elem[0][0]
-    irrelevant_options = list(filter(type_filter(bps_inputfile_relevant_tags), choice_elem))
+    irrelevant_options = list(
+        filter(type_filter(bps_inputfile_relevant_tags), choice_elem)
+    )
     for option in irrelevant_options:
         choice_elem.remove(option)
 
@@ -286,10 +288,14 @@ def restrict_xsd_to_biomass(xsd_type, xsd_file_in: Path, xsd_file_out: Path):
 @click.option(
     "--xsd_type",
     nargs=1,
-    type=click.Choice(["input_file", "generic_conf", "conf_types"], case_sensitive=False),
+    type=click.Choice(
+        ["input_file", "generic_conf", "conf_types"], case_sensitive=False
+    ),
     required=True,
 )
-@click.option("--input_xsd", nargs=1, type=click.Path(exists=True, dir_okay=False), required=True)
+@click.option(
+    "--input_xsd", nargs=1, type=click.Path(exists=True, dir_okay=False), required=True
+)
 @click.option("--output_xsd", nargs=1, type=click.Path(dir_okay=False), required=True)
 def main(xsd_type: str, input_xsd: str, output_xsd: str):
     click.echo(f"Type xsd: {xsd_type}")

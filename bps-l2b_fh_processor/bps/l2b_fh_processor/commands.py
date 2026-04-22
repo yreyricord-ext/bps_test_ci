@@ -68,7 +68,9 @@ def run_l2b_fh_processing(
 
     # Input parsing: aux_pp2_fh
     bps_logger.info("AUX PP2 FH configuration: %s", job_order.aux_pp2_fh_path)
-    aux_pp2_fh_file = retrieve_aux_product_data_single_content(job_order.aux_pp2_fh_path)
+    aux_pp2_fh_file = retrieve_aux_product_data_single_content(
+        job_order.aux_pp2_fh_path
+    )
     validate_aux_pp2_fh(aux_pp2_fh_file)
     aux_pp2_fh = parse_aux_pp2_2b_fh(aux_pp2_fh_file.read_text())
 
@@ -104,8 +106,13 @@ def run_l2b_fh_processing(
             job_order.input_l2b_fd_product,
         )
 
-        l2b_fd_product = BIOMASSL2bFDProductReader(job_order.input_l2b_fd_product).read()
-        if job_order.processing_parameters.tile_id not in l2b_fd_product.main_ads_product.tile_id_list:
+        l2b_fd_product = BIOMASSL2bFDProductReader(
+            job_order.input_l2b_fd_product
+        ).read()
+        if (
+            job_order.processing_parameters.tile_id
+            not in l2b_fd_product.main_ads_product.tile_id_list
+        ):
             raise ValueError(
                 f"L2b FD specified in job order covers {l2b_fd_product.main_ads_product.tile_id_list[0]} tile ID, while job order specifies to process '{job_order.processing_parameters.tile_id}' tile ID instead."
             )

@@ -18,7 +18,10 @@ from bps.common import bps_logger
 from bps.stack_cal_processor.core.floating_precision import EstimationDType
 from bps.stack_cal_processor.core.msc.ionoestimation import IonosphereEstimationOutput
 from bps.stack_cal_processor.core.msc.utils import MscRuntimeError
-from bps.stack_cal_processor.core.utils import interpolate_on_grid, percentage_completed_msg
+from bps.stack_cal_processor.core.utils import (
+    interpolate_on_grid,
+    percentage_completed_msg,
+)
 
 
 def ionosphere_inplace_correction_multithreaded(
@@ -102,7 +105,9 @@ def ionosphere_inplace_correction_multithreaded(
             azimuth_space_resolution=azimuth_space_resolution,
             slant_range_space_axis=slant_range_space_axis,
             slant_range_ms_space_axis=slant_range_space_axis[ms_range_indices],
-            ionosphere_phase_screen=np.squeeze(ionosphere_estimation_output.iono_layer_phase_screens),
+            ionosphere_phase_screen=np.squeeze(
+                ionosphere_estimation_output.iono_layer_phase_screens
+            ),
             ionosphere_range=ionosphere_estimation_output.ionosphere_layer_ranges[0],
             wavelength=wavelength,
             dtypes=dtypes,
@@ -183,14 +188,18 @@ def subband_inplace_refocusing_multithreaded(
 
     """
     # Convert once the ionospheric phase screens into phasors.
-    ms_ionosphere_phasors = np.exp(1j * ms_ionosphere_phases, dtype=dtypes.complex_dtype)
+    ms_ionosphere_phasors = np.exp(
+        1j * ms_ionosphere_phases, dtype=dtypes.complex_dtype
+    )
 
     # Initialize the refocusing.
     num_azimuths = azimuth_space_axis.size
     azimuth_space_step = np.diff(azimuth_space_axis[:2])[0]
 
     num_freqs = int(2 ** np.ceil(np.log2(azimuth_space_axis.size)))
-    freq_axis = (sp.fft.fftshift(sp.fft.fftfreq(num_freqs)) / azimuth_space_step).astype(dtypes.float_dtype)
+    freq_axis = (
+        sp.fft.fftshift(sp.fft.fftfreq(num_freqs)) / azimuth_space_step
+    ).astype(dtypes.float_dtype)
 
     # Build the SAR grid points for interpolation.
     slant_range_space_points, azimuth_space_points = np.meshgrid(
@@ -206,8 +215,10 @@ def subband_inplace_refocusing_multithreaded(
     ms_slant_range_space_axis = slant_range_space_axis[ms_range_indices]
     ms_to_sar_grid = np.stack(
         [
-            (sar_grid[:, 0] - ms_slant_range_space_axis[0]) / np.diff(ms_slant_range_space_axis[:2])[0],
-            (sar_grid[:, 1] - ms_azimuth_space_axis[1]) / np.diff(ms_azimuth_space_axis[:2])[0],
+            (sar_grid[:, 0] - ms_slant_range_space_axis[0])
+            / np.diff(ms_slant_range_space_axis[:2])[0],
+            (sar_grid[:, 1] - ms_azimuth_space_axis[1])
+            / np.diff(ms_azimuth_space_axis[:2])[0],
         ],
         axis=0,
     )
@@ -260,9 +271,13 @@ def subband_inplace_refocusing_multithreaded(
                 image[...] += image_subband_refoc.T
 
             if completed % round(subband_axis.size / 10) == 0:
-                bps_logger.info(percentage_completed_msg(completed, total=subband_axis.size))
+                bps_logger.info(
+                    percentage_completed_msg(completed, total=subband_axis.size)
+                )
 
-        bps_logger.info(percentage_completed_msg(subband_axis.size, total=subband_axis.size))
+        bps_logger.info(
+            percentage_completed_msg(subband_axis.size, total=subband_axis.size)
+        )
 
 
 def single_layer_ionosphere_inplace_correction_multithreaded(
@@ -338,15 +353,17 @@ def single_layer_ionosphere_inplace_correction_multithreaded(
     """
     # Step 1. Defocus the image to the ionosphere height.
     bps_logger.info("Defocus the data to the ionospheric height")
-    mpol_defoc_image, iono_filter, azimuth_iono_defoc_space_axis = _defocus_to_ionosphere_multithreaded(
-        mpol_image=mpol_image,
-        azimuth_space_axis=azimuth_space_axis,
-        azimuth_space_resolution=azimuth_space_resolution,
-        ionosphere_range=ionosphere_range,
-        wavelength=wavelength,
-        dtypes=dtypes,
-        aperture_inflation=aperture_inflation,
-        max_num_threads=max_num_threads,
+    mpol_defoc_image, iono_filter, azimuth_iono_defoc_space_axis = (
+        _defocus_to_ionosphere_multithreaded(
+            mpol_image=mpol_image,
+            azimuth_space_axis=azimuth_space_axis,
+            azimuth_space_resolution=azimuth_space_resolution,
+            ionosphere_range=ionosphere_range,
+            wavelength=wavelength,
+            dtypes=dtypes,
+            aperture_inflation=aperture_inflation,
+            max_num_threads=max_num_threads,
+        )
     )
 
     # Step 2. Compensate the ionosphere phase screen (no need of multi-threading).
@@ -398,13 +415,21 @@ def _refocus_to_ground_multithreaded(
     # Synthetic aperture size at ionospheric height.
     azimuth_space_step = np.diff(azimuth_space_axis[:2])[0]
     num_azimuths = azimuth_space_axis.size
-    aperture_size = 0.5 * aperture_inflation * wavelength * ionosphere_range / azimuth_space_resolution
+    aperture_size = (
+        0.5
+        * aperture_inflation
+        * wavelength
+        * ionosphere_range
+        / azimuth_space_resolution
+    )
     filter_half_length_samples = round(0.5 * aperture_size / azimuth_space_step)
 
     with ThreadPoolExecutor(max_workers=max_num_threads) as executor:
         # Frequency-domain convolution.
         num_ionosphere_samples = num_azimuths + 2 * filter_half_length_samples
-        fft_length = int(2 ** np.ceil(np.log2(num_ionosphere_samples + ionosphere_filter.size - 1)))
+        fft_length = int(
+            2 ** np.ceil(np.log2(num_ionosphere_samples + ionosphere_filter.size - 1))
+        )
         refoc_filter = sp.fft.fft(np.conj(ionosphere_filter), n=fft_length)
         refoc_filter /= np.mean(np.abs(refoc_filter[0:filter_size_normalize]))
         refoc_filter = refoc_filter[np.newaxis, :]
@@ -422,7 +447,9 @@ def _refocus_to_ground_multithreaded(
                 sp.fft.fft(image, n=fft_length, axis=1) * refoc_filter,
                 axis=1,
             )
-            refoc_image = refoc_image[:, : num_ionosphere_samples + ionosphere_filter.size]
+            refoc_image = refoc_image[
+                :, : num_ionosphere_samples + ionosphere_filter.size
+            ]
             refoc_image = refoc_image[:, aligned_begin:aligned_end]
             out_image[...] = refoc_image[:, ground_begin:ground_end].T
 
@@ -451,12 +478,20 @@ def _defocus_to_ionosphere_multithreaded(
     azimuth_space_step = np.diff(azimuth_space_axis[:2])[0]
     num_azimuths = azimuth_space_axis.size
 
-    aperture_size = 0.5 * aperture_inflation * wavelength * ionosphere_range / azimuth_space_resolution
+    aperture_size = (
+        0.5
+        * aperture_inflation
+        * wavelength
+        * ionosphere_range
+        / azimuth_space_resolution
+    )
     filter_half_length_samples = round(0.5 * aperture_size / azimuth_space_step)
 
     # Compute the filter.
     filter_space_axis = azimuth_space_step * np.arange(
-        -filter_half_length_samples, filter_half_length_samples + 1, dtype=dtypes.float_dtype
+        -filter_half_length_samples,
+        filter_half_length_samples + 1,
+        dtype=dtypes.float_dtype,
     )
 
     # Extended ionosphere azimuth axis.
@@ -476,7 +511,9 @@ def _defocus_to_ionosphere_multithreaded(
     with ThreadPoolExecutor(max_workers=max_num_threads) as executor:
         # Frequency-domain convolution.
         num_ionosphere_samples = num_azimuths + 2 * filter_half_length_samples
-        fft_length = int(2 ** np.ceil(np.log2(num_ionosphere_samples + filter_space_axis.size - 1)))
+        fft_length = int(
+            2 ** np.ceil(np.log2(num_ionosphere_samples + filter_space_axis.size - 1))
+        )
         defoc_filter = sp.fft.fft(ionosphere_filter, n=fft_length)
         defoc_filter /= np.mean(np.abs(defoc_filter[0:filter_size_normalize]))
         defoc_filter = defoc_filter[np.newaxis, :]
@@ -520,9 +557,13 @@ def _interp2d(
 ) -> npt.NDArray[complex]:
     """Apply linear interpolation"""
     # Linear interpolation with out-of-bounds as 0
-    return sp.ndimage.map_coordinates(ms_iono_phasor, ms_to_sar_grid, order=1, mode="constant", cval=0).astype(dtype)
+    return sp.ndimage.map_coordinates(
+        ms_iono_phasor, ms_to_sar_grid, order=1, mode="constant", cval=0
+    ).astype(dtype)
 
 
-def _rectpulse_ifftshift(values: npt.NDArray[float], dtype: np.dtype) -> npt.NDArray[float]:
+def _rectpulse_ifftshift(
+    values: npt.NDArray[float], dtype: np.dtype
+) -> npt.NDArray[float]:
     """The iFFT-shift of a rectangular pulse kernel."""
     return sp.fft.ifftshift((np.abs(values) <= 0.5).astype(dtype))

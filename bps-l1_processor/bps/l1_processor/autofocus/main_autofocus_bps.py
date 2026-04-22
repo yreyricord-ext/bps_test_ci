@@ -36,7 +36,9 @@ def run_autofocus(
     bps_logger.info(f"Autofocus - Save final phase screen in: {folderPhaseScreen}")
     bps_logger.info(f"Autofocus - h iono: {h_iono} m")
     bps_logger.info(f"Autofocus - Block size is: [{delta_aa}, {delta_rr}] px")
-    bps_logger.info(f"Autofocus - Overlapping factor between blocks is: [{olfa}, {olfr}]")
+    bps_logger.info(
+        f"Autofocus - Overlapping factor between blocks is: [{olfa}, {olfr}]"
+    )
     bps_logger.info(f"Autofocus - Number of iterations: {Niter}")
     bps_logger.info(f"Autofocus - Use FR: {useFaraday}")
     bps_logger.info(f"Autofocus - Correct residuals: {correctResidual}")

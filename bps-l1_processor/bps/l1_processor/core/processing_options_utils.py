@@ -33,15 +33,19 @@ def retrieve_bps_l1_core_processor_steps(
 ) -> dict[BPSL1CoreProcessorStep, bool]:
     """Retrieve processing options steps form job order and aux pp1"""
     assert aux_pp1_conf.rfi_mitigation.activation_mode in ("Enabled", "Disabled")
-    polarimetric_calibration_enabled = aux_pp1_conf.polarimetric_calibration.polarimetric_correction_flag
+    polarimetric_calibration_enabled = (
+        aux_pp1_conf.polarimetric_calibration.polarimetric_correction_flag
+    )
     denoising_enabled = aux_pp1_conf.thermal_denoising.thermal_denoising_flag
 
     grd_required = (
-        isinstance(job_order.io_products, L1StripmapProducts) and job_order.io_products.output.dgm_standard_required
+        isinstance(job_order.io_products, L1StripmapProducts)
+        and job_order.io_products.output.dgm_standard_required
     )
 
     return {
-        BPSL1CoreProcessorStep.RFI_MITIGATION: aux_pp1_conf.rfi_mitigation.activation_mode == "Enabled"
+        BPSL1CoreProcessorStep.RFI_MITIGATION: aux_pp1_conf.rfi_mitigation.activation_mode
+        == "Enabled"
         or aux_pp1_conf.rfi_mitigation.detection_flag,
         BPSL1CoreProcessorStep.RANGE_FOCUSER: True,
         BPSL1CoreProcessorStep.DOPPLER_CENTROID_ESTIMATOR: True,
@@ -56,7 +60,9 @@ def retrieve_bps_l1_core_processor_steps(
     }
 
 
-def determine_apc_level(apc_conf: aux_pp1.AntennaPatternCorrectionConf) -> AntennaPatternCompensationLevel:
+def determine_apc_level(
+    apc_conf: aux_pp1.AntennaPatternCorrectionConf,
+) -> AntennaPatternCompensationLevel:
     """Determine level of APC"""
     apc1_enabled = apc_conf.antenna_pattern_correction1_flag
     apc_cross_enabled = apc_conf.antenna_cross_talk_correction_flag
@@ -100,23 +106,30 @@ def retrieve_processing_settings(
     elif aux_pp1_earth_model == aux_pp1.GeneralConf.EarthModel.SRTM:
         earth_model = EarthModel.SRTM
     else:
-        raise RuntimeError(f"Earth model in aux pp1: {aux_pp1_earth_model} not supported")
+        raise RuntimeError(
+            f"Earth model in aux pp1: {aux_pp1_earth_model} not supported"
+        )
 
     dc_est_earth_model = earth_model
 
     az_foc_earth_model = (
-        earth_model if aux_pp1_conf.antenna_pattern_correction.antenna_pattern_correction1_flag else EarthModel.WGS84
+        earth_model
+        if aux_pp1_conf.antenna_pattern_correction.antenna_pattern_correction1_flag
+        else EarthModel.WGS84
     )
 
     rfi_use_chirp_product = (
         "ANNOTATION"
-        if aux_pp1_conf.rfi_mitigation.freq_domain_processing_parameters.chirp_source == aux_pp1.ChirpSource.NOMINAL
+        if aux_pp1_conf.rfi_mitigation.freq_domain_processing_parameters.chirp_source
+        == aux_pp1.ChirpSource.NOMINAL
         else "PRODUCT"
     )
 
     operation_mode = aux_pp1_conf.rfi_mitigation.activation_mode
     assert operation_mode in ("Enabled", "Disabled")
-    rfi_operation_mode = "DETECTION_ONLY" if operation_mode == "Disabled" else "DETECTION_AND_MITIGATION"
+    rfi_operation_mode = (
+        "DETECTION_ONLY" if operation_mode == "Disabled" else "DETECTION_AND_MITIGATION"
+    )
 
     return BPSL1CoreProcessingOptions.ProcessingSettings(
         dem={
@@ -275,7 +288,9 @@ def fill_bps_l1_core_processor_processing_options(
     )
 
     # Interface settings
-    interface_settings = retrieve_interface_settings(remove_sarfoc_intermediates=remove_sarfoc_intermediates)
+    interface_settings = retrieve_interface_settings(
+        remove_sarfoc_intermediates=remove_sarfoc_intermediates
+    )
 
     return BPSL1CoreProcessingOptions(
         steps=steps,

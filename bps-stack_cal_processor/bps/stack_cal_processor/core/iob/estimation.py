@@ -202,7 +202,9 @@ def pairwise_ionosphere_estimations_multithreaded(
 
         # Dispatch the estimation multithreaded.
         iob_estimations = []
-        for iob_estimation in executor.map(iob_estimation_fn, interferometric_pair_indices):
+        for iob_estimation in executor.map(
+            iob_estimation_fn, interferometric_pair_indices
+        ):
             iob_estimations.append(iob_estimation)
             bps_logger.info(
                 percentage_completed_msg(
@@ -332,7 +334,9 @@ def estimate_slow_varying_ionosphere(
             dtype=estimation_dtypes.complex_dtype,
         ),
     )
-    assert_list_numeric_types_equal((phi_l, phi_h), expected_dtype=estimation_dtypes.float_dtype)
+    assert_list_numeric_types_equal(
+        (phi_l, phi_h), expected_dtype=estimation_dtypes.float_dtype
+    )
 
     # Compensate possible biases from coregistration and L1 iono phase
     # compensation.
@@ -340,8 +344,12 @@ def estimate_slow_varying_ionosphere(
         split_spectrum_bias_s - split_spectrum_bias_p,
         decimation_factors=iob_conf.split_spectrum_decimation_factors,
     )
-    phi_l += (sublook_conf_l.frequency - stack_specs.central_frequency) * split_spectrum_bias_ps
-    phi_h += (sublook_conf_h.frequency - stack_specs.central_frequency) * split_spectrum_bias_ps
+    phi_l += (
+        sublook_conf_l.frequency - stack_specs.central_frequency
+    ) * split_spectrum_bias_ps
+    phi_h += (
+        sublook_conf_h.frequency - stack_specs.central_frequency
+    ) * split_spectrum_bias_ps
 
     # Mask of pixels usable for plane fitting.
     validity_mask = coherence >= iob_conf.min_coherence_threshold
@@ -351,7 +359,9 @@ def estimate_slow_varying_ionosphere(
     if iob_conf.phase_unwrapping_flag:
         phi_l = unwrap_phase(phi_l)
         phi_h = unwrap_phase(phi_h)
-        validity_mask &= phase_unwrap_validity_mask(phi_l, phi_h, max_lh_delta_phase=iob_conf.max_lh_phase_delta)
+        validity_mask &= phase_unwrap_validity_mask(
+            phi_l, phi_h, max_lh_delta_phase=iob_conf.max_lh_phase_delta
+        )
 
     validity_ratio = np.count_nonzero(validity_mask) / validity_mask.size
     bps_logger.debug("Validity ratio: %f", validity_ratio)
@@ -468,7 +478,9 @@ def least_square_ionosphere_estimation(
     #             [1, n, n]]
     #
     num_azimuths, num_ranges = weights.shape
-    axis_indices_azimuth = np.arange(num_azimuths).reshape(-1, 1) * decimation_factors[0]
+    axis_indices_azimuth = (
+        np.arange(num_azimuths).reshape(-1, 1) * decimation_factors[0]
+    )
     axis_indices_range = np.arange(num_ranges).reshape(1, -1) * decimation_factors[1]
 
     F = np.hstack(
@@ -483,7 +495,9 @@ def least_square_ionosphere_estimation(
     Ft_W = F.T @ W
     Ft_W_F = Ft_W @ F
 
-    slopes, *_ = np.linalg.lstsq(Ft_W_F, Ft_W @ ionosphere_phase.reshape(-1), rcond=None)
+    slopes, *_ = np.linalg.lstsq(
+        Ft_W_F, Ft_W @ ionosphere_phase.reshape(-1), rcond=None
+    )
 
     return slopes[2], slopes[1]
 
@@ -542,7 +556,9 @@ def combine_pairwise_ionosphere_estimations(
     """
     # First, we need to check that the pairwise estimations are sufficient
     # to estimate the desired quantities for each stack image.
-    interferometric_pair_indices = tuple(e.interferometric_pair for e in iob_estimations if e.usable)
+    interferometric_pair_indices = tuple(
+        e.interferometric_pair for e in iob_estimations if e.usable
+    )
     if not validate_interferometric_pairs(
         interferometric_pair_indices,
         num_images=num_images,
@@ -640,7 +656,11 @@ def _multi_baseline_combine(
     )
     mb_iono_azimuth_slopes -= mb_iono_azimuth_slopes[calib_reference_index]
     if mb_iono_azimuth_slopes.size != num_images:
-        raise IobRuntimeError("Invalid number of azimuth slope estimations: {:d}".format(mb_iono_azimuth_slopes.size))
+        raise IobRuntimeError(
+            "Invalid number of azimuth slope estimations: {:d}".format(
+                mb_iono_azimuth_slopes.size
+            )
+        )
 
     # The range slopes for the multi-baseline estimation.
     if not uniform_weighting:
@@ -656,7 +676,11 @@ def _multi_baseline_combine(
     )
     mb_iono_range_slopes -= mb_iono_range_slopes[calib_reference_index]
     if mb_iono_range_slopes.size != num_images:
-        raise IobRuntimeError("Invalid number range slope estimations: {:d}".format(mb_iono_range_slopes.size))
+        raise IobRuntimeError(
+            "Invalid number range slope estimations: {:d}".format(
+                mb_iono_range_slopes.size
+            )
+        )
 
     return (
         mb_iono_azimuth_slopes,
@@ -674,7 +698,9 @@ def _single_baseline_estimation(
     """Return the single-baseline estimation."""
     # We expect Nimg - 1 estimations.
     if len(iob_estimations) != num_images - 1:
-        raise IobRuntimeError("Invalid number of IOB estimations: {:d}".format(len(iob_estimations)))
+        raise IobRuntimeError(
+            "Invalid number of IOB estimations: {:d}".format(len(iob_estimations))
+        )
 
     # Prepare the output.
     sb_iono_azimuth_slopes = np.zeros((num_images,))

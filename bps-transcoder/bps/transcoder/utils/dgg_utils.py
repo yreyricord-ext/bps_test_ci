@@ -21,7 +21,9 @@ from bps.common.l2_joborder_tags import (
 )
 
 
-def dgg_search_tiles(latlon_coverage: list[float], create_tiles_dict: bool | None = False):
+def dgg_search_tiles(
+    latlon_coverage: list[float], create_tiles_dict: bool | None = False
+):
     """Construct the pixel wise lat lon grid, for all the tiles (list of tiles)"""
 
     # Tile extent by definition
@@ -42,22 +44,34 @@ def dgg_search_tiles(latlon_coverage: list[float], create_tiles_dict: bool | Non
     tiles_name_list = []  # list of names for the tiles
     geotransform_list = []  # list of geotransform for each tile
     geotransform_dict = {}  # dict of geotransform for each tile
-    tile_extent_lonlat_dict = {}  # list of tile degrees extension in lat / lon for each tile [tile extent lon deg, tile extent lat deg]
+    tile_extent_lonlat_dict = (
+        {}
+    )  # list of tile degrees extension in lat / lon for each tile [tile extent lon deg, tile extent lat deg]
 
     # whole Copernicus latitude vector
     latitude_vector = np.arange(-70, 70, tile_extent_lat) + pixel_spacing_lat / 2
 
     # Copernicus longitude pixel spacing varies depending on latitude sector
     pixel_spacing_lon_list = np.zeros(latitude_vector.shape).astype(np.float64)
-    pixel_spacing_lon_list[np.logical_and(latitude_vector >= -70, latitude_vector < -60)] = 6 / 3600
-    pixel_spacing_lon_list[np.logical_and(latitude_vector >= -60, latitude_vector < -50)] = 4.5 / 3600
-    pixel_spacing_lon_list[np.logical_and(latitude_vector >= -50, latitude_vector < 50)] = 3 / 3600
-    pixel_spacing_lon_list[np.logical_and(latitude_vector >= 50, latitude_vector < 60)] = 4.5 / 3600
-    pixel_spacing_lon_list[np.logical_and(latitude_vector >= 60, latitude_vector < 70)] = 6 / 3600
+    pixel_spacing_lon_list[
+        np.logical_and(latitude_vector >= -70, latitude_vector < -60)
+    ] = (6 / 3600)
+    pixel_spacing_lon_list[
+        np.logical_and(latitude_vector >= -60, latitude_vector < -50)
+    ] = (4.5 / 3600)
+    pixel_spacing_lon_list[
+        np.logical_and(latitude_vector >= -50, latitude_vector < 50)
+    ] = (3 / 3600)
+    pixel_spacing_lon_list[
+        np.logical_and(latitude_vector >= 50, latitude_vector < 60)
+    ] = (4.5 / 3600)
+    pixel_spacing_lon_list[
+        np.logical_and(latitude_vector >= 60, latitude_vector < 70)
+    ] = (6 / 3600)
 
-    lat_tiles_name = ["S{:02d}".format(70 - lat) for lat in range(0, 70, tile_extent_lat)] + [
-        "N{:02d}".format(lat) for lat in range(0, 89, tile_extent_lat)
-    ]
+    lat_tiles_name = [
+        "S{:02d}".format(70 - lat) for lat in range(0, 70, tile_extent_lat)
+    ] + ["N{:02d}".format(lat) for lat in range(0, 89, tile_extent_lat)]
 
     # extract input requested latitude vectors from the whole ones:
     if lat_min < min(latitude_vector):
@@ -73,7 +87,9 @@ def dgg_search_tiles(latlon_coverage: list[float], create_tiles_dict: bool | Non
     lat_last_tile_idx = np.where(latitude_vector == lat_last_tile)[0][0]
 
     latitude_vector = latitude_vector[lat_first_tile_idx:lat_last_tile_idx]
-    pixel_spacing_lon_list = pixel_spacing_lon_list[lat_first_tile_idx:lat_last_tile_idx]
+    pixel_spacing_lon_list = pixel_spacing_lon_list[
+        lat_first_tile_idx:lat_last_tile_idx
+    ]
     lat_tiles_name = lat_tiles_name[lat_first_tile_idx:lat_last_tile_idx]
 
     tiles_dict = {}
@@ -83,9 +99,9 @@ def dgg_search_tiles(latlon_coverage: list[float], create_tiles_dict: bool | Non
         # whole Copernicus longitude vector
         longitude_vector = np.arange(-180, 180, tile_extent_lon) - pixel_spacing_lon / 2
 
-        lon_tiles_name = ["W{:03d}".format(180 - lon) for lon in range(0, 180, tile_extent_lon)] + [
-            "E{:03d}".format(lon) for lon in range(0, 180, tile_extent_lon)
-        ]
+        lon_tiles_name = [
+            "W{:03d}".format(180 - lon) for lon in range(0, 180, tile_extent_lon)
+        ] + ["E{:03d}".format(lon) for lon in range(0, 180, tile_extent_lon)]
 
         # extract input requested longitude vectors from the whole ones
         if lon_min < min(longitude_vector):
@@ -130,8 +146,12 @@ def dgg_search_tiles(latlon_coverage: list[float], create_tiles_dict: bool | Non
 
                 tile_info = {}
                 tile_info["geotransform"] = geotransform
-                tile_info["longitude_vector"] = geotransform[0] + geotransform[1] * np.arange(len_lon)
-                tile_info["latitude_vector"] = geotransform[3] + geotransform[5] * np.arange(len_lat)
+                tile_info["longitude_vector"] = geotransform[0] + geotransform[
+                    1
+                ] * np.arange(len_lon)
+                tile_info["latitude_vector"] = geotransform[3] + geotransform[
+                    5
+                ] * np.arange(len_lat)
                 tiles_dict[tile_name_curr] = tile_info
 
     return tiles_name_list, geotransform_dict, tile_extent_lonlat_dict, tiles_dict

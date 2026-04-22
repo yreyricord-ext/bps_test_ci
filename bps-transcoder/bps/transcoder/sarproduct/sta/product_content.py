@@ -184,11 +184,15 @@ class BIOMASSStackProductStructure:
         """Initialize the product structure from a path to an existing L1c product."""
         # Check if the product is actually a folder.
         if not self.product_path.is_dir():
-            raise InvalidBIOMASSStackProductStructureError("{self.product_path} is not a BIOMASS L1c product")
+            raise InvalidBIOMASSStackProductStructureError(
+                "{self.product_path} is not a BIOMASS L1c product"
+            )
 
         # Raise if product name is invalid.
         if not is_l1_product_name_valid(Path(self.product_path).name):
-            raise InvalidBIOMASSProductName(f"'{Path(self.product_path).name}' is not a valid BIOMASS L1c product name")
+            raise InvalidBIOMASSProductName(
+                f"'{Path(self.product_path).name}' is not a valid BIOMASS L1c product name"
+            )
 
         product_name = self.product_path.name.lower()
         product_name_stem = product_name[:-10]
@@ -282,7 +286,10 @@ class BIOMASSStackProductStructure:
             ),
             None,
         )
-        if self.frame_quicklook_pauli_file is None and self.frame_quicklook_hsv_file is None:
+        if (
+            self.frame_quicklook_pauli_file is None
+            and self.frame_quicklook_hsv_file is None
+        ):
             raise InvalidBIOMASSStackProductStructureError(
                 f"Neither Pauli nor HSV quick-look preview files were found in {self.preview_dir} for product {self.product_path.name}"
             )
@@ -342,7 +349,9 @@ class BIOMASSStackProductStructure:
         # not, this will throw a InvalidBIOMASSL1ProductName
         parse_l1product_name(self.product_path.name)
         if "_STA_" not in self.product_path.name:
-            raise InvalidBIOMASSStackProductName("BIOMASS Stack (L1c) product names must contain the 'STA' tag.")
+            raise InvalidBIOMASSStackProductName(
+                "BIOMASS Stack (L1c) product names must contain the 'STA' tag."
+            )
         product_name = self.product_path.name.lower()
         product_name_stem = product_name[:-10]
 
@@ -358,26 +367,50 @@ class BIOMASSStackProductStructure:
             self.vrt_file = self.measurement_dir / f"{product_name_stem}_i.vrt"
 
         # - Annotation files
-        self.main_annotation1_file = self.annotation_primary_dir / f"{product_name_stem}_annot.xml"
+        self.main_annotation1_file = (
+            self.annotation_primary_dir / f"{product_name_stem}_annot.xml"
+        )
 
-        self.main_annotation2_file = self.annotation_coregistered_dir / f"{product_name_stem}_annot.xml"
-        self.lut_annotation2_file = self.annotation_coregistered_dir / f"{product_name_stem}_lut.nc"
+        self.main_annotation2_file = (
+            self.annotation_coregistered_dir / f"{product_name_stem}_annot.xml"
+        )
+        self.lut_annotation2_file = (
+            self.annotation_coregistered_dir / f"{product_name_stem}_lut.nc"
+        )
 
         # Orbit and attitude files.
         self.orbit1_file = self.navigation_primary_dir / f"{product_name_stem}_orb.xml"
-        self.attitude1_file = self.navigation_primary_dir / f"{product_name_stem}_att.xml"
+        self.attitude1_file = (
+            self.navigation_primary_dir / f"{product_name_stem}_att.xml"
+        )
 
-        self.orbit2_file = self.navigation_coregistered_dir / f"{product_name_stem}_orb.xml"
-        self.attitude2_file = self.navigation_coregistered_dir / f"{product_name_stem}_att.xml"
+        self.orbit2_file = (
+            self.navigation_coregistered_dir / f"{product_name_stem}_orb.xml"
+        )
+        self.attitude2_file = (
+            self.navigation_coregistered_dir / f"{product_name_stem}_att.xml"
+        )
 
         # Quick-looks and overlay files.
-        self.frame_quicklook_pauli_file = self.preview_dir / f"{product_name_stem}_l1c_ql_pauli.png"
-        self.frame_quicklook_hsv_file = self.preview_dir / f"{product_name_stem}_l1c_ql_hsv.png"
+        self.frame_quicklook_pauli_file = (
+            self.preview_dir / f"{product_name_stem}_l1c_ql_pauli.png"
+        )
+        self.frame_quicklook_hsv_file = (
+            self.preview_dir / f"{product_name_stem}_l1c_ql_hsv.png"
+        )
         self.frame_overlay_file = self.preview_dir / f"{product_name_stem}_l1c_map.kml"
-        self.coherence_quicklook_file = self.preview_dir / f"{product_name_stem}_coh_ql.png"
-        self.coherence_overlay_file = self.preview_dir / f"{product_name_stem}_coh_map.kml"
-        self.interferogram_quicklook_file = self.preview_dir / f"{product_name_stem}_itf_ql.png"
-        self.interferogram_overlay_file = self.preview_dir / f"{product_name_stem}_itf_map.kml"
+        self.coherence_quicklook_file = (
+            self.preview_dir / f"{product_name_stem}_coh_ql.png"
+        )
+        self.coherence_overlay_file = (
+            self.preview_dir / f"{product_name_stem}_coh_map.kml"
+        )
+        self.interferogram_quicklook_file = (
+            self.preview_dir / f"{product_name_stem}_itf_ql.png"
+        )
+        self.interferogram_overlay_file = (
+            self.preview_dir / f"{product_name_stem}_itf_map.kml"
+        )
 
         # - Schema files
         self.schema_files = {
@@ -391,7 +424,9 @@ class BIOMASSStackProductStructure:
             "aux_att_xsd": self.xsd_schema_dir / "bio-aux-attitude.xsd",
         }
         if not is_monitoring:
-            self.schema_files.update({"l1_vrt_xsd": self.xsd_schema_dir / "bio-l1-vrt.xsd"})
+            self.schema_files.update(
+                {"l1_vrt_xsd": self.xsd_schema_dir / "bio-l1-vrt.xsd"}
+            )
 
     @property
     def measurement_dir(self) -> Path:
@@ -441,9 +476,13 @@ class BIOMASSStackProductStructure:
         self.xsd_schema_dir.mkdir(**mkdir_options)
 
 
-def _find_files(root_dir: Path, *, pattern: str, expected_num_files: int | None = None) -> list[Path | None]:
+def _find_files(
+    root_dir: Path, *, pattern: str, expected_num_files: int | None = None
+) -> list[Path | None]:
     """Possibly find file from root directory matching pattern."""
     matched_paths = list(root_dir.glob(pattern))
     if expected_num_files is not None and len(matched_paths) != expected_num_files:
-        raise InvalidBIOMASSStackProductStructureError(f"Missing '{pattern}' file from {root_dir}")
+        raise InvalidBIOMASSStackProductStructureError(
+            f"Missing '{pattern}' file from {root_dir}"
+        )
     return matched_paths

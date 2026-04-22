@@ -53,7 +53,9 @@ def translate_model_to_general_conf(
     conf: aux_pp2_2a_models.GeneralType,
 ) -> GeneralConf:
     """Translate general configuration section to the corresponding conf"""
-    pol_method = translate_common.translate_polarisation_combination_method(conf.polarisation_combination_method)
+    pol_method = translate_common.translate_polarisation_combination_method(
+        conf.polarisation_combination_method
+    )
     return GeneralConf(
         apply_calibration_screen=conf.apply_calibration_screen,
         forest_coverage_threshold=conf.forest_coverage_threshold,
@@ -107,12 +109,20 @@ def translate_model_to_fh_conf(
         l2aFHProductDOI=conf.l2a_fhproduct_doi,
         product_id=conf.product_id,
         enable_product_flag=str_to_bool(conf.enable_product_flag),
-        vertical_reflectivity_option=L2aFHConf.verticalReflectivityOptions(conf.vertical_reflectivity_option.value),
-        vertical_reflectivity_default_profile=np.array([val for val in conf.vertical_reflectivity_default_profile.val]),
+        vertical_reflectivity_option=L2aFHConf.verticalReflectivityOptions(
+            conf.vertical_reflectivity_option.value
+        ),
+        vertical_reflectivity_default_profile=np.array(
+            [val for val in conf.vertical_reflectivity_default_profile.val]
+        ),
         model_inversion=L2aFHConf.ModelInversionOptions(conf.model_inversion.value),
-        spectral_decorrelation_compensation_flag=str_to_bool(conf.spectral_decorrelation_compensation_flag),
+        spectral_decorrelation_compensation_flag=str_to_bool(
+            conf.spectral_decorrelation_compensation_flag
+        ),
         correct_terrain_slopes_flag=str_to_bool(conf.correct_terrain_slopes_flag),
-        snr_decorrelation_compensation_flag=str_to_bool(conf.snrdecorrelation_compensation_flag),
+        snr_decorrelation_compensation_flag=str_to_bool(
+            conf.snrdecorrelation_compensation_flag
+        ),
         normalised_height_estimation_range=MinMaxType(
             min=conf.normalised_height_estimation_range.min,
             max=conf.normalised_height_estimation_range.max,
@@ -157,8 +167,12 @@ def translate_model_to_gn_conf(
     if conf.images_pair_selection is None:
         images_pair_selection = aux_pp2_2a_models.AuxppacquisitionListType(
             acquisition_folder_name=[
-                aux_pp2_2a_models.AuxppacquisitionListType.AcquisitionFolderName(value="", reference_image=""),
-                aux_pp2_2a_models.AuxppacquisitionListType.AcquisitionFolderName(value="", reference_image=""),
+                aux_pp2_2a_models.AuxppacquisitionListType.AcquisitionFolderName(
+                    value="", reference_image=""
+                ),
+                aux_pp2_2a_models.AuxppacquisitionListType.AcquisitionFolderName(
+                    value="", reference_image=""
+                ),
             ],
             count=2,
         )
@@ -184,7 +198,9 @@ def translate_model_to_gn_conf(
     if conf.disable_ground_cancellation_flag is None:
         disable_ground_cancellation_flag = False
     else:
-        disable_ground_cancellation_flag = str_to_bool(conf.disable_ground_cancellation_flag)
+        disable_ground_cancellation_flag = str_to_bool(
+            conf.disable_ground_cancellation_flag
+        )
 
     if gn_type == "AGB":
         return GroundCancellationConfAGB(
@@ -269,7 +285,9 @@ def translate_model_to_comp_fd_conf(
                 compression_factor=conf.ads.acm.compression_factor,
                 least_significant_digit=conf.ads.acm.least_significant_digit,
             ),
-            number_of_averages=IntCompressionType(compression_factor=conf.ads.acm.compression_factor),
+            number_of_averages=IntCompressionType(
+                compression_factor=conf.ads.acm.compression_factor
+            ),
         ),
         mds_block_size=conf.mds_block_size,
         ads_block_size=conf.ads_block_size,

@@ -54,14 +54,18 @@ class BIOMASSL2aProductReader:
         product_type = product_folder_name[4:14]
         if product_type not in ["FP_FD__L2A", "FP_FH__L2A", "FP_GN__L2A", "FP_TFH_L2A"]:
             bps_logger.error(
-                "Not recognized input L2a Product from job order, file name not valid: {}".format(product_path)
+                "Not recognized input L2a Product from job order, file name not valid: {}".format(
+                    product_path
+                )
             )
 
         self.product_path = product_path
         self.parsed_product_name = parse_l2aproduct_name(self.product_path.name)
         self.product: BIOMASSL2aProduct
         self.product_type = product_type
-        self.product_structure = BIOMASSL2aProductStructure(self.product_path, self.product_type)
+        self.product_structure = BIOMASSL2aProductStructure(
+            self.product_path, self.product_type
+        )
 
     def _read_mph_file(self):
         pass
@@ -93,8 +97,12 @@ class BIOMASSL2aProductReader:
 
                 # RasterXSize: longitude size
                 # RasterYSize: latitude size
-                longitude_vec = geotransform[0] + geotransform[1] * np.arange(data_driver.RasterXSize)
-                latitude_vec = geotransform[3] + geotransform[5] * np.arange(data_driver.RasterYSize)
+                longitude_vec = geotransform[0] + geotransform[1] * np.arange(
+                    data_driver.RasterXSize
+                )
+                latitude_vec = geotransform[3] + geotransform[5] * np.arange(
+                    data_driver.RasterYSize
+                )
 
             keys = ["fd"]
             if "_i_cfm.tiff" in file_path:
@@ -114,11 +122,15 @@ class BIOMASSL2aProductReader:
 
             # Read COG metadata
             metadata_read = data_driver.GetMetadata()
-            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")["COMPRESSION"]
+            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")[
+                "COMPRESSION"
+            ]
 
             ### TO BE REMOVED, RETRO COMPATIBILITY for OLD GEOTIFF TAGS
             if "TIFFTAG_IMAGEDESCRIPTION" not in metadata_read.keys():
-                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read["ImageDescription"]
+                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read[
+                    "ImageDescription"
+                ]
                 metadata_read["TIFFTAG_SOFTWARE"] = metadata_read["Software"]
                 metadata_read["TIFFTAG_DATETIME"] = metadata_read["DateTime"]
             ###
@@ -128,8 +140,18 @@ class BIOMASSL2aProductReader:
 
             metadata_dict[key] = BIOMASSL2aProductMeasurement.MetadataCOG(
                 metadata_read["Swath"],
-                metadata_read["tileID"].replace("'", "").replace("[", "").replace("]", "").split(", "),
-                [metadata_read["basinID"].replace("'", "").replace("[", "").replace("]", "").split(", ")],
+                metadata_read["tileID"]
+                .replace("'", "")
+                .replace("[", "")
+                .replace("]", "")
+                .split(", "),
+                [
+                    metadata_read["basinID"]
+                    .replace("'", "")
+                    .replace("[", "")
+                    .replace("]", "")
+                    .split(", ")
+                ],
                 metadata_read["COMPRESSION"],
                 metadata_read["TIFFTAG_IMAGEDESCRIPTION"],
                 metadata_read["TIFFTAG_SOFTWARE"],
@@ -158,14 +180,18 @@ class BIOMASSL2aProductReader:
         # Read main annotation file
         assert self.product_structure.main_annotation_file is not None
 
-        selected_reference_image = None  # only used in FD where more than two acquisitions have been used
+        selected_reference_image = (
+            None  # only used in FD where more than two acquisitions have been used
+        )
         if self.product_type == "FP_FD__L2A":
             main_annotation_path = Path(self.product_structure.main_annotation_file)
             main_annotation_model: main_annotation_models_l2a_fd.MainAnnotation = parse(  # type: ignore
                 main_annotation_path.read_text(encoding="utf-8"),
                 main_annotation_models_l2a_fd.MainAnnotation,
             )
-            selected_reference_image = main_annotation_model.product.selected_reference_image
+            selected_reference_image = (
+                main_annotation_model.product.selected_reference_image
+            )
 
         elif self.product_type == "FP_FH__L2A":
             main_annotation_path = Path(self.product_structure.main_annotation_file)
@@ -214,15 +240,23 @@ class BIOMASSL2aProductReader:
         tile_id_list = main_annotation_model.product.tile_id.id
         basin_id_list = main_annotation_model.product.basin_id.id
         product_type = main_annotation_model.product.product_type.value
-        start_time = translate_common.translate_datetime(main_annotation_model.product.start_time)
-        stop_time = translate_common.translate_datetime(main_annotation_model.product.stop_time)
-        radar_carrier_frequency = main_annotation_model.product.radar_carrier_frequency.value
+        start_time = translate_common.translate_datetime(
+            main_annotation_model.product.start_time
+        )
+        stop_time = translate_common.translate_datetime(
+            main_annotation_model.product.stop_time
+        )
+        radar_carrier_frequency = (
+            main_annotation_model.product.radar_carrier_frequency.value
+        )
         mission_phase_id = main_annotation_model.product.mission_phase_id.value
         sensor_mode = main_annotation_model.product.sensor_mode.value
         global_coverage_id = self.parsed_product_name.coverage
         swath = main_annotation_model.product.swath.value
         major_cycle_id = self.parsed_product_name.major_cycle
-        absolute_orbit_number = [tmp for tmp in main_annotation_model.product.absolute_orbit_number.val]
+        absolute_orbit_number = [
+            tmp for tmp in main_annotation_model.product.absolute_orbit_number.val
+        ]
         relative_orbit_number = main_annotation_model.product.relative_orbit_number
         orbit_pass = main_annotation_model.product.orbit_pass.value
         datatake_id = [tmp for tmp in main_annotation_model.product.data_take_id.val]
@@ -233,10 +267,14 @@ class BIOMASSL2aProductReader:
         if main_annotation_model.product.forest_coverage_percentage is None:
             forest_coverage_percentage = 100.0
         else:
-            forest_coverage_percentage = main_annotation_model.product.forest_coverage_percentage
+            forest_coverage_percentage = (
+                main_annotation_model.product.forest_coverage_percentage
+            )
 
         assert self.product_structure.main_annotation_file is not None
-        baseline_string = str(Path(self.product_structure.main_annotation_file).parent.parent)[-9:-7:1]
+        baseline_string = str(
+            Path(self.product_structure.main_annotation_file).parent.parent
+        )[-9:-7:1]
         if baseline_string == "__":
             baseline = 0
         else:
@@ -270,8 +308,12 @@ class BIOMASSL2aProductReader:
             selected_reference_image,
         )
 
-        first_latitude_value = main_annotation_model.raster_image.first_latitude_value.value
-        first_longitude_value = main_annotation_model.raster_image.first_longitude_value.value
+        first_latitude_value = (
+            main_annotation_model.raster_image.first_latitude_value.value
+        )
+        first_longitude_value = (
+            main_annotation_model.raster_image.first_longitude_value.value
+        )
         latitude_spacing = main_annotation_model.raster_image.latitude_spacing.value
         longitude_spacing = main_annotation_model.raster_image.longitude_spacing.value
         number_of_samples = main_annotation_model.raster_image.number_of_samples
@@ -304,18 +346,30 @@ class BIOMASSL2aProductReader:
         # retro compatibility
         if main_annotation_model.input_information.vertical_wavenumbers is None:
             vertical_wavenumbers_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-                min=common_annotation_models_l2.FloatWithUnit(value=0.0, units=common_types.UomType.RAD_M),
-                max=common_annotation_models_l2.FloatWithUnit(value=0.0, units=common_types.UomType.RAD_M),
+                min=common_annotation_models_l2.FloatWithUnit(
+                    value=0.0, units=common_types.UomType.RAD_M
+                ),
+                max=common_annotation_models_l2.FloatWithUnit(
+                    value=0.0, units=common_types.UomType.RAD_M
+                ),
             )
         else:
-            vertical_wavenumbers_info = main_annotation_model.input_information.vertical_wavenumbers
+            vertical_wavenumbers_info = (
+                main_annotation_model.input_information.vertical_wavenumbers
+            )
         if main_annotation_model.input_information.height_of_ambiguity is None:
             height_of_ambiguity_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-                min=common_annotation_models_l2.FloatWithUnit(value=0.0, units=common_types.UomType.M),
-                max=common_annotation_models_l2.FloatWithUnit(value=0.0, units=common_types.UomType.M),
+                min=common_annotation_models_l2.FloatWithUnit(
+                    value=0.0, units=common_types.UomType.M
+                ),
+                max=common_annotation_models_l2.FloatWithUnit(
+                    value=0.0, units=common_types.UomType.M
+                ),
             )
         else:
-            height_of_ambiguity_info = main_annotation_model.input_information.height_of_ambiguity
+            height_of_ambiguity_info = (
+                main_annotation_model.input_information.height_of_ambiguity
+            )
 
         self.main_ads_input_information = BIOMASSL2aMainADSInputInformation(
             product_type=main_annotation_model.input_information.product_type.value,
@@ -323,73 +377,116 @@ class BIOMASSL2aProductReader:
             nominal_stack=main_annotation_model.input_information.nominal_stack,
             polarisation_list=main_annotation_model.input_information.polarisation_list,
             projection=main_annotation_model.input_information.projection.value,
-            footprint=[float(string) for string in main_annotation_model.input_information.footprint.value.split()],
+            footprint=[
+                float(string)
+                for string in main_annotation_model.input_information.footprint.value.split()
+            ],
             vertical_wavenumbers=vertical_wavenumbers_info,
             height_of_ambiguity=height_of_ambiguity_info,
             acquisition_list=main_annotation_model.input_information.acquisition_list,
         )
 
         if not self.product_type == "FP_TFH_L2A":
-            assert main_annotation_model.processing_parameters.upsampling_factor is not None
+            assert (
+                main_annotation_model.processing_parameters.upsampling_factor
+                is not None
+            )
 
-        processor_version = main_annotation_model.processing_parameters.processor_version
-        product_generation_time = main_annotation_model.processing_parameters.product_generation_time
-        general_configuration = main_annotation_model.processing_parameters.general_configuration_parameters
+        processor_version = (
+            main_annotation_model.processing_parameters.processor_version
+        )
+        product_generation_time = (
+            main_annotation_model.processing_parameters.product_generation_time
+        )
+        general_configuration = (
+            main_annotation_model.processing_parameters.general_configuration_parameters
+        )
 
-        compression_options = main_annotation_model.processing_parameters.compression_options
+        compression_options = (
+            main_annotation_model.processing_parameters.compression_options
+        )
 
-        product_resolution = main_annotation_model.processing_parameters.product_resolution.value
+        product_resolution = (
+            main_annotation_model.processing_parameters.product_resolution.value
+        )
 
         if not self.product_type == "FP_TFH_L2A":
-            upsampling_factor = main_annotation_model.processing_parameters.upsampling_factor
+            upsampling_factor = (
+                main_annotation_model.processing_parameters.upsampling_factor
+            )
 
         if not self.product_type == "FP_TFH_L2A":
             assert upsampling_factor is not None
 
         if self.product_type == "FP_FD__L2A":
-            assert main_annotation_model.processing_parameters.emphasized_forest_height is not None
-            assert main_annotation_model.processing_parameters.operational_mode is not None
+            assert (
+                main_annotation_model.processing_parameters.emphasized_forest_height
+                is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.operational_mode is not None
+            )
 
-            emphasized_forest_height = main_annotation_model.processing_parameters.emphasized_forest_height.value
-            operational_mode = main_annotation_model.processing_parameters.operational_mode.value
-            images_pair_selection = main_annotation_model.processing_parameters.images_pair_selection
-            assert main_annotation_model.processing_parameters.disable_ground_cancellation_flag is not None
+            emphasized_forest_height = (
+                main_annotation_model.processing_parameters.emphasized_forest_height.value
+            )
+            operational_mode = (
+                main_annotation_model.processing_parameters.operational_mode.value
+            )
+            images_pair_selection = (
+                main_annotation_model.processing_parameters.images_pair_selection
+            )
+            assert (
+                main_annotation_model.processing_parameters.disable_ground_cancellation_flag
+                is not None
+            )
             disable_ground_cancellation_flag = str_to_bool(
                 main_annotation_model.processing_parameters.disable_ground_cancellation_flag
             )
-            significance_level = main_annotation_model.processing_parameters.significance_level
-            numerical_determinant_limit = main_annotation_model.processing_parameters.numerical_determinant_limit
+            significance_level = (
+                main_annotation_model.processing_parameters.significance_level
+            )
+            numerical_determinant_limit = (
+                main_annotation_model.processing_parameters.numerical_determinant_limit
+            )
 
             assert emphasized_forest_height is not None
             assert disable_ground_cancellation_flag is not None
 
-            self.main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersFD(
-                processor_version,
-                product_generation_time,
-                general_configuration,
-                compression_options,
-                emphasized_forest_height,
-                operational_mode,
-                significance_level,
-                product_resolution,
-                numerical_determinant_limit,
-                upsampling_factor,
-                images_pair_selection,
-                disable_ground_cancellation_flag,
+            self.main_ads_processing_parameters = (
+                BIOMASSL2aMainADSProcessingParametersFD(
+                    processor_version,
+                    product_generation_time,
+                    general_configuration,
+                    compression_options,
+                    emphasized_forest_height,
+                    operational_mode,
+                    significance_level,
+                    product_resolution,
+                    numerical_determinant_limit,
+                    upsampling_factor,
+                    images_pair_selection,
+                    disable_ground_cancellation_flag,
+                )
             )
 
         elif self.product_type == "FP_FH__L2A":
             vertical_reflectivity_option = (
                 main_annotation_model.processing_parameters.vertical_reflectivity_option.value
             )
-            model_inversion = main_annotation_model.processing_parameters.model_inversion.value
+            model_inversion = (
+                main_annotation_model.processing_parameters.model_inversion.value
+            )
             spectral_decorrelation_compensation_flag = str_to_bool(
                 main_annotation_model.processing_parameters.spectral_decorrelation_compensation_flag
             )
             snr_decorrelation_compensation_flag = str_to_bool(
                 main_annotation_model.processing_parameters.snrdecorrelation_compensation
             )
-            if main_annotation_model.processing_parameters.correct_terrain_slopes_flag is None:
+            if (
+                main_annotation_model.processing_parameters.correct_terrain_slopes_flag
+                is None
+            ):
                 bps_logger.warning(
                     "Missing 'correct_terrain_slopes_flag' in L2A FH product Main Annotation, this will become an error in future releases"
                 )
@@ -405,86 +502,127 @@ class BIOMASSL2aProductReader:
             normalised_wavenumber_estimation_range = (
                 main_annotation_model.processing_parameters.normalised_wavenumber_estimation_range
             )
-            ground_to_volume_ratio_range = main_annotation_model.processing_parameters.ground_to_volume_ratio_range
+            ground_to_volume_ratio_range = (
+                main_annotation_model.processing_parameters.ground_to_volume_ratio_range
+            )
             temporal_decorrelation_estimation_range = (
                 main_annotation_model.processing_parameters.temporal_decorrelation_estimation_range
             )
             temporal_decorrelation_ground_to_volume_ratio = (
                 main_annotation_model.processing_parameters.temporal_decorrelation_ground_to_volume_ratio
             )
-            residual_decorrelation = main_annotation_model.processing_parameters.residual_decorrelation
+            residual_decorrelation = (
+                main_annotation_model.processing_parameters.residual_decorrelation
+            )
 
-            uncertainty_valid_values_limits = main_annotation_model.processing_parameters.uncertainty_validvalues_limits
+            uncertainty_valid_values_limits = (
+                main_annotation_model.processing_parameters.uncertainty_validvalues_limits
+            )
             vertical_wavenumber_valid_values_limits = (
                 main_annotation_model.processing_parameters.vertical_wavenumber_validvalues_limits
             )
-            lower_height_limit = main_annotation_model.processing_parameters.lower_height_limit
+            lower_height_limit = (
+                main_annotation_model.processing_parameters.lower_height_limit
+            )
             vertical_reflectivity_default_profile = (
                 main_annotation_model.processing_parameters.vertical_reflectivity_default_profile
             )
-            self.main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersFH(
-                processor_version,
-                product_generation_time,
-                general_configuration,
-                compression_options,
-                vertical_reflectivity_option,
-                model_inversion,
-                spectral_decorrelation_compensation_flag,
-                snr_decorrelation_compensation_flag,
-                correct_terrain_slopes_flag,
-                normalised_height_estimation_range,
-                normalised_wavenumber_estimation_range,
-                ground_to_volume_ratio_range,
-                temporal_decorrelation_estimation_range,
-                temporal_decorrelation_ground_to_volume_ratio,
-                residual_decorrelation,
-                product_resolution,
-                uncertainty_valid_values_limits,
-                vertical_wavenumber_valid_values_limits,
-                lower_height_limit,
-                upsampling_factor,
-                vertical_reflectivity_default_profile,
+            self.main_ads_processing_parameters = (
+                BIOMASSL2aMainADSProcessingParametersFH(
+                    processor_version,
+                    product_generation_time,
+                    general_configuration,
+                    compression_options,
+                    vertical_reflectivity_option,
+                    model_inversion,
+                    spectral_decorrelation_compensation_flag,
+                    snr_decorrelation_compensation_flag,
+                    correct_terrain_slopes_flag,
+                    normalised_height_estimation_range,
+                    normalised_wavenumber_estimation_range,
+                    ground_to_volume_ratio_range,
+                    temporal_decorrelation_estimation_range,
+                    temporal_decorrelation_ground_to_volume_ratio,
+                    residual_decorrelation,
+                    product_resolution,
+                    uncertainty_valid_values_limits,
+                    vertical_wavenumber_valid_values_limits,
+                    lower_height_limit,
+                    upsampling_factor,
+                    vertical_reflectivity_default_profile,
+                )
             )
 
         elif self.product_type == "FP_GN__L2A":
-            assert main_annotation_model.processing_parameters.emphasized_forest_height is not None
-            assert main_annotation_model.processing_parameters.operational_mode is not None
-            assert main_annotation_model.processing_parameters.compute_gnpower_flag is not None
-            assert main_annotation_model.processing_parameters.radiometric_calibration_flag is not None
-            assert main_annotation_model.processing_parameters.disable_ground_cancellation_flag is not None
-            assert main_annotation_model.processing_parameters.compression_options.ads.local_incidence_angle is not None
-            least_significant_digit = main_annotation_model.processing_parameters.compression_options.ads.local_incidence_angle.least_significant_digit
-            emphasized_forest_height = main_annotation_model.processing_parameters.emphasized_forest_height.value
-            operational_mode = main_annotation_model.processing_parameters.operational_mode.value
-            compute_gn_power_flag = str_to_bool(main_annotation_model.processing_parameters.compute_gnpower_flag)
+            assert (
+                main_annotation_model.processing_parameters.emphasized_forest_height
+                is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.operational_mode is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.compute_gnpower_flag
+                is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.radiometric_calibration_flag
+                is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.disable_ground_cancellation_flag
+                is not None
+            )
+            assert (
+                main_annotation_model.processing_parameters.compression_options.ads.local_incidence_angle
+                is not None
+            )
+            least_significant_digit = (
+                main_annotation_model.processing_parameters.compression_options.ads.local_incidence_angle.least_significant_digit
+            )
+            emphasized_forest_height = (
+                main_annotation_model.processing_parameters.emphasized_forest_height.value
+            )
+            operational_mode = (
+                main_annotation_model.processing_parameters.operational_mode.value
+            )
+            compute_gn_power_flag = str_to_bool(
+                main_annotation_model.processing_parameters.compute_gnpower_flag
+            )
             radiometric_calibration_flag = str_to_bool(
                 main_annotation_model.processing_parameters.radiometric_calibration_flag
             )
-            images_pair_selection = main_annotation_model.processing_parameters.images_pair_selection
+            images_pair_selection = (
+                main_annotation_model.processing_parameters.images_pair_selection
+            )
             disable_ground_cancellation_flag = str_to_bool(
                 main_annotation_model.processing_parameters.disable_ground_cancellation_flag
             )
 
             assert least_significant_digit is not None
             assert emphasized_forest_height is not None
-            self.main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersGN(
-                processor_version,
-                product_generation_time,
-                general_configuration,
-                compression_options,
-                least_significant_digit,
-                emphasized_forest_height,
-                operational_mode,
-                compute_gn_power_flag,
-                radiometric_calibration_flag,
-                product_resolution,
-                upsampling_factor,
-                images_pair_selection,
-                disable_ground_cancellation_flag,
+            self.main_ads_processing_parameters = (
+                BIOMASSL2aMainADSProcessingParametersGN(
+                    processor_version,
+                    product_generation_time,
+                    general_configuration,
+                    compression_options,
+                    least_significant_digit,
+                    emphasized_forest_height,
+                    operational_mode,
+                    compute_gn_power_flag,
+                    radiometric_calibration_flag,
+                    product_resolution,
+                    upsampling_factor,
+                    images_pair_selection,
+                    disable_ground_cancellation_flag,
+                )
             )
 
         elif self.product_type == "FP_TFH_L2A":
-            enable_super_resolution = str_to_bool(main_annotation_model.processing_parameters.enable_super_resolution)
+            enable_super_resolution = str_to_bool(
+                main_annotation_model.processing_parameters.enable_super_resolution
+            )
 
             self.main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersTOMOFH(
                 processor_version,
@@ -511,10 +649,14 @@ class BIOMASSL2aProductReader:
                     lut_fnf = np.array(ncfile_read[group_name].variables[var_name][:])
 
                 if var_name == "localIncidenceAngle":
-                    lut_local_incidence_angle = np.array(ncfile_read[group_name].variables[var_name][:])
+                    lut_local_incidence_angle = np.array(
+                        ncfile_read[group_name].variables[var_name][:]
+                    )
 
                 if var_name == "numberOfAverages":
-                    lut_number_of_averages = np.array(ncfile_read[group_name].variables[var_name][:])
+                    lut_number_of_averages = np.array(
+                        ncfile_read[group_name].variables[var_name][:]
+                    )
 
                 if var_name in [  # ACM
                     "layer1",
@@ -529,10 +671,14 @@ class BIOMASSL2aProductReader:
                 ]:
                     idx = int(var_name[-1]) - 1
                     if "lut_acm" not in locals():
-                        n, m = np.array(ncfile_read[group_name].variables[var_name][:]).shape
+                        n, m = np.array(
+                            ncfile_read[group_name].variables[var_name][:]
+                        ).shape
                         lut_acm = np.zeros((9, n, m))
 
-                    lut_acm[idx, :, :] = np.array(ncfile_read[group_name].variables[var_name][:])
+                    lut_acm[idx, :, :] = np.array(
+                        ncfile_read[group_name].variables[var_name][:]
+                    )
 
                 if var_name == "firstSample":
                     first_sample = ncfile_read[group_name].variables[var_name][:][0]
@@ -556,13 +702,19 @@ class BIOMASSL2aProductReader:
                     projection = ncfile_read[group_name].variables[var_name][:][0]
 
                 if var_name == "coordinateReferenceSystem":
-                    coordinateReferenceSystem = ncfile_read[group_name].variables[var_name][:][0]
+                    coordinateReferenceSystem = ncfile_read[group_name].variables[
+                        var_name
+                    ][:][0]
 
                 if var_name == "geodeticReferenceFrame":
-                    geodeticReferenceFrame = ncfile_read[group_name].variables[var_name][:][0]
+                    geodeticReferenceFrame = ncfile_read[group_name].variables[
+                        var_name
+                    ][:][0]
 
                 if var_name == "least_significant_digit":
-                    least_significant_digit = ncfile_read[group_name].variables[var_name][:][0]
+                    least_significant_digit = ncfile_read[group_name].variables[
+                        var_name
+                    ][:][0]
 
             if group_name == "FNF":
                 if self.product_type == "FP_FD__L2A":

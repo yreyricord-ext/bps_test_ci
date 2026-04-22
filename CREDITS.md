@@ -57,4 +57,3 @@ This project owes its success to the following people and organizations:
 - [IRI-2020](https://irimodel.org/IRI-2020/00_iri-License.txt): IRI-2020 model for ionospheric height derivation (see link for licence)
 
 For more information on Third-party Libraries, in particular about licensing conditions, refer to [BPS Software Reuse File (SRF)]().
-

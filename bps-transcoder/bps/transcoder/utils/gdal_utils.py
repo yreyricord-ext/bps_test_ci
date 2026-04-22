@@ -139,7 +139,9 @@ def write_geotiff(
 
     for data in data_list:
         if data.shape != dataset_shape:
-            raise RuntimeError(f"Unexpected data shape: {data.shape} != {dataset_shape}")
+            raise RuntimeError(
+                f"Unexpected data shape: {data.shape} != {dataset_shape}"
+            )
 
     data_type = _retrieve_data_type(data_list[0])
     driver: gdal.Driver = gdal.GetDriverByName("MEM")
@@ -152,11 +154,15 @@ def write_geotiff(
     )
     mem_dataset.SetSpatialRef(get_wgs84_spatial_reference(geotiff_conf.epsg_code))
 
-    polarimetric_interpretations = _retrieve_polarimetric_interpretation(geotiff_metadata)
+    polarimetric_interpretations = _retrieve_polarimetric_interpretation(
+        geotiff_metadata
+    )
 
     if polarimetric_interpretations is None:
         polarimetric_interpretations = number_of_bands * [None]
-    for band_index, (band_data, polarimetric_interpretation) in enumerate(zip(data_list, polarimetric_interpretations)):
+    for band_index, (band_data, polarimetric_interpretation) in enumerate(
+        zip(data_list, polarimetric_interpretations)
+    ):
         if nodata_mask is not None:
             band_data[nodata_mask] = geotiff_conf.nodata_value
         gdal_band_index = band_index + 1
@@ -164,7 +170,9 @@ def write_geotiff(
         gdal_band.WriteArray(band_data)
         gdal_band.SetNoDataValue(geotiff_conf.nodata_value)
         if polarimetric_interpretation is not None:
-            gdal_band.SetMetadataItem("POLARIMETRIC_INTERP", polarimetric_interpretation)
+            gdal_band.SetMetadataItem(
+                "POLARIMETRIC_INTERP", polarimetric_interpretation
+            )
         del gdal_band
 
     raster_metadata = {
@@ -179,10 +187,14 @@ def write_geotiff(
         raster_metadata["Swath"] = geotiff_metadata.swath
 
     if geotiff_metadata.matrix_representation is not None:
-        raster_metadata["MATRIX_REPRESENTATION"] = geotiff_metadata.matrix_representation
+        raster_metadata["MATRIX_REPRESENTATION"] = (
+            geotiff_metadata.matrix_representation
+        )
         if geotiff_metadata.matrix_representation == "SCATTERING":
             assert geotiff_metadata.polarizations is not None
-            raster_metadata["PolarisationsSequence"] = " ".join(geotiff_metadata.polarizations)
+            raster_metadata["PolarisationsSequence"] = " ".join(
+                geotiff_metadata.polarizations
+            )
 
     mem_dataset.SetDescription(geotiff_metadata.description)
 
@@ -210,11 +222,15 @@ def write_geotiff(
                 f"OVERVIEW_RESAMPLING={geotiff_conf.overview_resampling}",
             ]
         )
-        cog_dataset = driver_cog.CreateCopy(str(output_geotiff_file), mem_dataset, options=creation_options)
+        cog_dataset = driver_cog.CreateCopy(
+            str(output_geotiff_file), mem_dataset, options=creation_options
+        )
         cog_dataset.FlushCache()
         del cog_dataset
     elif geotiff_conf.output_driver == "GTiff":
-        mem_dataset.BuildOverviews(geotiff_conf.overview_resampling, geotiff_conf.overview_levels)
+        mem_dataset.BuildOverviews(
+            geotiff_conf.overview_resampling, geotiff_conf.overview_levels
+        )
 
         driver_gtiff: gdal.Driver = gdal.GetDriverByName("GTiff")
 
@@ -285,7 +301,9 @@ def read_geotiff(geotiff_file: Path, skip_data: bool = False) -> GeotiffData:
     # NOTE: In BIOMASS products, the GCP are assigned IDs '1', '2', ... so it
     # is enough to sort them to be sure that when the will be written by
     # write_geotiff, they will be assigned the same IDs.
-    gcp_list = [_from_gdal_gcp(gcp) for gcp in sorted(ds.GetGCPs(), key=lambda p: int(p.Id))]
+    gcp_list = [
+        _from_gdal_gcp(gcp) for gcp in sorted(ds.GetGCPs(), key=lambda p: int(p.Id))
+    ]
 
     return GeotiffData(
         data_list=data_list,

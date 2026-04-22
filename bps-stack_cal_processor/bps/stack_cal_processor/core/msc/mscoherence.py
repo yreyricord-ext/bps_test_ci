@@ -150,7 +150,9 @@ def compute_multisquint_coherence_multithreaded(
 
     # Prepare the downsampling step in azimuth direction.
     azimuth_space_step = np.diff(azimuth_space_axis[:2])[0]  # [m].
-    azimuth_filter_halfsize = round(0.5 * ms_coherence_conf.subband_azimuth_resolution / azimuth_space_step)
+    azimuth_filter_halfsize = round(
+        0.5 * ms_coherence_conf.subband_azimuth_resolution / azimuth_space_step
+    )
     azimuth_subsampling_indices = np.arange(
         azimuth_filter_halfsize,
         azimuth_space_axis.size - azimuth_filter_halfsize,
@@ -159,7 +161,13 @@ def compute_multisquint_coherence_multithreaded(
 
     # Prepare the downsampling step in azimuth direction.
     slant_range_space_step = np.diff(slant_range_space_axis[:2])[0]  # [m].
-    range_filter_size = 2 * round(0.5 * ms_coherence_conf.range_filter_window_size / slant_range_space_step) + 1
+    range_filter_size = (
+        2
+        * round(
+            0.5 * ms_coherence_conf.range_filter_window_size / slant_range_space_step
+        )
+        + 1
+    )
     range_subsampling_indices = np.arange(
         0,
         slant_range_space_axis.size,
@@ -191,7 +199,11 @@ def compute_multisquint_coherence_multithreaded(
     )
 
     # Prepare the output MS coherence.
-    ms_coh_shape = (azimuth_subsampling_indices.size, range_subsampling_indices.size, num_freq)
+    ms_coh_shape = (
+        azimuth_subsampling_indices.size,
+        range_subsampling_indices.size,
+        num_freq,
+    )
     cov_pp = np.zeros(ms_coh_shape, dtype=dtypes.float_dtype)
     cov_ss = np.zeros(ms_coh_shape, dtype=dtypes.float_dtype)
     cov_ps = np.zeros(ms_coh_shape, dtype=dtypes.complex_dtype)
@@ -220,8 +232,12 @@ def compute_multisquint_coherence_multithreaded(
             pass
 
     # Applt averaging alog the azimuth direction.
-    azimuth_space_substep = np.diff(azimuth_space_axis[azimuth_subsampling_indices[:2]])[0]
-    azimuth_boxcar_size = ceil(ms_coherence_conf.azimuth_filter_window_size / azimuth_space_substep)
+    azimuth_space_substep = np.diff(
+        azimuth_space_axis[azimuth_subsampling_indices[:2]]
+    )[0]
+    azimuth_boxcar_size = ceil(
+        ms_coherence_conf.azimuth_filter_window_size / azimuth_space_substep
+    )
     azimuth_boxcar = np.ones((azimuth_boxcar_size,), dtype=dtypes.float_dtype)
     if azimuth_boxcar.size > 1:
         cov_pp = sp.ndimage.convolve1d(cov_pp, azimuth_boxcar, axis=0, mode="constant")

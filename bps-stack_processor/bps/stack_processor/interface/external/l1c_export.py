@@ -37,7 +37,10 @@ from bps.stack_cal_processor.core.filtering import (
     build_sparse_uniform_filter_matrix,
 )
 from bps.stack_cal_processor.core.floating_precision import EstimationDType
-from bps.stack_cal_processor.core.msc.utils import compute_ionosphere_axes, los_range_ground_to_altitude
+from bps.stack_cal_processor.core.msc.utils import (
+    compute_ionosphere_axes,
+    los_range_ground_to_altitude,
+)
 from bps.stack_cal_processor.core.signal_processing import compute_coherence
 from bps.stack_cal_processor.core.utils import (
     compute_spatial_azimuth_shifts,
@@ -156,13 +159,20 @@ def export_l1c_product(
 
     """
     # Just shortcuts.
-    coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
-    primary_product = stack_pre_proc_exec_products["l1a_product_data"][coreg_primary_image_index]
+    coreg_primary_image_index = stack_pre_proc_exec_products[
+        "coreg_primary_image_index"
+    ]
+    primary_product = stack_pre_proc_exec_products["l1a_product_data"][
+        coreg_primary_image_index
+    ]
     secondary_product = stack_pre_proc_exec_products["l1a_product_data"][image_index]
 
     # Compute the coherence for LUTs and stats, and possibly visualization.
     flattening_phases = stack_cal_proc_exec_products["flattening_phases"]
-    if aux_pps.skp_phase_calibration.skp_phase_estimation_flag and aux_pps.skp_phase_calibration.phase_correction_flag:
+    if (
+        aux_pps.skp_phase_calibration.skp_phase_estimation_flag
+        and aux_pps.skp_phase_calibration.phase_correction_flag
+    ):
         flattening_phases = np.zeros_like(flattening_phases)
 
     coherences = _compute_coherences(
@@ -175,7 +185,9 @@ def export_l1c_product(
 
     coh_index = 0
     if EPolarization.hh in stack_pre_proc_exec_products["stack_polarizations"]:
-        coh_index = stack_pre_proc_exec_products["stack_polarizations"].index(EPolarization.hh)
+        coh_index = stack_pre_proc_exec_products["stack_polarizations"].index(
+            EPolarization.hh
+        )
     ref_coherence = coherences[coh_index]
 
     # The LUT for the current data.
@@ -232,9 +244,9 @@ def export_l1c_product(
         processed_polarizations=stack_pre_proc_exec_products["stack_polarizations"],
         cross_pol_method=aux_pps.general.polarization_combination_method,
         l1a_product=stack_pre_proc_exec_products["l1a_product_data"][image_index],
-        actualized_coregistration_parameters=stack_coreg_exec_products["actualized_coregistration_parameters"][
-            image_index
-        ],
+        actualized_coregistration_parameters=stack_coreg_exec_products[
+            "actualized_coregistration_parameters"
+        ][image_index],
     )
 
     # The stack coregistration parameters.
@@ -245,7 +257,9 @@ def export_l1c_product(
         secondary_image=job_order.input_stack[image_index].name,
         azimuth_coreg_shifts=lut_data["azimuthCoregistrationShifts"],
         range_coreg_shifts=lut_data["rangeCoregistrationShifts"],
-        normal_baseline=stack_pre_proc_exec_products["stack_spatial_baselines"][image_index],
+        normal_baseline=stack_pre_proc_exec_products["stack_spatial_baselines"][
+            image_index
+        ],
         l1a_product=stack_pre_proc_exec_products["l1a_product_data"][image_index],
     )
 
@@ -266,8 +280,12 @@ def export_l1c_product(
         calibration_products=stack_cal_proc_exec_products["calibration_products"],
         stack_polarizations=stack_pre_proc_exec_products["stack_polarizations"],
         rfi_indices=stack_pre_proc_exec_products["rfi_indices"][image_index],
-        faraday_decorrelation=stack_pre_proc_exec_products["faraday_rotations"][image_index],
-        invalid_residual_shifts_ratio=lut_shift_exec_products["invalid_residual_shifts_ratios"][image_index],
+        faraday_decorrelation=stack_pre_proc_exec_products["faraday_rotations"][
+            image_index
+        ],
+        invalid_residual_shifts_ratio=lut_shift_exec_products[
+            "invalid_residual_shifts_ratios"
+        ][image_index],
         overall_product_quality_index=overall_product_quality_index,
         coherences=[_abs_or_zero(coh) for coh in coherences],
     )
@@ -358,28 +376,38 @@ def export_l1c_products(
 
     """
     # Just a couple of shortcuts.
-    coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
-    calib_reference_image_index = stack_cal_proc_exec_products["calib_reference_image_index"]
+    coreg_primary_image_index = stack_pre_proc_exec_products[
+        "coreg_primary_image_index"
+    ]
+    calib_reference_image_index = stack_cal_proc_exec_products[
+        "calib_reference_image_index"
+    ]
 
     # The stack ROI.
     stack_roi = stack_pre_proc_exec_products["stack_roi"]
 
     # The primary data, LUTs, etc.
-    sar_primary_data = stack_pre_proc_exec_products["l1a_product_data"][coreg_primary_image_index]
+    sar_primary_data = stack_pre_proc_exec_products["l1a_product_data"][
+        coreg_primary_image_index
+    ]
 
     # The full primary axes.
     full_primary_axes = (
-        get_time_axis(sar_primary_data.raster_info_list[0], axis=0, roi=stack_roi, absolute=True)[0],
-        get_time_axis(sar_primary_data.raster_info_list[0], axis=1, roi=stack_roi, absolute=True)[0],
+        get_time_axis(
+            sar_primary_data.raster_info_list[0], axis=0, roi=stack_roi, absolute=True
+        )[0],
+        get_time_axis(
+            sar_primary_data.raster_info_list[0], axis=1, roi=stack_roi, absolute=True
+        )[0],
     )
 
     # Read the coregistration shifts of the coreg primary
-    primary_coreg_azimuth_shifts = lut_shift_exec_products["lut_data"][coreg_primary_image_index][
-        "azimuthCoregistrationShifts"
-    ]
-    primary_coreg_range_shifts = lut_shift_exec_products["lut_data"][coreg_primary_image_index][
-        "rangeCoregistrationShifts"
-    ]
+    primary_coreg_azimuth_shifts = lut_shift_exec_products["lut_data"][
+        coreg_primary_image_index
+    ]["azimuthCoregistrationShifts"]
+    primary_coreg_range_shifts = lut_shift_exec_products["lut_data"][
+        coreg_primary_image_index
+    ]["rangeCoregistrationShifts"]
 
     # Compute the LUT no-data mask.
     lut_primary_axes = (
@@ -448,8 +476,12 @@ def _compute_stack_unique_id(
     stack_data_specs: StackDataSpecs,
 ) -> StackUniqueID:
     """Compute the stack's unique ID."""
-    coreg_primary_image_index = stack_pre_proc_exec_products["coreg_primary_image_index"]
-    primary_product = stack_pre_proc_exec_products["l1a_product_data"][coreg_primary_image_index]
+    coreg_primary_image_index = stack_pre_proc_exec_products[
+        "coreg_primary_image_index"
+    ]
+    primary_product = stack_pre_proc_exec_products["l1a_product_data"][
+        coreg_primary_image_index
+    ]
 
     stack_roi = stack_pre_proc_exec_products["stack_roi"]
     if stack_roi is None:
@@ -492,8 +524,12 @@ def _compute_stack_unique_id(
         mission_phase=primary_product.mission_phase_id,
         global_coverage_id=primary_product.global_coverage_id,
         major_cycle_id=primary_product.major_cycle_id,
-        latitude_deg=np.mean(stack_pre_proc_exec_products["stack_footprint"], axis=0)[0],
-        longitude_deg=np.mean(stack_pre_proc_exec_products["stack_footprint"], axis=0)[1],
+        latitude_deg=np.mean(stack_pre_proc_exec_products["stack_footprint"], axis=0)[
+            0
+        ],
+        longitude_deg=np.mean(stack_pre_proc_exec_products["stack_footprint"], axis=0)[
+            1
+        ],
         orbit_direction=primary_product.orbit_direction,
         version=job_order.output_path.product_baseline,
         creation_timestamp=stack_pre_proc_exec_products["stack_creation_stamp"],
@@ -547,7 +583,9 @@ def _update_sar_product_grid(
     stack_start_time = stack_sar_data.start_time
     if roi is not None:
         stack_num_lines = roi[2]
-        stack_start_time = stack_sar_data.start_time + roi[0] * primary_sar_data.az_time_interval
+        stack_start_time = (
+            stack_sar_data.start_time + roi[0] * primary_sar_data.az_time_interval
+        )
 
     # Update the number of lines, also for the primary. This operation can be
     # done multiple times. It's safe.
@@ -601,7 +639,9 @@ def _update_sar_product_grid(
 
     # Update the swath info.
     for i in range(stack_sar_data.channels):
-        stack_sar_data.swath_info_list[i].acquisition_start_time = stack_sar_data.start_time
+        stack_sar_data.swath_info_list[i].acquisition_start_time = (
+            stack_sar_data.start_time
+        )
 
 
 def _fill_stack_luts(
@@ -692,7 +732,9 @@ def _fill_stack_luts(
     # We guarantee consistency between L1c and L2, we ensure that we compute
     # the flattning phases screens exactly as computed in the SKP (if enabled).
     # Populate DSI's and Kz's, by default we use 64-bit for those.
-    dsi_dtype = EstimationDType.from_32bit_flag(use_32bit_flag=aux_pps.skp_phase_calibration.use_32bit_flag).float_dtype
+    dsi_dtype = EstimationDType.from_32bit_flag(
+        use_32bit_flag=aux_pps.skp_phase_calibration.use_32bit_flag
+    ).float_dtype
 
     azimuth_window_size = max(2 * np.diff(lut_azm_i[0:2]) - 1, 1)
     if azimuth_window_size >= 3:
@@ -733,13 +775,19 @@ def _fill_stack_luts(
     if (
         MSC_NAME in calibration_products
         and calibration_products[MSC_NAME]["is_solution_usable"]
-        and calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index] is not None
+        and calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index]
+        is not None
     ):
-        iono_output = calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index]
+        iono_output = calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][
+            image_index
+        ]
         stack_lut["ionospherePhaseScreens"] = iono_output.iono_layer_phase_screens
 
     # The SKP-calibration products.
-    if SKP_NAME in calibration_products and calibration_products[SKP_NAME]["is_solution_usable"]:
+    if (
+        SKP_NAME in calibration_products
+        and calibration_products[SKP_NAME]["is_solution_usable"]
+    ):
         skp_products = calibration_products[SKP_NAME]
         stack_lut["skpCalibrationPhaseScreen"] = (
             skp_products["skp_calibration_phase_screen"][image_index] * lut_nodata_mask
@@ -748,7 +796,12 @@ def _fill_stack_luts(
             skp_products["skp_calibration_phase_screen_quality"] * lut_nodata_mask
         )
 
-        dsi_mismatch = np.max(np.abs(skp_products["skp_flattening_phase_screen"][image_index] - flattening_phases))
+        dsi_mismatch = np.max(
+            np.abs(
+                skp_products["skp_flattening_phase_screen"][image_index]
+                - flattening_phases
+            )
+        )
         if dsi_mismatch > np.finfo(np.float32).eps:
             raise RuntimeError(
                 f"DSI used by {SKP_NAME} are not consistent with flatteningPhaseScreen. Mismatch [rad]: {dsi_mismatch}"
@@ -756,7 +809,8 @@ def _fill_stack_luts(
 
     return (
         stack_lut,
-        np.nanmean(coreg_azimuth_shifts[0]) * stack_data_specs.azimuth_sampling_step,  # [s].
+        np.nanmean(coreg_azimuth_shifts[0])
+        * stack_data_specs.azimuth_sampling_step,  # [s].
     )
 
 
@@ -805,14 +859,21 @@ def _fill_stack_insar_parameters(
     """
     # Some optional by-products.
     azimuth_central_frequency = (
-        stack_data_specs.azimuth_central_frequency if stack_data_specs.azimuth_central_frequency is not None else 0.0
+        stack_data_specs.azimuth_central_frequency
+        if stack_data_specs.azimuth_central_frequency is not None
+        else 0.0
     )
     azimuth_common_bandwidth = (
-        stack_data_specs.azimuth_bandwidths[0] if stack_data_specs.azimuth_central_frequency is not None else 0.0
+        stack_data_specs.azimuth_bandwidths[0]
+        if stack_data_specs.azimuth_central_frequency is not None
+        else 0.0
     )
 
     # The products of the AZF, if enabled.
-    if AZF_NAME in calibration_products and calibration_products[AZF_NAME]["is_solution_usable"]:
+    if (
+        AZF_NAME in calibration_products
+        and calibration_products[AZF_NAME]["is_solution_usable"]
+    ):
         azf_products = calibration_products[AZF_NAME]
         azimuth_common_bandwidth = azf_products["azimuth_common_bandwidth"]
         azimuth_central_frequency = azf_products["azimuth_central_frequency"]
@@ -822,12 +883,21 @@ def _fill_stack_insar_parameters(
     slow_ionosphere_range_phase_screen = 0.0
     slow_ionosphere_quality = 0.0
     slow_ionosphere_removal_interferometric_pairs = []
-    if IOB_NAME in calibration_products and calibration_products[IOB_NAME]["is_solution_usable"]:
+    if (
+        IOB_NAME in calibration_products
+        and calibration_products[IOB_NAME]["is_solution_usable"]
+    ):
         iob_products = calibration_products[IOB_NAME]
-        slow_ionosphere_azimuth_phase_screen = iob_products["slow_ionosphere_azimuth_phase_screens"][image_index]
-        slow_ionosphere_range_phase_screen = iob_products["slow_ionosphere_range_phase_screens"][image_index]
+        slow_ionosphere_azimuth_phase_screen = iob_products[
+            "slow_ionosphere_azimuth_phase_screens"
+        ][image_index]
+        slow_ionosphere_range_phase_screen = iob_products[
+            "slow_ionosphere_range_phase_screens"
+        ][image_index]
         slow_ionosphere_quality = iob_products["slow_ionosphere_qualities"][image_index]
-        slow_ionosphere_removal_interferometric_pairs = iob_products["interferometric_pairs"]
+        slow_ionosphere_removal_interferometric_pairs = iob_products[
+            "interferometric_pairs"
+        ]
 
     # The products of the MSC module.
     low_resolution_flag = False
@@ -838,18 +908,31 @@ def _fill_stack_insar_parameters(
     iono_layer_altitudes = []
     coherence_check_value = 0.0
     iono_correction_flag = False
-    if MSC_NAME in calibration_products and calibration_products[MSC_NAME]["is_solution_usable"]:
+    if (
+        MSC_NAME in calibration_products
+        and calibration_products[MSC_NAME]["is_solution_usable"]
+    ):
         msc_products = calibration_products[MSC_NAME]
         low_resolution_flag = msc_products["low_resolution_switches"][image_index]
         azimuth_phase_slope = msc_products["azimuth_phase_slopes"][image_index]
         range_phase_slope = msc_products["range_phase_slopes"][image_index]
-        iono_correction_flag = msc_products["ionosphere_estimation_outputs"][image_index] is not None
+        iono_correction_flag = (
+            msc_products["ionosphere_estimation_outputs"][image_index] is not None
+        )
         if iono_correction_flag:
-            coherence_check_value = msc_products["coherence_checks"][image_index].improvement
-            azimuth_shift = msc_products["azimuth_shift_outputs"][image_index].azimuth_shift
-            azimuth_frequency_centroid = msc_products["azimuth_shift_outputs"][image_index].azimuth_frequency_centroid
+            coherence_check_value = msc_products["coherence_checks"][
+                image_index
+            ].improvement
+            azimuth_shift = msc_products["azimuth_shift_outputs"][
+                image_index
+            ].azimuth_shift
+            azimuth_frequency_centroid = msc_products["azimuth_shift_outputs"][
+                image_index
+            ].azimuth_frequency_centroid
             iono_layer_altitudes = los_range_ground_to_altitude(
-                msc_products["ionosphere_estimation_outputs"][image_index].ionosphere_layer_ranges,
+                msc_products["ionosphere_estimation_outputs"][
+                    image_index
+                ].ionosphere_layer_ranges,
                 incidence_angle=incidence_angle,
             )
 
@@ -858,14 +941,25 @@ def _fill_stack_insar_parameters(
     skp_calibration_phase_screen_std = 0.0
     skp_calibration_phase_screen_var = 0.0
     skp_calibration_phase_screen_mad = 0.0
-    if SKP_NAME in calibration_products and calibration_products[SKP_NAME]["is_solution_usable"]:
-        skp_calibration_phases_statistics_current_frame = calibration_products[SKP_NAME][
-            "skp_calibration_phases_statistics"
-        ][image_index]
-        skp_calibration_phase_screen_mean = skp_calibration_phases_statistics_current_frame.avg_phase
-        skp_calibration_phase_screen_std = skp_calibration_phases_statistics_current_frame.std_phase
-        skp_calibration_phase_screen_var = skp_calibration_phases_statistics_current_frame.var_phase
-        skp_calibration_phase_screen_mad = skp_calibration_phases_statistics_current_frame.mad_phase
+    if (
+        SKP_NAME in calibration_products
+        and calibration_products[SKP_NAME]["is_solution_usable"]
+    ):
+        skp_calibration_phases_statistics_current_frame = calibration_products[
+            SKP_NAME
+        ]["skp_calibration_phases_statistics"][image_index]
+        skp_calibration_phase_screen_mean = (
+            skp_calibration_phases_statistics_current_frame.avg_phase
+        )
+        skp_calibration_phase_screen_std = (
+            skp_calibration_phases_statistics_current_frame.std_phase
+        )
+        skp_calibration_phase_screen_var = (
+            skp_calibration_phases_statistics_current_frame.var_phase
+        )
+        skp_calibration_phase_screen_mad = (
+            skp_calibration_phases_statistics_current_frame.mad_phase
+        )
 
     # The reference image name.
     calib_reference_image_name = job_order.input_stack[calib_reference_image_index].name
@@ -914,7 +1008,9 @@ def _fill_stack_quality(
         skp_product = calibration_products[SKP_NAME]
         skp_decomposition_index = skp_product["skp_decomposition_index"]
         if skp_product["is_solution_usable"]:
-            invalid_skp_calibration_phase_screen_ratio = skp_product["invalid_skp_calibration_phase_screen_ratio"]
+            invalid_skp_calibration_phase_screen_ratio = skp_product[
+                "invalid_skp_calibration_phase_screen_ratio"
+            ]
 
     # NOTE: We need to force a conversion to int since np.uint32 is not
     # supported by XSD.
@@ -939,7 +1035,9 @@ def _fill_stack_quality(
                 coherence_max=np.nanmax(coherence),
                 coherence_median=np.nanmedian(coherence),
                 coherence_histogram=(
-                    BIOMASSStackQualityParameters.CoherenceHistogram.from_coherence_abs(coherence)
+                    BIOMASSStackQualityParameters.CoherenceHistogram.from_coherence_abs(
+                        coherence
+                    )
                     if coherence.size > 1
                     else BIOMASSStackQualityParameters.CoherenceHistogram(
                         bins=np.array([], dtype=np.float64),
@@ -988,8 +1086,12 @@ def _fill_stack_processing_parameters(
         polarization_combination_method=translate_common.translate_polarisation_combination_method_to_model(
             cross_pol_method
         ),
-        primary_image_selection_method=_map_selection_info_to_selection_method(primary_image_info),
-        coregistration_method=actualized_coregistration_parameters["coregistration_method"],
+        primary_image_selection_method=_map_selection_info_to_selection_method(
+            primary_image_info
+        ),
+        coregistration_method=actualized_coregistration_parameters[
+            "coregistration_method"
+        ],
         height_model=HeightModelType(
             value=l1a_product.height_model.value,
             version=l1a_product.height_model.version,
@@ -1016,7 +1118,9 @@ def _fill_stack_processing_parameters(
         multi_squint_calibration_multi_squint_low_res_coherence_azimuth_window_size=aux_pps.multi_squint_calibration.multi_squint_coherence_low_res_azimuth_window_size,
         multi_squint_calibration_multi_squint_low_res_coherence_range_window_size=aux_pps.multi_squint_calibration.multi_squint_coherence_low_res_range_window_size,
         skp_phase_calibration_flag=aux_pps.skp_phase_calibration.skp_phase_estimation_flag,
-        skp_phase_correction_flag=skp_phase_correction_flag(aux_pps.skp_phase_calibration),
+        skp_phase_correction_flag=skp_phase_correction_flag(
+            aux_pps.skp_phase_calibration
+        ),
         skp_phase_correction_flattening_only_flag=skp_phase_correction_flattening_only_flag(
             aux_pps.skp_phase_calibration
         ),
@@ -1046,10 +1150,15 @@ def _fill_ionosphere_axes(
     if (
         MSC_NAME in calibration_products
         and calibration_products[MSC_NAME]["is_solution_usable"]
-        and calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index] is not None
+        and calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index]
+        is not None
     ):
-        iono_output = calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][image_index]
-        iono_slant_range_axis = calibration_products[MSC_NAME]["ionosphere_slant_range_space_axes"][image_index]
+        iono_output = calibration_products[MSC_NAME]["ionosphere_estimation_outputs"][
+            image_index
+        ]
+        iono_slant_range_axis = calibration_products[MSC_NAME][
+            "ionosphere_slant_range_space_axes"
+        ][image_index]
         ionosphere_azimuth_axis, ionosphere_slant_range_axis = compute_ionosphere_axes(
             ionosphere_azimuth_space_axis=iono_output.azimuth_iono_space_axis,
             ionosphere_slant_range_space_axis=iono_slant_range_axis,
@@ -1096,7 +1205,9 @@ def _fill_stack_coregistration_parameters(
         average_azimuth_coregistration_shift=average_azimuth_coreg_shifts,
         average_range_coregistration_shift=average_range_coreg_shifts,
         normal_baseline=normal_baseline,
-        polarization_used=translate_polarization(aux_pps.coregistration.polarization_used),
+        polarization_used=translate_polarization(
+            aux_pps.coregistration.polarization_used
+        ),
     )
 
 
@@ -1273,7 +1384,9 @@ def _compute_overall_products_quality_indices(
     stack_quality_bitset[:, 0] = input_quality_bitset[coreg_primary_image_index]
     stack_quality_bitset[:, 1] = input_quality_bitset[calib_reference_image_index]
     for i in range(num_images):
-        stack_quality_bitset[i, 2] = np.any(input_quality_bitset[np.arange(num_images) != i])
+        stack_quality_bitset[i, 2] = np.any(
+            input_quality_bitset[np.arange(num_images) != i]
+        )
 
     # Pack the all quality bitsets.
     quality_bitsets = np.hstack(

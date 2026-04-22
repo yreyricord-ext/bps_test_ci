@@ -175,11 +175,15 @@ def translate_int_cal_sequences_from_model(
         coeffs[(pol, doublet, role)] = value
 
     return IntCalSequence(
-        time=PreciseDateTime.from_utc_string(model.reference_time), drifts=drifts, excitation_coeffs=coeffs
+        time=PreciseDateTime.from_utc_string(model.reference_time),
+        drifts=drifts,
+        excitation_coeffs=coeffs,
     )
 
 
-def translate_noise_sequence_from_model(model: models.NoiseSequenceType) -> NoiseSequence:
+def translate_noise_sequence_from_model(
+    model: models.NoiseSequenceType,
+) -> NoiseSequence:
     """Translate noise sequence annotations from model"""
     return NoiseSequence(
         time=PreciseDateTime.from_utc_string(model.reference_time),
@@ -198,7 +202,10 @@ def translate_iobpr_measurements_from_model(
         value = power_ratio.value
         power_ratios[pol] = value
 
-    return IOBPRMeasure(time=PreciseDateTime.from_utc_string(model.reference_time), power_ratios=power_ratios)
+    return IOBPRMeasure(
+        time=PreciseDateTime.from_utc_string(model.reference_time),
+        power_ratios=power_ratios,
+    )
 
 
 def translate_annotation_from_model(
@@ -206,13 +213,19 @@ def translate_annotation_from_model(
 ) -> L1PreProcAnnotations:
     """Translate annotation from model"""
     echo_baq_compression = translate_compression_level_from_model(model.ispformat.echo)
-    calibration_baq_compression = translate_compression_level_from_model(model.ispformat.calibration)
-    noise_baq_compression = translate_compression_level_from_model(model.ispformat.noise)
+    calibration_baq_compression = translate_compression_level_from_model(
+        model.ispformat.calibration
+    )
+    noise_baq_compression = translate_compression_level_from_model(
+        model.ispformat.noise
+    )
 
     corrupted_packets = model.isperrors.num_corrupted_packets
     missing_packets = model.isperrors.num_missing_packets
 
-    raw_data_statistics = [translate_raw_data_statistics(stats) for stats in model.raw_data_statistics]
+    raw_data_statistics = [
+        translate_raw_data_statistics(stats) for stats in model.raw_data_statistics
+    ]
 
     noise_preamble_present = model.noise_data.preamble_present
     noise_postamble_present = model.noise_data.postamble_present
@@ -221,11 +234,16 @@ def translate_annotation_from_model(
     for delay in model.channel_delays.channel_delay:
         channel_delays[delay.polarization.value] = delay.value
 
-    channel_imbalance_tx = complex(model.channel_imbalance.tx.real, model.channel_imbalance.tx.imag)
-    channel_imbalance_rx = complex(model.channel_imbalance.rx.real, model.channel_imbalance.rx.imag)
+    channel_imbalance_tx = complex(
+        model.channel_imbalance.tx.real, model.channel_imbalance.tx.imag
+    )
+    channel_imbalance_rx = complex(
+        model.channel_imbalance.rx.real, model.channel_imbalance.rx.imag
+    )
 
     chirp_replica_parameters = {
-        pars.polarization.value: translate_chirp_replica_parameters(pars) for pars in model.chirp_replica_parameters
+        pars.polarization.value: translate_chirp_replica_parameters(pars)
+        for pars in model.chirp_replica_parameters
     }
 
     return L1PreProcAnnotations(
@@ -243,13 +261,17 @@ def translate_annotation_from_model(
         channel_imbalance_tx=channel_imbalance_tx,
         channel_imbalance_rx=channel_imbalance_rx,
         chirp_replica_parameters=chirp_replica_parameters,
-        int_cal_sequences=[translate_int_cal_sequences_from_model(data) for data in model.internal_calibration_data],
+        int_cal_sequences=[
+            translate_int_cal_sequences_from_model(data)
+            for data in model.internal_calibration_data
+        ],
         noise_preamble_h=translate_noise_sequence_from_model(model.noise_preamble_h),
         noise_preamble_v=translate_noise_sequence_from_model(model.noise_preamble_v),
         noise_postamble_h=translate_noise_sequence_from_model(model.noise_postamble_h),
         noise_postamble_v=translate_noise_sequence_from_model(model.noise_postamble_v),
         iobpr_measurements=[
-            translate_iobpr_measurements_from_model(data) for data in model.in_out_band_power_ratio_data
+            translate_iobpr_measurements_from_model(data)
+            for data in model.in_out_band_power_ratio_data
         ],
     )
 

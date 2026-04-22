@@ -39,7 +39,9 @@ class BIOMASSL2bAGBProductReader:
         product_type = product_folder_name[4:14]
         if product_type not in "FP_AGB_L2B":
             bps_logger.error(
-                "Not recognized input L2b product from job order, file name not valid: {}".format(product_path)
+                "Not recognized input L2b product from job order, file name not valid: {}".format(
+                    product_path
+                )
             )
 
         self.product_path = product_path
@@ -83,9 +85,15 @@ class BIOMASSL2bAGBProductReader:
 
         metadata_property = root.find("eop:metaDataProperty", MPH_NAMESPACES)
         if metadata_property:
-            earth_obs_md = metadata_property.find("bio:EarthObservationMetaData", MPH_NAMESPACES)
-            self.agb_tile_status = agbTileStatus(earth_obs_md.find("bio:agbTileStatus", MPH_NAMESPACES).text)
-            self.agb_tile_iteration = np.uint8(earth_obs_md.find("bio:agbTileIteration", MPH_NAMESPACES).text)
+            earth_obs_md = metadata_property.find(
+                "bio:EarthObservationMetaData", MPH_NAMESPACES
+            )
+            self.agb_tile_status = agbTileStatus(
+                earth_obs_md.find("bio:agbTileStatus", MPH_NAMESPACES).text
+            )
+            self.agb_tile_iteration = np.uint8(
+                earth_obs_md.find("bio:agbTileIteration", MPH_NAMESPACES).text
+            )
 
         self.product_doi = get_metadata(root).doi
 
@@ -121,8 +129,12 @@ class BIOMASSL2bAGBProductReader:
 
                 # RasterXSize: longitude size
                 # RasterYSize: latitude size
-                longitude_vec = geotransform[0] + geotransform[1] * np.arange(data_driver.RasterXSize)
-                latitude_vec = geotransform[3] + geotransform[5] * np.arange(data_driver.RasterYSize)
+                longitude_vec = geotransform[0] + geotransform[1] * np.arange(
+                    data_driver.RasterXSize
+                )
+                latitude_vec = geotransform[3] + geotransform[5] * np.arange(
+                    data_driver.RasterYSize
+                )
 
             key = "agb"
             if "_i_agb_std_dev.tiff" in file_path:
@@ -136,11 +148,15 @@ class BIOMASSL2bAGBProductReader:
 
             # Read COG metadata
             metadata_read = data_driver.GetMetadata()
-            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")["COMPRESSION"]
+            metadata_read["COMPRESSION"] = data_driver.GetMetadata("IMAGE_STRUCTURE")[
+                "COMPRESSION"
+            ]
 
             ### TO BE REMOVED, RETRO COMPATIBILITY for OLD GEOTIFF TAGS
             if "TIFFTAG_IMAGEDESCRIPTION" not in metadata_read.keys():
-                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read["ImageDescription"]
+                metadata_read["TIFFTAG_IMAGEDESCRIPTION"] = metadata_read[
+                    "ImageDescription"
+                ]
                 metadata_read["TIFFTAG_SOFTWARE"] = metadata_read["Software"]
                 metadata_read["TIFFTAG_DATETIME"] = metadata_read["DateTime"]
             ###
@@ -149,8 +165,18 @@ class BIOMASSL2bAGBProductReader:
                 metadata_read["GeographicTypeGeoKey"] = 4030
 
             metadata_dict[key] = BIOMASSL2bAGBProductMeasurement.MetadataCOG(
-                metadata_read["tileID"].replace("'", "").replace("[", "").replace("]", "").split(", "),
-                [metadata_read["basinID"].replace("'", "").replace("[", "").replace("]", "").split(", ")],
+                metadata_read["tileID"]
+                .replace("'", "")
+                .replace("[", "")
+                .replace("]", "")
+                .split(", "),
+                [
+                    metadata_read["basinID"]
+                    .replace("'", "")
+                    .replace("[", "")
+                    .replace("]", "")
+                    .split(", ")
+                ],
                 metadata_read["COMPRESSION"],
                 metadata_read["TIFFTAG_IMAGEDESCRIPTION"],
                 metadata_read["TIFFTAG_SOFTWARE"],
@@ -196,14 +222,22 @@ class BIOMASSL2bAGBProductReader:
         tile_id_list = [main_annotation_model.product.tile_id]  # one element list
         basin_id_list = main_annotation_model.product.basin_id.id
         product_type = main_annotation_model.product.product_type.value
-        start_time = translate_common.translate_datetime(main_annotation_model.product.start_time)
-        stop_time = translate_common.translate_datetime(main_annotation_model.product.stop_time)
-        radar_carrier_frequency = main_annotation_model.product.radar_carrier_frequency.value
+        start_time = translate_common.translate_datetime(
+            main_annotation_model.product.start_time
+        )
+        stop_time = translate_common.translate_datetime(
+            main_annotation_model.product.stop_time
+        )
+        radar_carrier_frequency = (
+            main_annotation_model.product.radar_carrier_frequency.value
+        )
         mission_phase_id = main_annotation_model.product.mission_phase_id.value
         sensor_mode = main_annotation_model.product.sensor_mode.value
         global_coverage_id = self.parsed_product_name.coverage
 
-        baseline_string = str(Path(self.product_structure.main_annotation_file).parent.parent)[-9:-7:1]
+        baseline_string = str(
+            Path(self.product_structure.main_annotation_file).parent.parent
+        )[-9:-7:1]
         if baseline_string == "__":
             baseline = 0
         else:
@@ -234,8 +268,12 @@ class BIOMASSL2bAGBProductReader:
             gncoverage_per_tile,
         )
 
-        first_latitude_value = main_annotation_model.raster_image.first_latitude_value.value
-        first_longitude_value = main_annotation_model.raster_image.first_longitude_value.value
+        first_latitude_value = (
+            main_annotation_model.raster_image.first_latitude_value.value
+        )
+        first_longitude_value = (
+            main_annotation_model.raster_image.first_longitude_value.value
+        )
         latitude_spacing = main_annotation_model.raster_image.latitude_spacing.value
         longitude_spacing = main_annotation_model.raster_image.longitude_spacing.value
         number_of_samples = main_annotation_model.raster_image.number_of_samples
@@ -271,32 +309,58 @@ class BIOMASSL2bAGBProductReader:
             )
         )
 
-        processor_version = main_annotation_model.processing_parameters.processor_version
-        product_generation_time = main_annotation_model.processing_parameters.product_generation_time
-        forest_masking_flag = str_to_bool(main_annotation_model.processing_parameters.forest_masking_flag)
-        minumum_l2a_coverage = main_annotation_model.processing_parameters.minimum_l2a_coverage
+        processor_version = (
+            main_annotation_model.processing_parameters.processor_version
+        )
+        product_generation_time = (
+            main_annotation_model.processing_parameters.product_generation_time
+        )
+        forest_masking_flag = str_to_bool(
+            main_annotation_model.processing_parameters.forest_masking_flag
+        )
+        minumum_l2a_coverage = (
+            main_annotation_model.processing_parameters.minimum_l2a_coverage
+        )
 
-        rejected_landcover_classes = main_annotation_model.processing_parameters.rejected_landcover_classes
-        backscatter_limits = main_annotation_model.processing_parameters.backscatter_limits
+        rejected_landcover_classes = (
+            main_annotation_model.processing_parameters.rejected_landcover_classes
+        )
+        backscatter_limits = (
+            main_annotation_model.processing_parameters.backscatter_limits
+        )
         angle_limits = main_annotation_model.processing_parameters.angle_limits
         mean_agblimits = main_annotation_model.processing_parameters.mean_agblimits
         std_agblimits = main_annotation_model.processing_parameters.std_agblimits
-        relative_agblimits = main_annotation_model.processing_parameters.relative_agblimits
-        reference_selection = main_annotation_model.processing_parameters.reference_selection
+        relative_agblimits = (
+            main_annotation_model.processing_parameters.relative_agblimits
+        )
+        reference_selection = (
+            main_annotation_model.processing_parameters.reference_selection
+        )
         indexing_l = main_annotation_model.processing_parameters.indexing_l
         indexing_a = main_annotation_model.processing_parameters.indexing_a
         indexing_n = main_annotation_model.processing_parameters.indexing_n
-        use_constant_n = str_to_bool(main_annotation_model.processing_parameters.use_constant_n)
-        values_constant_n = main_annotation_model.processing_parameters.values_constant_n
-        regression_solver = main_annotation_model.processing_parameters.regression_solver
+        use_constant_n = str_to_bool(
+            main_annotation_model.processing_parameters.use_constant_n
+        )
+        values_constant_n = (
+            main_annotation_model.processing_parameters.values_constant_n
+        )
+        regression_solver = (
+            main_annotation_model.processing_parameters.regression_solver
+        )
         regression_matrix_subsampling_factor = (
             main_annotation_model.processing_parameters.regression_matrix_subsampling_factor
         )
         minimum_percentage_of_fillable_voids = (
             main_annotation_model.processing_parameters.minimum_percentage_of_fillable_voids
         )
-        estimated_parameters = main_annotation_model.processing_parameters.estimated_parameters
-        compression_options = main_annotation_model.processing_parameters.compression_options
+        estimated_parameters = (
+            main_annotation_model.processing_parameters.estimated_parameters
+        )
+        compression_options = (
+            main_annotation_model.processing_parameters.compression_options
+        )
 
         self.main_ads_processing_parameters = BIOMASSL2bMainADSProcessingParametersAGB(
             processor_version,

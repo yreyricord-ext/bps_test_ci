@@ -37,14 +37,16 @@ def run_with_autofocus(
     files: L1CoreProcessorInterfaceFiles,
 ):
     """Run the focusing chain twice to add an intermediate autofocus step"""
-    core_proc_intermediate_dir = files.input_file.parent.joinpath("l1_core_processor_output", "Intermediate")
+    core_proc_intermediate_dir = files.input_file.parent.joinpath(
+        "l1_core_processor_output", "Intermediate"
+    )
 
     original_steps = interface.options.steps.copy()
 
     interface.options.interface_settings.remove_intermediate_products = False
-    interface.options.output_products[BPSL1CoreProcessorProductId.RANGE_COMPENSATOR_CORRECTED_FACTORS] = str(
-        core_proc_intermediate_dir.joinpath("iRGC_corr_factors")
-    )
+    interface.options.output_products[
+        BPSL1CoreProcessorProductId.RANGE_COMPENSATOR_CORRECTED_FACTORS
+    ] = str(core_proc_intermediate_dir.joinpath("iRGC_corr_factors"))
 
     # Switch off steps after autofocus
     for step in (
@@ -65,13 +67,19 @@ def run_with_autofocus(
 
     output_products = interface.options.output_products
 
-    slc_iono_corrected = output_products.get(BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR)
+    slc_iono_corrected = output_products.get(
+        BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR
+    )
     assert slc_iono_corrected is not None
 
-    phase_screen_bb = output_products.get(BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR_PHASE_SCREEN_BB)
+    phase_screen_bb = output_products.get(
+        BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR_PHASE_SCREEN_BB
+    )
     assert phase_screen_bb is not None
 
-    fr_plane = output_products.get(BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR_FR_PLANE)
+    fr_plane = output_products.get(
+        BPSL1CoreProcessorProductId.POLARIMETRIC_COMPENSATOR_FR_PLANE
+    )
     assert fr_plane is not None
 
     af_inputs = AutofocusInputs(
@@ -84,8 +92,12 @@ def run_with_autofocus(
     )
 
     af_outputs = AutofocusOutputs(
-        slc_af_corrected=files.input_file.parent.joinpath("l1_core_processor_output", "iSLC_af_corrected"),
-        phase_screen_af=files.input_file.parent.joinpath("l1_core_processor_output", "iPhaseScreenAF"),
+        slc_af_corrected=files.input_file.parent.joinpath(
+            "l1_core_processor_output", "iSLC_af_corrected"
+        ),
+        phase_screen_af=files.input_file.parent.joinpath(
+            "l1_core_processor_output", "iPhaseScreenAF"
+        ),
     )
 
     af_conf = AutofocusConf()

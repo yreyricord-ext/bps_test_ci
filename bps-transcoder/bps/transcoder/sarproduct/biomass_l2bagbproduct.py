@@ -84,11 +84,19 @@ class BIOMASSL2bAGBProductStructure:
         if os.path.exists(self.product_path):
             # Set paths of BIOMASS L2b product single files starting from an existing SAR product
             # - MPH file
-            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[0]
+            self.mph_file = (glob(os.path.join(self.product_path, "*.xml")) or [None])[
+                0
+            ]
             # - STAC file
-            self.stac_file = (glob(os.path.join(self.product_path, "*.json")) or [None])[0]
+            self.stac_file = (
+                glob(os.path.join(self.product_path, "*.json")) or [None]
+            )[0]
             # - Measurement files
-            self.agb_file = glob(os.path.join(self.product_path, self.measurement_subfolder, "*_i_agb.tiff"))[0]
+            self.agb_file = glob(
+                os.path.join(
+                    self.product_path, self.measurement_subfolder, "*_i_agb.tiff"
+                )
+            )[0]
 
             self.agb_standard_deviation_file = glob(
                 os.path.join(
@@ -97,13 +105,29 @@ class BIOMASSL2bAGBProductStructure:
                     "*_i_agb_std_dev.tiff",
                 )
             )[0]
-            self.vrt_file = (glob(os.path.join(self.product_path, self.measurement_subfolder, "*_i.vrt")) or [None])[0]
+            self.vrt_file = (
+                glob(
+                    os.path.join(
+                        self.product_path, self.measurement_subfolder, "*_i.vrt"
+                    )
+                )
+                or [None]
+            )[0]
             # - Annotation files
             self.main_annotation_file = (
-                glob(os.path.join(self.product_path, self.annotation_subfolder, "*_annot.xml")) or [None]
+                glob(
+                    os.path.join(
+                        self.product_path, self.annotation_subfolder, "*_annot.xml"
+                    )
+                )
+                or [None]
             )[0]
 
-            self.heatmap_file = glob(os.path.join(self.product_path, self.annotation_subfolder, "*_i_heatmap.tiff"))[0]
+            self.heatmap_file = glob(
+                os.path.join(
+                    self.product_path, self.annotation_subfolder, "*_i_heatmap.tiff"
+                )
+            )[0]
 
             self.acquisition_id_image_file = glob(
                 os.path.join(
@@ -113,21 +137,33 @@ class BIOMASSL2bAGBProductStructure:
                 )
             )[0]
 
-            self.bps_fnf_file = glob(os.path.join(self.product_path, self.annotation_subfolder, "*_i_bps_fnf.tiff"))[0]
+            self.bps_fnf_file = glob(
+                os.path.join(
+                    self.product_path, self.annotation_subfolder, "*_i_bps_fnf.tiff"
+                )
+            )[0]
 
             # - Quick-look file
-            self.quicklook_files = glob(os.path.join(self.product_path, self.preview_subfolder, "*_ql.png")) or [None]
+            self.quicklook_files = glob(
+                os.path.join(self.product_path, self.preview_subfolder, "*_ql.png")
+            ) or [None]
 
             # - Overlay files
-            self.overlay_files = glob(os.path.join(self.product_path, self.preview_subfolder, "*_map.kml")) or [None]
+            self.overlay_files = glob(
+                os.path.join(self.product_path, self.preview_subfolder, "*_map.kml")
+            ) or [None]
 
             # - Schema files
-            self.schema_files = glob(os.path.join(self.product_path, self.schema_subfolder, "*.xsd"))
+            self.schema_files = glob(
+                os.path.join(self.product_path, self.schema_subfolder, "*.xsd")
+            )
         else:
             # Set paths of BIOMASS L2b product single files starting from product name
             product_name = os.path.basename(self.product_path)
             # - MPH file
-            self.mph_file = os.path.join(self.product_path, product_name.lower() + ".xml")
+            self.mph_file = os.path.join(
+                self.product_path, product_name.lower() + ".xml"
+            )
             # - Measurement files
             measurement_file_root = os.path.join(
                 self.product_path,
@@ -136,21 +172,31 @@ class BIOMASSL2bAGBProductStructure:
             )
             self.vrt_file = measurement_file_root + "_i.vrt"
             self.agb_file = measurement_file_root + "_i_agb.tiff"
-            self.agb_standard_deviation_file = measurement_file_root + "_i_agb_std_dev.tiff"
+            self.agb_standard_deviation_file = (
+                measurement_file_root + "_i_agb_std_dev.tiff"
+            )
 
             # - Annotation files
             annotation_file_root = os.path.join(
                 self.product_path, self.annotation_subfolder, product_name.lower()[:-10]
             )
             self.main_annotation_file = annotation_file_root + "_annot.xml"
-            self.heatmap_file = annotation_file_root + "_i_heatmap.tiff"  # 3 layers for AGB
-            self.acquisition_id_image_file = annotation_file_root + "_i_acquisition_id_image.tiff"
+            self.heatmap_file = (
+                annotation_file_root + "_i_heatmap.tiff"
+            )  # 3 layers for AGB
+            self.acquisition_id_image_file = (
+                annotation_file_root + "_i_acquisition_id_image.tiff"
+            )
             self.bps_fnf_file = annotation_file_root + "_i_bps_fnf.tiff"
 
             # - STAC file
-            self.stac_file = os.path.join(self.product_path, product_name.lower()[:-10]) + ".json"
+            self.stac_file = (
+                os.path.join(self.product_path, product_name.lower()[:-10]) + ".json"
+            )
             # - Quick-look files
-            preview_file_root = os.path.join(self.product_path, self.preview_subfolder, product_name.lower()[:-10])
+            preview_file_root = os.path.join(
+                self.product_path, self.preview_subfolder, product_name.lower()[:-10]
+            )
             self.quicklook_files = [
                 preview_file_root + "_agb_ql.png",
                 preview_file_root + "_agb_std_dev_ql.png",
@@ -169,9 +215,15 @@ class BIOMASSL2bAGBProductStructure:
 
             # - Schema files
             schema_dir = Path(self.product_path, self.schema_subfolder)
-            self.l2b_agb_main_ann_xsd = schema_dir.joinpath("bio-l2b-agb-main-annotation.xsd")
-            self.l2l3_common_ann_xsd = schema_dir.joinpath("bio-l2l3-common-annotations.xsd")
-            self.l2l3_agb_proc_ann_xsd = schema_dir.joinpath("bio-l2l3-agb-proc-annotations.xsd")
+            self.l2b_agb_main_ann_xsd = schema_dir.joinpath(
+                "bio-l2b-agb-main-annotation.xsd"
+            )
+            self.l2l3_common_ann_xsd = schema_dir.joinpath(
+                "bio-l2l3-common-annotations.xsd"
+            )
+            self.l2l3_agb_proc_ann_xsd = schema_dir.joinpath(
+                "bio-l2l3-agb-proc-annotations.xsd"
+            )
             self.common_xsd = schema_dir.joinpath("bio-common-types.xsd")
 
             self.schema_files = [
@@ -313,14 +365,21 @@ class BIOMASSL2bAGBProduct:
         baseline_id = 0
         if self.main_ads_product.baseline is not None:
             baseline_id = self.main_ads_product.baseline
-        global_coverage_id_str = encode_product_name_id_value(self.main_ads_product.global_coverage_id, npad=2)
+        global_coverage_id_str = encode_product_name_id_value(
+            self.main_ads_product.global_coverage_id, npad=2
+        )
 
         self.name = "_".join(
             [
                 "BIO",
                 self.product_type,
                 str(self.main_ads_product.mission_phase_id)[0],
-                "G" + ("__" if self.main_ads_product.mission_phase_id[0] == "C" else global_coverage_id_str),
+                "G"
+                + (
+                    "__"
+                    if self.main_ads_product.mission_phase_id[0] == "C"
+                    else global_coverage_id_str
+                ),
                 "T" + f"{self.main_ads_product.tile_id_list[0]}",
                 "B" + f"{self.main_ads_product.basin_id_list[0][1:4]}",
                 ("__" if baseline_id == 0 else f"{baseline_id:02d}"),

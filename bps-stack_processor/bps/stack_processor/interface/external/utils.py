@@ -14,7 +14,10 @@ import logging
 import numpy as np
 from arepytools.io.metadata import EPolarization
 from bps.common.joborder import DeviceResources, ProcessorConfiguration
-from bps.stack_cal_processor.configuration import SkpPostprocessingFilterType, StackCalConf
+from bps.stack_cal_processor.configuration import (
+    SkpPostprocessingFilterType,
+    StackCalConf,
+)
 from bps.stack_processor.interface.external.aux_pps import (
     AuxiliaryStaprocessingParameters,
     SkpPhaseCalibrationConf,
@@ -97,7 +100,9 @@ def fill_stack_cal_conf_from_aux_pps(
     if aux_pps.slow_ionosphere_removal.slow_ionosphere_removal_flag:
         aux_pps_iob_conf = aux_pps.slow_ionosphere_removal
         try:
-            calib_polarization_index = polarizations.index(aux_pps.slow_ionosphere_removal.polarization_used)
+            calib_polarization_index = polarizations.index(
+                aux_pps.slow_ionosphere_removal.polarization_used
+            )
         except ValueError as ex:
             raise StackCalConf.IobConf.IobValueError(
                 "Selected calibration reference polarization {} is not available (stack pols: {})".format(
@@ -135,7 +140,9 @@ def fill_stack_cal_conf_from_aux_pps(
     if aux_pps.multi_squint_calibration.multi_squint_calibration_flag:
         aux_pps_msc_conf = aux_pps.multi_squint_calibration
         try:
-            calib_polarization_index = polarizations.index(aux_pps_msc_conf.polarization_used)
+            calib_polarization_index = polarizations.index(
+                aux_pps_msc_conf.polarization_used
+            )
         except ValueError as ex:
             raise StackCalConf.MscConf.MscValueError(
                 "Selected calibration reference polarization {} is not available (stack pols: {})".format(
@@ -192,7 +199,9 @@ def fill_stack_cal_conf_from_aux_pps(
         skp_conf = StackCalConf.SkpConf(
             estimation_window_size=aux_pps_skp_conf.estimation_window_size,
             skp_phase_correction_flag=skp_phase_correction_flag(aux_pps_skp_conf),
-            only_flattening_phase_correction_flag=skp_phase_correction_flattening_only_flag(aux_pps_skp_conf),
+            only_flattening_phase_correction_flag=skp_phase_correction_flattening_only_flag(
+                aux_pps_skp_conf
+            ),
             skp_calibration_phase_screen_quality_threshold=aux_pps_skp_conf.skp_calibration_phase_screen_quality_threshold,
             output_azimuth_subsampling_step=skp_lut_azimuth_decimation_factor,
             output_range_subsampling_step=skp_lut_range_decimation_factor,
@@ -208,11 +217,17 @@ def fill_stack_cal_conf_from_aux_pps(
         )
 
         if aux_pps_skp_conf.estimation_window_size <= 0.0:
-            raise StackCalConf.SkpConf.SkpValueError("Estimation window size must be positive")
+            raise StackCalConf.SkpConf.SkpValueError(
+                "Estimation window size must be positive"
+            )
         if aux_pps_skp_conf.postprocessing_filter_window_size <= 0.0:
-            raise StackCalConf.SkpConf.SkpValueError("Postpricessing filter window size must be positive")
+            raise StackCalConf.SkpConf.SkpValueError(
+                "Postpricessing filter window size must be positive"
+            )
         if aux_pps_skp_conf.goldstein_filter_window_size < 1:
-            raise StackCalConf.SkpConf.SkpValueError("Goldstein filter window size must be a positive integer")
+            raise StackCalConf.SkpConf.SkpValueError(
+                "Goldstein filter window size must be a positive integer"
+            )
 
     return StackCalConf(
         azf_conf=azf_conf,
@@ -224,12 +239,20 @@ def fill_stack_cal_conf_from_aux_pps(
 
 def skp_phase_correction_flag(aux_pps_skp_conf: SkpPhaseCalibrationConf) -> bool:
     """Check if SKP should execute any phase correction."""
-    return aux_pps_skp_conf.phase_correction != SkpPhaseCalibrationConf.SkpPhaseCorrectionType.NONE
+    return (
+        aux_pps_skp_conf.phase_correction
+        != SkpPhaseCalibrationConf.SkpPhaseCorrectionType.NONE
+    )
 
 
-def skp_phase_correction_flattening_only_flag(aux_pps_skp_conf: SkpPhaseCalibrationConf) -> bool:
+def skp_phase_correction_flattening_only_flag(
+    aux_pps_skp_conf: SkpPhaseCalibrationConf,
+) -> bool:
     """Check if SKP should execute any phase correction."""
-    return aux_pps_skp_conf.phase_correction == SkpPhaseCalibrationConf.SkpPhaseCorrectionType.FLATTENING_PHASE_SCREEN
+    return (
+        aux_pps_skp_conf.phase_correction
+        == SkpPhaseCalibrationConf.SkpPhaseCorrectionType.FLATTENING_PHASE_SCREEN
+    )
 
 
 def parse_user_provided_calib_reference_image_index(
@@ -282,7 +305,9 @@ def parse_user_provided_calib_reference_image_index(
             return image_index
 
     # Oops, probably the selected image is not correct.
-    raise RuntimeError(f"could not find calibration reference image ({calib_primary_image})")
+    raise RuntimeError(
+        f"could not find calibration reference image ({calib_primary_image})"
+    )
 
 
 def parse_max_num_worker_threads(

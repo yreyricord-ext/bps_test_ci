@@ -25,7 +25,9 @@ def get_spectral_window(
     freq_axis_window = freq_axis[np.abs(freq_axis) < max_freq]
     n_axis = freq_axis_window / np.diff(freq_axis_window[:2])
 
-    spectral_window = window_par - (1 - window_par) * np.cos(2 * np.pi * n_axis / len(n_axis))
+    spectral_window = window_par - (1 - window_par) * np.cos(
+        2 * np.pi * n_axis / len(n_axis)
+    )
     spectral_window = spectral_window / np.sqrt(np.mean(np.abs(spectral_window) ** 2))
 
     return max_freq, sp.fft.fftshift(spectral_window)

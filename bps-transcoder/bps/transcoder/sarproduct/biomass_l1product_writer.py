@@ -44,7 +44,10 @@ from bps.transcoder.sarproduct.l1_annotations import (
     translate_rfi_time_stats,
 )
 from bps.transcoder.sarproduct.l1_lut_writer import ProductLUTID, write_lut_file
-from bps.transcoder.sarproduct.l1_pre_proc_report_to_annotations import InternalCalibrationParameters, RawDataAnalysis
+from bps.transcoder.sarproduct.l1_pre_proc_report_to_annotations import (
+    InternalCalibrationParameters,
+    RawDataAnalysis,
+)
 from bps.transcoder.sarproduct.mph import MPH_NAMESPACES
 from bps.transcoder.sarproduct.navigation_files_utils import replace_template_string
 from bps.transcoder.sarproduct.nodata_mask import create_no_data_mask
@@ -115,7 +118,9 @@ class BIOMASSL1ProductWriter:
         self.processor_version = processor_version
 
         data_shape = min(d.shape for d in self.product.data_list)
-        self.product.data_list = [d[: data_shape[0], : data_shape[1]] for d in self.product.data_list]
+        self.product.data_list = [
+            d[: data_shape[0], : data_shape[1]] for d in self.product.data_list
+        ]
 
         self.content = L1ProductContent.from_name(self.product_path.name)
         self.gdal_num_threads = gdal_num_threads
@@ -201,7 +206,9 @@ class BIOMASSL1ProductWriter:
             attrib={"codeSpace": "urn:esa:eop:P-SAR:swathIdentifier"},
         )
         xml6.text = self.product.swath_list[0]
-        xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters")
+        xml4 = ET.SubElement(
+            xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters"
+        )
         xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}Acquisition")
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}orbitNumber")
         xml6.text = str(self.product.orbit_number)
@@ -220,7 +227,9 @@ class BIOMASSL1ProductWriter:
             "{" + MPH_NAMESPACES["eop"] + "}wrsLatitudeGrid",
             attrib={"codeSpace": "urn:esa:eop:Biomass:frames"},
         )
-        xml6.text = "___" if self.product.frame_number == 0 else str(self.product.frame_number)
+        xml6.text = (
+            "___" if self.product.frame_number == 0 else str(self.product.frame_number)
+        )
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}ascendingNodeDate")
         xml6.text = self.product.anx_time.isoformat(timespec="milliseconds")
         xml6 = ET.SubElement(
@@ -237,9 +246,13 @@ class BIOMASSL1ProductWriter:
         xml6.text = str(int((self.product.stop_time - self.product.anx_time) * 1e3))
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationMode")
         xml6.text = "Q"
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationChannels")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["sar"] + "}polarisationChannels"
+        )
         xml6.text = ", ".join(self.product.polarization_list).replace("/", "")
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection"
+        )
         xml6.text = "LEFT"
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}missionPhase")
         xml6.text = self.product.mission_phase_id
@@ -325,11 +338,17 @@ class BIOMASSL1ProductWriter:
             if not quicklook_file.exists():
                 quicklook_file = self.product_path.joinpath(self.content.quicklook_hsv)
         else:
-            quicklook_file = self.product_path.joinpath(self.content.quicklook_lexicographic)
+            quicklook_file = self.product_path.joinpath(
+                self.content.quicklook_lexicographic
+            )
         xml7 = ET.SubElement(
             xml6,
             "{" + MPH_NAMESPACES["ows"] + "}ServiceReference",
-            attrib={"{" + MPH_NAMESPACES["xlink"] + "}href": build_relative_href_path(quicklook_file)},
+            attrib={
+                "{"
+                + MPH_NAMESPACES["xlink"]
+                + "}href": build_relative_href_path(quicklook_file)
+            },
         )
         xml8 = ET.SubElement(xml7, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage")
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}product")
@@ -352,15 +371,27 @@ class BIOMASSL1ProductWriter:
             """Add product file to mph list"""
             file_size = file.stat().st_size
 
-            product_elem = ET.SubElement(base_element, "{" + MPH_NAMESPACES["eop"] + "}product")
-            product_information_elem = ET.SubElement(product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation")
-            file_name_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName")
+            product_elem = ET.SubElement(
+                base_element, "{" + MPH_NAMESPACES["eop"] + "}product"
+            )
+            product_information_elem = ET.SubElement(
+                product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation"
+            )
+            file_name_elem = ET.SubElement(
+                product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName"
+            )
             service_reference_elem = ET.SubElement(
                 file_name_elem,
                 "{" + MPH_NAMESPACES["ows"] + "}ServiceReference",
-                attrib={"{" + MPH_NAMESPACES["xlink"] + "}href": build_relative_href_path(file)},
+                attrib={
+                    "{"
+                    + MPH_NAMESPACES["xlink"]
+                    + "}href": build_relative_href_path(file)
+                },
             )
-            ET.SubElement(service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage")
+            ET.SubElement(
+                service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage"
+            )
             size_elem = ET.SubElement(
                 product_information_elem,
                 "{" + MPH_NAMESPACES["eop"] + "}size",
@@ -368,17 +399,23 @@ class BIOMASSL1ProductWriter:
             )
             size_elem.text = str(file_size)
             if rds_file is not None:
-                rds_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds")
+                rds_elem = ET.SubElement(
+                    product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds"
+                )
                 rds_elem.text = build_relative_href_path(rds_file)
 
         for file, xsd_file in self.content.files_and_validators_if_any:
             file_path = self.product_path.joinpath(file)
-            xsd_file_path = self.product_path.joinpath(xsd_file) if xsd_file is not None else None
+            xsd_file_path = (
+                self.product_path.joinpath(xsd_file) if xsd_file is not None else None
+            )
             if file_path.exists():
                 add_file_to_mph(xml3, file_path, xsd_file_path)
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["eop"] + "}metaDataProperty")
-        xml3 = ET.SubElement(xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData")
+        xml3 = ET.SubElement(
+            xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData"
+        )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}identifier")
         xml4.text = self.product.name
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}doi")
@@ -390,7 +427,9 @@ class BIOMASSL1ProductWriter:
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}status")
         xml4.text = "ARCHIVED"
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}processing")
-        xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation")
+        xml5 = ET.SubElement(
+            xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation"
+        )
         xml6 = ET.SubElement(
             xml5,
             "{" + MPH_NAMESPACES["eop"] + "}processingCenter",
@@ -406,7 +445,9 @@ class BIOMASSL1ProductWriter:
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}processingLevel")
         xml6.text = "other: " + ("L1a" if self.product.type == "SCS" else "L1b")
         for auxiliary_file in self.product.source_auxiliary_names:
-            xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName")
+            xml6 = ET.SubElement(
+                xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName"
+            )
             xml6.text = auxiliary_file
         xml6 = ET.SubElement(
             xml5,
@@ -430,7 +471,9 @@ class BIOMASSL1ProductWriter:
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["bio"] + "}refDoc")
         xml4.text = f"BIOMASS L1a/b/c Products Format Specification (BPS_L1_PFD) {BPS_PFD_L1_VERSION}"
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["bio"] + "}refDoc")
-        xml4.text = f"BIOMASS Product Performance Description (BPS_PPD) {BPS_PPD_VERSION}"
+        xml4.text = (
+            f"BIOMASS Product Performance Description (BPS_PPD) {BPS_PPD_VERSION}"
+        )
 
         # Write MPH file
         xmlstr = minidom.parseString(ET.tostring(xml1)).toprettyxml(indent="   ")
@@ -462,11 +505,17 @@ class BIOMASSL1ProductWriter:
         )
 
         geotiff_conf_phase = copy.copy(geotiff_conf_abs)
-        geotiff_conf_phase.compression_schema = self.product.sar_image_parameters.phase_compression_method.value
-        geotiff_conf_phase.max_z_error = self.product.sar_image_parameters.phase_max_z_error
+        geotiff_conf_phase.compression_schema = (
+            self.product.sar_image_parameters.phase_compression_method.value
+        )
+        geotiff_conf_phase.max_z_error = (
+            self.product.sar_image_parameters.phase_max_z_error
+        )
 
         geotiff_metadata = GeotiffMetadata(
-            polarizations=[pol.replace("/", "") for pol in self.product.polarization_list],
+            polarizations=[
+                pol.replace("/", "") for pol in self.product.polarization_list
+            ],
             creation_date=CURRENT_AZIMUTH_TIME.isoformat(timespec="microseconds")[:-1],
             swath=self.product.swath_list[0],
             software=f"BPS-{self.processor_name}-{self.processor_version}",
@@ -544,7 +593,9 @@ class BIOMASSL1ProductWriter:
             "NOT_FRAMED": common.ProductCompositionType.NOT_FRAMED,
         }
 
-        acquisition_raster_info = self.product.acquisition_raster_info or self.product.raster_info_list[0]
+        acquisition_raster_info = (
+            self.product.acquisition_raster_info or self.product.raster_info_list[0]
+        )
 
         # - acquisitionInformation
         assert isinstance(self.product.start_time, PreciseDateTime)
@@ -563,7 +614,9 @@ class BIOMASSL1ProductWriter:
             mission=common.MissionType.BIOMASS,
             swath=common.SwathType[self.product.swath_list[0]],
             product_type=common.ProductType[self.product.type],
-            polarisation_list=[polarisation_dict[p] for p in self.product.polarization_list],
+            polarisation_list=[
+                polarisation_dict[p] for p in self.product.polarization_list
+            ],
             start_time=self.product.start_time,
             stop_time=self.product.stop_time,
             mission_phase_id=mission_phase_id_dict[self.product.mission_phase_id],
@@ -594,7 +647,8 @@ class BIOMASSL1ProductWriter:
             last_sample_slant_range_time: float = g2s.evaluate(
                 (
                     raster_info_ref.lines_start,
-                    raster_info_ref.samples_start + (raster_info_ref.samples - 1) * raster_info_ref.samples_step,
+                    raster_info_ref.samples_start
+                    + (raster_info_ref.samples - 1) * raster_info_ref.samples_step,
                 )
             )
             range_pixel_spacing = raster_info_ref.samples_step
@@ -604,7 +658,8 @@ class BIOMASSL1ProductWriter:
             first_sample_slant_range_time = raster_info_ref.samples_start
 
             last_sample_slant_range_time = (
-                raster_info_ref.samples_start + (raster_info_ref.samples - 1) * raster_info_ref.samples_step
+                raster_info_ref.samples_start
+                + (raster_info_ref.samples - 1) * raster_info_ref.samples_step
             )
             range_pixel_spacing = raster_info_ref.samples_step * LIGHT_SPEED / 2
             range_time_interval = raster_info_ref.samples_step
@@ -644,22 +699,33 @@ class BIOMASSL1ProductWriter:
             "EPSG"
             ",4326]]"
         )
-        datum = common.DatumType(coordinate_reference_system, common.GeodeticReferenceFrameType.WGS84)
+        datum = common.DatumType(
+            coordinate_reference_system, common.GeodeticReferenceFrameType.WGS84
+        )
 
         coordinate_conversion = []
         if self.product.type == "DGM":
             ground_to_slant_ref = self.product.ground_to_slant_list[0]
             slant_to_ground_ref = self.product.slant_to_ground_list[0]
 
-            if ground_to_slant_ref.get_number_of_poly() == 0 and slant_to_ground_ref.get_number_of_poly() == 0:
-                coordinate_conversion.append(fill_empty_coordinate_conversion_type(self.product.start_time))
+            if (
+                ground_to_slant_ref.get_number_of_poly() == 0
+                and slant_to_ground_ref.get_number_of_poly() == 0
+            ):
+                coordinate_conversion.append(
+                    fill_empty_coordinate_conversion_type(self.product.start_time)
+                )
             else:
                 for index in range(ground_to_slant_ref.get_number_of_poly()):
                     g2s_poly = ground_to_slant_ref.get_poly(index)
                     s2g_poly = (
-                        slant_to_ground_ref.get_poly(index) if slant_to_ground_ref.get_number_of_poly() > 0 else None
+                        slant_to_ground_ref.get_poly(index)
+                        if slant_to_ground_ref.get_number_of_poly() > 0
+                        else None
                     )
-                    coordinate_conversion.append(fill_coordinate_conversion_type(g2s_poly, s2g_poly))
+                    coordinate_conversion.append(
+                        fill_coordinate_conversion_type(g2s_poly, s2g_poly)
+                    )
 
         assert isinstance(raster_info_ref.lines_start, PreciseDateTime)
         sar_image = common_annotation_l1.SarImageType(
@@ -679,14 +745,17 @@ class BIOMASSL1ProductWriter:
             datum=datum,
             footprint=np.reshape(self.product.footprint, (8,)).tolist(),
             pixel_representation=representation_dict[self.product.type],
-            pixel_type=translate_common.translate_pixel_type_type(self.product.sar_image_parameters.pixel_type),
+            pixel_type=translate_common.translate_pixel_type_type(
+                self.product.sar_image_parameters.pixel_type
+            ),
             pixel_quantity=common.PixelQuantityType.BETA_NOUGHT,
             no_data_value=self.product.sar_image_parameters.no_pixel_value,
         )
 
         # - instrumentParameters
         first_line_sensing_time_list = {
-            polarisation_dict[p]: acquisition_raster_info.lines_start_date for p in self.product.polarization_list
+            polarisation_dict[p]: acquisition_raster_info.lines_start_date
+            for p in self.product.polarization_list
         }
         last_line_sensing_time_list = {
             polarisation_dict[p]: acquisition_raster_info.lines_start_date
@@ -705,7 +774,9 @@ class BIOMASSL1ProductWriter:
             prf_list = [(self.product.start_time, 0.0)]
 
         rank = self.product.swath_info_list[0].rank
-        tx_pulse_list = [fill_tx_pulse(self.product.pulse_list[0], self.product.start_time)]
+        tx_pulse_list = [
+            fill_tx_pulse(self.product.pulse_list[0], self.product.start_time)
+        ]
         assert self.product.instrument_configuration_id is not None
         instrument_configuration_id = self.product.instrument_configuration_id
         radar_carrier_frequency = self.product.dataset_info[0].fc_hz
@@ -725,15 +796,22 @@ class BIOMASSL1ProductWriter:
             preamble_flag = self.product.preproc_report.noise_preamble_present
             postamble_flag = self.product.preproc_report.noise_postamble_present
             data_format = common_annotation_l1.DataFormatType(
-                echo_format=convert_baq_compression_level(self.product.preproc_report.echo_baq_compression),
+                echo_format=convert_baq_compression_level(
+                    self.product.preproc_report.echo_baq_compression
+                ),
                 calibration_format=convert_baq_compression_level(
                     self.product.preproc_report.calibration_baq_compression
                 ),
-                noise_format=convert_baq_compression_level(self.product.preproc_report.noise_baq_compression),
+                noise_format=convert_baq_compression_level(
+                    self.product.preproc_report.noise_baq_compression
+                ),
                 mean_bit_rate=self.product.source_bit_rate,
             )
         else:
-            rx_gain_list = {common.PolarisationType.H: 1.0, common.PolarisationType.V: 1.0}
+            rx_gain_list = {
+                common.PolarisationType.H: 1.0,
+                common.PolarisationType.V: 1.0,
+            }
             preamble_flag = True
             postamble_flag = True
             data_format = common_annotation_l1.DataFormatType(
@@ -763,7 +841,9 @@ class BIOMASSL1ProductWriter:
 
         # - rawDataAnalysis
         raw_data_analysis_values = (
-            RawDataAnalysis.from_report(self.product.preproc_report, self.product.polarization_list)
+            RawDataAnalysis.from_report(
+                self.product.preproc_report, self.product.polarization_list
+            )
             if self.product.preproc_report is not None
             else RawDataAnalysis.from_polarization_list(self.product.polarization_list)
         )
@@ -776,12 +856,16 @@ class BIOMASSL1ProductWriter:
             processing_mode=common.ProcessingModeType.NOMINAL,
             orbit_source=common.OrbitAttitudeSourceType.AUXILIARY,
             attitude_source=common.OrbitAttitudeSourceType.AUXILIARY,
-            raw_data_correction_flag=(self.product.processing_parameters.raw_data_correction_flag),
+            raw_data_correction_flag=(
+                self.product.processing_parameters.raw_data_correction_flag
+            ),
             rfi_detection_flag=self.product.processing_parameters.rfi_detection_flag,
             rfi_correction_flag=self.product.processing_parameters.rfi_correction_flag,
             rfi_mitigation_method=self.product.processing_parameters.rfi_mitigation_method,
             rfi_mask=self.product.processing_parameters.rfi_mask,
-            rfi_mask_generation_method=(self.product.processing_parameters.rfi_mask_generation_method),
+            rfi_mask_generation_method=(
+                self.product.processing_parameters.rfi_mask_generation_method
+            ),
             rfi_fm_mitigation_method=self.product.processing_parameters.rfi_fm_mitigation_method,
             rfi_fm_chirp_source=self.product.processing_parameters.rfi_fm_chirp_source,
             internal_calibration_estimation_flag=(
@@ -790,75 +874,124 @@ class BIOMASSL1ProductWriter:
             internal_calibration_correction_flag=(
                 self.product.processing_parameters.internal_calibration_correction_flag
             ),
-            range_reference_function_source=(self.product.processing_parameters.range_reference_function_source),
-            range_compression_method=(self.product.processing_parameters.range_compression_method),
+            range_reference_function_source=(
+                self.product.processing_parameters.range_reference_function_source
+            ),
+            range_compression_method=(
+                self.product.processing_parameters.range_compression_method
+            ),
             extended_swath_processing_flag=self.product.processing_parameters.extended_swath_processing,
             dc_method=self.product.processing_parameters.dc_method,
             dc_value=self.product.processing_parameters.dc_value,  # Hz
-            antenna_pattern_correction1_flag=(self.product.processing_parameters.antenna_pattern_correction1_flag),
-            antenna_pattern_correction2_flag=(self.product.processing_parameters.antenna_pattern_correction2_flag),
-            antenna_cross_talk_correction_flag=(self.product.processing_parameters.antenna_cross_talk_correction_flag),
+            antenna_pattern_correction1_flag=(
+                self.product.processing_parameters.antenna_pattern_correction1_flag
+            ),
+            antenna_pattern_correction2_flag=(
+                self.product.processing_parameters.antenna_pattern_correction2_flag
+            ),
+            antenna_cross_talk_correction_flag=(
+                self.product.processing_parameters.antenna_cross_talk_correction_flag
+            ),
             range_processing_parameters=common_annotation_l1.SpectrumProcessingParametersType(
-                window_type=self.product.processing_parameters.range_window_type[self.product.swath_list[0]],
+                window_type=self.product.processing_parameters.range_window_type[
+                    self.product.swath_list[0]
+                ],
                 window_coefficient=(
-                    self.product.processing_parameters.range_window_coefficient[self.product.swath_list[0]]
+                    self.product.processing_parameters.range_window_coefficient[
+                        self.product.swath_list[0]
+                    ]
                 ),
                 total_bandwidth=self.product.sampling_constants_list[0].frg_hz,  # Hz
-                processing_bandwidth=self.product.sampling_constants_list[0].brg_hz,  # Hz
+                processing_bandwidth=self.product.sampling_constants_list[
+                    0
+                ].brg_hz,  # Hz
                 look_bandwidth=self.product.sampling_constants_list[0].brg_hz,  # Hz
                 number_of_looks=1,
                 look_overlap=0,  # Hz
             ),
             azimuth_processing_parameters=common_annotation_l1.SpectrumProcessingParametersType(
-                window_type=self.product.processing_parameters.azimuth_window_type[self.product.swath_list[0]],
+                window_type=self.product.processing_parameters.azimuth_window_type[
+                    self.product.swath_list[0]
+                ],
                 window_coefficient=(
-                    self.product.processing_parameters.azimuth_window_coefficient[self.product.swath_list[0]]
+                    self.product.processing_parameters.azimuth_window_coefficient[
+                        self.product.swath_list[0]
+                    ]
                 ),
                 total_bandwidth=self.product.sampling_constants_list[0].faz_hz,  # Hz
-                processing_bandwidth=self.product.sampling_constants_list[0].baz_hz,  # Hz
+                processing_bandwidth=self.product.sampling_constants_list[
+                    0
+                ].baz_hz,  # Hz
                 look_bandwidth=self.product.sampling_constants_list[0].baz_hz,  # Hz
                 number_of_looks=1,
                 look_overlap=0,
             ),  # Hz
-            bistatic_delay_correction_flag=(self.product.processing_parameters.bistatic_delay_correction_flag),
-            bistatic_delay_correction_method=(self.product.processing_parameters.bistatic_delay_correction_method),
+            bistatic_delay_correction_flag=(
+                self.product.processing_parameters.bistatic_delay_correction_flag
+            ),
+            bistatic_delay_correction_method=(
+                self.product.processing_parameters.bistatic_delay_correction_method
+            ),
             range_spreading_loss_compensation_flag=(
                 self.product.processing_parameters.range_spreading_loss_compensation_flag
             ),
             reference_range=self.product.processing_parameters.reference_range,  # M
             processing_gain_list=[
-                (1, common.PolarisationType(p.replace("/", ""))) for p in self.product.polarization_list
+                (1, common.PolarisationType(p.replace("/", "")))
+                for p in self.product.polarization_list
             ],
-            polarimetric_correction_flag=(self.product.processing_parameters.polarimetric_correction_flag),
-            ionosphere_height_defocusing_flag=(self.product.processing_parameters.ionosphere_height_defocusing_flag),
+            polarimetric_correction_flag=(
+                self.product.processing_parameters.polarimetric_correction_flag
+            ),
+            ionosphere_height_defocusing_flag=(
+                self.product.processing_parameters.ionosphere_height_defocusing_flag
+            ),
             ionosphere_height_estimation_method=(
                 self.product.processing_parameters.ionosphere_height_estimation_method
             ),
-            faraday_rotation_correction_flag=(self.product.processing_parameters.faraday_rotation_correction_flag),
+            faraday_rotation_correction_flag=(
+                self.product.processing_parameters.faraday_rotation_correction_flag
+            ),
             ionospheric_phase_screen_correction_flag=(
                 self.product.processing_parameters.ionospheric_phase_screen_correction_flag
             ),
-            group_delay_correction_flag=(self.product.processing_parameters.group_delay_correction_flag),
+            group_delay_correction_flag=(
+                self.product.processing_parameters.group_delay_correction_flag
+            ),
             autofocus_flag=self.product.processing_parameters.autofocus_flag,
             autofocus_method=self.product.processing_parameters.autofocus_method,
-            detection_flag=(False if self.product.type == "SCS" else self.product.processing_parameters.detection_flag),
+            detection_flag=(
+                False
+                if self.product.type == "SCS"
+                else self.product.processing_parameters.detection_flag
+            ),
             thermal_denoising_flag=(
-                False if self.product.type == "SCS" else self.product.processing_parameters.thermal_denoising_flag
+                False
+                if self.product.type == "SCS"
+                else self.product.processing_parameters.thermal_denoising_flag
             ),
             ground_projection_flag=(
-                False if self.product.type == "SCS" else self.product.processing_parameters.ground_projection_flag
+                False
+                if self.product.type == "SCS"
+                else self.product.processing_parameters.ground_projection_flag
             ),
-            noise_gain_list=[(1, common.PolarisationType(p.replace("/", ""))) for p in self.product.polarization_list],
+            noise_gain_list=[
+                (1, common.PolarisationType(p.replace("/", "")))
+                for p in self.product.polarization_list
+            ],
         )
 
         # - internalCalibration
         internal_calibration_parameters_list = (
             InternalCalibrationParameters.from_report(
-                self.product.preproc_report, self.product.polarization_list, self.product.quality_parameters
+                self.product.preproc_report,
+                self.product.polarization_list,
+                self.product.quality_parameters,
             )
             if self.product.preproc_report is not None
             else InternalCalibrationParameters.from_polarization_list(
-                self.product.polarization_list, [self.product.start_time, self.product.stop_time]
+                self.product.polarization_list,
+                [self.product.start_time, self.product.stop_time],
             )
         ).to_annotations()
 
@@ -897,12 +1030,21 @@ class BIOMASSL1ProductWriter:
                 )
                 for azimuth_time in [self.product.start_time, self.product.stop_time]
             ]
-            noise_list = {polarisation_dict[p]: noise_sequence for p in self.product.polarization_list}
+            noise_list = {
+                polarisation_dict[p]: noise_sequence
+                for p in self.product.polarization_list
+            }
 
         internal_calibration = common_annotation_l1.InternalCalibrationType(
-            internal_calibration_parameters_used=(self.product.processing_parameters.internal_calibration_source),
-            range_reference_function_used=(self.product.processing_parameters.range_reference_function_source),
-            noise_parameters_used=(self.product.processing_parameters.noise_parameters_source),
+            internal_calibration_parameters_used=(
+                self.product.processing_parameters.internal_calibration_source
+            ),
+            range_reference_function_used=(
+                self.product.processing_parameters.range_reference_function_source
+            ),
+            noise_parameters_used=(
+                self.product.processing_parameters.noise_parameters_source
+            ),
             internal_calibration_parameters_list=internal_calibration_parameters_list,
             noise_list=noise_list,
         )
@@ -922,7 +1064,9 @@ class BIOMASSL1ProductWriter:
                 (
                     rfi_mitigation.rfi_isolated_fmreport_list,
                     rfi_mitigation.rfi_persistent_fmreport_list,
-                ) = translate_rfi_freq_stats_to_model(self.product.rfi_masks_statistics.freq_stats)
+                ) = translate_rfi_freq_stats_to_model(
+                    self.product.rfi_masks_statistics.freq_stats
+                )
 
         # - dopplerParameters
         def _build_empty_stats(number_of_poly: int):
@@ -936,32 +1080,42 @@ class BIOMASSL1ProductWriter:
         combined_dcrmserror_above_threshold_list = None
         if self.product.processing_parameters.dc_method == common.DcMethodType.GEOMETRY:
             geometry_dcpolynomial_list = self.product.dc_vector_list[0]
-            combined_stats_list, combined_dcrmserror_above_threshold_list = _build_empty_stats(
-                geometry_dcpolynomial_list.get_number_of_poly()
+            combined_stats_list, combined_dcrmserror_above_threshold_list = (
+                _build_empty_stats(geometry_dcpolynomial_list.get_number_of_poly())
             )
         elif self.product.processing_parameters.dc_method in (
             common.DcMethodType.COMBINED,
             common.DcMethodType.FIXED,
         ):
             combined_dcpolynomial_list = self.product.dc_vector_list[0]
-            if self.product.dc_annotations and combined_dcpolynomial_list.get_number_of_poly() > 0:
+            if (
+                self.product.dc_annotations
+                and combined_dcpolynomial_list.get_number_of_poly() > 0
+            ):
                 reference_pol = list(self.product.dc_annotations.geometric_dc.keys())[0]
-                geometry_dcpolynomial_list = self.product.dc_annotations.geometric_dc.get(reference_pol)
+                geometry_dcpolynomial_list = (
+                    self.product.dc_annotations.geometric_dc.get(reference_pol)
+                )
 
-                combined_stats_list = build_list_of_combined_dc_stats_from_annotations_and_poly(
-                    dc_annotations=self.product.dc_annotations,
-                    combined_dc=combined_dcpolynomial_list,
+                combined_stats_list = (
+                    build_list_of_combined_dc_stats_from_annotations_and_poly(
+                        dc_annotations=self.product.dc_annotations,
+                        combined_dc=combined_dcpolynomial_list,
+                    )
                 )
                 combined_dcrmserror_above_threshold_list = [
-                    combined_stats.rmse > self.product.quality_parameters.dc_rmserror_threshold
+                    combined_stats.rmse
+                    > self.product.quality_parameters.dc_rmserror_threshold
                     for combined_stats in combined_stats_list
                 ]
             else:
-                combined_stats_list, combined_dcrmserror_above_threshold_list = _build_empty_stats(
-                    combined_dcpolynomial_list.get_number_of_poly()
+                combined_stats_list, combined_dcrmserror_above_threshold_list = (
+                    _build_empty_stats(combined_dcpolynomial_list.get_number_of_poly())
                 )
         else:
-            raise RuntimeError(f"Unknown DC estimation method: {self.product.processing_parameters.dc_method}")
+            raise RuntimeError(
+                f"Unknown DC estimation method: {self.product.processing_parameters.dc_method}"
+            )
 
         dc_estimate: list[common_annotation_l1.DcEstimateType] = []
 
@@ -984,7 +1138,8 @@ class BIOMASSL1ProductWriter:
                 geo_poly
                 if combined_poly is None
                 or (
-                    self.product.processing_parameters.dc_method == common.DcMethodType.GEOMETRY
+                    self.product.processing_parameters.dc_method
+                    == common.DcMethodType.GEOMETRY
                     and geo_poly is not None
                 )
                 else combined_poly
@@ -1001,11 +1156,18 @@ class BIOMASSL1ProductWriter:
                     geometry_dcpolynomial=get_coefficients_from_poly(geo_poly),
                     combined_dcpolynomial=get_coefficients_from_poly(combined_poly),
                     combined_dcslant_range_times=(
-                        combined_stats.slant_range_times if combined_stats is not None else []
+                        combined_stats.slant_range_times
+                        if combined_stats is not None
+                        else []
                     ),
-                    combined_dcvalues=(combined_stats.values if combined_stats is not None else []),
-                    combined_dcrmserror=(combined_stats.rmse if combined_stats is not None else 0.0),
-                    combined_dcrmserror_above_threshold=combined_dcrmserror_above_threshold or False,
+                    combined_dcvalues=(
+                        combined_stats.values if combined_stats is not None else []
+                    ),
+                    combined_dcrmserror=(
+                        combined_stats.rmse if combined_stats is not None else 0.0
+                    ),
+                    combined_dcrmserror_above_threshold=combined_dcrmserror_above_threshold
+                    or False,
                 )
             )
 
@@ -1027,15 +1189,21 @@ class BIOMASSL1ProductWriter:
         fm_rate_estimate = []
         if dr_vector_list_ref.get_number_of_poly() == 0:
             fm_rate_estimate.append(
-                common.SlantRangePolynomialType(azimuth_time=self.product.start_time, t0=0.0, polynomial=[])
+                common.SlantRangePolynomialType(
+                    azimuth_time=self.product.start_time, t0=0.0, polynomial=[]
+                )
             )
         else:
             for index in range(dr_vector_list_ref.get_number_of_poly()):
                 dr_poly = dr_vector_list_ref.get_poly(index)
-                coefficients = np.concatenate((dr_poly.coefficients[0:2], dr_poly.coefficients[4:]))
+                coefficients = np.concatenate(
+                    (dr_poly.coefficients[0:2], dr_poly.coefficients[4:])
+                )
 
                 fm_rate_estimate.append(
-                    common.SlantRangePolynomialType(dr_poly.t_ref_az, dr_poly.t_ref_rg, coefficients.tolist())
+                    common.SlantRangePolynomialType(
+                        dr_poly.t_ref_az, dr_poly.t_ref_rg, coefficients.tolist()
+                    )
                 )
         doppler_parameters = common_annotation_l1.DopplerParametersType(
             dc_estimate_list=dc_estimate, fm_rate_estimate_list=fm_rate_estimate
@@ -1047,7 +1215,9 @@ class BIOMASSL1ProductWriter:
         )
 
         # - polarimetricDistortion
-        polarimetric_distortion = self.product.processing_parameters.polarimetric_distortion
+        polarimetric_distortion = (
+            self.product.processing_parameters.polarimetric_distortion
+        )
 
         # - ionosphereCorrection
         if self.product.iono_cal_report is not None:
@@ -1056,10 +1226,16 @@ class BIOMASSL1ProductWriter:
             ionospheric_annotation = common_annotation_l1.IonosphereCorrection(
                 ionosphere_height_used=-1.0,
                 ionosphere_height_estimated=-1.0,
-                ionosphere_height_estimation_method_selected=(common.IonosphereHeightEstimationMethodType.NA),
-                ionosphere_height_estimation_latitude_value=float(np.mean(self.product.footprint[::2])),
+                ionosphere_height_estimation_method_selected=(
+                    common.IonosphereHeightEstimationMethodType.NA
+                ),
+                ionosphere_height_estimation_latitude_value=float(
+                    np.mean(self.product.footprint[::2])
+                ),
                 ionosphere_height_estimation_flag=False,
-                ionosphere_height_estimation_method_used=(common.IonosphereHeightEstimationMethodType.NA),
+                ionosphere_height_estimation_method_used=(
+                    common.IonosphereHeightEstimationMethodType.NA
+                ),
                 gaussian_filter_computation_flag=False,
                 faraday_rotation_correction_applied=False,
                 autofocus_shifts_applied=False,
@@ -1079,7 +1255,9 @@ class BIOMASSL1ProductWriter:
         )
 
         # - quality
-        missing_ispfraction = raw_data_analysis.error_counters.num_isp_missing / number_of_input_lines
+        missing_ispfraction = (
+            raw_data_analysis.error_counters.num_isp_missing / number_of_input_lines
+        )
         max_ispgap = raw_data_analysis.error_counters.num_isp_missing
         invalid_raw_data_samples = {}
         qp = self.product.quality_parameters
@@ -1116,11 +1294,14 @@ class BIOMASSL1ProductWriter:
         invalid_replica_fraction = {}
         for pol, icp in internal_calibration_parameters_list.items():
             invalid_replica_fraction[pol] = (
-                sum([not icps.reconstructed_replica_valid_flag for icps in icp]) / len(icp) if icp else 0.0
+                sum([not icps.reconstructed_replica_valid_flag for icps in icp])
+                / len(icp)
+                if icp
+                else 0.0
             )
-        invalid_dcestimates_fraction = sum(combined_dcrmserror_above_threshold_list) / len(
+        invalid_dcestimates_fraction = sum(
             combined_dcrmserror_above_threshold_list
-        )
+        ) / len(combined_dcrmserror_above_threshold_list)
         residual_ionospheric_phase_screen_std = (
             float(np.std(self.product_lut[ProductLUTID.PHASE_SCREEN_BB].data_list[0]))
             if self.product_lut.get(ProductLUTID.PHASE_SCREEN_BB) is not None
@@ -1148,7 +1329,9 @@ class BIOMASSL1ProductWriter:
             geomagnetic_equator_fallback_activated = False
 
         quality_index = L1QualityIndex(
-            raw_data_stats_out_of_boundaries=any(v > 0 for _, v in invalid_raw_data_samples.items()),
+            raw_data_stats_out_of_boundaries=any(
+                v > 0 for _, v in invalid_raw_data_samples.items()
+            ),
             int_cal_sequence_above_threshold=invalid_drift_fraction > 0
             or any(v > 0 for _, v in invalid_replica_fraction.items()),
             dc_fallback_activated=self.product.dc_fallback_activated,
@@ -1189,7 +1372,9 @@ class BIOMASSL1ProductWriter:
             for p in self.product.polarization_list
         ]
 
-        quality = common_annotation_l1.QualityType(overall_product_quality_index, quality_parameters)
+        quality = common_annotation_l1.QualityType(
+            overall_product_quality_index, quality_parameters
+        )
 
         # - annotationLUT
         translation_table = {
@@ -1242,7 +1427,11 @@ class BIOMASSL1ProductWriter:
             quality=quality,
             annotation_lut=layers,
         )
-        main_annotation_model = translate_main_annotation_l1ab.translate_main_annotation_l1ab_to_model(annotation_l1ab)
+        main_annotation_model = (
+            translate_main_annotation_l1ab.translate_main_annotation_l1ab_to_model(
+                annotation_l1ab
+            )
+        )
 
         # Write main annotation file
         main_annotation_text = serialize(main_annotation_model)
@@ -1284,7 +1473,9 @@ class BIOMASSL1ProductWriter:
         # Navigation files
         # Navigation files - orbit
         orbit_file_path = self.product_path.joinpath(self.content.orbit)
-        orbit_xml_string = replace_template_string(orbit_xml_template_string, creation_date, orbit_file_path.stem)
+        orbit_xml_string = replace_template_string(
+            orbit_xml_template_string, creation_date, orbit_file_path.stem
+        )
         orbit_file_path.write_text(orbit_xml_string, encoding="utf-8")
 
         # Navigation files - attitude
@@ -1297,14 +1488,21 @@ class BIOMASSL1ProductWriter:
         # Write quick-look file
         if quicklook_pauli_file is not None:
             bps_logger.debug("..quick-look file (Pauli decomposition)")
-            shutil.copyfile(quicklook_pauli_file, self.product_path.joinpath(self.content.quicklook_pauli))
+            shutil.copyfile(
+                quicklook_pauli_file,
+                self.product_path.joinpath(self.content.quicklook_pauli),
+            )
         if quicklook_hsv_file is not None:
             bps_logger.debug("..quick-look file (HSV representation)")
-            shutil.copyfile(quicklook_hsv_file, self.product_path.joinpath(self.content.quicklook_hsv))
+            shutil.copyfile(
+                quicklook_hsv_file,
+                self.product_path.joinpath(self.content.quicklook_hsv),
+            )
         if quicklook_lexicographic_file is not None:
             bps_logger.debug("..quick-look file (lexicographic representation)")
             shutil.copyfile(
-                quicklook_lexicographic_file, self.product_path.joinpath(self.content.quicklook_lexicographic)
+                quicklook_lexicographic_file,
+                self.product_path.joinpath(self.content.quicklook_lexicographic),
             )
 
         # Write overlay file
@@ -1314,7 +1512,9 @@ class BIOMASSL1ProductWriter:
             if not quicklook_file.exists():
                 quicklook_file = self.product_path.joinpath(self.content.quicklook_hsv)
         else:
-            quicklook_file = self.product_path.joinpath(self.content.quicklook_lexicographic)
+            quicklook_file = self.product_path.joinpath(
+                self.content.quicklook_lexicographic
+            )
         write_overlay_file(
             self.product_path.joinpath(self.content.overlay),
             quicklook_file,
@@ -1325,7 +1525,9 @@ class BIOMASSL1ProductWriter:
 
         # Write schema files
         bps_logger.debug("..schema files")
-        schema_files_names = [xsd_file.name for xsd_file in self.content.xsd_schema_files]
+        schema_files_names = [
+            xsd_file.name for xsd_file in self.content.xsd_schema_files
+        ]
         copy_biomass_xsd_files(
             self.product_path.joinpath(self.content.schema_folder),
             schema_files_names,

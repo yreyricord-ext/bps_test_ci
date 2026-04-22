@@ -52,7 +52,9 @@ def translate_coreg_input_file_to_model(
 
     """
     if input_file.ecef_grid_product is None:
-        raise StackCoregProcessorRuntimeError("Missing required mandatory ECEF grid product")
+        raise StackCoregProcessorRuntimeError(
+            "Missing required mandatory ECEF grid product"
+        )
 
     return are_input.GenericCoregistratorInputType(
         master_level1_product=str(input_file.primary_product),
@@ -152,7 +154,9 @@ def translate_full_accuracy_postproc_conf_type_to_model(
         weight_threshold_refine_az=conf.weight_threshold_refine_az,
         quality_threshold_for_automatic_mode=conf.quality_threshold_for_automatic_mode,
         min_valid_blocks=conf.min_valid_blocks,
-        non_stationary_coreg_conf=translate_non_stationary_coreg_conf(conf.non_stationary_coreg_conf),
+        non_stationary_coreg_conf=translate_non_stationary_coreg_conf(
+            conf.non_stationary_coreg_conf
+        ),
     )
 
 
@@ -235,13 +239,19 @@ def translate_bps_coreg_input_file_to_model(
 
     """
     bpsstack_processor_step = are_input.BpsstackProcessorInputType(
-        coregistration=translate_coreg_input_file_to_model(input_file.coregistration_input),
+        coregistration=translate_coreg_input_file_to_model(
+            input_file.coregistration_input
+        ),
         bpsconfiguration_file=str(input_file.bps_configuration_file),
         bpslog_file=str(input_file.bps_log_file),
     )
 
     return are_input.AresysXmlInput(
-        step=[are_input.AresysXmlInputType.Step(bpsstack_processor=bpsstack_processor_step, number=1, total=1)]
+        step=[
+            are_input.AresysXmlInputType.Step(
+                bpsstack_processor=bpsstack_processor_step, number=1, total=1
+            )
+        ]
     )
 
 

@@ -15,7 +15,11 @@ from typing import Literal, get_args
 import numpy as np
 from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common import bps_logger
-from bps.transcoder.sarproduct.biomass_l2aproduct import BIOMASSL2aProductFD, BIOMASSL2aProductFH, BIOMASSL2aProductGN
+from bps.transcoder.sarproduct.biomass_l2aproduct import (
+    BIOMASSL2aProductFD,
+    BIOMASSL2aProductFH,
+    BIOMASSL2aProductGN,
+)
 from bps.transcoder.sarproduct.biomass_l2bfdproduct import BIOMASSL2bFDProduct
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from scipy.interpolate import RegularGridInterpolator
@@ -37,7 +41,11 @@ FLOAT_NODATA_VALUE = -9999.0
 
 
 def dgg_tiling(
-    l2a_products_list: (list[BIOMASSL2aProductFD] | list[BIOMASSL2aProductFH] | list[BIOMASSL2aProductGN]),
+    l2a_products_list: (
+        list[BIOMASSL2aProductFD]
+        | list[BIOMASSL2aProductFH]
+        | list[BIOMASSL2aProductGN]
+    ),
     minimum_l2a_coverage: float,
     tile_id: str,
     l2b_product_type: L2B_OUTPUT_PRODUCTS,
@@ -91,7 +99,9 @@ def dgg_tiling(
 
     # Than verify if the Tile ID to be processed is present (L2B processes only one Tile)
     if tile_id not in tile_id_list:
-        raise ValueError(f"Tile ID {tile_id} specified in Job Order is not present in any of the L2A input products")
+        raise ValueError(
+            f"Tile ID {tile_id} specified in Job Order is not present in any of the L2A input products"
+        )
 
     # bps_logger.info(
     #     f"        L2A input products cover an area of {len(tile_id_list)} tiles: only the coverage of specified input Tile ID {tile_id} will be processed."
@@ -106,10 +116,14 @@ def dgg_tiling(
         l2b_dgg_tile_longitude_axis_deg,
         dgg_tile_footprint,
         dgg_band_key,
-    ) = dgg_tiling_create_axis(latlon_coverage, tile_id, l2b_product_type, l2a_products_list)
+    ) = dgg_tiling_create_axis(
+        latlon_coverage, tile_id, l2b_product_type, l2a_products_list
+    )
 
     # Axis meshgrid, for the 2D interpolation
-    lon_meshed, lat_meshed = np.meshgrid(l2b_dgg_tile_longitude_axis_deg, l2b_dgg_tile_latitude_axis_deg)
+    lon_meshed, lat_meshed = np.meshgrid(
+        l2b_dgg_tile_longitude_axis_deg, l2b_dgg_tile_latitude_axis_deg
+    )
 
     # check coverage and discard if not at least of minimum_l2a_coverage percent
     (
@@ -197,19 +211,24 @@ def dgg_tiling(
 
                 # first convert NODATA to np.nan
                 nan_mask = np.logical_or(
-                    l2a_product.measurement.data_dict["probability_ofchange"] == FLOAT_NODATA_VALUE,
+                    l2a_product.measurement.data_dict["probability_ofchange"]
+                    == FLOAT_NODATA_VALUE,
                     np.isnan(l2a_product.measurement.data_dict["probability_ofchange"]),
                 )
-                probability_of_change_input = l2a_product.measurement.data_dict["probability_ofchange"]
+                probability_of_change_input = l2a_product.measurement.data_dict[
+                    "probability_ofchange"
+                ]
                 probability_of_change_input[nan_mask] = np.nan
 
-                data_3d_mat_dict["probability_ofchange"][:, :, idx] = _core_interpolator_2d(
-                    probability_of_change_input,
-                    l2a_product.measurement.latitude_vec,
-                    l2a_product.measurement.longitude_vec,
-                    lat_meshed,
-                    lon_meshed,
-                    interp_method,
+                data_3d_mat_dict["probability_ofchange"][:, :, idx] = (
+                    _core_interpolator_2d(
+                        probability_of_change_input,
+                        l2a_product.measurement.latitude_vec,
+                        l2a_product.measurement.longitude_vec,
+                        lat_meshed,
+                        lon_meshed,
+                        interp_method,
+                    )
                 )
 
             if l2b_product_type == L2B_OUTPUT_PRODUCT_FH:
@@ -341,16 +360,20 @@ def dgg_tiling(
                 local_incidence_angle = l2a_product.lut_ads.lut_local_incidence_angle
                 local_incidence_angle[nan_mask] = np.nan
 
-                data_3d_mat_dict["local_incidence_angle"][:, :, idx] = _core_interpolator_2d(
-                    local_incidence_angle,
-                    l2a_product.measurement.latitude_vec,
-                    l2a_product.measurement.longitude_vec,
-                    lat_meshed,
-                    lon_meshed,
-                    interp_method,
+                data_3d_mat_dict["local_incidence_angle"][:, :, idx] = (
+                    _core_interpolator_2d(
+                        local_incidence_angle,
+                        l2a_product.measurement.latitude_vec,
+                        l2a_product.measurement.longitude_vec,
+                        lat_meshed,
+                        lon_meshed,
+                        interp_method,
+                    )
                 )
 
-                data_3d_mat_dict["temporal_date_sec85"][idx] = l2a_product.main_ads_product.start_time.sec85
+                data_3d_mat_dict["temporal_date_sec85"][
+                    idx
+                ] = l2a_product.main_ads_product.start_time.sec85
 
                 temp_fnf = _core_interpolator_2d(
                     l2a_product.lut_ads.lut_fnf,
@@ -378,7 +401,9 @@ def dgg_tiling(
     )
 
 
-def dgg_tiling_create_axis(latlon_coverage, tile_id, l2b_product_type, l2a_products_list):
+def dgg_tiling_create_axis(
+    latlon_coverage, tile_id, l2b_product_type, l2a_products_list
+):
     (
         _,
         geotransform_d,
@@ -398,9 +423,9 @@ def dgg_tiling_create_axis(latlon_coverage, tile_id, l2b_product_type, l2a_produ
     dgg_sampling = dgg_sampling_dict[dgg_band_key]
 
     dgg_lat_sign = 1 if geotransform[5] > 0 else -1
-    l2b_dgg_tile_latitude_axis_deg = geotransform[3] + dgg_lat_sign * dgg_sampling["latitude_spacing_deg"] * np.arange(
-        dgg_sampling["n_lat"]
-    )
+    l2b_dgg_tile_latitude_axis_deg = geotransform[3] + dgg_lat_sign * dgg_sampling[
+        "latitude_spacing_deg"
+    ] * np.arange(dgg_sampling["n_lat"])
 
     dgg_lon_sign = 1 if geotransform[1] > 0 else -1
     l2b_dgg_tile_longitude_axis_deg = geotransform[0] + dgg_lon_sign * dgg_sampling[
@@ -409,11 +434,21 @@ def dgg_tiling_create_axis(latlon_coverage, tile_id, l2b_product_type, l2a_produ
 
     # now check the convention of dgg axis respect to the one in the l2a products
     # and flip dgg if necessary:
-    l2a_lat_sign = l2a_products_list[0].measurement.latitude_vec[5] - l2a_products_list[0].measurement.latitude_vec[4]
-    l2a_lon_sign = l2a_products_list[0].measurement.longitude_vec[5] - l2a_products_list[0].measurement.longitude_vec[4]
-    if (l2a_lat_sign > 0 and dgg_lat_sign < 0) or (l2a_lat_sign < 0 and dgg_lat_sign > 0):
+    l2a_lat_sign = (
+        l2a_products_list[0].measurement.latitude_vec[5]
+        - l2a_products_list[0].measurement.latitude_vec[4]
+    )
+    l2a_lon_sign = (
+        l2a_products_list[0].measurement.longitude_vec[5]
+        - l2a_products_list[0].measurement.longitude_vec[4]
+    )
+    if (l2a_lat_sign > 0 and dgg_lat_sign < 0) or (
+        l2a_lat_sign < 0 and dgg_lat_sign > 0
+    ):
         l2b_dgg_tile_latitude_axis_deg = np.flip(l2b_dgg_tile_latitude_axis_deg)
-    if (l2a_lon_sign > 0 and dgg_lon_sign < 0) or (l2a_lon_sign < 0 and dgg_lon_sign > 0):
+    if (l2a_lon_sign > 0 and dgg_lon_sign < 0) or (
+        l2a_lon_sign < 0 and dgg_lon_sign > 0
+    ):
         l2b_dgg_tile_longitude_axis_deg = np.flip(l2b_dgg_tile_longitude_axis_deg)
 
     # [ne_lat, ne_lon, se_lat, se_lon, sw_lat, sw_lon, nw_lat, nw_lon]
@@ -491,7 +526,9 @@ def _init_output_dict(
         return {
             "fd": np.zeros((num_lat, num_lon, num_imms)).astype(np.float64),
             "cfm": np.zeros((num_lat, num_lon, num_imms)).astype(np.float64),
-            "probability_ofchange": np.zeros((num_lat, num_lon, num_imms)).astype(np.float32),
+            "probability_ofchange": np.zeros((num_lat, num_lon, num_imms)).astype(
+                np.float32
+            ),
         }
 
     if l2b_product_type == L2B_OUTPUT_PRODUCT_FH:
@@ -509,7 +546,9 @@ def _init_output_dict(
             "VH": np.zeros((num_lat, num_lon, num_imms)).astype(np.float64),
             "VV": np.zeros((num_lat, num_lon, num_imms)).astype(np.float64),
             "bps_fnf": np.zeros((num_lat, num_lon, num_imms)).astype(np.uint8),
-            "local_incidence_angle": np.zeros((num_lat, num_lon, num_imms)).astype(np.float64),
+            "local_incidence_angle": np.zeros((num_lat, num_lon, num_imms)).astype(
+                np.float64
+            ),
             "temporal_date_sec85": np.zeros(num_imms, dtype=float),
         }
 
@@ -581,11 +620,19 @@ def _check_coverage(
     mesh_longitude_axis_out: np.ndarray,
     minimum_l2a_coverage: float | None = None,
 ) -> tuple[bool | None, float, float]:
-    l2a_cumulative_latitude_axis = np.linspace(latlon_coverage[0], latlon_coverage[1], 1000)
-    l2a_cumulative_longitude_axis = np.linspace(latlon_coverage[2], latlon_coverage[3], 1000)
+    l2a_cumulative_latitude_axis = np.linspace(
+        latlon_coverage[0], latlon_coverage[1], 1000
+    )
+    l2a_cumulative_longitude_axis = np.linspace(
+        latlon_coverage[2], latlon_coverage[3], 1000
+    )
 
     test_data = _core_interpolator_2d(
-        np.uint8(np.ones((len(l2a_cumulative_latitude_axis), len(l2a_cumulative_longitude_axis)))),
+        np.uint8(
+            np.ones(
+                (len(l2a_cumulative_latitude_axis), len(l2a_cumulative_longitude_axis))
+            )
+        ),
         l2a_cumulative_latitude_axis,
         l2a_cumulative_longitude_axis,
         mesh_latitude_axis_out,

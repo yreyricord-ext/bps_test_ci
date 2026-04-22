@@ -24,7 +24,9 @@ gdal.UseExceptions()
 
 # The regex to match the FNF internal resource and the time stamps.
 FNF_TIMESTAMP_REGEX = "[0-9]{8}T[0-9]{6}"
-FNF_PRODUCT_REGEX = f"^BIO_(AUX_)?((.*_FNF)|FNF)_{FNF_TIMESTAMP_REGEX}_{FNF_TIMESTAMP_REGEX}_"
+FNF_PRODUCT_REGEX = (
+    f"^BIO_(AUX_)?((.*_FNF)|FNF)_{FNF_TIMESTAMP_REGEX}_{FNF_TIMESTAMP_REGEX}_"
+)
 
 
 class InvalidAuxFnFProductError(RuntimeError):
@@ -159,9 +161,13 @@ def retrieve_fnf_content(
 
     """
     if not fnf_entry_point_path.exists():
-        raise InvalidAuxFnFProductError(f"Specified FNF entry point {fnf_entry_point_path} does not exist")
+        raise InvalidAuxFnFProductError(
+            f"Specified FNF entry point {fnf_entry_point_path} does not exist"
+        )
     if not fnf_entry_point_path.is_dir():
-        raise InvalidAuxFnFProductError(f"Specified FNF entry point {fnf_entry_point_path} is not valid")
+        raise InvalidAuxFnFProductError(
+            f"Specified FNF entry point {fnf_entry_point_path} is not valid"
+        )
 
     return retrieve_product_content(
         fnf_entry_point_path,

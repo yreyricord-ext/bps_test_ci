@@ -65,10 +65,18 @@ class PARCInfoParsing(unittest.TestCase):
             [6223856.166886711, -558608.5425139616, 1273293.3350749211],
         )
 
-        self.assertEqual(parc_info.delays[ScatteringResponse.GT1], 0.00000000000000000000000)
-        self.assertEqual(parc_info.delays[ScatteringResponse.GT2], 0.00001000000000000000082)
-        self.assertEqual(parc_info.delays[ScatteringResponse.X], 0.00002000000000000000164)
-        self.assertEqual(parc_info.delays[ScatteringResponse.Y], 0.00003000000000000000076)
+        self.assertEqual(
+            parc_info.delays[ScatteringResponse.GT1], 0.00000000000000000000000
+        )
+        self.assertEqual(
+            parc_info.delays[ScatteringResponse.GT2], 0.00001000000000000000082
+        )
+        self.assertEqual(
+            parc_info.delays[ScatteringResponse.X], 0.00002000000000000000164
+        )
+        self.assertEqual(
+            parc_info.delays[ScatteringResponse.Y], 0.00003000000000000000076
+        )
 
         self.assertEqual(parc_info.rcs[ScatteringResponse.GT1], 71.0)
         self.assertEqual(parc_info.rcs[ScatteringResponse.GT2], 72.0)

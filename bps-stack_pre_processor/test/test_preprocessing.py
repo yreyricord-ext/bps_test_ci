@@ -117,7 +117,9 @@ class TestPreProcessing(unittest.TestCase):
         )
 
         self.assertEqual(dut_index, 2)
-        self.assertEqual(dut_method, common.PrimaryImageSelectionInformationType.GEOMETRY)
+        self.assertEqual(
+            dut_method, common.PrimaryImageSelectionInformationType.GEOMETRY
+        )
 
     def test_compute_coreg_primary_image_index_temporal_baseline(self):
         dut_index, dut_method = compute_coreg_primary_image_index(
@@ -261,7 +263,9 @@ class TestPreProcessing(unittest.TestCase):
         )
 
         self.assertEqual(dut_index, 1)
-        self.assertEqual(dut_method, common.PrimaryImageSelectionInformationType.GEOMETRY)
+        self.assertEqual(
+            dut_method, common.PrimaryImageSelectionInformationType.GEOMETRY
+        )
 
 
 if __name__ == "__main__":

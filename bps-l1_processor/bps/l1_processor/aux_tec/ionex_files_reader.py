@@ -69,7 +69,12 @@ class IonexFileSections:
         if self.rms_maps is None:
             output_lines = self.header + _flatten(self.tec_maps) + [self.footer]
         else:
-            output_lines = self.header + _flatten(self.tec_maps) + _flatten(self.rms_maps) + [self.footer]
+            output_lines = (
+                self.header
+                + _flatten(self.tec_maps)
+                + _flatten(self.rms_maps)
+                + [self.footer]
+            )
 
         return "\n".join(output_lines)
 

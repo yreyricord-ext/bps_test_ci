@@ -168,10 +168,14 @@ def compute_qualities(
 
     """
     # Compute the variance of the sublook.
-    num_looks = _num_average_looks(iob_conf.sublook_window_sizes, stack_specs, estimation_dtypes)
+    num_looks = _num_average_looks(
+        iob_conf.sublook_window_sizes, stack_specs, estimation_dtypes
+    )
     sigma2_sublooks = (1.5 / num_looks) * (1 - coherence**2) / coherence**2
     sigma2_sublooks[~np.isfinite(sigma2_sublooks)] = 0.0
-    assert_numeric_types_equal(sigma2_sublooks, expected_dtype=estimation_dtypes.float_dtype)
+    assert_numeric_types_equal(
+        sigma2_sublooks, expected_dtype=estimation_dtypes.float_dtype
+    )
 
     # fmt: off
     sigma2_iono = (
@@ -195,7 +199,9 @@ def compute_qualities(
     )  # [m].
     # fmt: on
     azimuth_look_axis -= np.mean(azimuth_look_axis, dtype=estimation_dtypes.float_dtype)
-    assert_numeric_types_equal(azimuth_look_axis, expected_dtype=estimation_dtypes.float_dtype)
+    assert_numeric_types_equal(
+        azimuth_look_axis, expected_dtype=estimation_dtypes.float_dtype
+    )
 
     # Compute the look axis in range direction.
     # fmt: off
@@ -207,7 +213,9 @@ def compute_qualities(
     )  # [m].
     range_look_axis -= np.mean(range_look_axis, dtype=estimation_dtypes.float_dtype)
     # fmt: on
-    assert_numeric_types_equal(range_look_axis, expected_dtype=estimation_dtypes.float_dtype)
+    assert_numeric_types_equal(
+        range_look_axis, expected_dtype=estimation_dtypes.float_dtype
+    )
 
     # Build the C matrix. This is a [N x 3] matrix.
     (
@@ -287,7 +295,9 @@ def _compute_range_sublook_gaussian(
 ) -> npt.NDArray[float]:
     """Compute a sub-look using a Gaussian low-pass filter."""
     # The relative range time axis.
-    range_time_axis = np.arange(stack_image.shape[1], dtype=dtypes.float_dtype) * range_sampling_step
+    range_time_axis = (
+        np.arange(stack_image.shape[1], dtype=dtypes.float_dtype) * range_sampling_step
+    )
     # The modulation kernel.
     demodulation_kernel = np.exp(
         2j * np.pi * (sublook_frequency - central_frequency) * range_time_axis,
@@ -295,7 +305,9 @@ def _compute_range_sublook_gaussian(
     )
     # Compute the Gaussian window to extract the sub-look.
     sigma = 1 / (sublook_bandwidth * range_sampling_step)
-    gaussian_window = sp.signal.windows.gaussian(round(gaussian_param * sigma), std=sigma).astype(dtypes.float_dtype)
+    gaussian_window = sp.signal.windows.gaussian(
+        round(gaussian_param * sigma), std=sigma
+    ).astype(dtypes.float_dtype)
     return (
         convolve_2d(
             stack_image * np.conj(demodulation_kernel),
@@ -317,7 +329,9 @@ def _compute_range_sublook_fir(
 ) -> npt.NDArray[float]:
     """Compute a sub-look using a FIR low-pass filter."""
     # The relative range time axis.
-    range_time_axis = np.arange(stack_image.shape[1], dtype=dtypes.float_dtype) * range_sampling_step
+    range_time_axis = (
+        np.arange(stack_image.shape[1], dtype=dtypes.float_dtype) * range_sampling_step
+    )
     # The modulation kernel.
     demodulation_kernel = np.exp(
         1j * np.pi * (sublook_frequency - central_frequency) * range_time_axis,
@@ -325,7 +339,8 @@ def _compute_range_sublook_fir(
     )
     # The filering window to be used.
     fir_window = (
-        sp.signal.firwin(fir_ntaps, sublook_bandwidth * range_sampling_step) * demodulation_kernel[:fir_ntaps]
+        sp.signal.firwin(fir_ntaps, sublook_bandwidth * range_sampling_step)
+        * demodulation_kernel[:fir_ntaps]
     ).astype(dtypes.complex_dtype)
 
     return (

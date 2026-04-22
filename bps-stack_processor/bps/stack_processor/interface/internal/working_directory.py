@@ -81,23 +81,33 @@ def raise_if_aux_pps_is_not_compatible_for_resume(
         # Parse the previuos AUX-PPS, raise if it does not parse.
         try:
             validate_aux_pps_xsd_schema(previous_aux_pps_path)
-            previous_aux_pps = parse_aux_pps(previous_aux_pps_path.read_text(encoding="utf-8"))
+            previous_aux_pps = parse_aux_pps(
+                previous_aux_pps_path.read_text(encoding="utf-8")
+            )
 
         except Exception as exc:
-            raise StackWorkingDirParsingError(f"Stored AUX-PPS {previous_aux_pps_path} is no longer valid.") from exc
+            raise StackWorkingDirParsingError(
+                f"Stored AUX-PPS {previous_aux_pps_path} is no longer valid."
+            ) from exc
 
         # Check compatibility between AUX-PPSs.
         errors = []
         if current_aux_pps.general != previous_aux_pps.general:
             errors.append("general configurations")
 
-        if current_aux_pps.primary_image_selection != previous_aux_pps.primary_image_selection:
+        if (
+            current_aux_pps.primary_image_selection
+            != previous_aux_pps.primary_image_selection
+        ):
             errors.append("primary image selections")
 
         if current_aux_pps.coregistration != previous_aux_pps.coregistration:
             errors.append("coregistration settings")
 
-        if current_aux_pps.rfi_degradation_estimation != previous_aux_pps.rfi_degradation_estimation:
+        if (
+            current_aux_pps.rfi_degradation_estimation
+            != previous_aux_pps.rfi_degradation_estimation
+        ):
             errors.append("RFI degradation estimations")
 
         if len(errors) > 0:
@@ -133,7 +143,9 @@ def raise_if_job_order_is_not_compatible_for_resume(
     if previous_job_order_path.is_file():
         # Parse the previuos job order, raise if it does not parse.
         try:
-            previous_job_order = parse_stack_job_order(previous_job_order_path.read_text(encoding="utf-8"))
+            previous_job_order = parse_stack_job_order(
+                previous_job_order_path.read_text(encoding="utf-8")
+            )
 
         except Exception as exc:
             raise StackWorkingDirParsingError(
@@ -142,19 +154,26 @@ def raise_if_job_order_is_not_compatible_for_resume(
 
         # Check compatibility between job orders.
         errors = []
-        if not _same_stack(current_job_order.input_stack, previous_job_order.input_stack):
+        if not _same_stack(
+            current_job_order.input_stack, previous_job_order.input_stack
+        ):
             errors.append("input L1a stack")
         if not _same_optional_file(
             current_job_order.processing_parameters.primary_image,
             previous_job_order.processing_parameters.primary_image,
         ):
             errors.append("coregistration primary images")
-        if current_job_order.intermediate_files != previous_job_order.intermediate_files:
+        if (
+            current_job_order.intermediate_files
+            != previous_job_order.intermediate_files
+        ):
             errors.append("intermediate files")
 
         delta_azimuth_interval = np.array(
             _value_or_zero(current_job_order.processor_configuration.azimuth_interval)
-        ) - np.array(_value_or_zero(previous_job_order.processor_configuration.azimuth_interval))
+        ) - np.array(
+            _value_or_zero(previous_job_order.processor_configuration.azimuth_interval)
+        )
         if not np.all(np.isclose(delta_azimuth_interval.astype(np.float64), 0.0)):
             errors.append("azimuth TOI")
 
@@ -185,7 +204,9 @@ def store_current_aux_pps(current_aux_pps_path: Path, working_dir: Path):
         previous_aux_pps_path,
     )
     if not previous_aux_pps_path.is_file():
-        bps_logger.warning(f"Could not copy current AUX-PPS into {previous_aux_pps_path}. Resume will not be possible")
+        bps_logger.warning(
+            f"Could not copy current AUX-PPS into {previous_aux_pps_path}. Resume will not be possible"
+        )
     else:
         bps_logger.info(f"Copied current AUX-PPS into {previous_aux_pps_path}")
 
@@ -244,15 +265,25 @@ def remove_intermediate_outputs(
 
     """
     if stack_pre_proc_brk_dir is not None:
-        _remove_content(stack_pre_proc_brk_dir, keep_files=[PRE_PROC_STOP_AND_RESUME_PATH])
+        _remove_content(
+            stack_pre_proc_brk_dir, keep_files=[PRE_PROC_STOP_AND_RESUME_PATH]
+        )
     if stack_coreg_proc_brk_dir is not None:
-        _remove_content(stack_coreg_proc_brk_dir, keep_files=[COREG_STOP_AND_RESUME_PATH])
+        _remove_content(
+            stack_coreg_proc_brk_dir, keep_files=[COREG_STOP_AND_RESUME_PATH]
+        )
     if stack_cal_proc_brk_dir is not None:
         _remove_content(stack_cal_proc_brk_dir, keep_files=[CAL_STOP_AND_RESUME_PATH])
     if stack_working_dir is not None:
-        shutil.rmtree(stack_working_dir / STACK_PRE_PROC_INTERMEDIATE_FOLDER, ignore_errors=True)
-        shutil.rmtree(stack_working_dir / STACK_COREG_PROC_INTERMEDIATE_FOLDER, ignore_errors=True)
-        shutil.rmtree(stack_working_dir / STACK_CAL_PROC_INTERMEDIATE_FOLDER, ignore_errors=True)
+        shutil.rmtree(
+            stack_working_dir / STACK_PRE_PROC_INTERMEDIATE_FOLDER, ignore_errors=True
+        )
+        shutil.rmtree(
+            stack_working_dir / STACK_COREG_PROC_INTERMEDIATE_FOLDER, ignore_errors=True
+        )
+        shutil.rmtree(
+            stack_working_dir / STACK_CAL_PROC_INTERMEDIATE_FOLDER, ignore_errors=True
+        )
         (stack_working_dir / JOB_ORDER_PREVIOUS_FILE_NAME).unlink()
         (stack_working_dir / AUX_PPS_PREVIOUS_FILE_NAME).unlink()
 

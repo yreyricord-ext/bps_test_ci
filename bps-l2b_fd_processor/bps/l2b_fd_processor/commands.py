@@ -65,7 +65,9 @@ def run_l2b_fd_processing(
 
     # Input parsing: aux_pp2_fd
     bps_logger.info("AUX PP2 FD configuration: %s", job_order.aux_pp2_fd_path)
-    aux_pp2_fd_file = retrieve_aux_product_data_single_content(job_order.aux_pp2_fd_path)
+    aux_pp2_fd_file = retrieve_aux_product_data_single_content(
+        job_order.aux_pp2_fd_path
+    )
     validate_aux_pp2_fd(aux_pp2_fd_file)
     aux_pp2_fd = parse_aux_pp2_2b_fd(aux_pp2_fd_file.read_text())
 
@@ -86,7 +88,8 @@ def run_l2b_fd_processing(
 
         # Convert no data values to nan, for the processing
         l2a_product.measurement.data_dict["probability_ofchange"] = np.where(
-            l2a_product.measurement.data_dict["probability_ofchange"] == FLOAT_NODATA_VALUE,
+            l2a_product.measurement.data_dict["probability_ofchange"]
+            == FLOAT_NODATA_VALUE,
             np.nan,
             l2a_product.measurement.data_dict["probability_ofchange"],
         )

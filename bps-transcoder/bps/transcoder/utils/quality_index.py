@@ -111,7 +111,9 @@ def quality_index_to_bitset(
         )
 
     endian_fn = QualityBitSetEndianness.endian_fn(endianness)
-    return endian_fn([np.uint8(b) for b in np.binary_repr(quality_index, width=QUALITY_BITSET_SIZE)])
+    return endian_fn(
+        [np.uint8(b) for b in np.binary_repr(quality_index, width=QUALITY_BITSET_SIZE)]
+    )
 
 
 def quality_bitset_to_index(
@@ -141,12 +143,16 @@ def quality_bitset_to_index(
 
     """
     if len(quality_bitset) != QUALITY_BITSET_SIZE:
-        raise InvalidOverallProductQualityBitset(f"Quality bitsets must have size {QUALITY_BITSET_SIZE}")
+        raise InvalidOverallProductQualityBitset(
+            f"Quality bitsets must have size {QUALITY_BITSET_SIZE}"
+        )
 
     # 0-padding handled by int(). '0b' tells int() to use binary representation.
     endian_fn = QualityBitSetEndianness.endian_fn(endianness)
     quality_index = int(
-        "0b{:s}".format("".join(str(b) for b in endian_fn(np.array(quality_bitset, dtype=np.uint8)))),
+        "0b{:s}".format(
+            "".join(str(b) for b in endian_fn(np.array(quality_bitset, dtype=np.uint8)))
+        ),
         2,
     )
     assert 0 <= quality_index < 2**QUALITY_BITSET_SIZE, "Quality index out of bounds"
@@ -179,14 +185,14 @@ class QualityIndex:
     def __post_init__(self):
         """Validate the bit-map."""
         # Check that the bit-map did not miss some field.
-        assert sorted(f.name for f in fields(self)) == sorted(self._bit_map), (
-            "not all fields of QualityIndex are mapped to bit positions"
-        )
+        assert sorted(f.name for f in fields(self)) == sorted(
+            self._bit_map
+        ), "not all fields of QualityIndex are mapped to bit positions"
 
         # Check that the bit position are not duplicated.
-        assert len(set(self._bit_map.values())) == len(self._bit_map.values()), (
-            "QualityIndex contains duplicated bit locations"
-        )
+        assert len(set(self._bit_map.values())) == len(
+            self._bit_map.values()
+        ), "QualityIndex contains duplicated bit locations"
 
     @classmethod
     def from_bitset(cls, bitset: list[np.uint8]) -> QualityIndex:

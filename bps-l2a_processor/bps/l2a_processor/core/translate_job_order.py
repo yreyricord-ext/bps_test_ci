@@ -140,7 +140,9 @@ def translate_l2a_list_of_inputs(
     input_stack = tuple(Path(input_lic_path) for input_lic_path in input_stack)
 
     if len(input_stack) < 2 or len(input_stack) > 8:
-        raise InvalidL2aJobOrder("Wrong number of input Sx_STA__1S file names: should be >2 and <8")
+        raise InvalidL2aJobOrder(
+            "Wrong number of input Sx_STA__1S file names: should be >2 and <8"
+        )
 
     input_stack_mph_files = []
     for input_acquisition in input_stack:
@@ -186,7 +188,9 @@ def retrieve_configuration_files(
 
     for conf_files_id in configuration_files:
         if conf_files_id not in CONFIGURATION_FILES_ID_LIST:
-            raise InvalidL2aJobOrder(f"Unexpected configuration file identifier: {conf_files_id}")
+            raise InvalidL2aJobOrder(
+                f"Unexpected configuration file identifier: {conf_files_id}"
+            )
 
     l2a_p_conf = configuration_files.pop(CONFIGURATION_FILES_L2APCONF, None)
     if l2a_p_conf is not None:
@@ -195,7 +199,9 @@ def retrieve_configuration_files(
     fnf_dir = Path(configuration_files.pop(CONFIGURATION_FILES_FNF_DIR))
 
     if len(configuration_files) > 0:
-        raise InvalidL2aJobOrder(f"Unexpected configuration files: {configuration_files}")
+        raise InvalidL2aJobOrder(
+            f"Unexpected configuration files: {configuration_files}"
+        )
 
     return fnf_dir, l2a_p_conf
 
@@ -224,7 +230,9 @@ def retrieve_l2a_output_directory(
         in case of unexpected output products identifiers, missing required output products or mismatches in processor_name and output products
     """
 
-    output_products, output_directory, output_baselines = flatten_output_products(output_products_list)
+    output_products, output_directory, output_baselines = flatten_output_products(
+        output_products_list
+    )
 
     if processor_name == EXPECTED_PROCESSOR_NAME:
         valid_output_products = L2A_OUTPUT_PRODUCTS_ID_LIST
@@ -250,13 +258,17 @@ def retrieve_l2a_output_directory(
             f"when processor name is {processor_name}, the only admitted output is {valid_output_products}; found instead {output_products[0] if len(output_products) == 1 else output_products}"
         )
 
-    output_baselines = list(np.ones(len(output_products)).astype(int) * int(output_baselines))
+    output_baselines = list(
+        np.ones(len(output_products)).astype(int) * int(output_baselines)
+    )
 
     for file_id in output_products:
         if file_id not in L2A_OUTPUT_PRODUCTS_ID_LIST:
             raise InvalidL2aJobOrder(f"Unexpected output product identifier: {file_id}")
 
-    if not any([prod_string in output_products for prod_string in L2A_OUTPUT_PRODUCTS_ID_LIST]):
+    if not any(
+        [prod_string in output_products for prod_string in L2A_OUTPUT_PRODUCTS_ID_LIST]
+    ):
         raise InvalidL2aJobOrder(
             f"Missing required output product (at least one of three is necessary): {L2A_OUTPUT_PRODUCTS_ID_LIST}"
         )
@@ -294,7 +306,9 @@ def translate_model_to_l2a_job_order(
     """
 
     if job_order.schema_name != EXPECTED_SCHEMA_NAME:
-        raise InvalidL2aJobOrder(f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}")
+        raise InvalidL2aJobOrder(
+            f"Invalid schema name: {job_order.schema_name} != {EXPECTED_SCHEMA_NAME}"
+        )
 
     assert job_order.processor_configuration is not None
     processor_configuration = retrieve_configuration_params_l2(
@@ -311,7 +325,9 @@ def translate_model_to_l2a_job_order(
     fnf_dir, l2a_p_conf = retrieve_configuration_files(task.list_of_cfg_files.cfg_file)
 
     assert task.list_of_inputs is not None
-    input_products = flatten_input_products_allow_multiple_products(task.list_of_inputs.input)
+    input_products = flatten_input_products_allow_multiple_products(
+        task.list_of_inputs.input
+    )
 
     processing_swath = retrieve_swath_from_products_identifiers(
         list(input_products.keys()),

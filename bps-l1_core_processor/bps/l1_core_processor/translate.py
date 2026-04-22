@@ -60,7 +60,9 @@ from bps.l1_core_processor.processing_parameters import (
 )
 
 
-def translate_area_time_coordinates(area_to_process: PFSelectorAreaTimeCoordinates) -> PfselectorAreaType:
+def translate_area_time_coordinates(
+    area_to_process: PFSelectorAreaTimeCoordinates,
+) -> PfselectorAreaType:
     azimuth_time_interval = None
     if area_to_process.azimuth_time_interval is not None:
         azimuth_time_interval = PfselectorAzimuthTimeIntervalType(
@@ -78,7 +80,10 @@ def translate_area_time_coordinates(area_to_process: PFSelectorAreaTimeCoordinat
     swaths = None
     if len(area_to_process.swaths) > 0:
         swaths = PfselectorSwathNamesType(
-            swath=[PfselectorSwathNameType(name=swath_name) for swath_name in area_to_process.swaths]
+            swath=[
+                PfselectorSwathNameType(name=swath_name)
+                for swath_name in area_to_process.swaths
+            ]
         )
 
     return PfselectorAreaType(
@@ -90,9 +95,13 @@ def translate_area_time_coordinates(area_to_process: PFSelectorAreaTimeCoordinat
     )
 
 
-def translate_area_raster_coordinates(area_to_process: PFSelectorAreaRasterCoordinates) -> PfselectorAreaType:
+def translate_area_raster_coordinates(
+    area_to_process: PFSelectorAreaRasterCoordinates,
+) -> PfselectorAreaType:
     def to_index(interval: IndexInterval) -> PfselectorIndexIntervalType:
-        return PfselectorIndexIntervalType(start_index=interval.start_index, length=interval.length)
+        return PfselectorIndexIntervalType(
+            start_index=interval.start_index, length=interval.length
+        )
 
     raster_coordinates = PfselectorRasterCoordinatesType(swath=[])
 
@@ -130,7 +139,9 @@ def translate_core_processor_input_to_model(
     )
 
     if input_file.input_chirp_replica_product:
-        sarfoc_step.input_chirp_replica_product = str(input_file.input_chirp_replica_product)
+        sarfoc_step.input_chirp_replica_product = str(
+            input_file.input_chirp_replica_product
+        )
 
     if input_file.input_per_line_dechirping_reference_times_product:
         sarfoc_step.input_per_line_dechirping_reference_times_product = str(
@@ -146,16 +157,22 @@ def translate_core_processor_input_to_model(
         sarfoc_step.input_noise_product = str(input_file.input_noise_product)
 
     if input_file.input_processing_dc_poly_file_name:
-        sarfoc_step.input_processing_dcpoly_file_name = str(input_file.input_processing_dc_poly_file_name)
+        sarfoc_step.input_processing_dcpoly_file_name = str(
+            input_file.input_processing_dc_poly_file_name
+        )
 
     if input_file.polarization_to_process:
         ...
 
     if input_file.area_to_process is not None:
         if isinstance(input_file.area_to_process, PFSelectorAreaTimeCoordinates):
-            sarfoc_step.area_to_process = translate_area_time_coordinates(input_file.area_to_process)
+            sarfoc_step.area_to_process = translate_area_time_coordinates(
+                input_file.area_to_process
+            )
         elif isinstance(input_file.area_to_process, PFSelectorAreaRasterCoordinates):
-            sarfoc_step.area_to_process = translate_area_raster_coordinates(input_file.area_to_process)
+            sarfoc_step.area_to_process = translate_area_raster_coordinates(
+                input_file.area_to_process
+            )
         else:
             raise RuntimeError("Different area selection options not supported yet")
 
@@ -190,7 +207,9 @@ def translate_bps_l1_core_processor_input_file_to_model(
     are_input.AresysXmlInput
         Corresponding XSD model structure
     """
-    core_processor_inputs = translate_core_processor_input_to_model(input_file.core_processor_input)
+    core_processor_inputs = translate_core_processor_input_to_model(
+        input_file.core_processor_input
+    )
     bps_l1_core_processor_step = are_input.Bpsl1CoreProcessorInputType(
         core_processor=core_processor_inputs,
         bpsconfiguration_file=str(input_file.bps_configuration_file),
@@ -198,8 +217,8 @@ def translate_bps_l1_core_processor_input_file_to_model(
     )
 
     if input_file.input_antenna_products is not None:
-        bps_l1_core_processor_step.input_biomass_antenna_pattern2_d = translate_bps_antenna_patterns_to_model(
-            input_file.input_antenna_products
+        bps_l1_core_processor_step.input_biomass_antenna_pattern2_d = (
+            translate_bps_antenna_patterns_to_model(input_file.input_antenna_products)
         )
     if input_file.input_geomagnetic_field_model_product:
         bps_l1_core_processor_step.input_geomagnetic_field_model_product = str(
@@ -207,19 +226,31 @@ def translate_bps_l1_core_processor_input_file_to_model(
         )
 
     if input_file.input_tec_map_product:
-        bps_l1_core_processor_step.input_tec_map_product = str(input_file.input_tec_map_product)
+        bps_l1_core_processor_step.input_tec_map_product = str(
+            input_file.input_tec_map_product
+        )
 
     if input_file.input_climatological_model_file:
-        bps_l1_core_processor_step.input_climatological_model_file = str(input_file.input_climatological_model_file)
+        bps_l1_core_processor_step.input_climatological_model_file = str(
+            input_file.input_climatological_model_file
+        )
 
     if input_file.input_faraday_rotation_product:
-        bps_l1_core_processor_step.input_faraday_rotation_product = str(input_file.input_faraday_rotation_product)
+        bps_l1_core_processor_step.input_faraday_rotation_product = str(
+            input_file.input_faraday_rotation_product
+        )
 
     if input_file.input_phase_screen_product:
-        bps_l1_core_processor_step.input_phase_screen_product = str(input_file.input_phase_screen_product)
+        bps_l1_core_processor_step.input_phase_screen_product = str(
+            input_file.input_phase_screen_product
+        )
 
     return are_input.AresysXmlInput(
-        step=[are_input.AresysXmlInputType.Step(bpsl1_core_processor=bps_l1_core_processor_step, number=1, total=1)]
+        step=[
+            are_input.AresysXmlInputType.Step(
+                bpsl1_core_processor=bps_l1_core_processor_step, number=1, total=1
+            )
+        ]
     )
 
 
@@ -238,7 +269,9 @@ def translate_dem_info_to_model(
     aresys_configuration_models.DigitalElevationModelType
         Corresponding XSD model structure
     """
-    model = are_conf.DigitalElevationModelType(type_value=are_conf.DemTypes(dem_info.earth_model.value))
+    model = are_conf.DigitalElevationModelType(
+        type_value=are_conf.DemTypes(dem_info.earth_model.value)
+    )
 
     if dem_info.geoid_file:
         model.geoid_file_name = str(dem_info.geoid_file)
@@ -282,13 +315,19 @@ def translate_bps_l1_core_processor_processing_options_to_model(
 
     core_processor_settings = are_conf.SarfocProcessingSettingsType(
         digital_elevation_model=[
-            are_conf.SarfocDigitalElevationModelType(value=are_conf.DemTypes(value=earth_model.value), id=step.value)
+            are_conf.SarfocDigitalElevationModelType(
+                value=are_conf.DemTypes(value=earth_model.value), id=step.value
+            )
             for step, earth_model in processing_options.settings.dem.items()
         ],
         prfchange_data_post_processing=processing_options.settings.prf_change_data_post_processing,
         rfimitigation_settings=are_conf.SarfocProcessingSettingsType.RfimitigationSettings(
-            chirp_source=are_conf.RfimitigationSettingsChirpSource[processing_options.settings.rfi_use_chirp_product],
-            mode=are_conf.RfimitigationSettingsMode[processing_options.settings.rfi_operation_mode],
+            chirp_source=are_conf.RfimitigationSettingsChirpSource[
+                processing_options.settings.rfi_use_chirp_product
+            ],
+            mode=are_conf.RfimitigationSettingsMode[
+                processing_options.settings.rfi_operation_mode
+            ],
         ),
     )
 
@@ -315,7 +354,8 @@ def translate_bps_l1_core_processor_processing_options_to_model(
 
     dem_repos = are_conf.SarfocExternalResourcesType(
         digital_elevation_model=[
-            translate_dem_info_to_model(dem_info) for dem_info in processing_options.external_resources.dem_info_list
+            translate_dem_info_to_model(dem_info)
+            for dem_info in processing_options.external_resources.dem_info_list
         ],
         prfresampling_filter_product=(
             str(processing_options.external_resources.prf_resampling_filter_product)
@@ -325,7 +365,9 @@ def translate_bps_l1_core_processor_processing_options_to_model(
     )
 
     interface_settings = are_conf.Bpsl1CoreProcessorInterfaceSettingsType(
-        products_format=are_conf.FormatType(value=processing_options.interface_settings.products_format.value),
+        products_format=are_conf.FormatType(
+            value=processing_options.interface_settings.products_format.value
+        ),
         enable_quick_look_generation=processing_options.interface_settings.enable_quick_look_generation,
         remove_intermediate_products=processing_options.interface_settings.remove_intermediate_products,
     )
@@ -343,7 +385,9 @@ def translate_bps_l1_core_processor_processing_options_to_model(
         version_number=2.6,
         description="BPSL1CoreProcessor processing options",
         channel=[
-            are_conf.AresysXmlDocType.Channel(bpsl1_core_processor_conf=[processing_options_model], number=1, total=1)
+            are_conf.AresysXmlDocType.Channel(
+                bpsl1_core_processor_conf=[processing_options_model], number=1, total=1
+            )
         ],
     )
 
@@ -354,7 +398,9 @@ def translate_rfi_frequency_domain_conf_to_model(
     """Translate RFI frequency domain configuration object to the XSD model structure"""
     return are_conf.RfifrequencyDomainRemovalConfType(
         beam=conf.swath,
-        remove_interferences=(int(conf.remove_interferences) if conf.remove_interferences else None),
+        remove_interferences=(
+            int(conf.remove_interferences) if conf.remove_interferences else None
+        ),
         block_size=conf.block_size,
         periodgram_size=conf.periodgram_size,
         persistent_rfithreshold=conf.persistent_rfi_threshold,
@@ -363,7 +409,9 @@ def translate_rfi_frequency_domain_conf_to_model(
         threshold_std=conf.threshold_std,
         percentile_low=conf.percentile_low,
         percentile_high=conf.percentile_high,
-        filtering_mode=are_conf.RfifrequencyDomainRemovalConfTypeFilteringMode[conf.filtering_mode],
+        filtering_mode=are_conf.RfifrequencyDomainRemovalConfTypeFilteringMode[
+            conf.filtering_mode
+        ],
     )
 
 
@@ -373,7 +421,9 @@ def translate_rfi_time_domain_conf_to_model(
     """Translate RFI time domain configuration object to the XSD model structure"""
     return are_conf.RfitimeDomainRemovalConfType(
         beam=conf.swath,
-        correction_mode=are_conf.RfitimeDomainRemovalConfTypeCorrectionMode(conf.correction_mode.name),
+        correction_mode=are_conf.RfitimeDomainRemovalConfTypeCorrectionMode(
+            conf.correction_mode.name
+        ),
         percentile_threshold=conf.percentile_threshold,
         median_filter_block_lines=conf.median_filter_block_lines,
         lines_in_estimate_block=conf.lines_in_estimate_block,
@@ -392,17 +442,23 @@ def translate_rfi_mitigation_conf_to_model(
     """Translate RFI mitigation configuration object to the XSD model structure"""
     model = are_conf.RfimitigationConfType(
         beam=conf.swath,
-        rfimitigation_method=are_conf.RfimitigationMethodsType(conf.rfi_mitigation_method.name),
-        rfimask_composition_method=are_conf.RfimaskCompositionMethodsType(conf.rfi_mask_composition_method.name),
+        rfimitigation_method=are_conf.RfimitigationMethodsType(
+            conf.rfi_mitigation_method.name
+        ),
+        rfimask_composition_method=are_conf.RfimaskCompositionMethodsType(
+            conf.rfi_mask_composition_method.name
+        ),
     )
 
     if conf.frequency_domain_conf:
-        model.rfimitigation_frequency_domain_conf = translate_rfi_frequency_domain_conf_to_model(
-            conf.frequency_domain_conf
+        model.rfimitigation_frequency_domain_conf = (
+            translate_rfi_frequency_domain_conf_to_model(conf.frequency_domain_conf)
         )
 
     if conf.time_domain_conf:
-        model.rfimitigation_time_domain_conf = translate_rfi_time_domain_conf_to_model(conf.time_domain_conf)
+        model.rfimitigation_time_domain_conf = translate_rfi_time_domain_conf_to_model(
+            conf.time_domain_conf
+        )
 
     return model
 
@@ -442,9 +498,15 @@ def translate_output_prf_value_to_model(
 ) -> are_conf.RangeConfType.PostProcessing:
     """Translate the range focuser post pocessing output PRF value to the XSD model structure"""
 
-    output_prf = are_conf.RangeConfType.PostProcessing.AzimuthResampling.OutputPrf(value=value)
-    azimuth_resampling = are_conf.RangeConfType.PostProcessing.AzimuthResampling(output_prf=output_prf)
-    post_processing = are_conf.RangeConfType.PostProcessing(azimuth_resampling=azimuth_resampling)
+    output_prf = are_conf.RangeConfType.PostProcessing.AzimuthResampling.OutputPrf(
+        value=value
+    )
+    azimuth_resampling = are_conf.RangeConfType.PostProcessing.AzimuthResampling(
+        output_prf=output_prf
+    )
+    post_processing = are_conf.RangeConfType.PostProcessing(
+        azimuth_resampling=azimuth_resampling
+    )
 
     return post_processing
 
@@ -458,20 +520,28 @@ def translate_range_focuser_conf_to_model(
         beam=conf.swath,
         flag_ortog=int(conf.flag_ortog),
         swstbias=conf.swst_bias,
-        apply_range_spectral_weighting_window=int(conf.apply_range_spectral_weighting_window),
-        range_spectral_weighting_window=translate_window_conf_to_model(conf.range_spectral_weighting_window),
+        apply_range_spectral_weighting_window=int(
+            conf.apply_range_spectral_weighting_window
+        ),
+        range_spectral_weighting_window=translate_window_conf_to_model(
+            conf.range_spectral_weighting_window
+        ),
         range_decimation_factor=conf.range_decimation_factor,
         apply_rx_gain_correction=conf.apply_rx_gain_correction,
         focusing_method=are_conf.RangeFocusingMethodType(conf.focusing_method.name),
         output_border_policies=(
             are_conf.RangeConfType.OutputBorderPolicies(
-                range=are_conf.OutputBorderPolicyType(conf.output_range_border_policy.name)
+                range=are_conf.OutputBorderPolicyType(
+                    conf.output_range_border_policy.name
+                )
             )
             if conf.output_range_border_policy is not None
             else None
         ),
         post_processing=(
-            translate_output_prf_value_to_model(conf.output_prf_value) if conf.output_prf_value is not None else None
+            translate_output_prf_value_to_model(conf.output_prf_value)
+            if conf.output_prf_value is not None
+            else None
         ),
     )
 
@@ -507,14 +577,20 @@ def translate_doppler_estimator_conf_to_model(
         sthr=conf.sthr,
         varth=conf.varth,
         pol_weights=are_conf.StripmapDcConfType.PolWeights(w=conf.pol_weights),
-        dc_estimation_method=are_conf.DcEstimationMethodsTypes(conf.dc_estimation_method.name),
+        dc_estimation_method=are_conf.DcEstimationMethodsTypes(
+            conf.dc_estimation_method.name
+        ),
         attitude_fitting=are_conf.AttitudeFittingTypes(conf.attitude_fitting.name),
         poly_changing_freq=conf.poly_changing_freq,
-        perform_joint_estimation=(int(conf.joint_estimation) if conf.joint_estimation is not None else None),
+        perform_joint_estimation=(
+            int(conf.joint_estimation) if conf.joint_estimation is not None else None
+        ),
     )
 
     if conf.poly_estimation_constraint:
-        model.poly_estimation_constraint = are_conf.PolyEstimationConstraintTypes(conf.poly_estimation_constraint.name)
+        model.poly_estimation_constraint = are_conf.PolyEstimationConstraintTypes(
+            conf.poly_estimation_constraint.name
+        )
 
     if conf.dc_core_algorithm:
         ...
@@ -536,8 +612,12 @@ def translate_azimuth_focuser_conf_to_model(
         perform_interpolation=conf.perform_interpolation,
         stolt_padding=conf.stolt_padding,
         range_modulation=int(conf.range_modulation),
-        apply_azimuth_spectral_weighting_window=int(conf.apply_azimuth_spectral_weighting_window),
-        azimuth_spectral_weighting_window=translate_window_conf_to_model(conf.azimuth_spectral_weighting_window),
+        apply_azimuth_spectral_weighting_window=int(
+            conf.apply_azimuth_spectral_weighting_window
+        ),
+        azimuth_spectral_weighting_window=translate_window_conf_to_model(
+            conf.azimuth_spectral_weighting_window
+        ),
         apply_rg_shift=int(conf.apply_rg_shift),
         apply_az_shift=int(conf.apply_az_shift),
         whitening_flag=int(conf.whitening_flag),
@@ -559,21 +639,29 @@ def translate_azimuth_focuser_conf_to_model(
             conf.bistatic_delay_correction_mode.name
         )
     if conf.antenna_shift_compensation_mode:
-        model.antenna_shift_compensation_mode = are_conf.AntennaShiftCompensationModeType(
-            conf.antenna_shift_compensation_mode.name
+        model.antenna_shift_compensation_mode = (
+            are_conf.AntennaShiftCompensationModeType(
+                conf.antenna_shift_compensation_mode.name
+            )
         )
     if conf.apply_pol_channels_coregistration is not None:
-        model.apply_pol_channels_coregistration = int(conf.apply_pol_channels_coregistration)
+        model.apply_pol_channels_coregistration = int(
+            conf.apply_pol_channels_coregistration
+        )
     if conf.nominal_block_memory_size_cpu or conf.nominal_block_memory_size_gpu:
-        model.nominal_block_memory_size = are_conf.AzimuthConfType.NominalBlockMemorySize(
-            cpu=(
-                are_conf.MemorySizeType(value=conf.nominal_block_memory_size_cpu)
-                if conf.nominal_block_memory_size_cpu
-                else None
+        model.nominal_block_memory_size = (
+            are_conf.AzimuthConfType.NominalBlockMemorySize(
+                cpu=(
+                    are_conf.MemorySizeType(value=conf.nominal_block_memory_size_cpu)
+                    if conf.nominal_block_memory_size_cpu
+                    else None
+                )
             )
         )
         if conf.nominal_block_memory_size_gpu:
-            model.nominal_block_memory_size.gpu = are_conf.MemorySizeType(value=conf.nominal_block_memory_size_gpu)
+            model.nominal_block_memory_size.gpu = are_conf.MemorySizeType(
+                value=conf.nominal_block_memory_size_gpu
+            )
 
     return model
 
@@ -583,7 +671,8 @@ def translate_radiometric_calibration_conf_to_model(
 ) -> are_conf.RangeCompensatorConfType:
     """Translate radiometric calibration configuration object to the XSD model structure"""
     perform_incidence_compensation = (
-        conf.output_quantity is not None and conf.output_quantity != RadiometricCalibrationConf.OutputQuantity.BETA
+        conf.output_quantity is not None
+        and conf.output_quantity != RadiometricCalibrationConf.OutputQuantity.BETA
     )
     output_quantity = None
     if perform_incidence_compensation:
@@ -605,7 +694,11 @@ def translate_radiometric_calibration_conf_to_model(
                 real_value=conf.external_calibration_factor.real,
                 imaginary_value=conf.external_calibration_factor.imag,
             ),
-            apply=(int(conf.apply_external_calibration_factor) if conf.apply_external_calibration_factor else None),
+            apply=(
+                int(conf.apply_external_calibration_factor)
+                if conf.apply_external_calibration_factor
+                else None
+            ),
         ),
     )
 
@@ -626,7 +719,9 @@ def translate_polarimetric_processor_conf_to_model(
     """Translate polarimetric processor configuration object to the XSD model structure"""
     return are_conf.PolarimetricProcessorConfType(
         beam=conf.swath,
-        enable_channel_imbalance_compensation=int(conf.enable_channel_imbalance_compensation),
+        enable_channel_imbalance_compensation=int(
+            conf.enable_channel_imbalance_compensation
+        ),
         enable_cross_talk_compensation=int(conf.enable_cross_talk_compensation),
     )
 
@@ -648,7 +743,9 @@ def translate_ionospheric_squint_sensitivity_to_model(
     return are_conf.IonosphericCalibrationConfType.SquintSensitivity(
         number_of_looks=conf.number_of_looks,
         height_step=conf.height_step,
-        faraday_rotation_bias=translate_float_to_real_value_degrees(conf.faraday_rotation_bias),
+        faraday_rotation_bias=translate_float_to_real_value_degrees(
+            conf.faraday_rotation_bias
+        ),
     )
 
 
@@ -669,8 +766,12 @@ def translate_ionospheric_calibration_conf_to_model(
     """Translate polarimetric processor configuration object to the XSD model structure"""
     return are_conf.IonosphericCalibrationConfType(
         beam=conf.swath,
-        perform_defocusing_on_ionospheric_height=int(conf.perform_defocusing_on_ionospheric_height),
-        perform_faraday_rotation_correction=int(conf.perform_defocusing_on_ionospheric_height),
+        perform_defocusing_on_ionospheric_height=int(
+            conf.perform_defocusing_on_ionospheric_height
+        ),
+        perform_faraday_rotation_correction=int(
+            conf.perform_defocusing_on_ionospheric_height
+        ),
         perform_phase_screen_correction=int(conf.perform_phase_screen_correction),
         perform_group_delay_correction=int(conf.perform_group_delay_correction),
         ionospheric_height_estimation_method=are_conf.IonosphericCalibrationConfTypeIonosphericHeightEstimationMethod(
@@ -691,9 +792,15 @@ def translate_ionospheric_calibration_conf_to_model(
         gaussian_filter_max_size_range=conf.gaussian_filter_max_size_range,
         gaussian_filter_default_size_azimuth=conf.gaussian_filter_default_size_azimuth,
         gaussian_filter_default_size_range=conf.gaussian_filter_default_size_range,
-        default_ionospheric_height=translate_float_to_real_value_meters(conf.default_ionospheric_height),
-        max_ionospheric_height=translate_float_to_real_value_meters(conf.max_ionospheric_height),
-        min_ionospheric_height=translate_float_to_real_value_meters(conf.min_ionospheric_height),
+        default_ionospheric_height=translate_float_to_real_value_meters(
+            conf.default_ionospheric_height
+        ),
+        max_ionospheric_height=translate_float_to_real_value_meters(
+            conf.max_ionospheric_height
+        ),
+        min_ionospheric_height=translate_float_to_real_value_meters(
+            conf.min_ionospheric_height
+        ),
         azimuth_block_size=conf.azimuth_block_size,
         azimuth_block_overlap=conf.azimuth_block_overlap,
     )
@@ -711,18 +818,22 @@ def translate_calibration_constants_conf_to_model(
     conf: CalibrationConstantsConf,
 ) -> are_conf.CalibrationConstantsConfType:
     """Translate calibration constants configuration object to the XSD model structure"""
-    channel_imbalance_values = are_conf.CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues(
-        rx=translate_complex_to_model(complex_number=conf.channel_imbalance_rx),
-        tx=translate_complex_to_model(complex_number=conf.channel_imbalance_tx),
+    channel_imbalance_values = (
+        are_conf.CalibrationConstantsConfType.Radiometric.ChannelImbalanceValues(
+            rx=translate_complex_to_model(complex_number=conf.channel_imbalance_rx),
+            tx=translate_complex_to_model(complex_number=conf.channel_imbalance_tx),
+        )
     )
 
     # Cross talk mapping TBC
-    cross_talk_correction = are_conf.CalibrationConstantsConfType.Radiometric.CrossTalkCorrection(
-        xtalk1=translate_complex_to_model(conf.cross_talk_hv_rx),
-        xtalk2=translate_complex_to_model(conf.cross_talk_vh_rx),
-        xtalk3=translate_complex_to_model(conf.cross_talk_vh_tx),
-        xtalk4=translate_complex_to_model(conf.cross_talk_hv_tx),
-        alpha=None,
+    cross_talk_correction = (
+        are_conf.CalibrationConstantsConfType.Radiometric.CrossTalkCorrection(
+            xtalk1=translate_complex_to_model(conf.cross_talk_hv_rx),
+            xtalk2=translate_complex_to_model(conf.cross_talk_vh_rx),
+            xtalk3=translate_complex_to_model(conf.cross_talk_vh_tx),
+            xtalk4=translate_complex_to_model(conf.cross_talk_hv_tx),
+            alpha=None,
+        )
     )
 
     radiometric = are_conf.CalibrationConstantsConfType.Radiometric(
@@ -736,7 +847,9 @@ def translate_calibration_constants_conf_to_model(
         internal_delay_vv=conf.internal_delay_vv,
     )
 
-    return are_conf.CalibrationConstantsConfType(radiometric=radiometric, geometric=geometric)
+    return are_conf.CalibrationConstantsConfType(
+        radiometric=radiometric, geometric=geometric
+    )
 
 
 def translate_multilooker_conf_to_model(
@@ -750,7 +863,9 @@ def translate_multilooker_conf_to_model(
     )
 
     if conf.azimuth_time_weighting_window_info:
-        model.apply_azimuth_time_weighting_window = conf.azimuth_time_weighting_window_info.apply
+        model.apply_azimuth_time_weighting_window = (
+            conf.azimuth_time_weighting_window_info.apply
+        )
         model.azimuth_time_weighting_window = translate_window_conf_to_model(
             conf.azimuth_time_weighting_window_info.window
         )
@@ -773,14 +888,20 @@ def translate_multilooker_conf_to_model(
             pfactor=conf.p_factor,
             qfactor=conf.q_factor,
             weighting_window=translate_window_conf_to_model(conf.weighting_window),
-            central_frequency=translate_central_frequencies_to_model(conf.central_frequency),
+            central_frequency=translate_central_frequencies_to_model(
+                conf.central_frequency
+            ),
         )
 
     if isinstance(conf.multilook_conf, MultilookerConf.MultilookerDoubleDirectionConf):
         if conf.multilook_conf.fast_multilook:
-            model.fast_multilook = translate_multilooker_single_dir(conf.multilook_conf.fast_multilook)
+            model.fast_multilook = translate_multilooker_single_dir(
+                conf.multilook_conf.fast_multilook
+            )
         if conf.multilook_conf.slow_multilook:
-            model.slow_multilook = translate_multilooker_single_dir(conf.multilook_conf.slow_multilook)
+            model.slow_multilook = translate_multilooker_single_dir(
+                conf.multilook_conf.slow_multilook
+            )
     else:
         assert isinstance(conf.multilook_conf, MultilookerConf.PresumConf)
         model.presum = are_conf.MultilookConfType.Presum(
@@ -834,28 +955,48 @@ def translate_sarfoc_processing_parameters_to_model(
     aresys_configuration_models.AresysXmlDoc
         Corresponding XSD model structure
     """
-    rfi_conf = [translate_rfi_mitigation_conf_to_model(c) for c in processing_parameters.rfi_mitigation_conf]
-    range_conf = [translate_range_focuser_conf_to_model(c) for c in processing_parameters.range_focuser_conf]
-    dcest_conf = [translate_doppler_estimator_conf_to_model(c) for c in processing_parameters.doppler_estimator_conf]
-    azimuth_conf = [translate_azimuth_focuser_conf_to_model(c) for c in processing_parameters.azimuth_conf]
-    radio_conf = [
-        translate_radiometric_calibration_conf_to_model(c) for c in processing_parameters.radiometric_calibration_conf
+    rfi_conf = [
+        translate_rfi_mitigation_conf_to_model(c)
+        for c in processing_parameters.rfi_mitigation_conf
     ]
-    multilooker_conf = [translate_multilooker_conf_to_model(c) for c in processing_parameters.multilooker_conf]
+    range_conf = [
+        translate_range_focuser_conf_to_model(c)
+        for c in processing_parameters.range_focuser_conf
+    ]
+    dcest_conf = [
+        translate_doppler_estimator_conf_to_model(c)
+        for c in processing_parameters.doppler_estimator_conf
+    ]
+    azimuth_conf = [
+        translate_azimuth_focuser_conf_to_model(c)
+        for c in processing_parameters.azimuth_conf
+    ]
+    radio_conf = [
+        translate_radiometric_calibration_conf_to_model(c)
+        for c in processing_parameters.radiometric_calibration_conf
+    ]
+    multilooker_conf = [
+        translate_multilooker_conf_to_model(c)
+        for c in processing_parameters.multilooker_conf
+    ]
     polarimetric_processor_conf = [
-        translate_polarimetric_processor_conf_to_model(c) for c in processing_parameters.polarimetric_processor_conf
+        translate_polarimetric_processor_conf_to_model(c)
+        for c in processing_parameters.polarimetric_processor_conf
     ]
     ionospheric_calibration_conf = [
-        translate_ionospheric_calibration_conf_to_model(c) for c in processing_parameters.ionospheric_calibration_conf
+        translate_ionospheric_calibration_conf_to_model(c)
+        for c in processing_parameters.ionospheric_calibration_conf
     ]
     calibration_constants_conf = translate_calibration_constants_conf_to_model(
         processing_parameters.calibration_constants_conf
     )
     noise_map_generator_conf = [
-        translate_noise_map_generator_conf_to_model(c) for c in processing_parameters.noise_map_conf
+        translate_noise_map_generator_conf_to_model(c)
+        for c in processing_parameters.noise_map_conf
     ]
     slant_to_ground_conf = [
-        translate_slant_to_ground_conf_to_model(c) for c in processing_parameters.slant_to_ground_conf
+        translate_slant_to_ground_conf_to_model(c)
+        for c in processing_parameters.slant_to_ground_conf
     ]
     return are_conf.AresysXmlDoc(
         number_of_channels=1,

@@ -88,16 +88,22 @@ def stack_processor_main(
 
     """
     # Prepare the working directory.
-    working_dir_path, keep_intermediates, job_order_path, job_order = stack_processor_setup(job_order_file, working_dir)
+    working_dir_path, keep_intermediates, job_order_path, job_order = (
+        stack_processor_setup(job_order_file, working_dir)
+    )
     if not working_dir_path.is_dir():
         raise RuntimeError(f"Invalid working directory {working_dir_path}")
 
     # Kick off the processor.
     with working_directory(working_dir_path):
-        run_stack_processor(working_dir_path, keep_intermediates, job_order_path, job_order)
+        run_stack_processor(
+            working_dir_path, keep_intermediates, job_order_path, job_order
+        )
 
 
-def stack_processor_setup(job_order_file: str, working_dir: str | None) -> tuple[Path, bool, Path, StackJobOrder]:
+def stack_processor_setup(
+    job_order_file: str, working_dir: str | None
+) -> tuple[Path, bool, Path, StackJobOrder]:
     """
     Setup the STA_P workspace. The intermediate working directory is
     defined as follows:
@@ -164,13 +170,16 @@ def stack_processor_setup(job_order_file: str, working_dir: str | None) -> tuple
     # Intermediates has to be kept only if specified by the flag and in the
     # list of intermediate files.
     keep_intermediates = (
-        job_order.processor_configuration.keep_intermediate and INTERMEDIATE_FOLDER_TAG in job_order.intermediate_files
+        job_order.processor_configuration.keep_intermediate
+        and INTERMEDIATE_FOLDER_TAG in job_order.intermediate_files
     )
 
     # The intermediate directory specified in the JobOrder. If the user has
     # requested to enable the intermediate directory and listed the
     # intermediate files, they cannot leave the Intermediate_Output_Dir blank.
-    job_order_intermediates_dir = job_order.intermediate_files.get(INTERMEDIATE_FOLDER_TAG, INTERMEDIATE_FOLDER)
+    job_order_intermediates_dir = job_order.intermediate_files.get(
+        INTERMEDIATE_FOLDER_TAG, INTERMEDIATE_FOLDER
+    )
     if keep_intermediates and job_order_intermediates_dir == "":
         raise InvalidStackJobOrder(
             "<Intermediate_Output_Enable> is set to 'true' but <Intermediate_Output_Dir> is blank."
@@ -268,13 +277,19 @@ def run_stack_processor(
 
     # Verify that a possible previous job order in the current working directory
     # is compatible with the current one.
-    raise_if_job_order_is_not_compatible_for_resume(current_job_order=job_order, working_dir=working_dir)
+    raise_if_job_order_is_not_compatible_for_resume(
+        current_job_order=job_order, working_dir=working_dir
+    )
     # Store current job order for next run.
-    store_current_job_order(current_job_order_path=job_order_path, working_dir=working_dir)
+    store_current_job_order(
+        current_job_order_path=job_order_path, working_dir=working_dir
+    )
 
     # Verify that a possible previous AUX-PPS in the current working directory
     # is compatible with the current one.
-    raise_if_aux_pps_is_not_compatible_for_resume(current_aux_pps=aux_pps, working_dir=working_dir)
+    raise_if_aux_pps_is_not_compatible_for_resume(
+        current_aux_pps=aux_pps, working_dir=working_dir
+    )
     # Store current AUX-PPS for next run.
     store_current_aux_pps(current_aux_pps_path=aux_pps_path, working_dir=working_dir)
 
@@ -308,8 +323,12 @@ def run_stack_processor(
     stack_cal_proc_brk_folder.mkdir(exist_ok=True)
 
     # Number of worker threads.
-    num_worker_threads = parse_max_num_worker_threads(aux_pps, job_order.device_resources)
-    bps_logger.info("Stack processor running with %d worker threads", num_worker_threads)
+    num_worker_threads = parse_max_num_worker_threads(
+        aux_pps, job_order.device_resources
+    )
+    bps_logger.info(
+        "Stack processor running with %d worker threads", num_worker_threads
+    )
 
     # STA_P Step 1: Run the pre-processor.
     #  * Pack the stack data,
@@ -374,11 +393,13 @@ def run_stack_processor(
         aux_pps=aux_pps,
         breakpoint_dir=stack_coreg_proc_brk_folder,
     )
-    stack_coreg_exec_products = stack_coreg_processor_execution_manager.run_coregistration(
-        stack_pre_proc_output_products=stack_pre_proc_output_products,
-        stack_coreg_proc_output_products=stack_coreg_proc_output_products,
-        stack_pre_proc_exec_products=stack_pre_proc_exec_products,
-        num_worker_threads=num_worker_threads,
+    stack_coreg_exec_products = (
+        stack_coreg_processor_execution_manager.run_coregistration(
+            stack_pre_proc_output_products=stack_pre_proc_output_products,
+            stack_coreg_proc_output_products=stack_coreg_proc_output_products,
+            stack_pre_proc_exec_products=stack_pre_proc_exec_products,
+            num_worker_threads=num_worker_threads,
+        )
     )
     lut_shift_exec_products = stack_coreg_processor_execution_manager.run_lut_shifting(
         stack_coreg_proc_output_products=stack_coreg_proc_output_products,
@@ -387,7 +408,10 @@ def run_stack_processor(
     )
 
     # Removing the pre-processor intermediates output, unless requested by user.
-    if not (aux_pps.multi_squint_calibration.multi_squint_calibration_flag or keep_intermediates):
+    if not (
+        aux_pps.multi_squint_calibration.multi_squint_calibration_flag
+        or keep_intermediates
+    ):
         bps_logger.info("Removing pre-processor's intermediate outputs")
         remove_intermediate_outputs(stack_pre_proc_brk_dir=stack_pre_proc_brk_folder)
 
@@ -433,7 +457,9 @@ def run_stack_processor(
 
     # STA_P step 4: Export the L1c products.
     l1c_writing_start_time = default_timer()
-    bps_logger.info("Exporting L1c products to %s", job_order.output_path.output_directory)
+    bps_logger.info(
+        "Exporting L1c products to %s", job_order.output_path.output_directory
+    )
 
     export_l1c_products(
         job_order=job_order,

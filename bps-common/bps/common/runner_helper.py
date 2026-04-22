@@ -86,5 +86,7 @@ def run_application_args(
     if returncode != 0:
         command_line = " ".join(popen_args)
 
-        raise RuntimeError(f"Command failed with code {returncode}:\n" + f"'{command_line}'\n")
+        raise RuntimeError(
+            f"Command failed with code {returncode}:\n" + f"'{command_line}'\n"
+        )
     logger.info("%s completed", application)

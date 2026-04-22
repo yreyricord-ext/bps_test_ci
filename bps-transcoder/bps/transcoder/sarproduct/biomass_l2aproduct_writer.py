@@ -23,7 +23,12 @@ from bps.common.l2_joborder_tags import (
     L2A_OUTPUT_PRODUCT_GN,
     L2A_OUTPUT_PRODUCT_TFH,
 )
-from bps.transcoder import BPS_PFD_AGB_VERSION, BPS_PFD_FD_VERSION, BPS_PFD_FH_VERSION, BPS_PPD_VERSION
+from bps.transcoder import (
+    BPS_PFD_AGB_VERSION,
+    BPS_PFD_FD_VERSION,
+    BPS_PFD_FH_VERSION,
+    BPS_PPD_VERSION,
+)
 from bps.transcoder.io import (
     common_annotation_models_l2,
     main_annotation_models_l2a_fd,
@@ -73,7 +78,10 @@ class BIOMASSL2aProductWriter:
     def __init__(
         self,
         product: (
-            BIOMASSL2aProductFD | BIOMASSL2aProductFH | BIOMASSL2aProductGN | BIOMASSL2aProductTOMOFH
+            BIOMASSL2aProductFD
+            | BIOMASSL2aProductFH
+            | BIOMASSL2aProductGN
+            | BIOMASSL2aProductTOMOFH
         ),  # product to write
         product_path: Path,  # from job order
         processor_name: str,  # from job order
@@ -83,7 +91,9 @@ class BIOMASSL2aProductWriter:
         aux_pp2_2a_name: str,  # from job order
         fnf_directory_name: str,  # from job order
         footprint_mask_for_quicklooks: np.ndarray,
-        aux_fp_fd_l2a_name: (str | None) = None,  # Optional input for FP_FD__L2A, FP_FH__L2A, FP_TFH_L2A processors
+        aux_fp_fd_l2a_name: (
+            str | None
+        ) = None,  # Optional input for FP_FD__L2A, FP_FH__L2A, FP_TFH_L2A processors
     ) -> None:
         """_summary_
 
@@ -124,7 +134,9 @@ class BIOMASSL2aProductWriter:
         self._check_product_path()
 
         # folder structure of the product
-        self.product_structure = BIOMASSL2aProductStructure(self.product_path, self.product.product_type)
+        self.product_structure = BIOMASSL2aProductStructure(
+            self.product_path, self.product.product_type
+        )
 
     def _check_product_path(self):
         """_summary_
@@ -152,9 +164,15 @@ class BIOMASSL2aProductWriter:
         """
         bps_logger.info(f"Writing output to {self.product_path} :")
         self.product_path.mkdir(parents=True, exist_ok=True)
-        self.product_path.joinpath(self.product_structure.measurement_subfolder).mkdir(parents=True, exist_ok=True)
-        self.product_path.joinpath(self.product_structure.annotation_subfolder).mkdir(parents=True, exist_ok=True)
-        self.product_path.joinpath(self.product_structure.schema_subfolder).mkdir(parents=True, exist_ok=True)
+        self.product_path.joinpath(self.product_structure.measurement_subfolder).mkdir(
+            parents=True, exist_ok=True
+        )
+        self.product_path.joinpath(self.product_structure.annotation_subfolder).mkdir(
+            parents=True, exist_ok=True
+        )
+        self.product_path.joinpath(self.product_structure.schema_subfolder).mkdir(
+            parents=True, exist_ok=True
+        )
 
     def _write_mph_file(self):
         """_summary_
@@ -169,7 +187,8 @@ class BIOMASSL2aProductWriter:
 
         footprint_str = ""
         footprint_closed = (
-            self.product.main_ads_input_information.footprint + self.product.main_ads_input_information.footprint[0:2]
+            self.product.main_ads_input_information.footprint
+            + self.product.main_ads_input_information.footprint[0:2]
         )
 
         for num in footprint_closed:
@@ -191,9 +210,13 @@ class BIOMASSL2aProductWriter:
             attrib={"{" + MPH_NAMESPACES["gml"] + "}id": name + "_" + str(id_counter)},
         )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["gml"] + "}beginPosition")
-        xml4.text = self.product.main_ads_product.start_time.isoformat(timespec="milliseconds")
+        xml4.text = self.product.main_ads_product.start_time.isoformat(
+            timespec="milliseconds"
+        )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["gml"] + "}endPosition")
-        xml4.text = self.product.main_ads_product.stop_time.isoformat(timespec="milliseconds")
+        xml4.text = self.product.main_ads_product.stop_time.isoformat(
+            timespec="milliseconds"
+        )
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["om"] + "}resultTime")
         id_counter += 1
@@ -203,7 +226,9 @@ class BIOMASSL2aProductWriter:
             attrib={"{" + MPH_NAMESPACES["gml"] + "}id": name + "_" + str(id_counter)},
         )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["gml"] + "}timePosition")
-        xml4.text = self.product.main_ads_product.stop_time.isoformat(timespec="milliseconds")
+        xml4.text = self.product.main_ads_product.stop_time.isoformat(
+            timespec="milliseconds"
+        )
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["om"] + "}validTime")
         id_counter += 1
@@ -213,9 +238,13 @@ class BIOMASSL2aProductWriter:
             attrib={"{" + MPH_NAMESPACES["gml"] + "}id": name + "_" + str(id_counter)},
         )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["gml"] + "}beginPosition")
-        xml4.text = self.product.main_ads_product.start_time.isoformat(timespec="milliseconds")
+        xml4.text = self.product.main_ads_product.start_time.isoformat(
+            timespec="milliseconds"
+        )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["gml"] + "}endPosition")
-        xml4.text = self.product.main_ads_product.stop_time.isoformat(timespec="milliseconds")
+        xml4.text = self.product.main_ads_product.stop_time.isoformat(
+            timespec="milliseconds"
+        )
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["om"] + "}procedure")
         id_counter += 1
@@ -248,7 +277,9 @@ class BIOMASSL2aProductWriter:
             attrib={"codeSpace": "urn:esa:eop:Biomass:P-SAR:swathIdentifier"},
         )
         xml6.text = self.product.main_ads_product.swath
-        xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters")
+        xml4 = ET.SubElement(
+            xml3, "{" + MPH_NAMESPACES["eop"] + "}acquisitionParameters"
+        )
         xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}Acquisition")
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}orbitDirection")
         xml6.text = self.product.main_ads_product.orbit_pass.upper()
@@ -268,9 +299,13 @@ class BIOMASSL2aProductWriter:
             attrib={"codeSpace": "urn:esa:eop:Biomass:frames"},
         )
         xml6.text = (
-            "___" if self.product.main_ads_product.frame <= 0 else str(self.product.main_ads_product.frame)
+            "___"
+            if self.product.main_ads_product.frame <= 0
+            else str(self.product.main_ads_product.frame)
         )  # slice
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["sar"] + "}antennaLookDirection"
+        )
         xml6.text = "LEFT"
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}missionPhase")
         mission_phases_dict = {
@@ -278,9 +313,13 @@ class BIOMASSL2aProductWriter:
             "TOM": "TOMOGRAPHIC",
             "COM": "COMMISSIONING",
         }
-        xml6.text = mission_phases_dict[str(self.product.main_ads_product.mission_phase_id)]
+        xml6.text = mission_phases_dict[
+            str(self.product.main_ads_product.mission_phase_id)
+        ]
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}globalCoverageID")
-        xml6.text = encode_mph_id_value(self.product.main_ads_product.global_coverage_id)
+        xml6.text = encode_mph_id_value(
+            self.product.main_ads_product.global_coverage_id
+        )
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["bio"] + "}majorCycleID")
         xml6.text = encode_mph_id_value(self.product.main_ads_product.major_cycle_id)
 
@@ -379,15 +418,25 @@ class BIOMASSL2aProductWriter:
             relative_path = file.relative_to(product_path)
             file_size = file.stat().st_size
 
-            product_elem = ET.SubElement(base_element, "{" + MPH_NAMESPACES["eop"] + "}product")
-            product_information_elem = ET.SubElement(product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation")
-            file_name_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName")
+            product_elem = ET.SubElement(
+                base_element, "{" + MPH_NAMESPACES["eop"] + "}product"
+            )
+            product_information_elem = ET.SubElement(
+                product_elem, "{" + MPH_NAMESPACES["bio"] + "}ProductInformation"
+            )
+            file_name_elem = ET.SubElement(
+                product_information_elem, "{" + MPH_NAMESPACES["eop"] + "}fileName"
+            )
             service_reference_elem = ET.SubElement(
                 file_name_elem,
                 "{" + MPH_NAMESPACES["ows"] + "}ServiceReference",
-                attrib={"{" + MPH_NAMESPACES["xlink"] + "}href": "./" + str(relative_path)},
+                attrib={
+                    "{" + MPH_NAMESPACES["xlink"] + "}href": "./" + str(relative_path)
+                },
             )
-            ET.SubElement(service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage")
+            ET.SubElement(
+                service_reference_elem, "{" + MPH_NAMESPACES["ows"] + "}RequestMessage"
+            )
             size_elem = ET.SubElement(
                 product_information_elem,
                 "{" + MPH_NAMESPACES["eop"] + "}size",
@@ -396,7 +445,9 @@ class BIOMASSL2aProductWriter:
             size_elem.text = str(file_size)
             if rds_file is not None:
                 rel_path = Path(rds_file).relative_to(product_path)
-                rds_elem = ET.SubElement(product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds")
+                rds_elem = ET.SubElement(
+                    product_information_elem, "{" + MPH_NAMESPACES["bio"] + "}rds"
+                )
                 rds_elem.text = "./" + str(rel_path)
 
         assert self.product_structure.measurement_files is not None
@@ -446,7 +497,9 @@ class BIOMASSL2aProductWriter:
                 add_file_to_mph(xml3, file_path, self.product_path, xsd_file)
 
         xml2 = ET.SubElement(xml1, "{" + MPH_NAMESPACES["eop"] + "}metaDataProperty")
-        xml3 = ET.SubElement(xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData")
+        xml3 = ET.SubElement(
+            xml2, "{" + MPH_NAMESPACES["bio"] + "}EarthObservationMetaData"
+        )
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}identifier")
         xml4.text = self.product.name
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}doi")
@@ -467,7 +520,9 @@ class BIOMASSL2aProductWriter:
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}status")
         xml4.text = "ARCHIVED"
         xml4 = ET.SubElement(xml3, "{" + MPH_NAMESPACES["eop"] + "}processing")
-        xml5 = ET.SubElement(xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation")
+        xml5 = ET.SubElement(
+            xml4, "{" + MPH_NAMESPACES["bio"] + "}ProcessingInformation"
+        )
         xml6 = ET.SubElement(
             xml5,
             "{" + MPH_NAMESPACES["eop"] + "}processingCenter",
@@ -482,9 +537,13 @@ class BIOMASSL2aProductWriter:
         xml6.text = self.processor_version
         xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}processingLevel")
         xml6.text = "other: L2a"
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName"
+        )
         xml6.text = self.aux_pp2_2a_name
-        xml6 = ET.SubElement(xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName")
+        xml6 = ET.SubElement(
+            xml5, "{" + MPH_NAMESPACES["eop"] + "}auxiliaryDataSetFileName"
+        )
         xml6.text = self.fnf_directory_name
         xml6 = ET.SubElement(
             xml5,
@@ -514,12 +573,16 @@ class BIOMASSL2aProductWriter:
         if L2A_OUTPUT_PRODUCT_TFH in self.product_structure.schema_files[0]:
             xml4.text = "not provided"
         else:
-            xml4.text = f"BIOMASS Product Performance Description (BPS_PPD) {BPS_PPD_VERSION}"
+            xml4.text = (
+                f"BIOMASS Product Performance Description (BPS_PPD) {BPS_PPD_VERSION}"
+            )
 
         # Write MPH file
         xmlstr = minidom.parseString(ET.tostring(xml1)).toprettyxml(indent="   ")
         assert self.product_structure.mph_file is not None
-        with open(file=self.product_structure.mph_file, mode="w", encoding="utf-8") as f:
+        with open(
+            file=self.product_structure.mph_file, mode="w", encoding="utf-8"
+        ) as f:
             f.write(xmlstr)
 
     def _write_stac_file(self):
@@ -564,13 +627,19 @@ class BIOMASSL2aProductWriter:
             type_str = "Tomo Forest Height"
 
         # times
-        start_time = self.product.main_ads_product.start_time.isoformat(timespec="milliseconds")
-        stop_time = self.product.main_ads_product.stop_time.isoformat(timespec="milliseconds")
+        start_time = self.product.main_ads_product.start_time.isoformat(
+            timespec="milliseconds"
+        )
+        stop_time = self.product.main_ads_product.stop_time.isoformat(
+            timespec="milliseconds"
+        )
         product_generation_time = self.product.main_ads_processing_parameters.product_generation_time.isoformat(
             timespec="milliseconds"
         )
 
-        proj_shape = list(next(iter(self.product.measurement.data_dict.values()))[0].shape)
+        proj_shape = list(
+            next(iter(self.product.measurement.data_dict.values()))[0].shape
+        )
         properties = {
             "platform": "BIOMASS",
             "instrument": "p-sar",
@@ -587,8 +656,12 @@ class BIOMASSL2aProductWriter:
         }
 
         product_root = Path(self.product_structure.measurement_files[0]).parent.parent
-        measurement_file_root = product_root.joinpath(self.product_structure.measurement_subfolder)
-        preview_file_root = product_root.joinpath(self.product_structure.preview_subfolder)
+        measurement_file_root = product_root.joinpath(
+            self.product_structure.measurement_subfolder
+        )
+        preview_file_root = product_root.joinpath(
+            self.product_structure.preview_subfolder
+        )
 
         # link.set_owner(owner="")
         # assets
@@ -598,9 +671,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["fd"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_fd.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_fd.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Forest Disturbance",
                 description=None,
@@ -611,9 +684,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["probability"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_probability.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_probability.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Probability of Change",
                 description=None,
@@ -624,9 +697,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["cfm"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_cfm.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_cfm.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Computed Forest Mask",
                 description=None,
@@ -637,7 +710,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_fd"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_fd_ql.png").relative_to(product_root)
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_fd_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Forest Disturbance",
                 description=None,
@@ -648,9 +723,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_probability"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_probability_ql.png").relative_to(
-                        product_root
-                    )
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_probability_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Probability of Change",
                 description=None,
@@ -661,9 +736,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_cfm"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_cfm_ql.png").relative_to(
-                        product_root
-                    )
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_cfm_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Computed Forest Mask",
                 description=None,
@@ -675,9 +750,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["fh"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_fh.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_fh.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Forest Height",
                 description=None,
@@ -688,9 +763,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quality"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_quality.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_quality.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Forest Height Quality",
                 description=None,
@@ -701,7 +776,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_fh"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_fh_ql.png").relative_to(product_root)
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_fh_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Forest Height",
                 description=None,
@@ -712,9 +789,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_quality"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_fhquality_ql.png").relative_to(
-                        product_root
-                    )
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_fhquality_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Forest Height Quality",
                 description=None,
@@ -726,9 +803,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["gn"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_gn.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_gn.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Ground Cancelled",
                 description=None,
@@ -739,7 +816,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_gn"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_gn_ql.png").relative_to(product_root)
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_gn_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Ground Cancelled",
                 description=None,
@@ -751,9 +830,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["fh"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_fh.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_fh.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Forest Height",
                 description=None,
@@ -764,9 +843,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quality"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    measurement_file_root.joinpath(self.product.name.lower()[:-10] + "_i_quality.tiff").relative_to(
-                        product_root
-                    )
+                    measurement_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_i_quality.tiff"
+                    ).relative_to(product_root)
                 ),
                 title="Forest Height Quality",
                 description=None,
@@ -777,7 +856,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_fh"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_fh_ql.png").relative_to(product_root)
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_fh_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Forest Height",
                 description=None,
@@ -788,9 +869,9 @@ class BIOMASSL2aProductWriter:
             assets_dict["quicklook_quality"] = pystac.asset.Asset(
                 href="./"
                 + str(
-                    preview_file_root.joinpath(self.product.name.lower()[:-10] + "_fhquality_ql.png").relative_to(
-                        product_root
-                    )
+                    preview_file_root.joinpath(
+                        self.product.name.lower()[:-10] + "_fhquality_ql.png"
+                    ).relative_to(product_root)
                 ),
                 title="QuickLook Forest Height Quality",
                 description=None,
@@ -800,7 +881,8 @@ class BIOMASSL2aProductWriter:
             )
 
         assets_dict["mph"] = pystac.asset.Asset(
-            href="./" + str(Path(self.product_structure.mph_file).relative_to(product_root)),
+            href="./"
+            + str(Path(self.product_structure.mph_file).relative_to(product_root)),
             title="Main Product Header",
             description=None,
             media_type=None,
@@ -808,7 +890,12 @@ class BIOMASSL2aProductWriter:
             extra_fields={"type": "xml"},
         )
         assets_dict["main_ads"] = pystac.asset.Asset(
-            href="./" + str(Path(self.product_structure.main_annotation_file).relative_to(product_root)),
+            href="./"
+            + str(
+                Path(self.product_structure.main_annotation_file).relative_to(
+                    product_root
+                )
+            ),
             title="Main Annotation Data Set",
             description=None,
             media_type=None,
@@ -816,7 +903,12 @@ class BIOMASSL2aProductWriter:
             extra_fields={"type": "xml"},
         )
         assets_dict["lut_ads"] = pystac.asset.Asset(
-            href="./" + str(Path(self.product_structure.lut_annotation_file).relative_to(product_root)),
+            href="./"
+            + str(
+                Path(self.product_structure.lut_annotation_file).relative_to(
+                    product_root
+                )
+            ),
             title="Look-Up Tables Annotation Data Set",
             description=None,
             media_type=None,
@@ -884,9 +976,15 @@ class BIOMASSL2aProductWriter:
         elif cog_metadata.compression[0] == COMPRESSION_EXIF_CODES_LERC_ZSTD[1]:
             compression_name = COMPRESSION_SCHEMA_MDS_ZSTD
         else:
-            raise ValueError(f"Compression schema not recognized: {cog_metadata.compression}")
+            raise ValueError(
+                f"Compression schema not recognized: {cog_metadata.compression}"
+            )
 
-        max_z_error = compression_options.max_z_error if hasattr(compression_options, "max_z_error") else 0
+        max_z_error = (
+            compression_options.max_z_error
+            if hasattr(compression_options, "max_z_error")
+            else 0
+        )
 
         geotiff_conf = GeotiffConf(
             compression_schema=compression_name,
@@ -918,11 +1016,13 @@ class BIOMASSL2aProductWriter:
         # add geotransform [longitude start, longitude step, 0, latitude start, 0, latitude step]
         geotransform = [
             self.product.measurement.longitude_vec[0],
-            self.product.measurement.longitude_vec[1] - self.product.measurement.longitude_vec[0],
+            self.product.measurement.longitude_vec[1]
+            - self.product.measurement.longitude_vec[0],
             0,
             self.product.measurement.latitude_vec[0],
             0,
-            self.product.measurement.latitude_vec[1] - self.product.measurement.latitude_vec[0],
+            self.product.measurement.latitude_vec[1]
+            - self.product.measurement.latitude_vec[0],
         ]
 
         write_geotiff(
@@ -949,7 +1049,11 @@ class BIOMASSL2aProductWriter:
         if self.product.product_type == L2A_OUTPUT_PRODUCT_GN:
             for key in self.product.measurement.data_dict.keys():
                 if key not in "gn":
-                    raise ValueError("Not valid dictionary key '{}' in processed data dictionary.".format(key))
+                    raise ValueError(
+                        "Not valid dictionary key '{}' in processed data dictionary.".format(
+                            key
+                        )
+                    )
 
             # write a single COG file containing three layers (three polarizations)
             file_path = self.product_structure.measurement_files[0]
@@ -979,7 +1083,11 @@ class BIOMASSL2aProductWriter:
                     "fh",
                     "quality",
                 ]:
-                    raise ValueError("Not valid dictionary key '{}' in processed data dictionary.".format(key))
+                    raise ValueError(
+                        "Not valid dictionary key '{}' in processed data dictionary.".format(
+                            key
+                        )
+                    )
 
                 data_list = self.product.measurement.data_dict[key]
 
@@ -995,7 +1103,9 @@ class BIOMASSL2aProductWriter:
                 elif key == "quality":
                     path_string_to_search = "_i_quality.tiff"
                 else:
-                    raise ValueError(f"Key {key} not recognized in product measurement data dictionary")
+                    raise ValueError(
+                        f"Key {key} not recognized in product measurement data dictionary"
+                    )
                 cog_metadata = self.product.measurement.metadata_dict[key]
 
                 for file_path in self.product_structure.measurement_files:
@@ -1025,9 +1135,16 @@ class BIOMASSL2aProductWriter:
                     )
 
                 string_to_add = ""
-                if (key == "fd" and np.all(self.product.measurement.data_dict[key] == INT_NODATA_VALUE)) or (
+                if (
+                    key == "fd"
+                    and np.all(
+                        self.product.measurement.data_dict[key] == INT_NODATA_VALUE
+                    )
+                ) or (
                     key == "probability_ofchange"
-                    and np.all(self.product.measurement.data_dict[key] == FLOAT_NODATA_VALUE)
+                    and np.all(
+                        self.product.measurement.data_dict[key] == FLOAT_NODATA_VALUE
+                    )
                 ):
                     string_to_add = " (all no data values)"
                 bps_logger.info(
@@ -1104,9 +1221,15 @@ class BIOMASSL2aProductWriter:
                 simple_source_list = []
                 file_name = Path(self.product_structure.measurement_files[0])
                 if file_name.exists():
-                    source_filename = [vrt.SourceFilenameType(value=file_name.name, relative_to_vrt=1)]
+                    source_filename = [
+                        vrt.SourceFilenameType(value=file_name.name, relative_to_vrt=1)
+                    ]
                     source_band = [str(band + 1)]
-                    source_properties = [vrt.SourcePropertiesType(raster_xsize=raster_xsize, raster_ysize=raster_ysize)]
+                    source_properties = [
+                        vrt.SourcePropertiesType(
+                            raster_xsize=raster_xsize, raster_ysize=raster_ysize
+                        )
+                    ]
                     simple_source = vrt.SimpleSourceType(
                         source_filename=source_filename,
                         source_band=source_band,
@@ -1163,9 +1286,15 @@ class BIOMASSL2aProductWriter:
                         file_name = Path(name)
                         break
                 if file_name.exists():
-                    source_filename = [vrt.SourceFilenameType(value=file_name.name, relative_to_vrt=1)]
+                    source_filename = [
+                        vrt.SourceFilenameType(value=file_name.name, relative_to_vrt=1)
+                    ]
                     source_band = "1"
-                    source_properties = [vrt.SourcePropertiesType(raster_xsize=raster_xsize, raster_ysize=raster_ysize)]
+                    source_properties = [
+                        vrt.SourcePropertiesType(
+                            raster_xsize=raster_xsize, raster_ysize=raster_ysize
+                        )
+                    ]
                     simple_source = vrt.SimpleSourceType(
                         source_filename=source_filename,
                         source_band=source_band,
@@ -1211,9 +1340,15 @@ class BIOMASSL2aProductWriter:
         # Fill main annotation model
 
         # - product
-        mission = common_annotation_models_l2.MissionType(self.product.main_ads_product.mission)
-        tile_id_list = common_annotation_models_l2.StringListType(id=self.product.main_ads_product.tile_id_list)
-        basin_id_list = common_annotation_models_l2.StringListType(id=self.product.main_ads_product.basin_id_list)
+        mission = common_annotation_models_l2.MissionType(
+            self.product.main_ads_product.mission
+        )
+        tile_id_list = common_annotation_models_l2.StringListType(
+            id=self.product.main_ads_product.tile_id_list
+        )
+        basin_id_list = common_annotation_models_l2.StringListType(
+            id=self.product.main_ads_product.basin_id_list
+        )
 
         assert self.product_structure.schema_files is not None
         if L2A_OUTPUT_PRODUCT_FD in self.product_structure.schema_files[0]:
@@ -1225,8 +1360,12 @@ class BIOMASSL2aProductWriter:
         if L2A_OUTPUT_PRODUCT_TFH in self.product_structure.schema_files[0]:
             product_type = common_annotation_models_l2.ProductType.TFH_L2_A
 
-        start_time = self.product.main_ads_product.start_time.isoformat(timespec="microseconds")[:-1]
-        stop_time = self.product.main_ads_product.stop_time.isoformat(timespec="microseconds")[:-1]
+        start_time = self.product.main_ads_product.start_time.isoformat(
+            timespec="microseconds"
+        )[:-1]
+        stop_time = self.product.main_ads_product.stop_time.isoformat(
+            timespec="microseconds"
+        )[:-1]
         radar_carrier_frequency = common_annotation_models_l2.DoubleWithUnit(
             value=self.product.main_ads_product.radar_carrier_frequency,
             units=common_types.UomType.HZ,
@@ -1234,25 +1373,41 @@ class BIOMASSL2aProductWriter:
         mission_phase_id = common_annotation_models_l2.MissionPhaseIdtype(
             self.product.main_ads_product.mission_phase_id
         )
-        sensor_mode = common_annotation_models_l2.SensorModeType(self.product.main_ads_product.sensor_mode)
-        global_coverage_id = translate_global_coverage_id(self.product.main_ads_product.global_coverage_id)
-        swath = common_annotation_models_l2.SwathType(self.product.main_ads_product.swath)
-        major_cycle_id = translate_major_cycle_id(self.product.main_ads_product.major_cycle_id)
+        sensor_mode = common_annotation_models_l2.SensorModeType(
+            self.product.main_ads_product.sensor_mode
+        )
+        global_coverage_id = translate_global_coverage_id(
+            self.product.main_ads_product.global_coverage_id
+        )
+        swath = common_annotation_models_l2.SwathType(
+            self.product.main_ads_product.swath
+        )
+        major_cycle_id = translate_major_cycle_id(
+            self.product.main_ads_product.major_cycle_id
+        )
         absolute_orbit_number = common_annotation_models_l2.IntegerListType(
             val=[
                 translate_com_phase_negative_values(absolute_orbit_number)
                 for absolute_orbit_number in self.product.main_ads_product.absolute_orbit_number
             ]
         )
-        relative_orbit_number = translate_com_phase_negative_values(self.product.main_ads_product.relative_orbit_number)
-        orbit_pass = common_annotation_models_l2.OrbitPassType(self.product.main_ads_product.orbit_pass)
-        datatake_id = common_annotation_models_l2.IntegerListType(val=self.product.main_ads_product.datatake_id)
+        relative_orbit_number = translate_com_phase_negative_values(
+            self.product.main_ads_product.relative_orbit_number
+        )
+        orbit_pass = common_annotation_models_l2.OrbitPassType(
+            self.product.main_ads_product.orbit_pass
+        )
+        datatake_id = common_annotation_models_l2.IntegerListType(
+            val=self.product.main_ads_product.datatake_id
+        )
         frame = translate_frame_id(self.product.main_ads_product.frame)
         platform_heading = common_annotation_models_l2.DoubleWithUnit(
             value=self.product.main_ads_product.platform_heading,
             units=common_types.UomType.DEG,
         )
-        forest_coverage_percentage = self.product.main_ads_product.forest_coverage_percentage
+        forest_coverage_percentage = (
+            self.product.main_ads_product.forest_coverage_percentage
+        )
 
         if self.product.main_ads_product.selected_reference_image is not None:
             selected_reference_image = common_annotation_models_l2.SelectedReferenceImageType(
@@ -1383,7 +1538,9 @@ class BIOMASSL2aProductWriter:
         )
         number_of_samples = self.product.main_ads_raster_image.number_of_samples
         number_of_lines = self.product.main_ads_raster_image.number_of_lines
-        projection = common_annotation_models_l2.ProjectionType(self.product.main_ads_raster_image.projection)
+        projection = common_annotation_models_l2.ProjectionType(
+            self.product.main_ads_raster_image.projection
+        )
         datum = self.product.main_ads_raster_image.datum
         pixel_representation = self.product.main_ads_raster_image.pixel_representation
         pixel_type = self.product.main_ads_raster_image.pixel_type
@@ -1407,7 +1564,9 @@ class BIOMASSL2aProductWriter:
         polarisation_list = self.product.main_ads_input_information.polarisation_list
 
         list_acq = []
-        for acquisition_type in self.product.main_ads_input_information.acquisition_list.acquisition:
+        for (
+            acquisition_type
+        ) in self.product.main_ads_input_information.acquisition_list.acquisition:
             list_acq.append(
                 common_annotation_models_l2.AcquisitionType(
                     folder_name=acquisition_type.folder_name,
@@ -1445,12 +1604,18 @@ class BIOMASSL2aProductWriter:
             subsetting_rule=self.product.main_ads_processing_parameters.general_configuration.subsetting_rule,
             polarisation_combination_method=self.product.main_ads_processing_parameters.general_configuration.polarisation_combination_method,
         )
-        processor_version = self.product.main_ads_processing_parameters.processor_version
+        processor_version = (
+            self.product.main_ads_processing_parameters.processor_version
+        )
         PRODUCT_GENERATION_TIME_MS = self.product.main_ads_processing_parameters.product_generation_time.isoformat(
             timespec="microseconds"
-        )[:-1]
+        )[
+            :-1
+        ]
 
-        compression_options = self.product.main_ads_processing_parameters.compression_options
+        compression_options = (
+            self.product.main_ads_processing_parameters.compression_options
+        )
 
         if self.product.product_type == L2A_OUTPUT_PRODUCT_FD:
             emphasized_forest_height = common_annotation_models_l2.FloatWithUnit(
@@ -1463,15 +1628,23 @@ class BIOMASSL2aProductWriter:
             disable_ground_cancellation_flag = str(
                 self.product.main_ads_processing_parameters.disable_ground_cancellation_flag
             ).lower()
-            significance_level = float(self.product.main_ads_processing_parameters.significance_level)
+            significance_level = float(
+                self.product.main_ads_processing_parameters.significance_level
+            )
 
             product_resolution = common_annotation_models_l2.FloatWithUnit(
-                value=float(self.product.main_ads_processing_parameters.product_resolution),
+                value=float(
+                    self.product.main_ads_processing_parameters.product_resolution
+                ),
                 units="m",
             )
-            numerical_determinant_limit = float(self.product.main_ads_processing_parameters.numerical_determinant_limit)
+            numerical_determinant_limit = float(
+                self.product.main_ads_processing_parameters.numerical_determinant_limit
+            )
 
-            upsampling_factor = self.product.main_ads_processing_parameters.upsampling_factor
+            upsampling_factor = (
+                self.product.main_ads_processing_parameters.upsampling_factor
+            )
 
             processing_parameters = main_annotation_models_l2a_fd.ProcessingParametersL2AType(
                 processor_version=processor_version,
@@ -1481,7 +1654,8 @@ class BIOMASSL2aProductWriter:
                 operational_mode=operational_mode,
                 images_pair_selection=(
                     self.product.main_ads_processing_parameters.images_pair_selection
-                    if operational_mode == common_annotation_models_l2.OperationalModeType.INSAR_PAIR
+                    if operational_mode
+                    == common_annotation_models_l2.OperationalModeType.INSAR_PAIR
                     else None
                 ),
                 disable_ground_cancellation_flag=disable_ground_cancellation_flag,
@@ -1498,7 +1672,9 @@ class BIOMASSL2aProductWriter:
                 main_annotation_models_l2a_fd.LayerType.ACM,
                 main_annotation_models_l2a_fd.LayerType.NUMBER_OF_AVERAGES,
             ]
-            annotation_lut = common_annotation_models_l2.LayerListType(layer=layer, count=len(layer))
+            annotation_lut = common_annotation_models_l2.LayerListType(
+                layer=layer, count=len(layer)
+            )
 
             main_annotation_model = main_annotation_models_l2a_fd.MainAnnotation(
                 product=product,
@@ -1517,7 +1693,9 @@ class BIOMASSL2aProductWriter:
                     float(value)
                     for value in self.product.main_ads_processing_parameters.vertical_reflectivity_default_profile
                 ],
-                count=len(self.product.main_ads_processing_parameters.vertical_reflectivity_default_profile),
+                count=len(
+                    self.product.main_ads_processing_parameters.vertical_reflectivity_default_profile
+                ),
             )
             model_inversion = main_annotation_models_l2a_fh.ModelInversionType(
                 self.product.main_ads_processing_parameters.model_inversion
@@ -1537,14 +1715,18 @@ class BIOMASSL2aProductWriter:
             normalised_wavenumber_estimation_range = (
                 self.product.main_ads_processing_parameters.normalised_wavenumber_estimation_range
             )
-            ground_to_volume_ratio_range = self.product.main_ads_processing_parameters.ground_to_volume_ratio_range
+            ground_to_volume_ratio_range = (
+                self.product.main_ads_processing_parameters.ground_to_volume_ratio_range
+            )
             temporal_decorrelation_estimation_range = (
                 self.product.main_ads_processing_parameters.temporal_decorrelation_estimation_range
             )
             temporal_decorrelation_ground_to_volume_ratio = (
                 self.product.main_ads_processing_parameters.temporal_decorrelation_ground_to_volume_ratio
             )
-            residual_decorrelation = self.product.main_ads_processing_parameters.residual_decorrelation
+            residual_decorrelation = (
+                self.product.main_ads_processing_parameters.residual_decorrelation
+            )
 
             product_resolution = common_annotation_models_l2.FloatWithUnit(
                 value=self.product.main_ads_processing_parameters.product_resolution,
@@ -1562,7 +1744,9 @@ class BIOMASSL2aProductWriter:
                 value=self.product.main_ads_processing_parameters.lower_height_limit,
                 units=common_types.UomType.M,
             )
-            upsampling_factor = self.product.main_ads_processing_parameters.upsampling_factor
+            upsampling_factor = (
+                self.product.main_ads_processing_parameters.upsampling_factor
+            )
 
             processing_parameters = main_annotation_models_l2a_fh.ProcessingParametersL2AType(
                 processor_version=processor_version,
@@ -1592,7 +1776,9 @@ class BIOMASSL2aProductWriter:
             layer = [
                 main_annotation_models_l2a_fh.LayerType.FNF,
             ]
-            annotation_lut = common_annotation_models_l2.LayerListType(layer=layer, count=len(layer))
+            annotation_lut = common_annotation_models_l2.LayerListType(
+                layer=layer, count=len(layer)
+            )
 
             main_annotation_model = main_annotation_models_l2a_fh.MainAnnotation(
                 product=product,
@@ -1610,7 +1796,9 @@ class BIOMASSL2aProductWriter:
             operational_mode = main_annotation_models_l2a_gn.OperationalModeType(
                 self.product.main_ads_processing_parameters.operational_mode
             )
-            compute_gn_power_flag = str(self.product.main_ads_processing_parameters.compute_gn_power_flag).lower()
+            compute_gn_power_flag = str(
+                self.product.main_ads_processing_parameters.compute_gn_power_flag
+            ).lower()
             radiometric_calibration_flag = str(
                 self.product.main_ads_processing_parameters.radiometric_calibration_flag
             ).lower()
@@ -1621,7 +1809,9 @@ class BIOMASSL2aProductWriter:
                 value=self.product.main_ads_processing_parameters.product_resolution,
                 units="m",
             )
-            upsampling_factor = self.product.main_ads_processing_parameters.upsampling_factor
+            upsampling_factor = (
+                self.product.main_ads_processing_parameters.upsampling_factor
+            )
 
             processing_parameters = main_annotation_models_l2a_gn.ProcessingParametersL2AType(
                 processor_version=processor_version,
@@ -1633,7 +1823,8 @@ class BIOMASSL2aProductWriter:
                 radiometric_calibration_flag=radiometric_calibration_flag,
                 images_pair_selection=(
                     self.product.main_ads_processing_parameters.images_pair_selection
-                    if operational_mode == common_annotation_models_l2.OperationalModeType.INSAR_PAIR
+                    if operational_mode
+                    == common_annotation_models_l2.OperationalModeType.INSAR_PAIR
                     else None
                 ),
                 disable_ground_cancellation_flag=disable_ground_cancellation_flag,
@@ -1647,7 +1838,9 @@ class BIOMASSL2aProductWriter:
                 main_annotation_models_l2a_gn.LayerType.FNF,
                 main_annotation_models_l2a_gn.LayerType.INCIDENCE_ANGLE_DEG,
             ]
-            annotation_lut = common_annotation_models_l2.LayerListType(layer=layer, count=int(2))
+            annotation_lut = common_annotation_models_l2.LayerListType(
+                layer=layer, count=int(2)
+            )
 
             main_annotation_model = main_annotation_models_l2a_gn.MainAnnotation(
                 product=product,
@@ -1658,7 +1851,9 @@ class BIOMASSL2aProductWriter:
             )
 
         if self.product.product_type == L2A_OUTPUT_PRODUCT_TFH:
-            enable_super_resolution = str(self.product.main_ads_processing_parameters.enable_super_resolution).lower()
+            enable_super_resolution = str(
+                self.product.main_ads_processing_parameters.enable_super_resolution
+            ).lower()
 
             product_resolution = common_annotation_models_l2.FloatWithUnit(
                 value=self.product.main_ads_processing_parameters.product_resolution,
@@ -1682,7 +1877,9 @@ class BIOMASSL2aProductWriter:
             layer = [
                 main_annotation_models_l2a_fh.LayerType.FNF,
             ]
-            annotation_lut = common_annotation_models_l2.LayerListType(layer, count=len(layer))
+            annotation_lut = common_annotation_models_l2.LayerListType(
+                layer, count=len(layer)
+            )
 
             main_annotation_model = main_annotation_models_l2a_tfh.MainAnnotation(
                 product,
@@ -1726,32 +1923,56 @@ class BIOMASSL2aProductWriter:
         ncfile.basinID = json.dumps(self.product.main_ads_product.basin_id_list)
         ncfile.productType = self.product.product_type
 
-        ncfile.startTime = self.product.main_ads_product.start_time.isoformat(timespec="milliseconds")
-        ncfile.stopTime = self.product.main_ads_product.stop_time.isoformat(timespec="milliseconds")
-        ncfile.radarCarrierFrequency = np.float32(self.product.main_ads_product.radar_carrier_frequency)
+        ncfile.startTime = self.product.main_ads_product.start_time.isoformat(
+            timespec="milliseconds"
+        )
+        ncfile.stopTime = self.product.main_ads_product.stop_time.isoformat(
+            timespec="milliseconds"
+        )
+        ncfile.radarCarrierFrequency = np.float32(
+            self.product.main_ads_product.radar_carrier_frequency
+        )
         ncfile.missionPhaseID = self.product.main_ads_product.mission_phase_id
         ncfile.sensorMode = common_types.SensorModeType.MEASUREMENT.value
         ncfile.globalCoverageID = np.uint16(
-            translate_global_coverage_id(self.product.main_ads_product.global_coverage_id)
+            translate_global_coverage_id(
+                self.product.main_ads_product.global_coverage_id
+            )
         )
         ncfile.swath = self.product.main_ads_product.swath
-        ncfile.majorCycleID = np.uint16(translate_major_cycle_id(self.product.main_ads_product.major_cycle_id))
+        ncfile.majorCycleID = np.uint16(
+            translate_major_cycle_id(self.product.main_ads_product.major_cycle_id)
+        )
 
         ncfile.absoluteOrbitNumber = [
             np.uint32(translate_com_phase_negative_values(absolute_orbit_number))
             for absolute_orbit_number in self.product.main_ads_product.absolute_orbit_number
         ]
         ncfile.relativeOrbitNumber = np.uint16(
-            translate_com_phase_negative_values(self.product.main_ads_product.relative_orbit_number)
+            translate_com_phase_negative_values(
+                self.product.main_ads_product.relative_orbit_number
+            )
         )
         ncfile.orbitPass = self.product.main_ads_product.orbit_pass
-        ncfile.dataTakeID = json.dumps([str(dt_id) for dt_id in self.product.main_ads_product.datatake_id])
-        ncfile.frame = np.uint16(translate_frame_id(self.product.main_ads_product.frame))
-        ncfile.platform_heading = np.float32(self.product.main_ads_product.platform_heading)
-        ncfile.forest_coverage_percentage = np.float32(self.product.main_ads_product.forest_coverage_percentage)
+        ncfile.dataTakeID = json.dumps(
+            [str(dt_id) for dt_id in self.product.main_ads_product.datatake_id]
+        )
+        ncfile.frame = np.uint16(
+            translate_frame_id(self.product.main_ads_product.frame)
+        )
+        ncfile.platform_heading = np.float32(
+            self.product.main_ads_product.platform_heading
+        )
+        ncfile.forest_coverage_percentage = np.float32(
+            self.product.main_ads_product.forest_coverage_percentage
+        )
         if self.product.main_ads_product.selected_reference_image is not None:
-            ncfile.selected_reference_image = np.uint16(self.product.main_ads_product.selected_reference_image)
-            ncfile.acquisition_id_reference_image = self.product.main_ads_product.acquisition_id_reference_image
+            ncfile.selected_reference_image = np.uint16(
+                self.product.main_ads_product.selected_reference_image
+            )
+            ncfile.acquisition_id_reference_image = (
+                self.product.main_ads_product.acquisition_id_reference_image
+            )
 
         # DIMENSIONS:
         ncfile.createDimension("Latitude", len(self.product.measurement.latitude_vec))
@@ -1789,7 +2010,9 @@ class BIOMASSL2aProductWriter:
         if self.product.product_type == L2A_OUTPUT_PRODUCT_GN:
             groups_list = [fnf_group, inc_group]
 
-        compression_options = self.product.main_ads_processing_parameters.compression_options
+        compression_options = (
+            self.product.main_ads_processing_parameters.compression_options
+        )
 
         fnf_mask_var = fnf_group.createVariable(
             "FNF",
@@ -1867,8 +2090,10 @@ class BIOMASSL2aProductWriter:
                         fill_value=FLOAT_NODATA_VALUE,
                     )
                 )
-                acm_layers_list[list_idx].description = "layer {}: ACM image {} of 6, {}".format(
-                    layer_idx, image_idx_first, image_description
+                acm_layers_list[list_idx].description = (
+                    "layer {}: ACM image {} of 6, {}".format(
+                        layer_idx, image_idx_first, image_description
+                    )
                 )
                 if "phase" in image_description:
                     acm_layers_list[list_idx].units = "rad"
@@ -1918,51 +2143,87 @@ class BIOMASSL2aProductWriter:
             if group.name == "localIncidenceAngle":
                 md = self.product.lut_ads.lut_local_incidence_angle_metadata
 
-            firstSample = group.createVariable("firstSample", np.uint32, dimensions=("scalar"))
-            firstSample.description = "Product image MDS sample the first LUT sample corresponds to"
+            firstSample = group.createVariable(
+                "firstSample", np.uint32, dimensions=("scalar")
+            )
+            firstSample.description = (
+                "Product image MDS sample the first LUT sample corresponds to"
+            )
             firstSample[:] = np.uint32(md.first_sample)
 
-            firstLine = group.createVariable("firstLine", np.uint32, dimensions=("scalar"))
-            firstLine.description = "Product image MDS line the first LUT line corresponds to"
+            firstLine = group.createVariable(
+                "firstLine", np.uint32, dimensions=("scalar")
+            )
+            firstLine.description = (
+                "Product image MDS line the first LUT line corresponds to"
+            )
             firstLine[:] = np.uint32(md.first_line)
 
-            samplesInterval = group.createVariable("samplesInterval", np.uint32, dimensions=("scalar"))
-            samplesInterval.description = "Number of product image MDS samples one LUT sample corresponds to"
+            samplesInterval = group.createVariable(
+                "samplesInterval", np.uint32, dimensions=("scalar")
+            )
+            samplesInterval.description = (
+                "Number of product image MDS samples one LUT sample corresponds to"
+            )
             samplesInterval[:] = np.uint32(md.samples_interval)
 
-            linesInterval = group.createVariable("linesInterval", np.uint32, dimensions=("scalar"))
-            linesInterval.description = "Number of product image MDS lines one LUT line corresponds to"
+            linesInterval = group.createVariable(
+                "linesInterval", np.uint32, dimensions=("scalar")
+            )
+            linesInterval.description = (
+                "Number of product image MDS lines one LUT line corresponds to"
+            )
             linesInterval[:] = np.uint32(md.lines_interval)
 
             pixelType = group.createVariable("pixelType", str, dimensions=("string"))
             pixelType.description = "Data type of output LUT pixels"
-            pixelType[:] = np.array([md.pixelType], dtype="object")  # This is the way to store strings in NetCdf
+            pixelType[:] = np.array(
+                [md.pixelType], dtype="object"
+            )  # This is the way to store strings in NetCdf
 
             if md.no_data_value == INT_NODATA_VALUE:
-                noDataValue = group.createVariable("noDataValue", np.uint8, dimensions=("scalar"))
+                noDataValue = group.createVariable(
+                    "noDataValue", np.uint8, dimensions=("scalar")
+                )
             else:
-                noDataValue = group.createVariable("noDataValue", np.float32, dimensions=("scalar"))
+                noDataValue = group.createVariable(
+                    "noDataValue", np.float32, dimensions=("scalar")
+                )
             noDataValue.description = "Pixel value in case of LUT invalid data"
             noDataValue[:] = md.no_data_value
 
             projection = group.createVariable("projection", str, dimensions=("string"))
-            projection.description = "LUT projection, is the latitude-longitude based on DGG"
+            projection.description = (
+                "LUT projection, is the latitude-longitude based on DGG"
+            )
             projection[:] = np.array([md.projection], dtype="object")
 
-            coordinateReferenceSystem = group.createVariable("coordinateReferenceSystem", str, dimensions=("string"))
-            coordinateReferenceSystem.description = "Coordinate reference systems, as per WKT representation"
-            coordinateReferenceSystem[:] = np.array([md.coordinateReferenceSystem], dtype="object")
+            coordinateReferenceSystem = group.createVariable(
+                "coordinateReferenceSystem", str, dimensions=("string")
+            )
+            coordinateReferenceSystem.description = (
+                "Coordinate reference systems, as per WKT representation"
+            )
+            coordinateReferenceSystem[:] = np.array(
+                [md.coordinateReferenceSystem], dtype="object"
+            )
 
-            geodeticReferenceFrame = group.createVariable("geodeticReferenceFrame", str, dimensions=("string"))
+            geodeticReferenceFrame = group.createVariable(
+                "geodeticReferenceFrame", str, dimensions=("string")
+            )
             geodeticReferenceFrame.description = "Geodetic reference frame"
-            geodeticReferenceFrame[:] = np.array([md.geodeticReferenceFrame], dtype="object")
+            geodeticReferenceFrame[:] = np.array(
+                [md.geodeticReferenceFrame], dtype="object"
+            )
 
             if group.name == "ACM":
                 if type(md.least_significant_digit) is str:
                     least_significant_digit = group.createVariable(
                         "least_significant_digit", str, dimensions=("string")
                     )
-                    least_significant_digit[:] = np.array([md.least_significant_digit], dtype="object")
+                    least_significant_digit[:] = np.array(
+                        [md.least_significant_digit], dtype="object"
+                    )
                 else:
                     least_significant_digit = group.createVariable(
                         "least_significant_digit", np.uint8, dimensions=("scalar")
@@ -2012,7 +2273,9 @@ class BIOMASSL2aProductWriter:
             # For GN, genwerate an RGB image using the three polarizations
 
             # Assign input data (absolute values in linear scale) to RGB channels
-            (data_lines, data_samples) = self.product.measurement.data_dict["gn"][0].shape
+            (data_lines, data_samples) = self.product.measurement.data_dict["gn"][
+                0
+            ].shape
             rgb = np.zeros((data_lines, data_samples, 3), "float")
 
             mask = self.product.measurement.data_dict["gn"][0] == FLOAT_NODATA_VALUE
@@ -2044,7 +2307,9 @@ class BIOMASSL2aProductWriter:
                     ),
                     "float",
                 )
-                boxcar = np.ones((AVERAGING_FACTOR_QUICKLOOKS, AVERAGING_FACTOR_QUICKLOOKS))
+                boxcar = np.ones(
+                    (AVERAGING_FACTOR_QUICKLOOKS, AVERAGING_FACTOR_QUICKLOOKS)
+                )
                 for channel in range(3):
                     rgb_channel = np.sqrt(
                         convolve2d(rgb[:, :, channel] ** 2, boxcar, "same")
@@ -2066,11 +2331,15 @@ class BIOMASSL2aProductWriter:
             rgb = rgb.astype("uint8")
 
             # make transparent (alpha = 0) out of the footprint
-            alpha = np.where(self.footprint_mask_for_quicklooks, 255, 0).astype(np.uint8)
+            alpha = np.where(self.footprint_mask_for_quicklooks, 255, 0).astype(
+                np.uint8
+            )
 
             # Insert Alpha channel to the image RGB
 
-            imm_bgra = np.dstack([cv2.cvtColor(rgb.astype(np.float32), cv2.COLOR_RGB2BGR), alpha])
+            imm_bgra = np.dstack(
+                [cv2.cvtColor(rgb.astype(np.float32), cv2.COLOR_RGB2BGR), alpha]
+            )
 
             cv2.imwrite(self.product_structure.quicklook_files[0], imm_bgra)
 
@@ -2078,7 +2347,9 @@ class BIOMASSL2aProductWriter:
             # For all but not GN, generate a simple image (not RGB)
 
             for key in self.product.measurement.data_dict.keys():
-                (data_lines, data_samples) = self.product.measurement.data_dict[key][0].shape
+                (data_lines, data_samples) = self.product.measurement.data_dict[key][
+                    0
+                ].shape
 
                 imm_to_save = self.product.measurement.data_dict[key][0]
 
@@ -2094,7 +2365,9 @@ class BIOMASSL2aProductWriter:
 
                 # If required, multilook input data
                 if AVERAGING_FACTOR_QUICKLOOKS > 1:
-                    boxcar = np.ones((AVERAGING_FACTOR_QUICKLOOKS, AVERAGING_FACTOR_QUICKLOOKS))
+                    boxcar = np.ones(
+                        (AVERAGING_FACTOR_QUICKLOOKS, AVERAGING_FACTOR_QUICKLOOKS)
+                    )
 
                     imm_to_save = np.sqrt(
                         convolve2d(imm_to_save**2, boxcar, "same")
@@ -2105,7 +2378,9 @@ class BIOMASSL2aProductWriter:
                     imm_to_save = imm_to_save.astype(np.uint8)
                 else:
                     # Scale float values to be integers in the [0:255] range
-                    imm_to_save = (255.0 * imm_to_save / np.max(imm_to_save)).astype(np.uint8)
+                    imm_to_save = (255.0 * imm_to_save / np.max(imm_to_save)).astype(
+                        np.uint8
+                    )
 
                 fname = None
                 for fname in self.product_structure.quicklook_files:
@@ -2118,7 +2393,9 @@ class BIOMASSL2aProductWriter:
                 imm_bgra = cv2.cvtColor(imm_to_save, cv2.COLOR_GRAY2BGRA)
 
                 # make transparent (alpha = 0) out of the footprint
-                alpha = np.where(self.footprint_mask_for_quicklooks, 255, 0).astype(np.uint8)
+                alpha = np.where(self.footprint_mask_for_quicklooks, 255, 0).astype(
+                    np.uint8
+                )
 
                 # Insert Alpha channel to the image BRGA
                 imm_bgra[:, :, 3] = alpha
@@ -2161,7 +2438,9 @@ class BIOMASSL2aProductWriter:
         """
         assert self.product_structure.schema_files is not None
         names = [Path(s).name for s in self.product_structure.schema_files]
-        copy_biomass_xsd_files(Path(self.product_structure.schema_files[0]).parent, names)
+        copy_biomass_xsd_files(
+            Path(self.product_structure.schema_files[0]).parent, names
+        )
 
     def write(self):
         """_summary_

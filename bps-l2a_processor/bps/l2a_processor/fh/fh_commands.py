@@ -20,7 +20,11 @@ from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common import bps_logger
 from bps.common.fnf_utils import FnFMask
 from bps.common.io import common_types, translate_common
-from bps.l2a_processor.core.aux_pp2_2a import AuxProcessingParametersL2A, MinMaxNumType, MinMaxType
+from bps.l2a_processor.core.aux_pp2_2a import (
+    AuxProcessingParametersL2A,
+    MinMaxNumType,
+    MinMaxType,
+)
 from bps.l2a_processor.core.joborder_l2a import L2aJobOrder
 from bps.l2a_processor.core.translate_job_order import L2A_OUTPUT_PRODUCT_FH
 from bps.l2a_processor.fh import BPS_L2A_FH_PROCESSOR_NAME
@@ -56,7 +60,10 @@ from bps.transcoder.sarproduct.biomass_l2aproduct_writer import (
     BIOMASSL2aProductWriter,
 )
 from bps.transcoder.sarproduct.biomass_stackproduct import BIOMASSStackProduct
-from bps.transcoder.sarproduct.l2_annotations import COORDINATE_REFERENCE_SYSTEM, ground_corner_points
+from bps.transcoder.sarproduct.l2_annotations import (
+    COORDINATE_REFERENCE_SYSTEM,
+    ground_corner_points,
+)
 from bps.transcoder.utils.dgg_utils import create_dgg_sampling_dict, dgg_search_tiles
 from netCDF4 import Dataset
 
@@ -150,7 +157,9 @@ class FH:
         self.basin_id_list = basin_id_list
         self.stack_lut_axes_dict = stack_lut_axes_dict
         self.primary_image_index = primary_image_index
-        self.acquisition_paths_selected_not_sorted = acquisition_paths_selected_not_sorted
+        self.acquisition_paths_selected_not_sorted = (
+            acquisition_paths_selected_not_sorted
+        )
         self.output_baseline = 0  # set after from job order
 
     def _initialize_processing(self):
@@ -163,7 +172,9 @@ class FH:
         self.product_path = self.job_order.output_directory
 
         if self.job_order.output_baselines is not None:
-            for output_product, output_baseline in zip(self.job_order.output_products, self.job_order.output_baselines):
+            for output_product, output_baseline in zip(
+                self.job_order.output_products, self.job_order.output_baselines
+            ):
                 if output_product == L2A_OUTPUT_PRODUCT_FH:
                     self.output_baseline = output_baseline
 
@@ -173,13 +184,17 @@ class FH:
         """Execute core FH L2a processing"""
 
         # vertical_wavenumbers:
-        vertical_wavenumbers = [lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list]
+        vertical_wavenumbers = [
+            lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list
+        ]
 
         # Coherence Estimation
         average_azimuth_velocity = np.mean(
             [
                 np.linalg.norm(velocity)
-                for velocity in self.stack_products_list[self.primary_image_index].general_sar_orbit[0].velocity_vector
+                for velocity in self.stack_products_list[self.primary_image_index]
+                .general_sar_orbit[0]
+                .velocity_vector
             ]
         )
 
@@ -206,16 +221,28 @@ class FH:
                 [lut["denoisingVV"].astype(np.float64) for lut in self.stack_lut_list],
             ],
             [lut["sigmaNought"] for lut in self.stack_lut_list],
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["rangeTerrainSlope"].astype(np.float32))
+            np.deg2rad(
+                self.stack_lut_list[self.primary_image_index][
+                    "rangeTerrainSlope"
+                ].astype(np.float32)
+            )
             * int(
                 self.aux_pp2_2a.fh.correct_terrain_slopes_flag
             ),  # set to zero the slope if not to be used (from AUX-PP)
-            np.deg2rad(self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(np.float32)),
+            np.deg2rad(
+                self.stack_lut_list[self.primary_image_index]["incidenceAngle"].astype(
+                    np.float32
+                )
+            ),
             vertical_wavenumbers,
             self.stack_lut_axes_dict["axis_primary_sr_s"],
             self.stack_lut_axes_dict["axis_primary_az_s"],
-            self.stack_products_list[self.primary_image_index].sampling_constants_list[0].brg_hz,
-            self.stack_products_list[self.primary_image_index].sampling_constants_list[0].baz_hz,
+            self.stack_products_list[self.primary_image_index]
+            .sampling_constants_list[0]
+            .brg_hz,
+            self.stack_products_list[self.primary_image_index]
+            .sampling_constants_list[0]
+            .baz_hz,
             average_azimuth_velocity,
             self.aux_pp2_2a.fh.snr_decorrelation_compensation_flag,
             self.aux_pp2_2a.fh.product_resolution,
@@ -248,7 +275,9 @@ class FH:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
         # Get the DGG sampling parameters, needed for the geocoding step:
         # Check the orientation of FNF lat lon axis and keep this convention in the L2a product.
-        invert_latitude, invert_longitude = check_lat_lon_orientation(self.fnf.lat_axis, self.fnf.lon_axis)
+        invert_latitude, invert_longitude = check_lat_lon_orientation(
+            self.fnf.lat_axis, self.fnf.lon_axis
+        )
         (
             dgg_latitude_axis_deg,
             dgg_longitude_axis_deg,
@@ -274,7 +303,9 @@ class FH:
             self.scs_axes_dict["scs_axis_az_s"][axis_az_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_sr_s"][axis_rg_subsampling_indexes],  # sub
             self.scs_axes_dict["scs_axis_az_mjd"][axis_az_subsampling_indexes],  # sub
-            self.stack_products_list[self.primary_image_index].general_sar_orbit[0],  # SV
+            self.stack_products_list[self.primary_image_index].general_sar_orbit[
+                0
+            ],  # SV
             self.aux_pp2_2a.fd.ground_cancellaton.emphasized_forest_height,
             np.deg2rad(dgg_latitude_axis_deg),
             np.deg2rad(dgg_longitude_axis_deg),
@@ -316,17 +347,23 @@ class FH:
             f"    discarding estimations out of AUX PP2 2A uncertainty valid values limits [{self.aux_pp2_2a.fh.uncertainty_valid_values_limits.min}%, {self.aux_pp2_2a.fh.uncertainty_valid_values_limits.max}%]:"
         )
 
-        float_no_data_values_mask = processed_data_dict["quality"][0] == FLOAT_NODATA_VALUE
+        float_no_data_values_mask = (
+            processed_data_dict["quality"][0] == FLOAT_NODATA_VALUE
+        )
         uncertainity_mask = np.logical_or(
-            processed_data_dict["quality"][0] < self.aux_pp2_2a.fh.uncertainty_valid_values_limits.min,
-            processed_data_dict["quality"][0] > self.aux_pp2_2a.fh.uncertainty_valid_values_limits.max,
+            processed_data_dict["quality"][0]
+            < self.aux_pp2_2a.fh.uncertainty_valid_values_limits.min,
+            processed_data_dict["quality"][0]
+            > self.aux_pp2_2a.fh.uncertainty_valid_values_limits.max,
         )
         num_nans_before_removal = np.sum(float_no_data_values_mask)
 
         processed_data_dict["fh"][0][uncertainity_mask] = FLOAT_NODATA_VALUE
         processed_data_dict["quality"][0][uncertainity_mask] = FLOAT_NODATA_VALUE
 
-        num_uncertainity_removed_pixels = np.sum(uncertainity_mask) - num_nans_before_removal
+        num_uncertainity_removed_pixels = (
+            np.sum(uncertainity_mask) - num_nans_before_removal
+        )
 
         size_fh = processed_data_dict["fh"][0].size
         bps_logger.warning(
@@ -341,7 +378,9 @@ class FH:
             processed_data_dict["fh"][0] < self.aux_pp2_2a.fh.lower_height_limit
         ) - np.sum(uncertainity_mask)
 
-        lower_height_limit_mask = processed_data_dict["fh"][0] < self.aux_pp2_2a.fh.lower_height_limit
+        lower_height_limit_mask = (
+            processed_data_dict["fh"][0] < self.aux_pp2_2a.fh.lower_height_limit
+        )
 
         processed_data_dict["fh"][0][lower_height_limit_mask] = FLOAT_NODATA_VALUE
         processed_data_dict["quality"][0][lower_height_limit_mask] = FLOAT_NODATA_VALUE
@@ -354,7 +393,9 @@ class FH:
         fh_for_footprint = np.copy(processed_data_dict["fh"][0].squeeze())
         fh_for_footprint[fh_for_footprint == FLOAT_NODATA_VALUE] = np.nan
         if AVERAGING_FACTOR_QUICKLOOKS > 1:
-            fh_for_footprint = fh_for_footprint[::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS]
+            fh_for_footprint = fh_for_footprint[
+                ::DECIMATION_FACTOR_QUICKLOOKS, ::DECIMATION_FACTOR_QUICKLOOKS
+            ]
 
         footprint_mask_for_quicklooks = np.logical_not(np.isnan(fh_for_footprint))
 
@@ -365,12 +406,22 @@ class FH:
             dgg_longitude_axis_deg,
             self.aux_pp2_2a.general.forest_mask_interpolation_threshold,
         )
-        lut_dict["fnf"]["fnf"][np.logical_not(footprint_mask_geocoded)] = INT_NODATA_VALUE
+        lut_dict["fnf"]["fnf"][
+            np.logical_not(footprint_mask_geocoded)
+        ] = INT_NODATA_VALUE
 
-        processed_data_dict["fh"][0][np.isnan(processed_data_dict["fh"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["fh"][0][np.isinf(processed_data_dict["fh"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["quality"][0][np.isnan(processed_data_dict["quality"][0])] = FLOAT_NODATA_VALUE
-        processed_data_dict["quality"][0][np.isinf(processed_data_dict["quality"][0])] = FLOAT_NODATA_VALUE
+        processed_data_dict["fh"][0][
+            np.isnan(processed_data_dict["fh"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["fh"][0][
+            np.isinf(processed_data_dict["fh"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["quality"][0][
+            np.isnan(processed_data_dict["quality"][0])
+        ] = FLOAT_NODATA_VALUE
+        processed_data_dict["quality"][0][
+            np.isinf(processed_data_dict["quality"][0])
+        ] = FLOAT_NODATA_VALUE
 
         return (
             processed_data_dict,
@@ -391,8 +442,12 @@ class FH:
         # Refine the above search, searching the tiles footprints falling in the STA footprint
         self.tile_id_list = refine_dgg_search_tiles(
             tiles_dict,
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 0],
-            np.array(self.stack_products_list[self.primary_image_index].footprint)[:, 1],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 0
+            ],
+            np.array(self.stack_products_list[self.primary_image_index].footprint)[
+                :, 1
+            ],
         )
 
         self.radar_carrier_frequency = 435000000.0
@@ -404,7 +459,9 @@ class FH:
             lines_interval=1,
             pixelType="8 bit Unsigned Integer",
             no_data_value=INT_NODATA_VALUE,
-            projection=(common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value),
+            projection=(
+                common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+            ),
             coordinateReferenceSystem=COORDINATE_REFERENCE_SYSTEM,
             geodeticReferenceFrame=common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value,
         )
@@ -431,11 +488,15 @@ class FH:
         }
 
         meta_data["fh"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_M.value
         )
 
         meta_data["quality"].image_description = (
-            f"BIOMASS L2a {self.product_type}" + ": " + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
+            f"BIOMASS L2a {self.product_type}"
+            + ": "
+            + common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY.value
         )
 
         return lut_dict, meta_data
@@ -487,7 +548,9 @@ class FH:
         sensor_mode = common_annotation_models_l2.SensorModeType.MEASUREMENT.value
         orbit_direction = (
             self.stack_products_list[self.primary_image_index].orbit_direction[0]
-            + self.stack_products_list[self.primary_image_index].orbit_direction[1:].lower()
+            + self.stack_products_list[self.primary_image_index]
+            .orbit_direction[1:]
+            .lower()
         )
 
         start_time_l1c = self.stack_products_list[0].start_time
@@ -519,26 +582,36 @@ class FH:
         )
 
         # main_ads_raster_image
-        projection = common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        projection = (
+            common_annotation_models_l2.ProjectionType.LATITUDE_LONGITUDE_BASED_ON_DGG.value
+        )
         coordinate_reference_system = COORDINATE_REFERENCE_SYSTEM
-        geodetic_reference_frame = common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        geodetic_reference_frame = (
+            common_annotation_models_l2.GeodeticReferenceFrameType.WGS84.value
+        )
         datum = common_annotation_models_l2.DatumType(
             coordinate_reference_system=coordinate_reference_system,
-            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(geodetic_reference_frame),
+            geodetic_reference_frame=common_annotation_models_l2.GeodeticReferenceFrameType(
+                geodetic_reference_frame
+            ),
         )
         pixel_representation_dict = {
             "fh": common_types.PixelRepresentationType.FOREST_HEIGHT_M,
             "quality": common_types.PixelRepresentationType.FOREST_HEIGHT_QUALITY,
         }
-        pixel_representation = common_annotation_models_l2.PixelRepresentationChoiceType(
-            fh=pixel_representation_dict["fh"],
-            quality=pixel_representation_dict["quality"],
+        pixel_representation = (
+            common_annotation_models_l2.PixelRepresentationChoiceType(
+                fh=pixel_representation_dict["fh"],
+                quality=pixel_representation_dict["quality"],
+            )
         )
         pixel_type = common_annotation_models_l2.PixelTypeChoiceType(
             float_pixel_type=main_annotation_models_l2a_fh.PixelTypeType("32 bit Float")
         )
 
-        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(float_no_data_value=FLOAT_NODATA_VALUE)
+        no_data_value = common_annotation_models_l2.NoDataValueChoiceType(
+            float_no_data_value=FLOAT_NODATA_VALUE
+        )
         main_ads_raster_image = BIOMASSL2aMainADSRasterImage(
             footprint,
             dgg_latitude_axis[0],
@@ -566,19 +639,30 @@ class FH:
 
         acquisition_list = []
         overall_product_quality_indices = []
-        for idx, acq_folder_name in enumerate(self.acquisition_paths_selected_not_sorted):
+        for idx, acq_folder_name in enumerate(
+            self.acquisition_paths_selected_not_sorted
+        ):
             overall_product_quality_indices.append(
-                self.stack_products_list[idx].stack_quality.overall_product_quality_index
+                self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index
             )
-            if idx == self.primary_image_index:  # primary image index is ordered as the acquisitions (not sorted)
+            if (
+                idx == self.primary_image_index
+            ):  # primary image index is ordered as the acquisitions (not sorted)
                 reference_image = "true"
             else:
                 reference_image = "false"
 
             sta_quality_parameters_list = []
             assert self.stack_products_list[0].stack_quality is not None
-            assert self.stack_products_list[0].stack_quality.sta_quality_parameters_list is not None
-            for param in self.stack_products_list[0].stack_quality.sta_quality_parameters_list:
+            assert (
+                self.stack_products_list[0].stack_quality.sta_quality_parameters_list
+                is not None
+            )
+            for param in self.stack_products_list[
+                0
+            ].stack_quality.sta_quality_parameters_list:
                 sta_quality_parameters_list.append(
                     common_annotation_models_l2.StaQualityParametersType(
                         invalid_l1a_data_samples=param.invalid_l1a_data_samples,
@@ -591,17 +675,27 @@ class FH:
                         invalid_ground_phases_screen_estimates_fraction=param.invalid_skp_calibration_phase_screen_ratio,
                         ground_phases_screen_quality_threshold=param.skp_calibration_phase_screen_quality_threshold,
                         skp_decomposition_index=param.skp_decomposition_index,
-                        polarisation=common_annotation_models_l2.PolarisationType(param.polarization),
+                        polarisation=common_annotation_models_l2.PolarisationType(
+                            param.polarization
+                        ),
                     )
                 )
 
-            sta_quality_parameters_list = common_annotation_models_l2.StaQualityParametersListType(
-                sta_quality_parameters=sta_quality_parameters_list,
-                count=len(self.stack_products_list[0].stack_quality.sta_quality_parameters_list),
+            sta_quality_parameters_list = (
+                common_annotation_models_l2.StaQualityParametersListType(
+                    sta_quality_parameters=sta_quality_parameters_list,
+                    count=len(
+                        self.stack_products_list[
+                            0
+                        ].stack_quality.sta_quality_parameters_list
+                    ),
+                )
             )
 
             sta_quality = common_annotation_models_l2.StaQualityType(
-                overall_product_quality_index=self.stack_products_list[idx].stack_quality.overall_product_quality_index,
+                overall_product_quality_index=self.stack_products_list[
+                    idx
+                ].stack_quality.overall_product_quality_index,
                 sta_quality_parameters_list=sta_quality_parameters_list,
             )
 
@@ -623,7 +717,9 @@ class FH:
         )
 
         # Compute height of ambiguity from the average wavenumbers
-        vertical_wavenumbers = [lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list]
+        vertical_wavenumbers = [
+            lut["waveNumbers"].astype(np.float64) for lut in self.stack_lut_list
+        ]
         average_wavenumbers = [np.nanmean(vw) for vw in vertical_wavenumbers]
 
         vertical_wavenumbers_info = common_annotation_models_l2.MinMaxTypeWithUnit(
@@ -641,14 +737,22 @@ class FH:
         hoa_min = 2 * np.pi / min(wavenumber_spacings)
         hoa_max = 2 * np.pi / max(wavenumber_spacings)
         height_of_ambiguity_info = common_annotation_models_l2.MinMaxTypeWithUnit(
-            min=common_annotation_models_l2.FloatWithUnit(value=float(hoa_min), units=common_types.UomType.M),
-            max=common_annotation_models_l2.FloatWithUnit(value=float(hoa_max), units=common_types.UomType.M),
+            min=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_min), units=common_types.UomType.M
+            ),
+            max=common_annotation_models_l2.FloatWithUnit(
+                value=float(hoa_max), units=common_types.UomType.M
+            ),
         )
 
         main_ads_input_information = BIOMASSL2aMainADSInputInformation(
             self.product_type,
-            overall_products_quality_index=(0 if sum(overall_product_quality_indices) == 0 else 1),
-            nominal_stack=str(np.logical_or(is_int_and_nominal, is_tom_and_nominal)).lower(),
+            overall_products_quality_index=(
+                0 if sum(overall_product_quality_indices) == 0 else 1
+            ),
+            nominal_stack=str(
+                np.logical_or(is_int_and_nominal, is_tom_and_nominal)
+            ).lower(),
             polarisation_list=polarisation_list,
             projection=projection,
             footprint=footprint,
@@ -697,29 +801,35 @@ class FH:
             min=self.aux_pp2_2a.fh.normalised_height_estimation_range.min,
             max=self.aux_pp2_2a.fh.normalised_height_estimation_range.max,
         )
-        normalised_wavenumber_estimation_range = main_annotation_models_l2a_fh.MinMaxNumType(
-            min=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.min,
-            max=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.max,
-            num=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.num,
+        normalised_wavenumber_estimation_range = (
+            main_annotation_models_l2a_fh.MinMaxNumType(
+                min=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.min,
+                max=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.max,
+                num=self.aux_pp2_2a.fh.normalised_wavenumber_estimation_range.num,
+            )
         )
         ground_to_volume_ratio_range = main_annotation_models_l2a_fh.MinMaxNumType(
             min=self.aux_pp2_2a.fh.ground_to_volume_ratio_range.min,
             max=self.aux_pp2_2a.fh.ground_to_volume_ratio_range.max,
             num=self.aux_pp2_2a.fh.ground_to_volume_ratio_range.num,
         )
-        temporal_decorrelation_estimation_range = main_annotation_models_l2a_fh.MinMaxNumType(
-            min=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.min,
-            max=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.max,
-            num=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.num,
+        temporal_decorrelation_estimation_range = (
+            main_annotation_models_l2a_fh.MinMaxNumType(
+                min=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.min,
+                max=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.max,
+                num=self.aux_pp2_2a.fh.temporal_decorrelation_estimation_range.num,
+            )
         )
 
         uncertainty_valid_values_limits = main_annotation_models_l2a_fh.MinMaxType(
             min=self.aux_pp2_2a.fh.uncertainty_valid_values_limits.min,
             max=self.aux_pp2_2a.fh.uncertainty_valid_values_limits.max,
         )
-        vertical_wavenumber_valid_values_limits = main_annotation_models_l2a_fh.MinMaxType(
-            min=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.min,
-            max=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.max,
+        vertical_wavenumber_valid_values_limits = (
+            main_annotation_models_l2a_fh.MinMaxType(
+                min=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.min,
+                max=self.aux_pp2_2a.fh.vertical_wavenumber_valid_values_limits.max,
+            )
         )
 
         main_ads_processing_parameters = BIOMASSL2aMainADSProcessingParametersFH(
@@ -932,7 +1042,9 @@ def coherence_estimation(
 
     start_time = datetime.now()
     bps_logger.info("Compute coherence estimation:")
-    bps_logger.info(f"    using AUX PP2 2A product resolution: {product_resolution} [m]")
+    bps_logger.info(
+        f"    using AUX PP2 2A product resolution: {product_resolution} [m]"
+    )
     bps_logger.info(f"    using AUX PP2 2A upsampling factor: {upsampling_factor}")
 
     num_pols = len(scs_pol_list)
@@ -951,10 +1063,18 @@ def coherence_estimation(
 
     resolution_rg = LIGHTSPEED / (2 * b_rg)
 
-    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(np.uint8)
-    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(np.uint8)
-    bps_logger.info(f"    decimation factor used in range direction: {decimation_factor_rg}")
-    bps_logger.info(f"    decimation factor used in azimuth direction: {decimation_factor_az}")
+    decimation_factor_rg = np.ceil(averaging_window_size_rg / upsampling_factor).astype(
+        np.uint8
+    )
+    decimation_factor_az = np.ceil(averaging_window_size_az / upsampling_factor).astype(
+        np.uint8
+    )
+    bps_logger.info(
+        f"    decimation factor used in range direction: {decimation_factor_rg}"
+    )
+    bps_logger.info(
+        f"    decimation factor used in azimuth direction: {decimation_factor_az}"
+    )
 
     # prepare sparse matriced for the MPMB covariance estimation
     (
@@ -995,25 +1115,35 @@ def coherence_estimation(
 
     # Normalizing covariance matrix
     bps_logger.info("    normalization, covariance to correlation")
-    mbmp_coherence, mbmp_coherence_diag = covariance_4d_to_correlation_4d(mbmp_covariance)
+    mbmp_coherence, mbmp_coherence_diag = covariance_4d_to_correlation_4d(
+        mbmp_covariance
+    )
 
     # From current 9x9 coherence matrix,
     # get the three 3x3 entries down the diagonal,
     # one for each baseline combination, in the order 01,02,12
-    coherence_for_baseline_combinations = extract_coherence_for_baseline_combinations(mbmp_coherence, num_imms)
+    coherence_for_baseline_combinations = extract_coherence_for_baseline_combinations(
+        mbmp_coherence, num_imms
+    )
 
     # Vertical wavenumbers terrain correction
     bps_logger.info("    vertical wavenumbers terrain correction")
     if not incidence_angle_rad.shape == vertical_wavenumber_list[0].shape:
-        raise ValueError("    vertical wavenumbers and incidence angle LUTs are not on the same grid")
+        raise ValueError(
+            "    vertical wavenumbers and incidence angle LUTs are not on the same grid"
+        )
 
     for idx_acq, wavenumber_curr in enumerate(vertical_wavenumber_list):
         vertical_wavenumber_list[idx_acq] = (
-            wavenumber_curr * np.sin(incidence_angle_rad) / np.sin(incidence_angle_rad - terrain_slope_rad)
+            wavenumber_curr
+            * np.sin(incidence_angle_rad)
+            / np.sin(incidence_angle_rad - terrain_slope_rad)
         )
 
     if snr_decorr_compensation_flag:
-        bps_logger.info("    applying SNR decorrelation compensation, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    applying SNR decorrelation compensation, as from AUX PP2 2A configuration"
+        )
 
         coherence_for_baseline_combinations = snr_decorrelation_compensation(
             coherence_for_baseline_combinations,
@@ -1026,7 +1156,9 @@ def coherence_estimation(
             lut_axis_sr_s,
         )
     else:
-        bps_logger.info("    SNR decorrelation compensation disabled, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    SNR decorrelation compensation disabled, as from AUX PP2 2A configuration"
+        )
 
     # Preliminary LUTs interpolation
     # Preliminary interpolation: wavenumbers
@@ -1037,25 +1169,31 @@ def coherence_estimation(
         # Moved here this check, first it was in height estimation cycle
 
         num_removed_pixels = 0
-        if not np.nanmean(np.abs(vertical_wavenumber_list[idx_acq])) < 0.00001:  # searching the reference
+        if (
+            not np.nanmean(np.abs(vertical_wavenumber_list[idx_acq])) < 0.00001
+        ):  # searching the reference
             # The reference acquisition having all zero wavenumbers should not be passed through here to avoid discarding all values
             num_removed_pixels = np.sum(
                 np.logical_or(
-                    np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
-                    np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
+                    np.abs(vertical_wavenumber_list[idx_acq])
+                    < vertical_wavenumber_valid_values_limits.min,
+                    np.abs(vertical_wavenumber_list[idx_acq])
+                    > vertical_wavenumber_valid_values_limits.max,
                 )
             )
 
             # Update vertical_wavenumber_list[idx_acq], setting to NaN all values < of the min (in abs)
             vertical_wavenumber_list[idx_acq] = np.where(
-                np.abs(vertical_wavenumber_list[idx_acq]) < vertical_wavenumber_valid_values_limits.min,
+                np.abs(vertical_wavenumber_list[idx_acq])
+                < vertical_wavenumber_valid_values_limits.min,
                 np.nan,
                 vertical_wavenumber_list[idx_acq],
             )
 
             # Update vertical_wavenumber_list[idx_acq], setting to NaN all values > of the max (in abs)
             vertical_wavenumber_list[idx_acq] = np.where(
-                np.abs(vertical_wavenumber_list[idx_acq]) > vertical_wavenumber_valid_values_limits.max,
+                np.abs(vertical_wavenumber_list[idx_acq])
+                > vertical_wavenumber_valid_values_limits.max,
                 np.nan,
                 vertical_wavenumber_list[idx_acq],
             )
@@ -1093,7 +1231,9 @@ def coherence_estimation(
             lut_axis_sr_s,
             scs_axis_az_s[axis_az_subsampling_indexes],
             scs_axis_sr_s[axis_rg_subsampling_indexes],
-        )[0]  # function works with lists
+        )[
+            0
+        ]  # function works with lists
 
     # Preliminary interpolation: reference terrain slope
     if not (
@@ -1109,7 +1249,9 @@ def coherence_estimation(
             lut_axis_sr_s,
             scs_axis_az_s[axis_az_subsampling_indexes],
             scs_axis_sr_s[axis_rg_subsampling_indexes],
-        )[0]  # function works with lists
+        )[
+            0
+        ]  # function works with lists
 
     bps_logger.info(
         f"    final coherence dimensions: azimuth {coherence_for_baseline_combinations.shape[3]} pixels, range {coherence_for_baseline_combinations.shape[4]} pixels"
@@ -1154,14 +1296,16 @@ def covariance_4d_to_correlation_4d(
 
     # Compute the mask to extract diagonal from matrix:
     _, p_x_m, num_az, num_rg = covariance.shape
-    diag_mask = np.tile((np.eye(p_x_m).reshape(p_x_m, p_x_m, 1, 1)) > 0, [1, 1, num_az, num_rg])
+    diag_mask = np.tile(
+        (np.eye(p_x_m).reshape(p_x_m, p_x_m, 1, 1)) > 0, [1, 1, num_az, num_rg]
+    )
 
     # Normalization factor computed from the covariance diagonal
     normalization_factor = covariance[diag_mask]
     normalization_factor = 1 / np.sqrt(normalization_factor + np.spacing(1))
-    normalization_factor = normalization_factor.reshape((p_x_m, 1, num_az, num_rg)) * normalization_factor.reshape(
-        (1, p_x_m, num_az, num_rg)
-    )
+    normalization_factor = normalization_factor.reshape(
+        (p_x_m, 1, num_az, num_rg)
+    ) * normalization_factor.reshape((1, p_x_m, num_az, num_rg))
 
     # Normalization of the covariance to get coherence
     coherence = normalization_factor * covariance
@@ -1176,12 +1320,16 @@ def covariance_4d_to_correlation_4d(
     #     It is from Multi Baseline - Multi Polarimetric coherence, so
     #     for each azimuth and range, the diagonal is ordered as (case of P=3, M=3)
     #     [M0_P0, M0_P1, M0_P2, M1_P0, M1_P1, M1_P2, M2_P0, M2_P1, M2_P2]
-    covariance_diagonal = np.moveaxis(covariance[diag_mask].reshape((p_x_m, num_az, num_rg)), [1, 2, 0], [0, 1, 2])
+    covariance_diagonal = np.moveaxis(
+        covariance[diag_mask].reshape((p_x_m, num_az, num_rg)), [1, 2, 0], [0, 1, 2]
+    )
 
     return coherence, covariance_diagonal
 
 
-def _mpmb_shuffle(mpmb_coherence: np.ndarray, n_az: int, n_rg: int, num_pols: int, num_imms: int) -> np.ndarray:
+def _mpmb_shuffle(
+    mpmb_coherence: np.ndarray, n_az: int, n_rg: int, num_pols: int, num_imms: int
+) -> np.ndarray:
     """
     Internal function to convert an input matrix
     from Multi Polarimetric - Multi Baseline,
@@ -1191,7 +1339,9 @@ def _mpmb_shuffle(mpmb_coherence: np.ndarray, n_az: int, n_rg: int, num_pols: in
     Note: diagonal is not shuffled in this function,
     it is shuffled after in covariance_4d_to_correlation_4d
     """
-    mbmp_coherence = np.zeros((num_pols * num_imms, num_pols * num_imms, n_az, n_rg), dtype=np.complex64)
+    mbmp_coherence = np.zeros(
+        (num_pols * num_imms, num_pols * num_imms, n_az, n_rg), dtype=np.complex64
+    )
     r = mpmb_coherence.shape[0]
     II = np.eye(r)  # Identity matrix
     SS = II * 0
@@ -1200,12 +1350,16 @@ def _mpmb_shuffle(mpmb_coherence: np.ndarray, n_az: int, n_rg: int, num_pols: in
 
     for idx_az in range(n_az):
         for idx_rg in range(n_rg):
-            mbmp_coherence[:, :, idx_az, idx_rg] = SS @ mpmb_coherence[:, :, idx_az, idx_rg] @ SS.T
+            mbmp_coherence[:, :, idx_az, idx_rg] = (
+                SS @ mpmb_coherence[:, :, idx_az, idx_rg] @ SS.T
+            )
 
     return mbmp_coherence
 
 
-def extract_coherence_for_baseline_combinations(mbmp_coherence: np.ndarray, num_imms: int) -> np.ndarray:
+def extract_coherence_for_baseline_combinations(
+    mbmp_coherence: np.ndarray, num_imms: int
+) -> np.ndarray:
     """
     From current (MxP)x(MxP) coherence matrix,
     get the three PxP entries down the diagonal,
@@ -1325,9 +1479,12 @@ def snr_decorrelation_compensation(
 
     # Preliminary interpolation: noise luts
     if not (
-        num_az_coherence == denoising_pol_list[0][0].shape[0] and num_rg_coherence == denoising_pol_list[0][0].shape[1]
+        num_az_coherence == denoising_pol_list[0][0].shape[0]
+        and num_rg_coherence == denoising_pol_list[0][0].shape[1]
     ):
-        bps_logger.info("    preliminary interpolation to bring denoising luts onto the computed correlation grid")
+        bps_logger.info(
+            "    preliminary interpolation to bring denoising luts onto the computed correlation grid"
+        )
         for idx_pol, denoising_acq_list in enumerate(denoising_pol_list):
             denoising_pol_list[idx_pol] = parallel_reinterpolate(
                 denoising_acq_list,
@@ -1337,7 +1494,9 @@ def snr_decorrelation_compensation(
                 coherence_axis_sr_s,
             )
 
-        bps_logger.info("    preliminary interpolation to bring sigma nought lut onto the computed correlation grid")
+        bps_logger.info(
+            "    preliminary interpolation to bring sigma nought lut onto the computed correlation grid"
+        )
         sigma_nought_list = parallel_reinterpolate(
             sigma_nought_list,
             lut_axis_az_s,
@@ -1361,13 +1520,16 @@ def snr_decorrelation_compensation(
     for idx_acq in range(num_imms):
         for idx_pol, denoising_acq_list in enumerate(denoising_pol_list):
             snr[idx_pol, idx_acq, :, :] = (
-                mbmp_coherence_diag[:, :, idx_acq * num_imms + idx_pol] * sigma_nought_list[idx_acq]
+                mbmp_coherence_diag[:, :, idx_acq * num_imms + idx_pol]
+                * sigma_nought_list[idx_acq]
                 - denoising_acq_list[idx_acq]
             ) / denoising_acq_list[idx_acq]
 
     # Compute Gamma SNR, for each polarization and for each baseline combination
     # Than apply the Gamma SNR to the mbmp_coherence
-    num_baselines_combinations = int((num_imms * (num_imms - 1)) / 2)  # result is 1 or 3
+    num_baselines_combinations = int(
+        (num_imms * (num_imms - 1)) / 2
+    )  # result is 1 or 3
 
     # Considering this M x M matrix (mbmp):
     #      m=0 m=1 m=2
@@ -1380,7 +1542,9 @@ def snr_decorrelation_compensation(
     # combination [0,2] extracts entry "2" PxP sub matrix
     # combination [1,2] extracts entry "5" PxP sub matrix
     # Similar explanation in case of M=2
-    baselines_combinations = [[0, 1], [0, 2], [1, 2]] if num_baselines_combinations == 3 else [[0, 1]]
+    baselines_combinations = (
+        [[0, 1], [0, 2], [1, 2]] if num_baselines_combinations == 3 else [[0, 1]]
+    )
     eps = 1.0e-010  # to avoid divide by zero
     for idx_pol_p in range(num_pols):
         for idx_pol_q in range(num_pols):
@@ -1507,10 +1671,16 @@ def forest_height_inversion(
         model_inversion = "single"
 
     else:
-        bps_logger.info(f"    using AUX PP2 2A model inversion {model_inversion} baseline")
+        bps_logger.info(
+            f"    using AUX PP2 2A model inversion {model_inversion} baseline"
+        )
 
-    bps_logger.info(f"    using AUX PP2 2A residual decorrelation: {residual_decorrelation}")
-    bps_logger.info(f"    using AUX PP2 2A temporal decorrelation ground to volume ratio: {temp_decorr_gv_ratio}")
+    bps_logger.info(
+        f"    using AUX PP2 2A residual decorrelation: {residual_decorrelation}"
+    )
+    bps_logger.info(
+        f"    using AUX PP2 2A temporal decorrelation ground to volume ratio: {temp_decorr_gv_ratio}"
+    )
     # calculation of the LUT
     # vertical_reflectivity_option still TBD
     (
@@ -1558,9 +1728,12 @@ def forest_height_inversion(
     if num_imms == 3:
         vertical_wavenumbers_stacked = np.stack(
             (
-                vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[1],
-                vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[2],
-                vertical_wavenumbers_terrain_corrected[1] - vertical_wavenumbers_terrain_corrected[2],
+                vertical_wavenumbers_terrain_corrected[0]
+                - vertical_wavenumbers_terrain_corrected[1],
+                vertical_wavenumbers_terrain_corrected[0]
+                - vertical_wavenumbers_terrain_corrected[2],
+                vertical_wavenumbers_terrain_corrected[1]
+                - vertical_wavenumbers_terrain_corrected[2],
             ),
             axis=0,
         )
@@ -1575,7 +1748,8 @@ def forest_height_inversion(
             dtype=np.float32,
         )
         vertical_wavenumbers_stacked[0, :, :] = (
-            vertical_wavenumbers_terrain_corrected[0] - vertical_wavenumbers_terrain_corrected[1]
+            vertical_wavenumbers_terrain_corrected[0]
+            - vertical_wavenumbers_terrain_corrected[1]
         )
 
     # no data values mask, to skip computations where not needed
@@ -1586,11 +1760,15 @@ def forest_height_inversion(
 
     # Polarimetric optimization (3.12)
     # from  [PxP x N x N_az_coherence x N_rg_coherence] to  [N x N_az_coherence x N_rg_coherence]
-    optimized_coherence_mat = polarimetric_optimization(coherence_for_baseline_combinations)
+    optimized_coherence_mat = polarimetric_optimization(
+        coherence_for_baseline_combinations
+    )
 
     # Range decorrelation compensation (not for error model computation) (3.8)
     if spectral_decorr_compensation_flag:
-        bps_logger.info("    applying spectral decorrelation compensation, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    applying spectral decorrelation compensation, as from AUX PP2 2A configuration"
+        )
         optimized_coherence_mat = range_decorrelation_compensation(
             optimized_coherence_mat,
             vertical_wavenumbers_stacked,
@@ -1598,7 +1776,9 @@ def forest_height_inversion(
             resolution_rg,
         )
     else:
-        bps_logger.info("    spectral decorrelation compensation disabled, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    spectral decorrelation compensation disabled, as from AUX PP2 2A configuration"
+        )
 
     # Remove values of coherences larger than 1
     optimized_coherence_abs = np.abs(optimized_coherence_mat)
@@ -1617,15 +1797,17 @@ def forest_height_inversion(
         vertical_wavenumber_max_mat = np.take_along_axis(
             vertical_wavenumbers_stacked, (idx_sort[2, :, :])[np.newaxis, :], axis=0
         )[0]
-        coherence_kz_min_mat = np.take_along_axis(optimized_coherence_mat, (idx_sort[0, :, :])[np.newaxis, :], axis=0)[
-            0
-        ]
-        coherence_kz_max_mat = np.take_along_axis(optimized_coherence_mat, (idx_sort[2, :, :])[np.newaxis, :], axis=0)[
-            0
-        ]
+        coherence_kz_min_mat = np.take_along_axis(
+            optimized_coherence_mat, (idx_sort[0, :, :])[np.newaxis, :], axis=0
+        )[0]
+        coherence_kz_max_mat = np.take_along_axis(
+            optimized_coherence_mat, (idx_sort[2, :, :])[np.newaxis, :], axis=0
+        )[0]
 
         # ratio between wavenumbers
-        wavenumbers_ratio_mat = vertical_wavenumber_min_mat / vertical_wavenumber_max_mat
+        wavenumbers_ratio_mat = (
+            vertical_wavenumber_min_mat / vertical_wavenumber_max_mat
+        )
         # put no data values to nan here, to avoid carring the no data mask
         wavenumbers_ratio_mat[nan_mask] = np.nan
 
@@ -1655,7 +1837,11 @@ def forest_height_inversion(
             sign_real[sign_real == 0] = 1
             sign_imag = np.sign(np.imag(coh))
             sign_imag[sign_imag == 0] = 1
-            arctangens_mat = sign_real * sign_imag * np.arctan2(np.abs(1 - np.real(coh)), np.abs(np.imag(coh)))
+            arctangens_mat = (
+                sign_real
+                * sign_imag
+                * np.arctan2(np.abs(1 - np.real(coh)), np.abs(np.imag(coh)))
+            )
 
             (
                 height_mat[idx_baseline, :, :],
@@ -1669,21 +1855,25 @@ def forest_height_inversion(
                 biases,
             )
 
-        forest_height = np.nansum(1 / (0.01 + quality_mat) * height_mat, axis=0) / np.nansum(
-            1 / (0.01 + quality_mat), axis=0
-        )
-        forest_height_quality = np.nansum(1 / (0.01 + quality_mat) * quality_mat, axis=0) / np.nansum(
-            1 / (0.01 + quality_mat), axis=0
-        )
+        forest_height = np.nansum(
+            1 / (0.01 + quality_mat) * height_mat, axis=0
+        ) / np.nansum(1 / (0.01 + quality_mat), axis=0)
+        forest_height_quality = np.nansum(
+            1 / (0.01 + quality_mat) * quality_mat, axis=0
+        ) / np.nansum(1 / (0.01 + quality_mat), axis=0)
 
         # forest_height_debug = height_mat[1, :, :] / np.cos(terrain_slope_rad)
         forest_height_debug = None
 
     if correct_terrain_slopes_flag:
-        bps_logger.info("    applying terrain slopes correction, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    applying terrain slopes correction, as from AUX PP2 2A configuration"
+        )
         forest_height = forest_height / np.cos(terrain_slope_rad)
     else:
-        bps_logger.info("    terrain slopes correction disabled, as from AUX PP2 2A configuration")
+        bps_logger.info(
+            "    terrain slopes correction disabled, as from AUX PP2 2A configuration"
+        )
 
     stop_time = datetime.now()
     elapsed_time = (stop_time - start_time).total_seconds()
@@ -1731,7 +1921,9 @@ def compute_biases(
 
     # biases vector for every kz*H value in percenantage
     # lut_kh_axis is the real height
-    biases = np.abs(height_inverted.astype(np.float64) - lut_kh_axis) / lut_kh_axis * 100
+    biases = (
+        np.abs(height_inverted.astype(np.float64) - lut_kh_axis) / lut_kh_axis * 100
+    )
     # Biases is a percentage, max values greater than 100 are here saturated.
     biases[biases > 100.0] = 100.0
 
@@ -1769,8 +1961,16 @@ def error_model_kzh(
     for idx_kh, lut_kh_value in enumerate(lut_kh_axis):
         optimized_coherence = lut_kh[idx_kh] * residual_decorrelation
 
-        sign_real = np.sign(1 - np.real(optimized_coherence)) if np.abs(1 - np.real(optimized_coherence)) > 0 else 1
-        sign_imag = np.sign(np.imag(optimized_coherence)) if np.abs(np.imag(optimized_coherence)) > 0 else 1
+        sign_real = (
+            np.sign(1 - np.real(optimized_coherence))
+            if np.abs(1 - np.real(optimized_coherence)) > 0
+            else 1
+        )
+        sign_imag = (
+            np.sign(np.imag(optimized_coherence))
+            if np.abs(np.imag(optimized_coherence)) > 0
+            else 1
+        )
         arctangens = (
             sign_real
             * sign_imag
@@ -1843,7 +2043,9 @@ def compute_lut_kh_mu_tempdec(
     """
 
     bps_logger.info("    LUT of complex coherences computation, using AUX PP2 2A:")
-    bps_logger.info(f"        default vertical reflectivity profile, composed of #{len(profile)} samples")
+    bps_logger.info(
+        f"        default vertical reflectivity profile, composed of #{len(profile)} samples"
+    )
     bps_logger.info(
         f"        normalised_height_estimation_range: [{normalised_height_estimation_range.min}, {normalised_height_estimation_range.max}]"
     )
@@ -1868,7 +2070,9 @@ def compute_lut_kh_mu_tempdec(
 
     # Linear sampling of LUT MU axis
     lut_mu_axis = np.linspace(
-        ground_to_volume_ratio_range.min, ground_to_volume_ratio_range.max, ground_to_volume_ratio_range.num
+        ground_to_volume_ratio_range.min,
+        ground_to_volume_ratio_range.max,
+        ground_to_volume_ratio_range.num,
     )
 
     height_axis_n_samples = len(profile)
@@ -1900,7 +2104,9 @@ def compute_lut_kh_mu_tempdec(
             for idx_decorr, temp_decorr_value in enumerate(lut_temp_decorr_axis):
                 # volumetric coherence with ground component
                 lut_kh_mu_temp[idx_kh, idx_mu, idx_decorr] = (
-                    temp_decorr_value * gamma_v0 + mu_value - temp_decorr_gv_ratio * (1 - temp_decorr_value) * mu_value
+                    temp_decorr_value * gamma_v0
+                    + mu_value
+                    - temp_decorr_gv_ratio * (1 - temp_decorr_value) * mu_value
                 ) / (1 + mu_value)
 
     lut_kh_mu = np.zeros(
@@ -2008,11 +2214,15 @@ def _height_estimation_single_bas_core(
         idx_mat = np.nanargmin(np.abs(lut_kh_arctan - arctangens_mat))
     else:
         arctangens_mat[nan_mask] = 0.0
-        idx_mat = np.nanargmin(np.abs(lut_kh_arctan[:, None, None] - arctangens_mat[None, :, :]), axis=0)
+        idx_mat = np.nanargmin(
+            np.abs(lut_kh_arctan[:, None, None] - arctangens_mat[None, :, :]), axis=0
+        )
 
     height_2d_mat = lut_kh_axis[idx_mat]
     quality_2d_mat = (
-        biases[idx_mat] if biases is not None else np.nan * np.zeros(arctangens_mat.shape, dtype=np.float32)
+        biases[idx_mat]
+        if biases is not None
+        else np.nan * np.zeros(arctangens_mat.shape, dtype=np.float32)
     )
 
     if not np.isscalar(arctangens_mat):
@@ -2056,13 +2266,27 @@ def find_minimums(
             min_val = 1.0e016
             min_pos = -1
 
-            interp_lut = lut_kh_mu_temp[(w_ratio_mat[i_az, i_rg] * np.arange(n0)).astype(np.int32), :, :]
+            interp_lut = lut_kh_mu_temp[
+                (w_ratio_mat[i_az, i_rg] * np.arange(n0)).astype(np.int32), :, :
+            ]
 
             for idx in range(n0):
                 for idy in range(n1):
                     val = (
-                        np.min(np.abs(lut_kh_mu_temp[idx, idy, :] - coherence_kz_max_mat[i_az, i_rg])) ** 2
-                        + np.min(np.abs(interp_lut[idx, idy, :] - coherence_kz_min_mat[i_az, i_rg])) ** 2
+                        np.min(
+                            np.abs(
+                                lut_kh_mu_temp[idx, idy, :]
+                                - coherence_kz_max_mat[i_az, i_rg]
+                            )
+                        )
+                        ** 2
+                        + np.min(
+                            np.abs(
+                                interp_lut[idx, idy, :]
+                                - coherence_kz_min_mat[i_az, i_rg]
+                            )
+                        )
+                        ** 2
                     )
                     if val < min_val:
                         min_pos = idx
@@ -2106,13 +2330,27 @@ def find_minimums_serial(
             min_val = 1.0e016
             min_pos = -1
 
-            interp_lut = lut_kh_mu_temp[(w_ratio_mat[i_az, i_rg] * np.arange(n0)).astype(np.int32), :, :]
+            interp_lut = lut_kh_mu_temp[
+                (w_ratio_mat[i_az, i_rg] * np.arange(n0)).astype(np.int32), :, :
+            ]
 
             for idx in range(n0):
                 for idy in range(n1):
                     val = (
-                        np.min(np.abs(lut_kh_mu_temp[idx, idy, :] - coherence_kz_max_mat[i_az, i_rg])) ** 2
-                        + np.min(np.abs(interp_lut[idx, idy, :] - coherence_kz_min_mat[i_az, i_rg])) ** 2
+                        np.min(
+                            np.abs(
+                                lut_kh_mu_temp[idx, idy, :]
+                                - coherence_kz_max_mat[i_az, i_rg]
+                            )
+                        )
+                        ** 2
+                        + np.min(
+                            np.abs(
+                                interp_lut[idx, idy, :]
+                                - coherence_kz_min_mat[i_az, i_rg]
+                            )
+                        )
+                        ** 2
                     )
                     if val < min_val:
                         min_pos = idx
@@ -2147,7 +2385,9 @@ def polarimetric_optimization(
         dimensions [P x num_az x num_rg] or [P,]
     """
 
-    return np.trace(coherence_for_baseline_combinations, axis1=0, axis2=1) / 3  # = optimized_coherence
+    return (
+        np.trace(coherence_for_baseline_combinations, axis1=0, axis2=1) / 3
+    )  # = optimized_coherence
 
 
 def range_decorrelation_compensation(

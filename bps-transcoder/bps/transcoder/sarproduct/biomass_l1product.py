@@ -91,7 +91,9 @@ class BIOMASSL1ProcessingParameters:
     polarimetric_distortion: PolarimetricDistortionType
 
     @classmethod
-    def from_l1_annotation(cls, params: common_annotation_l1.ProcessingParameters) -> BIOMASSL1ProcessingParameters:
+    def from_l1_annotation(
+        cls, params: common_annotation_l1.ProcessingParameters
+    ) -> BIOMASSL1ProcessingParameters:
         """Populate the processing parmeters from L1 annotation."""
         default_params = _default_processing_parameters()
         return cls(
@@ -313,7 +315,9 @@ class BIOMASSL1Product(SARProduct):
             self.repeat_cycle_id = source.repeat_cycle_id
             self.track_number = source.track_number
             self.anx_time = source.anx_time
-            self.source_bit_rate = source.bit_rate if isinstance(source, BIOMASSL0Product) else 0.0
+            self.source_bit_rate = (
+                source.bit_rate if isinstance(source, BIOMASSL0Product) else 0.0
+            )
         else:
             self.source_name = "L0S"
             self.mission_phase_id = "INTERFEROMETRIC"
@@ -339,7 +343,9 @@ class BIOMASSL1Product(SARProduct):
             self.source_auxiliary_names = []
 
         if configuration is not None:
-            self.doi = configuration.l1a_doi if self.type == "SCS" else configuration.l1b_doi
+            self.doi = (
+                configuration.l1a_doi if self.type == "SCS" else configuration.l1b_doi
+            )
             self.frame_number = configuration.frame_id
             self.frame_status = configuration.frame_status
             self.baseline_id = configuration.product_baseline
@@ -376,7 +382,9 @@ class BIOMASSL1Product(SARProduct):
         assert self.start_time is not None
         assert self.stop_time is not None
         self.creation_date = PreciseDateTime.now()
-        global_coverage_id_str = encode_product_name_id_value(self.global_coverage_id, npad=2)
+        global_coverage_id_str = encode_product_name_id_value(
+            self.global_coverage_id, npad=2
+        )
         major_cycle_id_str = encode_product_name_id_value(self.major_cycle_id, npad=2)
         repeat_cycle_id_str = encode_product_name_id_value(self.repeat_cycle_id, npad=2)
         self.name = "_".join(
@@ -388,10 +396,17 @@ class BIOMASSL1Product(SARProduct):
                 pdt_to_compact_string(self.start_time),
                 pdt_to_compact_string(self.stop_time),
                 self.mission_phase_id[0],
-                "G" + ("__" if self.mission_phase_id[0] == "C" else global_coverage_id_str),
+                "G"
+                + ("__" if self.mission_phase_id[0] == "C" else global_coverage_id_str),
                 "M" + ("__" if self.mission_phase_id[0] == "C" else major_cycle_id_str),
-                "C" + ("__" if self.mission_phase_id[0] == "C" else repeat_cycle_id_str),
-                "T" + ("___" if self.mission_phase_id[0] == "C" else f"{self.track_number:03d}"),
+                "C"
+                + ("__" if self.mission_phase_id[0] == "C" else repeat_cycle_id_str),
+                "T"
+                + (
+                    "___"
+                    if self.mission_phase_id[0] == "C"
+                    else f"{self.track_number:03d}"
+                ),
                 "F" + ("___" if self.frame_number == 0 else f"{self.frame_number:03d}"),
                 f"{self.baseline_id:02d}",
                 pdt_to_compact_date(self.creation_date),
@@ -497,7 +512,9 @@ def _default_processing_parameters() -> BIOMASSL1ProcessingParameters:
                 vh_rx=complex(0, 0),
                 vh_tx=complex(0, 0),
             ),
-            channel_imbalance=common.ChannelImbalanceList(hv_rx=complex(0, 0), hv_tx=complex(0, 0)),
+            channel_imbalance=common.ChannelImbalanceList(
+                hv_rx=complex(0, 0), hv_tx=complex(0, 0)
+            ),
         ),
     )
 

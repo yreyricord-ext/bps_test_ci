@@ -172,7 +172,9 @@ def translate_float_with_polarisation(
     float_with_polarisation: common_types.FloatWithPolarisation,
 ) -> common.FloatWithPolarisation:
     """Translate float with polarisation"""
-    return float_with_polarisation.value, translate_polarisation_type(float_with_polarisation.polarisation)
+    return float_with_polarisation.value, translate_polarisation_type(
+        float_with_polarisation.polarisation
+    )
 
 
 def translate_float_with_polarisation_to_model(
@@ -229,7 +231,9 @@ def translate_bool(flag: str) -> bool:
         return True
     elif flag == "false":
         return False
-    raise RuntimeError(f"Unrecognized boolean flag: {flag} should be either 'true' or 'false'")
+    raise RuntimeError(
+        f"Unrecognized boolean flag: {flag} should be either 'true' or 'false'"
+    )
 
 
 def translate_bool_to_model(flag: bool) -> str:
@@ -242,9 +246,13 @@ def translate_double_with_unit(num: common_types.DoubleWithUnit) -> float:
     return num.value
 
 
-def translate_double_with_unit_to_model(num: float, units: common.UomType) -> common_types.DoubleWithUnit:
+def translate_double_with_unit_to_model(
+    num: float, units: common.UomType
+) -> common_types.DoubleWithUnit:
     """Translate double with unit"""
-    return common_types.DoubleWithUnit(value=float(num), units=translate_uom_type_to_model(units))
+    return common_types.DoubleWithUnit(
+        value=float(num), units=translate_uom_type_to_model(units)
+    )
 
 
 def translate_float_with_unit(num: common_types.FloatWithUnit) -> float:
@@ -252,9 +260,13 @@ def translate_float_with_unit(num: common_types.FloatWithUnit) -> float:
     return num.value
 
 
-def translate_float_with_unit_to_model(num: float, units: common.UomType) -> common_types.FloatWithUnit:
+def translate_float_with_unit_to_model(
+    num: float, units: common.UomType
+) -> common_types.FloatWithUnit:
     """Translate float"""
-    return common_types.FloatWithUnit(value=float(num), units=translate_uom_type_to_model(units))
+    return common_types.FloatWithUnit(
+        value=float(num), units=translate_uom_type_to_model(units)
+    )
 
 
 def translate_uom_type(
@@ -302,7 +314,8 @@ def translate_float_array(
     values = [float(v) for v in coefficients.value.split()]
     if len(values) != coefficients.count:
         raise RuntimeError(
-            "Inconsistency in float array: " + f"{coefficients.value} and count: {coefficients.count} do not match"
+            "Inconsistency in float array: "
+            + f"{coefficients.value} and count: {coefficients.count} do not match"
         )
     return values
 
@@ -324,7 +337,8 @@ def translate_double_array(
     values = [float(v) for v in coefficients.value.split()]
     if len(values) != coefficients.count:
         raise RuntimeError(
-            "Inconsistency in double array: " + f"'{coefficients.value}' and count: {coefficients.count} do not match"
+            "Inconsistency in double array: "
+            + f"'{coefficients.value}' and count: {coefficients.count} do not match"
         )
     return values
 
@@ -397,7 +411,10 @@ def translate_interferometric_pair_list(
     interferometric_pair_list: common_types.InterferometricPairListType,
 ) -> list[tuple[int, int]]:
     """Convert an InterferometricPairListType into a list of integer pairs."""
-    return [translate_interferometric_pair(p) for p in interferometric_pair_list.interferometric_pairs]
+    return [
+        translate_interferometric_pair(p)
+        for p in interferometric_pair_list.interferometric_pairs
+    ]
 
 
 def translate_interferometric_pair_list_to_model(
@@ -406,7 +423,10 @@ def translate_interferometric_pair_list_to_model(
     """Translate an a list of integer pairs into InterferometricPairListType."""
     return common_types.InterferometricPairListType(
         count=len(interferometric_pair_list),
-        interferometric_pairs=[translate_interferometric_pair_to_model(p) for p in interferometric_pair_list],
+        interferometric_pairs=[
+            translate_interferometric_pair_to_model(p)
+            for p in interferometric_pair_list
+        ],
     )
 
 
@@ -442,7 +462,9 @@ def translate_datum(datum: common_types.DatumType) -> common.DatumType:
     """Translate datum"""
     return common.DatumType(
         coordinate_reference_system=datum.coordinate_reference_system,
-        geodetic_reference_frame=translate_geodetic_reference_frame_type(datum.geodetic_reference_frame),
+        geodetic_reference_frame=translate_geodetic_reference_frame_type(
+            datum.geodetic_reference_frame
+        ),
     )
 
 
@@ -450,7 +472,9 @@ def translate_datum_to_model(datum: common.DatumType) -> common_types.DatumType:
     """Translate datum"""
     return common_types.DatumType(
         coordinate_reference_system=datum.coordinate_reference_system,
-        geodetic_reference_frame=translate_geodetic_reference_frame_type_to_model(datum.geodetic_reference_frame),
+        geodetic_reference_frame=translate_geodetic_reference_frame_type_to_model(
+            datum.geodetic_reference_frame
+        ),
     )
 
 
@@ -626,10 +650,14 @@ def translate_state_type(
     state: common_types.StateType,
 ) -> tuple[PreciseDateTime, float]:
     """Translate state type"""
-    return translate_datetime(state.azimuth_time), translate_float_with_unit(state.value)
+    return translate_datetime(state.azimuth_time), translate_float_with_unit(
+        state.value
+    )
 
 
-def translate_state_type_to_model(state: tuple[PreciseDateTime, float], unit: common.UomType) -> common_types.StateType:
+def translate_state_type_to_model(
+    state: tuple[PreciseDateTime, float], unit: common.UomType
+) -> common_types.StateType:
     """Translate state type"""
     time, value = state
     return common_types.StateType(
@@ -656,7 +684,9 @@ def translate_time_with_pol(
     pair: common_types.TimeTypeWithPolarisation,
 ) -> tuple[common.PolarisationType, PreciseDateTime]:
     """Translate time with pol"""
-    return translate_polarisation_type(pair.polarisation), translate_datetime(pair.value)
+    return translate_polarisation_type(pair.polarisation), translate_datetime(
+        pair.value
+    )
 
 
 def translate_time_with_pol_to_model(
@@ -776,7 +806,10 @@ def translate_layer_list(layers: common_types.LayerListType) -> list[common.Laye
     """Translate layer list"""
 
     if len(layers.layer) != layers.count:
-        raise RuntimeError("Inconsistency in layer list: " + f"{layers.layer} and count: {layers.count} do not match")
+        raise RuntimeError(
+            "Inconsistency in layer list: "
+            + f"{layers.layer} and count: {layers.count} do not match"
+        )
 
     return [translate_lut_layer(lut_layer) for lut_layer in layers.layer]
 

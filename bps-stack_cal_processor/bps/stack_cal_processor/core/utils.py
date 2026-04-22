@@ -238,7 +238,9 @@ def compute_satellite_ground_speed(
     sat_unit_vel = sar_orbit.get_velocity(azimuth_central_time)
     sat_unit_vel /= np.linalg.norm(sat_unit_vel)
 
-    sat_proj_ecef = sar_orbit.sat2earth(azimuth_central_time, range_central_time, dataset_info.side_looking.value)
+    sat_proj_ecef = sar_orbit.sat2earth(
+        azimuth_central_time, range_central_time, dataset_info.side_looking.value
+    )
     sat_forward_ecef = sar_orbit.sat2earth(
         azimuth_central_time + 1, range_central_time, dataset_info.side_looking.value
     )
@@ -308,7 +310,9 @@ def compute_target_ground_speed(
 ) -> float:
     """Compute the velocity of the target point on the ground and satellite [m/s]."""
     earth_radius = compute_earth_radius(sat_position)
-    cos_gamma = (tgt_position.T @ sat_position) / (np.linalg.norm(tgt_position) * np.linalg.norm(sat_position))
+    cos_gamma = (tgt_position.T @ sat_position) / (
+        np.linalg.norm(tgt_position) * np.linalg.norm(sat_position)
+    )
     return float(
         np.squeeze(
             np.linalg.norm(sat_velocity)
@@ -334,8 +338,10 @@ def compute_incidence_angle_from_orbit(
     """Compute the incidence angle from orbit metadata [rad]."""
     return compute_incidence_angles_from_orbit(
         orbit=sar_orbit,
-        azimuth_time=raster_info.lines_start + (raster_info.lines - 1) * raster_info.lines_step / 2,
-        range_times=raster_info.samples_start + (raster_info.samples - 1) * raster_info.samples_step / 2,
+        azimuth_time=raster_info.lines_start
+        + (raster_info.lines - 1) * raster_info.lines_step / 2,
+        range_times=raster_info.samples_start
+        + (raster_info.samples - 1) * raster_info.samples_step / 2,
         look_direction=dataset_info.side_looking.value,
     )
 

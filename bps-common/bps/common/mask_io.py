@@ -46,7 +46,9 @@ def retrieve_product_content(
         return None
 
     output_products = tuple(
-        retrieve_aux_product_data_single_content(_find_closest_product(products, reference_date))
+        retrieve_aux_product_data_single_content(
+            _find_closest_product(products, reference_date)
+        )
         for reference_date in reference_dates
     )
 
@@ -73,7 +75,9 @@ def _find_closest_product(
     reference_date: PreciseDateTime,
 ) -> Path:
     """Find the closest product to the reference date."""
-    closest_product = int(np.argmin([abs(product_date - reference_date) for _, product_date in products]))
+    closest_product = int(
+        np.argmin([abs(product_date - reference_date) for _, product_date in products])
+    )
     return products[closest_product][0]
 
 
@@ -141,12 +145,16 @@ def read_mask(
     lat_full_axis_deg = geotransform[3] + geotransform[5] * np.arange(data.RasterYSize)
 
     # Get lon/lat indices for reading only a portion of the FNF.
-    lon_min_idx = int(np.searchsorted(np.sort(lon_full_axis_deg), lon_min_deg))  # lon offset
+    lon_min_idx = int(
+        np.searchsorted(np.sort(lon_full_axis_deg), lon_min_deg)
+    )  # lon offset
     lon_max_idx = int(np.searchsorted(np.sort(lon_full_axis_deg), lon_max_deg))
     lat_max_idx = data.RasterYSize - int(
         np.searchsorted(np.sort(lat_full_axis_deg), lat_min_deg, side="right")
     )  # lat offset
-    lat_min_idx = data.RasterYSize - int(np.searchsorted(np.sort(lat_full_axis_deg), lat_max_deg, side="right"))
+    lat_min_idx = data.RasterYSize - int(
+        np.searchsorted(np.sort(lat_full_axis_deg), lat_max_deg, side="right")
+    )
     lon_size = int(lon_max_idx - lon_min_idx)
     lat_size = int(lat_max_idx - lat_min_idx)
 

@@ -120,7 +120,9 @@ def retrieve_aux_product_data_single_content(product: Path) -> Path:
     data_folder = retrieve_aux_product_data_dir(product)
     content = list(data_folder.iterdir())
     if len(content) != 1:
-        raise InvalidAuxProduct(f"Invalid {product} product: multiple files found in '{data_folder}' folder")
+        raise InvalidAuxProduct(
+            f"Invalid {product} product: multiple files found in '{data_folder}' folder"
+        )
     return content[0]
 
 

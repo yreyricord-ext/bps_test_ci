@@ -7,7 +7,13 @@
 import ctypes as ct
 
 from bps.l1_framing_processor.orbit.loader import EOCFI_LIBS
-from bps.l1_framing_processor.orbit.xl import XL_SAT_BIOMASS, XL_TIME_UTC, xl_get_msg, xl_model_id, xl_time_id
+from bps.l1_framing_processor.orbit.xl import (
+    XL_SAT_BIOMASS,
+    XL_TIME_UTC,
+    xl_get_msg,
+    xl_model_id,
+    xl_time_id,
+)
 
 XO_MAX_STR = 512
 XO_MAX_COD = 256

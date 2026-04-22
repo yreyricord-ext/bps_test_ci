@@ -188,7 +188,9 @@ class StackPreProcessorExecutionManager:
             annotation_only=skip_coreg_input_setup,
             num_worker_threads=num_worker_threads,
         )
-        _raise_if_l1a_stack_is_invalid(l1a_product_data, skip_check_data=skip_coreg_input_setup)
+        _raise_if_l1a_stack_is_invalid(
+            l1a_product_data, skip_check_data=skip_coreg_input_setup
+        )
 
         # Update the quality bitset.
         (
@@ -220,7 +222,9 @@ class StackPreProcessorExecutionManager:
 
         # Compute usable polarizations and prepare the stack data.
         usable_polarizations = common_polarizations(
-            tuple(tuple(map(EPolarization, d.polarization_list)) for d in l1a_product_data),
+            tuple(
+                tuple(map(EPolarization, d.polarization_list)) for d in l1a_product_data
+            ),
         )
         if len(usable_polarizations) == 0:
             raise StackPreProcessorRuntimeError(
@@ -293,9 +297,16 @@ class StackPreProcessorExecutionManager:
                 lut_axes=(lut_data[1], lut_data[2]),
                 xpol_merging_method=self.aux_pps.general.polarization_combination_method,
             )
-        if any(d.polarization_list != l1a_product_data[0].polarization_list for d in l1a_product_data):
-            raise StackPreProcessorRuntimeError("Stack not packed correctly: Polarization misaligned")
-        stack_polarizations = tuple(EPolarization(p) for p in l1a_product_data[0].polarization_list)
+        if any(
+            d.polarization_list != l1a_product_data[0].polarization_list
+            for d in l1a_product_data
+        ):
+            raise StackPreProcessorRuntimeError(
+                "Stack not packed correctly: Polarization misaligned"
+            )
+        stack_polarizations = tuple(
+            EPolarization(p) for p in l1a_product_data[0].polarization_list
+        )
         bps_logger.info(
             "Stack polarizations: %s",
             [p.value for p in stack_polarizations],
@@ -309,7 +320,9 @@ class StackPreProcessorExecutionManager:
 
         # Compute the RFI and Faraday decorrelation indices. Setting all RFI
         # indices to 1.0 is equivalent to ignoring them.
-        rfi_indices = tuple({p: 1.0 for p in stack_polarizations} for _ in l1a_product_luts)
+        rfi_indices = tuple(
+            {p: 1.0 for p in stack_polarizations} for _ in l1a_product_luts
+        )
 
         products_without_rfis = []
         if self.aux_pps.rfi_degradation_estimation.rfi_degradation_estimation_flag:
@@ -326,7 +339,8 @@ class StackPreProcessorExecutionManager:
                 )
 
             rfi_indices = tuple(
-                compute_rfi_degradation_indices(lut_data[0], stack_polarizations) for lut_data in l1a_product_luts
+                compute_rfi_degradation_indices(lut_data[0], stack_polarizations)
+                for lut_data in l1a_product_luts
             )
             for input_image, rfi in zip(self.job_order.input_stack, rfi_indices):
                 if input_image.name not in products_without_rfis:
@@ -347,7 +361,10 @@ class StackPreProcessorExecutionManager:
                 "Missing Faraday rotation mask from input product(s) %s",
                 [self.job_order.input_stack[i].name for i in products_without_frs],
             )
-        faraday_indices = tuple(compute_faraday_decorrelation_index(lut_data[0]) for lut_data in l1a_product_luts)
+        faraday_indices = tuple(
+            compute_faraday_decorrelation_index(lut_data[0])
+            for lut_data in l1a_product_luts
+        )
         for input_image, fri in zip(self.job_order.input_stack, faraday_indices):
             if input_image.name not in products_without_frs:
                 bps_logger.info(
@@ -374,22 +391,26 @@ class StackPreProcessorExecutionManager:
         bps_logger.info("Stack temporal ordering: %s", stack_temporal_median_ordering)
 
         # Compute the primary image.
-        coreg_primary_image_index, coreg_primary_selection_info = compute_coreg_primary_image_index(
-            job_order_input_stack=self.job_order.input_stack,
-            job_order_primary_image=self.job_order.processing_parameters.primary_image,
-            config=self.aux_pps.primary_image_selection,
-            stack_spatial_ordering=stack_spatial_median_ordering,
-            stack_temporal_ordering=stack_temporal_median_ordering,
-            reference_polarization=self.aux_pps.coregistration.polarization_used,
-            rfi_coherence_degradation_indices=rfi_indices,
-            faraday_decorrelation_indices=faraday_indices,
+        coreg_primary_image_index, coreg_primary_selection_info = (
+            compute_coreg_primary_image_index(
+                job_order_input_stack=self.job_order.input_stack,
+                job_order_primary_image=self.job_order.processing_parameters.primary_image,
+                config=self.aux_pps.primary_image_selection,
+                stack_spatial_ordering=stack_spatial_median_ordering,
+                stack_temporal_ordering=stack_temporal_median_ordering,
+                reference_polarization=self.aux_pps.coregistration.polarization_used,
+                rfi_coherence_degradation_indices=rfi_indices,
+                faraday_decorrelation_indices=faraday_indices,
+            )
         )
 
         # Extract the processing ROI.
         stack_roi = None
         if self.job_order.processor_configuration.azimuth_interval is not None:
             azimuth_interval = self.job_order.processor_configuration.azimuth_interval
-            primary_raster_info = l1a_product_data[coreg_primary_image_index].raster_info_list[0]
+            primary_raster_info = l1a_product_data[
+                coreg_primary_image_index
+            ].raster_info_list[0]
 
             stack_roi = compute_processing_roi(
                 raster_info=primary_raster_info,
@@ -410,14 +431,23 @@ class StackPreProcessorExecutionManager:
                 )
 
         # Update the quality index.
-        if coreg_primary_selection_info is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_RFI_FR_CORRECTIONS:
+        if (
+            coreg_primary_selection_info
+            is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_RFI_FR_CORRECTIONS
+        ):
             preproc_quality_bitset[products_without_rfis, 0] = 1
             preproc_quality_bitset[products_without_frs, 0] = 1
 
-        if coreg_primary_selection_info is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_RFI_CORRECTION:
+        if (
+            coreg_primary_selection_info
+            is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_RFI_CORRECTION
+        ):
             preproc_quality_bitset[products_without_rfis, 0] = 1
 
-        if coreg_primary_selection_info is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_FR_CORRECTION:
+        if (
+            coreg_primary_selection_info
+            is common.PrimaryImageSelectionInformationType.GEOMETRY_AND_FR_CORRECTION
+        ):
             preproc_quality_bitset[products_without_frs, 0] = 1
 
         # Compute the stack spatial and temporal baselines and orderings wrt
@@ -440,9 +470,13 @@ class StackPreProcessorExecutionManager:
             reference_state_vectors=self.__get_svs(coreg_primary_l1a_product_data),
             reference_azimuth_time=self.__get_azm_time(coreg_primary_l1a_product_data),
             reference_range_time=self.__get_rng_time(coreg_primary_l1a_product_data),
-            satellite_side_looking=self.__get_side_looking(coreg_primary_l1a_product_data),
+            satellite_side_looking=self.__get_side_looking(
+                coreg_primary_l1a_product_data
+            ),
         )
-        bps_logger.info("Stack spatial baselines [m]: %s:", np.array(stack_spatial_baselines))
+        bps_logger.info(
+            "Stack spatial baselines [m]: %s:", np.array(stack_spatial_baselines)
+        )
 
         stack_temporal_baselines, _ = compute_temporal_baselines(
             stack_start_times=tuple(self.__get_start_time(d) for d in l1a_product_data),
@@ -475,7 +509,9 @@ class StackPreProcessorExecutionManager:
 
             # Export intermediate products for the coreg primary. We have to
             # export the DEM as well.
-            bps_logger.info("Exporting intermediate products of the coreg primary frame")
+            bps_logger.info(
+                "Exporting intermediate products of the coreg primary frame"
+            )
             _export_intermediate_product(
                 stack_pre_proc_output_products[coreg_primary_image_index],
                 l1a_product_data=l1a_product_data[coreg_primary_image_index],
@@ -548,7 +584,9 @@ class StackPreProcessorExecutionManager:
         """Retrieve the mid azimuth time for selected polarization."""
         return get_time_axis(
             l1a_product_data.raster_info_list[
-                l1a_product_data.polarization_list.index(self.aux_pps.coregistration.polarization_used.value)
+                l1a_product_data.polarization_list.index(
+                    self.aux_pps.coregistration.polarization_used.value
+                )
             ],
             axis=0,
             absolute=True,
@@ -558,7 +596,9 @@ class StackPreProcessorExecutionManager:
         """Retrieve the mid range time for selected polarization."""
         return get_time_axis(
             l1a_product_data.raster_info_list[
-                l1a_product_data.polarization_list.index(self.aux_pps.coregistration.polarization_used.value)
+                l1a_product_data.polarization_list.index(
+                    self.aux_pps.coregistration.polarization_used.value
+                )
             ],
             axis=1,
             absolute=True,
@@ -567,7 +607,9 @@ class StackPreProcessorExecutionManager:
     def __get_start_time(self, l1a_product_data: BIOMASSL1Product) -> PreciseDateTime:
         """Retrieve the start time for selected polarization."""
         return l1a_product_data.raster_info_list[
-            l1a_product_data.polarization_list.index(self.aux_pps.coregistration.polarization_used.value)
+            l1a_product_data.polarization_list.index(
+                self.aux_pps.coregistration.polarization_used.value
+            )
         ].lines_start
 
 
@@ -578,23 +620,33 @@ def _raise_if_job_order_input_is_invalid(stack_input_paths: list[Path]):
         raise StackPreProcessorRuntimeError("Stack must contain at least 2 images")
 
     # Check if there are nonexistsing products.
-    nonexisting_l1a_products = [l1a.name for l1a in stack_input_paths if not l1a.exists()]
+    nonexisting_l1a_products = [
+        l1a.name for l1a in stack_input_paths if not l1a.exists()
+    ]
     if len(nonexisting_l1a_products) > 0:
-        raise StackPreProcessorRuntimeError(f"Found nonexisting input products: {nonexisting_l1a_products}")
+        raise StackPreProcessorRuntimeError(
+            f"Found nonexisting input products: {nonexisting_l1a_products}"
+        )
 
 
 def _raise_if_l1a_stack_has_duplicates(stack_input_paths: list[Path]):
     """Raise if l1a stack has duplicates."""
     counter = Counter([_strip_creation_stamp(p.name) for p in stack_input_paths])
-    duplicates = [p.name for p in stack_input_paths if counter[_strip_creation_stamp(p.name)] > 1]
+    duplicates = [
+        p.name for p in stack_input_paths if counter[_strip_creation_stamp(p.name)] > 1
+    ]
     if len(duplicates) > 0:
-        raise StackPreProcessorRuntimeError(f"Job order contains duplicated products: {duplicates}")
+        raise StackPreProcessorRuntimeError(
+            f"Job order contains duplicated products: {duplicates}"
+        )
 
 
 def _warn_if_l1a_stack_has_duplicates(stack_input_paths: list[Path]):
     """Warn if l1a stack has duplicates."""
     counter = Counter([_strip_creation_stamp(p.name) for p in stack_input_paths])
-    duplicates = [p.name for p in stack_input_paths if counter[_strip_creation_stamp(p.name)] > 1]
+    duplicates = [
+        p.name for p in stack_input_paths if counter[_strip_creation_stamp(p.name)] > 1
+    ]
     if len(duplicates) > 0:
         bps_logger.warning("Job order contains duplicated products: %s", duplicates)
 
@@ -607,16 +659,24 @@ def _raise_if_l1a_stack_is_invalid(
     # Check if there are monitoring products.
     l1a_m_products = [l1a.name for l1a in l1a_product_data if l1a.is_monitoring]
     if len(l1a_m_products) > 0:
-        raise StackPreProcessorRuntimeError(f"Found monitoring (M) products: {l1a_m_products}")
+        raise StackPreProcessorRuntimeError(
+            f"Found monitoring (M) products: {l1a_m_products}"
+        )
 
     # Check for products that has no data.
-    l1a_empty_products = [l1a.name for l1a in l1a_product_data if len(l1a.data_list) == 0]
+    l1a_empty_products = [
+        l1a.name for l1a in l1a_product_data if len(l1a.data_list) == 0
+    ]
     if len(l1a_empty_products) > 0 and not skip_check_data:
-        raise StackPreProcessorRuntimeError(f"Found product(s) with no data: {l1a_empty_products}")
+        raise StackPreProcessorRuntimeError(
+            f"Found product(s) with no data: {l1a_empty_products}"
+        )
 
     # Check for potential frames that contain the wrong number of raster info.
     l1a_wrong_num_raster_products = [
-        l1a.name for l1a in l1a_product_data if len(l1a.raster_info_list) != len(l1a.data_list)
+        l1a.name
+        for l1a in l1a_product_data
+        if len(l1a.raster_info_list) != len(l1a.data_list)
     ]
     if len(l1a_wrong_num_raster_products) and not skip_check_data:
         raise StackPreProcessorRuntimeError(
@@ -624,16 +684,24 @@ def _raise_if_l1a_stack_is_invalid(
         )
 
     # Check frames that has empty images.
-    l1a_nodata_products = {l1a.name for l1a in l1a_product_data if any(d.size == 0 for d in l1a.data_list)}
+    l1a_nodata_products = {
+        l1a.name for l1a in l1a_product_data if any(d.size == 0 for d in l1a.data_list)
+    }
     if len(l1a_nodata_products) > 0 and not skip_check_data:
-        raise StackPreProcessorRuntimeError(f"Found product(s) with empty data: {l1a_nodata_products}")
+        raise StackPreProcessorRuntimeError(
+            f"Found product(s) with empty data: {l1a_nodata_products}"
+        )
 
     # Check for potential mismatching in data shape and raster shape.
     l1a_wrong_raster_shape_products = [
         l1a.name
         for l1a in l1a_product_data
-        if any(d.shape[0] != r.lines for d, r in zip(l1a.data_list, l1a.raster_info_list))
-        or any(d.shape[1] != r.samples for d, r in zip(l1a.data_list, l1a.raster_info_list))
+        if any(
+            d.shape[0] != r.lines for d, r in zip(l1a.data_list, l1a.raster_info_list)
+        )
+        or any(
+            d.shape[1] != r.samples for d, r in zip(l1a.data_list, l1a.raster_info_list)
+        )
     ]
     if len(l1a_wrong_raster_shape_products) > 0 and not skip_check_data:
         raise StackPreProcessorRuntimeError(
@@ -641,7 +709,9 @@ def _raise_if_l1a_stack_is_invalid(
         )
 
     # Check for potential internal inconsistencies.
-    l1a_bad_time_annot_products = [l1a.name for l1a in l1a_product_data if _inconsistent_annotation(l1a)]
+    l1a_bad_time_annot_products = [
+        l1a.name for l1a in l1a_product_data if _inconsistent_annotation(l1a)
+    ]
     if len(l1a_bad_time_annot_products) > 0 and not skip_check_data:
         raise StackPreProcessorRuntimeError(
             f"Found product(s) with with bad annotations: {l1a_bad_time_annot_products}"
@@ -682,12 +752,17 @@ def _warn_if_l1a_stack_is_nonnominal(
 
     # Check whether products have a non-nominal set of polarizations.
     l1a_nonnominal_pol_products = {
-        i: len(p.polarization_list) for i, p in enumerate(l1a_product_data) if len(p.polarization_list) != 4
+        i: len(p.polarization_list)
+        for i, p in enumerate(l1a_product_data)
+        if len(p.polarization_list) != 4
     }
     if len(l1a_nonnominal_pol_products):
         bps_logger.warning(
             "Found L1a products with non-nominal polarizations: %s",
-            {l1a_product_data[i].name: n for i, n in l1a_nonnominal_pol_products.items()},
+            {
+                l1a_product_data[i].name: n
+                for i, n in l1a_nonnominal_pol_products.items()
+            },
         )
 
     # Check swath duration of each frame and log if nonnominal.
@@ -699,22 +774,30 @@ def _warn_if_l1a_stack_is_nonnominal(
     if len(l1a_nonnominal_swath_products) > 0:
         bps_logger.warning(
             "Found L1a products with non-nominal swath duration [s]: %s",
-            {l1a_product_data[i].name: t for i, t in l1a_nonnominal_swath_products.items()},
+            {
+                l1a_product_data[i].name: t
+                for i, t in l1a_nonnominal_swath_products.items()
+            },
         )
 
     # Check the quality index for bad frames.
     l1a_quality_indices = {
-        i: L1QualityIndex.decode(p.overall_product_quality_index) for i, p in enumerate(l1a_product_data)
+        i: L1QualityIndex.decode(p.overall_product_quality_index)
+        for i, p in enumerate(l1a_product_data)
     }
 
-    l1a_lowquality_products = tuple(i for i, q in l1a_quality_indices.items() if any(asdict(q).values()))
+    l1a_lowquality_products = tuple(
+        i for i, q in l1a_quality_indices.items() if any(asdict(q).values())
+    )
     if len(l1a_lowquality_products) > 0:
         bps_logger.warning(
             "Found L1a products with nonzero quality index: %s",
             [l1a_product_data[i].name for i in l1a_lowquality_products],
         )
     l1a_inconsistent_iono_products = tuple(
-        i for i, q in l1a_quality_indices.items() if q.inconsistent_phasescreen_and_rangeshifts_luts
+        i
+        for i, q in l1a_quality_indices.items()
+        if q.inconsistent_phasescreen_and_rangeshifts_luts
     )
     if len(l1a_inconsistent_iono_products) > 0:
         bps_logger.warning(
@@ -832,14 +915,20 @@ def _read_l1a_product_focalization_params(
     l1a_product_readers: tuple[BIOMASSL1ProductReader, ...],
 ) -> tuple[dict[str, float], ...]:
     """Read the focalization parameters."""
-    return tuple(l1a_product_reader.read_processing_parameters() for l1a_product_reader in l1a_product_readers)
+    return tuple(
+        l1a_product_reader.read_processing_parameters()
+        for l1a_product_reader in l1a_product_readers
+    )
 
 
 def _read_l1a_product_iono_corrections(
     l1a_product_readers: tuple[BIOMASSL1ProductReader, ...],
 ) -> tuple[common_annotation_l1.IonosphereCorrection, ...]:
     """Read the L1a ionosphere correction parameters."""
-    return tuple(l1a_product_reader.read_ionosphere_correction() for l1a_product_reader in l1a_product_readers)
+    return tuple(
+        l1a_product_reader.read_ionosphere_correction()
+        for l1a_product_reader in l1a_product_readers
+    )
 
 
 def _compute_required_luts(
@@ -853,14 +942,25 @@ def _compute_required_luts(
     # missing but the polarization combination method is V/H (so we will
     # dismiss the polarization H/V).
     xpol_method = aux_pps.general.polarization_combination_method
-    if xpol_method is None or xpol_method is common.PolarisationCombinationMethodType.AVERAGE:
-        required_nominal_polarizations = (EPolarization(p) for p in ["H/H", "H/V", "V/H", "V/V"])
+    if (
+        xpol_method is None
+        or xpol_method is common.PolarisationCombinationMethodType.AVERAGE
+    ):
+        required_nominal_polarizations = (
+            EPolarization(p) for p in ["H/H", "H/V", "V/H", "V/V"]
+        )
     if xpol_method is common.PolarisationCombinationMethodType.HV:
-        required_nominal_polarizations = set(EPolarization(p) for p in ["H/H", "H/V", "V/V"])
+        required_nominal_polarizations = set(
+            EPolarization(p) for p in ["H/H", "H/V", "V/V"]
+        )
     if xpol_method is common.PolarisationCombinationMethodType.VH:
-        required_nominal_polarizations = set(EPolarization(p) for p in ["H/H", "V/H", "V/V"])
+        required_nominal_polarizations = set(
+            EPolarization(p) for p in ["H/H", "V/H", "V/V"]
+        )
 
-    required_polarizations = set(usable_polarizations).intersection(required_nominal_polarizations)
+    required_polarizations = set(usable_polarizations).intersection(
+        required_nominal_polarizations
+    )
 
     # Geometrical and denoising LUTs are always needed.
     required_luts = set(GEOMETRY_LUT_NAMES)
@@ -877,7 +977,10 @@ def _compute_required_luts(
         for pol in required_polarizations:
             # Only for frequency-based RFI mitigation we use the rfiFreqMask.
             # For all other methods, we use the time-based mask.
-            if "time" in l1a_product.processing_parameters.rfi_mitigation_method.value.lower():
+            if (
+                "time"
+                in l1a_product.processing_parameters.rfi_mitigation_method.value.lower()
+            ):
                 required_luts.add("rfiTimeMask{}".format(pol.value.replace("/", "")))
             else:
                 required_luts.add("rfiFreqMask{}".format(pol.value.replace("/", "")))
@@ -898,8 +1001,12 @@ def _raise_if_invalid_luts(
 
     invalid_luts = {
         "missing": [lut for lut in required_luts if lut not in lut_data],
-        "is_none": [lut for lut in required_luts if lut in lut_data and lut_data[lut] is None],
-        "empty": [lut for lut in required_luts if lut in lut_data and lut_data[lut].size == 0],
+        "is_none": [
+            lut for lut in required_luts if lut in lut_data and lut_data[lut] is None
+        ],
+        "empty": [
+            lut for lut in required_luts if lut in lut_data and lut_data[lut].size == 0
+        ],
     }
     if any(len(m) > 0 for m in invalid_luts.values()):
         raise InvalidL1ProductLUTError(l1a_product.name, invalid_luts)
@@ -976,7 +1083,9 @@ def _write_stop_and_resume_file(output_path: Path):
         with output_path.open(mode="w", encoding="utf-8") as f:
             f.write("succeeded")
         if not output_path.exists():
-            bps_logger.warning("Could not export stack's state file. Resuming STA_P will not be possible")
+            bps_logger.warning(
+                "Could not export stack's state file. Resuming STA_P will not be possible"
+            )
 
     except Exception as err:
         bps_logger.error(

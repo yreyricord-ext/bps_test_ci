@@ -38,7 +38,11 @@ class DisplayHelp:
             print(completed_process.stderr.read_text())
 
         assert completed_process.stdout is not None
-        session.expect_true(completed_process.stdout.read_text().startswith(f"Usage: {self.application}"))
+        session.expect_true(
+            completed_process.stdout.read_text().startswith(
+                f"Usage: {self.application}"
+            )
+        )
 
         session.expect_run_successful(completed_process, fatal=True)
 
@@ -47,4 +51,6 @@ for application in APPLICATIONS:
     test_name = "test_" + application.lower()
     exec(f'{test_name} = DisplayHelp("{application}")')
     if application in LINUX_ONLY:
-        exec(f'{test_name} = skip_if(WIN32, reason="{test_name} is linux only")({test_name})')
+        exec(
+            f'{test_name} = skip_if(WIN32, reason="{test_name} is linux only")({test_name})'
+        )

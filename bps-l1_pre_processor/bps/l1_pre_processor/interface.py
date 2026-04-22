@@ -25,7 +25,9 @@ def write_l1_preproc_input_file(input_file: L1PreProcessorInputFile, file: Path)
     file.write_text(serialize_l1_preprocessor_input_file(input_file), encoding="utf-8")
 
 
-def write_l1_preproc_configuration_file(conf: L1PreProcessorConfigurationFile, file: Path):
+def write_l1_preproc_configuration_file(
+    conf: L1PreProcessorConfigurationFile, file: Path
+):
     """Write L1 Pre Processor configuration file"""
     file.write_text(serialize_l1_preprocessor_configuration(conf), encoding="utf-8")
 

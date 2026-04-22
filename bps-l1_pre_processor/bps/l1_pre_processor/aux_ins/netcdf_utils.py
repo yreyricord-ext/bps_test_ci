@@ -24,7 +24,9 @@ def read_dimension(dataset: Dataset, dimension: str) -> npt.NDArray[np.float64] 
         return None
 
 
-def read_group_variable(dataset: Dataset, group: str, variable: str) -> npt.NDArray[np.complex128] | None:
+def read_group_variable(
+    dataset: Dataset, group: str, variable: str
+) -> npt.NDArray[np.complex128] | None:
     """Read a variable from a group"""
     try:
         data = np.asarray(dataset.groups[group][variable][:])

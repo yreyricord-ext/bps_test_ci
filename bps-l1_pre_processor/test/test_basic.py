@@ -29,7 +29,9 @@ class BPSL1PreProcessorInputFile(unittest.TestCase):
 
     def test_translation(self):
         """Basic translate test"""
-        are_xml_input_file = translate_l1preprocessor_input_file_to_model(self.input_file)
+        are_xml_input_file = translate_l1preprocessor_input_file_to_model(
+            self.input_file
+        )
         self.assertEqual(len(are_xml_input_file.step), 1)
         xml_step = are_xml_input_file.step[0]
         self.assertEqual(xml_step.number, 1)
@@ -45,7 +47,9 @@ class BPSL1PreProcessorInputFile(unittest.TestCase):
             PreciseDateTime.from_numeric_datetime(2000),
             PreciseDateTime.from_numeric_datetime(2099),
         )
-        are_xml_input_file = translate_l1preprocessor_input_file_to_model(self.input_file)
+        are_xml_input_file = translate_l1preprocessor_input_file_to_model(
+            self.input_file
+        )
         self.assertEqual(len(are_xml_input_file.step), 1)
         xml_step = are_xml_input_file.step[0]
         self.assertEqual(xml_step.number, 1)

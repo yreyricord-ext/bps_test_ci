@@ -59,7 +59,9 @@ def run_l1_framing_processing(
     # Input parsing: joborder
     job_order = parse_l1_job_order(job_order_file.read_text())
 
-    raise_if_resources_are_not_enough_for_l1f_processing(provided_resources=job_order.device_resources)
+    raise_if_resources_are_not_enough_for_l1f_processing(
+        provided_resources=job_order.device_resources
+    )
 
     # Relative paths in the joborder are intended as relative to the directory where the JobOrder is
     job_order_dir = job_order_file.parent
@@ -92,7 +94,9 @@ def run_l1_framing_processing(
     l0m_stop_time = np.datetime64(l0m.stop_time.isoformat()[0:29])
 
     delta = np.timedelta64(L0_SENSING_TIME_MARGIN, "s")
-    if (l0m_start_time - l0s_sensing_start_time) > delta or (l0s_sensing_stop_time - l0m_stop_time) > delta:
+    if (l0m_start_time - l0s_sensing_start_time) > delta or (
+        l0s_sensing_stop_time - l0m_stop_time
+    ) > delta:
         bps_logger.warning(
             "Difference between L0M and L0S start/stop times above threshold. "
             "Assuming L0M time validity covers L0S one for computations"
@@ -100,7 +104,9 @@ def run_l1_framing_processing(
         l0m_start_time = l0s_sensing_start_time
         l0m_stop_time = l0s_sensing_stop_time
     l0m_duration = np.abs(l0m_stop_time - l0m_start_time)
-    short_datatake_flag = True if l0m_duration < np.timedelta64(MINIMUM_DATATAKE_LENGTH, "s") else False
+    short_datatake_flag = (
+        True if l0m_duration < np.timedelta64(MINIMUM_DATATAKE_LENGTH, "s") else False
+    )
 
     orbit_path = str(retrieve_aux_product_data_single_content(aux_orb_path))
 
@@ -117,12 +123,16 @@ def run_l1_framing_processing(
         add_l1processing_margins_flag=True,
     )
     if frames_in_slice_list is None:
-        raise RuntimeError("Input AUX_ORB product not fully overlapping with input L0S product")
+        raise RuntimeError(
+            "Input AUX_ORB product not fully overlapping with input L0S product"
+        )
 
-    if l0m_stop_time - l0s_sensing_stop_time > np.timedelta64(L0_THEORETICAL_TIME_MARGIN, "ms"):
-        if l0m_stop_time - (l0s_sensing_stop_time - np.timedelta64(SLICE_OVERLAP, "s")) > np.timedelta64(
-            MINIMUM_SLICE_LENGTH, "s"
-        ):
+    if l0m_stop_time - l0s_sensing_stop_time > np.timedelta64(
+        L0_THEORETICAL_TIME_MARGIN, "ms"
+    ):
+        if l0m_stop_time - (
+            l0s_sensing_stop_time - np.timedelta64(SLICE_OVERLAP, "s")
+        ) > np.timedelta64(MINIMUM_SLICE_LENGTH, "s"):
             bps_logger.info("Remove L1 frames contained in next L0 slice")
             l1framer_next_slice = L1Framer(orbit_path, l0m_start_time, l0m_stop_time)
             l1framer_next_slice.get_frames_in_datatake()

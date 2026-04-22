@@ -76,4 +76,7 @@ def translate_model_to_parc_info_list(
             + f"{parc_info_model.parc_list.count} != {len(parc_info_model.parc_list.parc)}"
         )
 
-    return [translate_model_to_parc_info(info_model) for info_model in parc_info_model.parc_list.parc]
+    return [
+        translate_model_to_parc_info(info_model)
+        for info_model in parc_info_model.parc_list.parc
+    ]

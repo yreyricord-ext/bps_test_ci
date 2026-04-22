@@ -574,7 +574,8 @@ class PolarisationListType:
         name = "polarisationListType"
 
     polarisation: list[PolarisationType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3}
+        default_factory=list,
+        metadata={"type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
     )
     count: int = field(
         metadata={
@@ -1100,7 +1101,13 @@ class StaQualityParametersListType:
 
     sta_quality_parameters: list[StaQualityParametersType] = field(
         default_factory=list,
-        metadata={"name": "staQualityParameters", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "staQualityParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1243,7 +1250,13 @@ class AcquisitionType:
             "namespace": "",
         },
     )
-    reference_image: str = field(metadata={"name": "referenceImage", "type": "Attribute", "pattern": r"(false)|(true)"})
+    reference_image: str = field(
+        metadata={
+            "name": "referenceImage",
+            "type": "Attribute",
+            "pattern": r"(false)|(true)",
+        }
+    )
     average_wavenumber: None | float = field(
         default=None,
         metadata={
@@ -1267,7 +1280,8 @@ class AcquisitionListType:
         name = "acquisitionListType"
 
     acquisition: list[AcquisitionType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 2, "max_occurs": 8}
+        default_factory=list,
+        metadata={"type": "Element", "namespace": "", "min_occurs": 2, "max_occurs": 8},
     )
     count: int = field(
         metadata={
@@ -1458,7 +1472,12 @@ class InputInformationL2AType:
         },
     )
     nominal_stack: str = field(
-        metadata={"name": "nominalStack", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "nominalStack",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     polarisation_list: PolarisationListType = field(
         metadata={

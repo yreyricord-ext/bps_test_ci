@@ -496,7 +496,10 @@ class AuxProcessingParametersL1:
         valid = True
 
         # check rfi configuration
-        rfi_may_be_enabled = self.rfi_mitigation.activation_mode != "Disabled" or self.rfi_mitigation.detection_flag
+        rfi_may_be_enabled = (
+            self.rfi_mitigation.activation_mode != "Disabled"
+            or self.rfi_mitigation.detection_flag
+        )
         if rfi_may_be_enabled:
             frequency_domain_enabled = self.rfi_mitigation.mitigation_method in (
                 RFIMitigationConf.MitigationMethod.FREQUENCY,
@@ -504,10 +507,17 @@ class AuxProcessingParametersL1:
                 RFIMitigationConf.MitigationMethod.TIME_AND_FREQUENCY,
             )
             if frequency_domain_enabled:
-                rfi_chirp_source = self.rfi_mitigation.freq_domain_processing_parameters.chirp_source
-                range_comp_chirp_source = self.range_compression.range_reference_function_source
+                rfi_chirp_source = (
+                    self.rfi_mitigation.freq_domain_processing_parameters.chirp_source
+                )
+                range_comp_chirp_source = (
+                    self.range_compression.range_reference_function_source
+                )
 
-                if rfi_chirp_source != range_comp_chirp_source and rfi_chirp_source != ChirpSource.NOMINAL:
+                if (
+                    rfi_chirp_source != range_comp_chirp_source
+                    and rfi_chirp_source != ChirpSource.NOMINAL
+                ):
                     valid = False
                     rgc_chirp_tag = "rangeCompression/rangeReferenceFunctionSource"
                     rfi_chirp_tag = "rfiFMProcessingParameters/chirpSource"
@@ -516,38 +526,63 @@ class AuxProcessingParametersL1:
                     bps_logger.error(invalid_field + condition)
 
         # check int cal configuration
-        intcal_estimations_enabled = self.l0_product_import.internal_calibration_estimation_flag
-        intcal_corrections_enabled = self.internal_calibration_correction.internal_calibration_correction_flag
-        intcal_estimations_enabled_tag = "'l0ProductImport/internalCalibrationEstimationFlag'"
-        intcal_corrections_enabled_tag = "'internalCalibrationCorrection/internalCalibrationCorrectionFlag'"
+        intcal_estimations_enabled = (
+            self.l0_product_import.internal_calibration_estimation_flag
+        )
+        intcal_corrections_enabled = (
+            self.internal_calibration_correction.internal_calibration_correction_flag
+        )
+        intcal_estimations_enabled_tag = (
+            "'l0ProductImport/internalCalibrationEstimationFlag'"
+        )
+        intcal_corrections_enabled_tag = (
+            "'internalCalibrationCorrection/internalCalibrationCorrectionFlag'"
+        )
 
         if not intcal_estimations_enabled and intcal_corrections_enabled:
             valid = False
-            condition = f" with disabled estimations ({intcal_estimations_enabled_tag}=false)"
+            condition = (
+                f" with disabled estimations ({intcal_estimations_enabled_tag}=false)"
+            )
             invalid_field = f"Internal calibration corrections enabled ({intcal_corrections_enabled_tag}=true)"
             bps_logger.error(invalid_field + condition)
 
         if not intcal_corrections_enabled:
-            condition = f" with disabled corrections ({intcal_corrections_enabled_tag}=false)"
+            condition = (
+                f" with disabled corrections ({intcal_corrections_enabled_tag}=false)"
+            )
             if self.internal_calibration_correction.drift_correction_flag:
                 valid = False
-                drift_correction_tag = "'internalCalibrationCorrection/driftCorrectionFlag'"
-                invalid_field = f"Drift correction enabled ({drift_correction_tag}=true)"
+                drift_correction_tag = (
+                    "'internalCalibrationCorrection/driftCorrectionFlag'"
+                )
+                invalid_field = (
+                    f"Drift correction enabled ({drift_correction_tag}=true)"
+                )
                 bps_logger.error(invalid_field + condition)
 
             if self.internal_calibration_correction.delay_correction_flag:
                 valid = False
-                drift_correction_tag = "'internalCalibrationCorrection/delayCorrectionFlag'"
-                invalid_field = f"Delay correction enabled ({drift_correction_tag}=true)"
+                drift_correction_tag = (
+                    "'internalCalibrationCorrection/delayCorrectionFlag'"
+                )
+                invalid_field = (
+                    f"Delay correction enabled ({drift_correction_tag}=true)"
+                )
                 bps_logger.error(invalid_field + condition)
 
             if self.internal_calibration_correction.channel_imbalance_correction_flag:
                 valid = False
-                drift_correction_tag = "'internalCalibrationCorrection/channelImbalanceCorrectionFlag'"
+                drift_correction_tag = (
+                    "'internalCalibrationCorrection/channelImbalanceCorrectionFlag'"
+                )
                 invalid_field = f"Channel imbalance correction enabled ({drift_correction_tag}=true)"
                 bps_logger.error(invalid_field + condition)
 
-            if self.range_compression.range_reference_function_source == ChirpSource.REPLICA:
+            if (
+                self.range_compression.range_reference_function_source
+                == ChirpSource.REPLICA
+            ):
                 valid = False
                 drift_correction_tag = "'rangeCompression/rangeReferenceFunctionSource'"
                 invalid_field = f"Range reference function set to REPLICA ({drift_correction_tag}=REPLICA)"
@@ -581,10 +616,14 @@ class AuxProcessingParametersL1:
     def switch_off_steps_requiring_quad_pol_data(self):
         """Switch off steps that requires quad pol data"""
         if self.polarimetric_calibration.polarimetric_correction_flag:
-            bps_logger.warning("Input product is not quad pol: polarimetric calibration is switched off")
+            bps_logger.warning(
+                "Input product is not quad pol: polarimetric calibration is switched off"
+            )
             self.polarimetric_calibration.polarimetric_correction_flag = False
         if self.is_ionospheric_calibration_enabled():
-            bps_logger.warning("Input product is not quad pol: ionospheric calibration is switched off")
+            bps_logger.warning(
+                "Input product is not quad pol: ionospheric calibration is switched off"
+            )
             self.ionosphere_calibration.faraday_rotation_correction_flag = False
             self.ionosphere_calibration.group_delay_correction_flag = False
             self.ionosphere_calibration.ionospheric_phase_screen_correction_flag = False

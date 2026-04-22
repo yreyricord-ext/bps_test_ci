@@ -13,7 +13,13 @@ import shutil
 from pathlib import Path
 
 from arepytools.geometry.generalsarorbit import create_general_sar_orbit
-from arepytools.io import create_product_folder, iter_channels, open_product_folder, read_metadata, write_metadata
+from arepytools.io import (
+    create_product_folder,
+    iter_channels,
+    open_product_folder,
+    read_metadata,
+    write_metadata,
+)
 from arepytools.io.metadata import Pulse
 from arepytools.timing.precisedatetime import PreciseDateTime
 from bps.common import bps_logger
@@ -40,7 +46,9 @@ def retrieve_chirp_length(chirp_replica_product: Path | None, pulse: Pulse) -> f
     # Chirp size from chirp replica
     if chirp_replica_product is not None:
         prod = open_product_folder(chirp_replica_product)
-        ri = read_metadata(prod.get_channel_metadata(prod.get_channels_list()[0])).get_raster_info()
+        ri = read_metadata(
+            prod.get_channel_metadata(prod.get_channels_list()[0])
+        ).get_raster_info()
         return ri.samples * ri.samples_step
 
     # Chirp size from nominal chirp
@@ -86,11 +94,15 @@ def compute_parc_processing_window(
     )
 
 
-def convert_scattering_response_delay_to_az_rg_delays(scattering_response_delay: float, pri: float) -> Delays:
+def convert_scattering_response_delay_to_az_rg_delays(
+    scattering_response_delay: float, pri: float
+) -> Delays:
     """Scattering response delay may be larger than PRI;
     if so, delay is split in azimuth and range delays
     """
-    az_delay = scattering_response_delay / 2.0  # azimuth shift considering extra bistatic correction
+    az_delay = (
+        scattering_response_delay / 2.0
+    )  # azimuth shift considering extra bistatic correction
     rg_delay = (
         scattering_response_delay - round(scattering_response_delay / pri) * pri
     )  # round is needed here to get range delay within echo window position
@@ -103,14 +115,17 @@ def is_point_contained(
     rg_time: float,
 ) -> bool:
     """Checks whether a time point is contained in a window"""
-    return window.azimuth_start <= az_time <= window.azimuth_stop and window.range_start <= rg_time <= window.range_stop
+    return (
+        window.azimuth_start <= az_time <= window.azimuth_stop
+        and window.range_start <= rg_time <= window.range_stop
+    )
 
 
 def is_window_contained(container: Window, contained: Window) -> bool:
     """Checks whether a window is fully contained in a bigger window"""
-    return is_point_contained(container, contained.azimuth_start, contained.range_start) and is_point_contained(
-        container, contained.azimuth_stop, contained.range_stop
-    )
+    return is_point_contained(
+        container, contained.azimuth_start, contained.range_start
+    ) and is_point_contained(container, contained.azimuth_stop, contained.range_stop)
 
 
 def earth2sat(general_sar_orbit, position) -> tuple[PreciseDateTime, float]:
@@ -161,15 +176,21 @@ def detect_parc_processing(
 
     # Extract information from raw product metadata
     prod = open_product_folder(raw_product)
-    product_reference_metadata = read_metadata(prod.get_channel_metadata(prod.get_channels_list()[0]))
+    product_reference_metadata = read_metadata(
+        prod.get_channel_metadata(prod.get_channels_list()[0])
+    )
     raster_info = product_reference_metadata.get_raster_info()
     orbit = create_general_sar_orbit(product_reference_metadata.get_state_vectors())
-    chirp_length = retrieve_chirp_length(chirp_replica_product, product_reference_metadata.get_pulse())
+    chirp_length = retrieve_chirp_length(
+        chirp_replica_product, product_reference_metadata.get_pulse()
+    )
     bps_logger.debug("PARC detection: chirp length = %e s", chirp_length)
 
     # Compute overlap
     azimuth_sampling_frequency = (
-        azimuth_sampling_frequency if azimuth_sampling_frequency is not None else 1.0 / raster_info.lines_step
+        azimuth_sampling_frequency
+        if azimuth_sampling_frequency is not None
+        else 1.0 / raster_info.lines_step
     )
     overlap_az_length = block_overlap_lines / azimuth_sampling_frequency
     overlap_rg_length = block_overlap_samples * raster_info.samples_step
@@ -205,7 +226,9 @@ def detect_parc_processing(
             # contained at least in the raw product processing window
             delayed_parc_az_time = parc_az_time + delays.azimuth_delay
             delayed_parc_rg_time = parc_rg_time + delays.range_delay
-            if not is_point_contained(processing_window, delayed_parc_az_time, delayed_parc_rg_time):
+            if not is_point_contained(
+                processing_window, delayed_parc_az_time, delayed_parc_rg_time
+            ):
                 valid_parc = False
                 break
 
@@ -235,7 +258,9 @@ def detect_parc_processing(
             parc_processing_info_list.append(parc_processing_info)
 
     if len(parc_processing_info_list) > 1:
-        raise RuntimeError(f"Detected {len(parc_processing_info_list)} PARCs in the scene: only one PARC is supported")
+        raise RuntimeError(
+            f"Detected {len(parc_processing_info_list)} PARCs in the scene: only one PARC is supported"
+        )
 
     if len(parc_processing_info_list) == 1:
         return parc_processing_info_list[0]
@@ -243,7 +268,9 @@ def detect_parc_processing(
     return None
 
 
-def update_job_order_for_parc_processing(job_order: L1JobOrder, parc_processing_roi: Window) -> L1JobOrder:
+def update_job_order_for_parc_processing(
+    job_order: L1JobOrder, parc_processing_roi: Window
+) -> L1JobOrder:
     """Creates a copy of the JobOrder with proper azimuth and
     range intervals for PARC processing.
 
@@ -265,7 +292,9 @@ def update_job_order_for_parc_processing(job_order: L1JobOrder, parc_processing_
     )
 
     if not isinstance(job_order.io_products.output, L1StripmapOutputProducts):
-        raise RuntimeError("Cannot perform PARC processing for non-stripmap acquisitions")
+        raise RuntimeError(
+            "Cannot perform PARC processing for non-stripmap acquisitions"
+        )
     job_order.io_products.output.dgm_standard_required = False
 
     return job_order
@@ -286,7 +315,9 @@ def update_aux_pp1_for_parc_processing(
     """
 
     for swath in STRIPMAP_SWATHS:
-        aux_pp1.azimuth_compression.parameters[swath].time_bias += parc_delays.azimuth_delay
+        aux_pp1.azimuth_compression.parameters[
+            swath
+        ].time_bias += parc_delays.azimuth_delay
         aux_pp1.range_compression.parameters[swath].time_bias += parc_delays.range_delay
 
     aux_pp1.azimuth_compression.block_lines = (
@@ -296,7 +327,9 @@ def update_aux_pp1_for_parc_processing(
     return aux_pp1
 
 
-def apply_delay_to_product(input_product: Path, parc_delays: Delays, delayed_product: Path):
+def apply_delay_to_product(
+    input_product: Path, parc_delays: Delays, delayed_product: Path
+):
     """Apply delay directly to raster info"""
 
     input_pf = open_product_folder(input_product)

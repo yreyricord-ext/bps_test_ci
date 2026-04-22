@@ -10,7 +10,11 @@ from itertools import product
 import numba as nb
 import numpy as np
 import scipy as sp
-from bps.stack_cal_processor.core.utils import _interp1d_nn, interpolate_on_grid_nn, query_grid_mask
+from bps.stack_cal_processor.core.utils import (
+    _interp1d_nn,
+    interpolate_on_grid_nn,
+    query_grid_mask,
+)
 
 
 class UtilsTest(unittest.TestCase):
@@ -47,9 +51,9 @@ class UtilsTest(unittest.TestCase):
         axes_out = (np.linspace(0, 1, 31), np.linspace(0, 1, 51))
         values = np.random.rand(121, 111)
 
-        gt = sp.interpolate.NearestNDInterpolator(list(product(*axes_in)), values.reshape(-1))(
-            *np.meshgrid(*axes_out)
-        ).T
+        gt = sp.interpolate.NearestNDInterpolator(
+            list(product(*axes_in)), values.reshape(-1)
+        )(*np.meshgrid(*axes_out)).T
         dut = interpolate_on_grid_nn(values, axes_in=axes_in, axes_out=axes_out)
         np.testing.assert_almost_equal(dut, gt)
 

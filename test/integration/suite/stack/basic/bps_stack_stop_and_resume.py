@@ -56,11 +56,17 @@ FAIL_FORMAT_STR = "  [ FAIL ] {:s}"
 PASS_FORMAT_STR = "  [  OK  ] {:s}"
 
 # Procuct names L1a frames, used to find TDSs in the testplan dataset.
-TOM_REDUCED_FRAME_NAME = "BIO_S3_SCS__1S_20170213T015412_20170213T015417_T_G03_M03_C03_T000_F001_01_DNNMT7"
-INT_FRAME_NAME = "BIO_S3_SCS__1S_20170225T015929_20170225T015940_I_G03_M03_C03_T000_F001_01_DNQUD0"
+TOM_REDUCED_FRAME_NAME = (
+    "BIO_S3_SCS__1S_20170213T015412_20170213T015417_T_G03_M03_C03_T000_F001_01_DNNMT7"
+)
+INT_FRAME_NAME = (
+    "BIO_S3_SCS__1S_20170225T015929_20170225T015940_I_G03_M03_C03_T000_F001_01_DNQUD0"
+)
 
 
-def test_bps_sta_001_stop_and_resume_with_working_dir(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_001_stop_and_resume_with_working_dir(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Stop and resume test with working dir on two frames (8400 x 900)."""
     aux_pps, job_order_filename = _initialize_stack_int_nocal_test(data)
     working_dir = Path(tempfile.mkdtemp(dir=env.root))
@@ -80,7 +86,9 @@ def test_bps_sta_001_stop_and_resume_with_working_dir(session: TestSession, env:
     )
 
 
-def test_bps_sta_002_stop_and_resume_no_working_dir(session: TestSession, env: Environment, data: DataRepository):
+def test_bps_sta_002_stop_and_resume_no_working_dir(
+    session: TestSession, env: Environment, data: DataRepository
+):
     """Stop and resume test without working dir on two frames (8400 x 900)."""
     aux_pps, job_order_filename = _initialize_stack_int_nocal_test(data)
     _run_stop_and_resume_test(
@@ -122,7 +130,9 @@ def _run_stop_and_resume_test(
     process = run_sta_p(call_command=call_command, wait=False)
 
     # Stop when pre-processor completes.
-    stack_coreg_complete_path = working_dir / STACK_PRE_PROC_INTERMEDIATE_FOLDER / PRE_PROCESSOR_COMPLETED_PATH
+    stack_coreg_complete_path = (
+        working_dir / STACK_PRE_PROC_INTERMEDIATE_FOLDER / PRE_PROCESSOR_COMPLETED_PATH
+    )
     _kill_on_condition(
         pid=process.pid,
         condition_fn=lambda: stack_coreg_complete_path.is_file(),
@@ -130,7 +140,11 @@ def _run_stop_and_resume_test(
 
     # Step 2. Resume and stop when coregistration completes.
     process = run_sta_p(call_command=call_command, wait=False)
-    stack_coreg_complete_path = working_dir / STACK_COREG_PROC_INTERMEDIATE_FOLDER / COREG_PROCESSOR_COMPLETED_PATH
+    stack_coreg_complete_path = (
+        working_dir
+        / STACK_COREG_PROC_INTERMEDIATE_FOLDER
+        / COREG_PROCESSOR_COMPLETED_PATH
+    )
     _kill_on_condition(
         pid=process.pid,
         condition_fn=lambda: stack_coreg_complete_path.is_file(),
@@ -249,7 +263,9 @@ def run_sta_p(
     return process
 
 
-def _check_sta_process_returncode(process: subprocess.Popen, expect_fail: bool = False) -> int:
+def _check_sta_process_returncode(
+    process: subprocess.Popen, expect_fail: bool = False
+) -> int:
     """Check returncode from the process, print stderr if not 0."""
     if process.returncode != 0 and not expect_fail:
         process_stderr = str(process.communicate()[1])
@@ -282,7 +298,9 @@ def _kill_on_condition(
         time.sleep(1)
 
     os.kill(pid, signal.SIGKILL)
-    raise RuntimeError(f"Pooling for breakpoint reached timeout limit of {timeout} seconds")
+    raise RuntimeError(
+        f"Pooling for breakpoint reached timeout limit of {timeout} seconds"
+    )
 
 
 def _kill_process_by_pid(process_pid: int):
@@ -352,13 +370,17 @@ def _read_l1c(root_path: Path):
             stack_product = BIOMASSStackProductReader(l1c_product_path)
             stack_product.read()
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Invalid L1c product {l1c_product_path}")
+            )
             traceback.print_exc()
 
         try:
             stack_product.read_lut_annotation()
         except:  # noqa: E722
-            errors.append(FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}"))
+            errors.append(
+                FAIL_FORMAT_STR.format(f"Ivalid L1c product LUTS {l1c_product_path}")
+            )
             traceback.print_exc()
 
     if errors:
@@ -372,7 +394,9 @@ def _disable_all_stack_modules(aux_pps: xml.Document):
 
 
 def _get_working_dir_from_job_order(job_order_filename: Path) -> Path:
-    return Path(xml.Document(job_order_filename).get("//Intermediate_Output_File/text()"))
+    return Path(
+        xml.Document(job_order_filename).get("//Intermediate_Output_File/text()")
+    )
 
 
 def _fill_ci_job_order_in_place(
@@ -469,7 +493,9 @@ def _pull_wrap(
     keeping its original name.
     """
     try:
-        frame_path = data.pull(str(frame_list[frame_index]), str(frame_list[frame_index].name))
+        frame_path = data.pull(
+            str(frame_list[frame_index]), str(frame_list[frame_index].name)
+        )
 
     except Exception as ex:
         raise RuntimeError(f"Failed to pull frame (error: {ex})") from ex
@@ -510,7 +536,12 @@ def _get_ci_frame_list(
     """
     try:
         frame_list = sorted(
-            [p for p in data.fetch_data(str(Path(tds_path).joinpath(product_name))).parent.parent.glob("BIO_*")]
+            [
+                p
+                for p in data.fetch_data(
+                    str(Path(tds_path).joinpath(product_name))
+                ).parent.parent.glob("BIO_*")
+            ]
         )
 
     except Exception as ex:

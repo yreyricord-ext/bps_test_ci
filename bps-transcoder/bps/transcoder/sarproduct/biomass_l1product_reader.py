@@ -35,7 +35,11 @@ from bps.transcoder.sarproduct.biomass_l1product import (
 )
 from bps.transcoder.sarproduct.l1.product_content import L1ProductContent
 from bps.transcoder.sarproduct.l1_lut_reader import read_lut_file
-from bps.transcoder.sarproduct.mph import get_acquisition, get_metadata, get_product_information
+from bps.transcoder.sarproduct.mph import (
+    get_acquisition,
+    get_metadata,
+    get_product_information,
+)
 from bps.transcoder.sarproduct.navigation_files_utils import (
     translate_attitude_file_to_attitude_info,
 )
@@ -56,7 +60,9 @@ def _read_main_annotation_l1ab(
         main_annotation_models_l1ab.MainAnnotation,
     )
 
-    return translate_main_annotation_l1ab.translate_main_annotation_l1ab(main_annotation_model)
+    return translate_main_annotation_l1ab.translate_main_annotation_l1ab(
+        main_annotation_model
+    )
 
 
 class BIOMASSL1ProductReader:
@@ -96,13 +102,19 @@ class BIOMASSL1ProductReader:
             geotiff = read_geotiff(phase_file_path)
             assert len(geotiff.data_list) == len(self.product.data_list)
 
-            for i, (data, nodata_val) in enumerate(zip(geotiff.data_list, geotiff.nodata_values)):
-                self.product.data_list[i] = np.exp(1j * data) * self.product.data_list[i]
+            for i, (data, nodata_val) in enumerate(
+                zip(geotiff.data_list, geotiff.nodata_values)
+            ):
+                self.product.data_list[i] = (
+                    np.exp(1j * data) * self.product.data_list[i]
+                )
                 nodata_mask |= data == nodata_val
 
         # Populate the no data values.
         for data, nodata_val in zip(self.product.data_list, geotiff.nodata_values):
-            data[nodata_mask] = self.nodata_fill_value if self.nodata_fill_value is None else nodata_val
+            data[nodata_mask] = (
+                self.nodata_fill_value if self.nodata_fill_value is None else nodata_val
+            )
 
     def _read_mph_file(self):
         tree = ElementTree.parse(self.product_path.joinpath(self.content.mph_file))
@@ -117,7 +129,9 @@ class BIOMASSL1ProductReader:
         self.product.track_number = acquisition.track_number
         self.product.slice_number = acquisition.slice_number
         self.product.mission_phase_id = acquisition.mission_phase_id
-        self.product.instrument_configuration_id = acquisition.instrument_configuration_id
+        self.product.instrument_configuration_id = (
+            acquisition.instrument_configuration_id
+        )
         self.product.datatake_id = acquisition.datatake_id
         self.product.orbit_drift_flag = acquisition.orbit_drift_flag
         self.product.global_coverage_id = acquisition.global_coverage_id
@@ -129,7 +143,9 @@ class BIOMASSL1ProductReader:
 
     def _read_main_annotation_file(self):
         """Read annotation file"""
-        main_annotation_path = Path(self.product_path.joinpath(self.content.main_annotation))
+        main_annotation_path = Path(
+            self.product_path.joinpath(self.content.main_annotation)
+        )
 
         annotation = _read_main_annotation_l1ab(main_annotation_path)
 
@@ -137,24 +153,44 @@ class BIOMASSL1ProductReader:
         self.product.mission = annotation.acquisition_information.mission.value
         self.product.acquisition_mode = "STRIPMAP"
 
-        self.product.processing_parameters = BIOMASSL1ProcessingParameters.from_l1_annotation(
-            annotation.processing_parameters
+        self.product.processing_parameters = (
+            BIOMASSL1ProcessingParameters.from_l1_annotation(
+                annotation.processing_parameters
+            )
         )
-        self.product.sar_image_parameters = SARImageParameters.from_l1_annotation(annotation.sar_image)
+        self.product.sar_image_parameters = SARImageParameters.from_l1_annotation(
+            annotation.sar_image
+        )
         self.product.quality_parameters = QualityParameters(
             max_isp_gap=annotation.quality.quality_parameters_list[0].max_ispgap,
-            raw_mean_expected=annotation.quality.quality_parameters_list[0].raw_mean_expected,
-            raw_mean_threshold=annotation.quality.quality_parameters_list[0].raw_mean_threshold,
-            raw_std_expected=annotation.quality.quality_parameters_list[0].raw_std_expected,
-            raw_std_threshold=annotation.quality.quality_parameters_list[0].raw_std_threshold,
-            max_rfi_tm_percentage=annotation.quality.quality_parameters_list[0].rfi_tmfraction,
-            max_rfi_fm_percentage=annotation.quality.quality_parameters_list[0].rfi_fmfraction,
+            raw_mean_expected=annotation.quality.quality_parameters_list[
+                0
+            ].raw_mean_expected,
+            raw_mean_threshold=annotation.quality.quality_parameters_list[
+                0
+            ].raw_mean_threshold,
+            raw_std_expected=annotation.quality.quality_parameters_list[
+                0
+            ].raw_std_expected,
+            raw_std_threshold=annotation.quality.quality_parameters_list[
+                0
+            ].raw_std_threshold,
+            max_rfi_tm_percentage=annotation.quality.quality_parameters_list[
+                0
+            ].rfi_tmfraction,
+            max_rfi_fm_percentage=annotation.quality.quality_parameters_list[
+                0
+            ].rfi_fmfraction,
             max_drift_amplitude_std_fraction=0.0,
             max_drift_phase_std_fraction=0.0,
             max_drift_amplitude_error=0.0,
             max_drift_phase_error=0.0,
-            max_invalid_drift_fraction=annotation.quality.quality_parameters_list[0].max_invalid_drift_fraction,
-            dc_rmserror_threshold=annotation.quality.quality_parameters_list[0].dc_rmserror_threshold,
+            max_invalid_drift_fraction=annotation.quality.quality_parameters_list[
+                0
+            ].max_invalid_drift_fraction,
+            dc_rmserror_threshold=annotation.quality.quality_parameters_list[
+                0
+            ].dc_rmserror_threshold,
         )
 
         def _product_type_to_sar(
@@ -164,12 +200,17 @@ class BIOMASSL1ProductReader:
                 return "SLC"
             if product_type == common.ProductType.DGM:
                 return "GRD"
-            raise RuntimeError(f"product type '{product_type.name} is not a valida l1ab type")
+            raise RuntimeError(
+                f"product type '{product_type.name} is not a valida l1ab type"
+            )
 
-        self.product.type = _product_type_to_sar(annotation.acquisition_information.product_type)
+        self.product.type = _product_type_to_sar(
+            annotation.acquisition_information.product_type
+        )
         self.product.swath_list = [annotation.acquisition_information.swath.value]
         self.product.polarization_list = [
-            p.value[0] + "/" + p.value[1] for p in annotation.acquisition_information.polarisation_list
+            p.value[0] + "/" + p.value[1]
+            for p in annotation.acquisition_information.polarisation_list
         ]
 
         default_height_model = common.HeightModelType(
@@ -177,7 +218,9 @@ class BIOMASSL1ProductReader:
             version="",
         )
         self.product.height_model = (
-            annotation.geometry.height_model if annotation.geometry.height_model_used_flag else default_height_model
+            annotation.geometry.height_model
+            if annotation.geometry.height_model_used_flag
+            else default_height_model
         )
 
         self.product.datum = annotation.sar_image.datum
@@ -187,22 +230,38 @@ class BIOMASSL1ProductReader:
 
         if len(annotation.sar_image.footprint) > 1:
             if len(annotation.sar_image.footprint) != 8:
-                raise RuntimeError(f"Invalid footprint list size: {len(annotation.sar_image.footprint)} != 8")
-            self.product.footprint = np.reshape(annotation.sar_image.footprint, (4, 2)).tolist()
+                raise RuntimeError(
+                    f"Invalid footprint list size: {len(annotation.sar_image.footprint)} != 8"
+                )
+            self.product.footprint = np.reshape(
+                annotation.sar_image.footprint, (4, 2)
+            ).tolist()
         else:
             self.product.footprint = [[0.0, 0.0]] * 4
 
-        self.product.channels = len(annotation.acquisition_information.polarisation_list)
+        self.product.channels = len(
+            annotation.acquisition_information.polarisation_list
+        )
 
-        self.product.overall_product_quality_index = annotation.quality.overall_product_quality_index
+        self.product.overall_product_quality_index = (
+            annotation.quality.overall_product_quality_index
+        )
 
-        self.product.sensor_mode = annotation.acquisition_information.sensor_mode.value.upper()
-        self.product.platform_heading = annotation.acquisition_information.platform_heading
+        self.product.sensor_mode = (
+            annotation.acquisition_information.sensor_mode.value.upper()
+        )
+        self.product.platform_heading = (
+            annotation.acquisition_information.platform_heading
+        )
         self.product.frame_number = annotation.acquisition_information.frame
-        self.product.frame_status = annotation.acquisition_information.product_composition.value.upper()
+        self.product.frame_status = (
+            annotation.acquisition_information.product_composition.value.upper()
+        )
 
         if annotation.sar_image.pixel_type != common.PixelTypeType.VALUE_32_BIT_FLOAT:
-            raise RuntimeError(f"Unexpected pixel type: {annotation.sar_image.pixel_type} in product annotation")
+            raise RuntimeError(
+                f"Unexpected pixel type: {annotation.sar_image.pixel_type} in product annotation"
+            )
 
         self.product.rg_time_interval = annotation.sar_image.range_time_interval
         self.product.az_time_interval = annotation.sar_image.azimuth_time_interval
@@ -211,15 +270,21 @@ class BIOMASSL1ProductReader:
         self.product.product_pixel_type = common.PixelTypeType.VALUE_32_BIT_FLOAT
         self.product.product_nodata_value = annotation.sar_image.no_data_value
         self.product.first_line_az_time = annotation.sar_image.first_line_azimuth_time
-        self.product.first_sample_sr_time = annotation.sar_image.first_sample_slant_range_time
+        self.product.first_sample_sr_time = (
+            annotation.sar_image.first_sample_slant_range_time
+        )
 
         for channel in range(self.product.channels):
             # - RasterInfo
             if self.product.type == "SLC":
-                raster_info = l1_annotations.fill_raster_info_from_sar_image_slc(annotation.sar_image)
+                raster_info = l1_annotations.fill_raster_info_from_sar_image_slc(
+                    annotation.sar_image
+                )
             else:
                 assert self.product.type == "GRD"
-                raster_info = l1_annotations.fill_raster_info_from_sar_image_grd(annotation.sar_image)
+                raster_info = l1_annotations.fill_raster_info_from_sar_image_grd(
+                    annotation.sar_image
+                )
 
             # - BurstInfo
             burst_info = metadata.BurstInfo()
@@ -256,7 +321,9 @@ class BIOMASSL1ProductReader:
 
             # - SwathInfo
             swath = annotation.acquisition_information.swath.value
-            polarization = annotation.acquisition_information.polarisation_list[channel].value
+            polarization = annotation.acquisition_information.polarisation_list[
+                channel
+            ].value
             polarization = polarization[0] + "/" + polarization[1]
             acquisition_prf = annotation.instrument_parameters.prf_list[0][1]
             swath_info = metadata.SwathInfo(swath, polarization, acquisition_prf)
@@ -273,10 +340,16 @@ class BIOMASSL1ProductReader:
 
             # - SamplingConstants
             frg_hz = 1 / annotation.sar_image.range_time_interval
-            brg_hz = annotation.processing_parameters.range_processing_parameters.look_bandwidth
+            brg_hz = (
+                annotation.processing_parameters.range_processing_parameters.look_bandwidth
+            )
             faz_hz = 1 / annotation.sar_image.azimuth_time_interval
-            baz_hz = annotation.processing_parameters.azimuth_processing_parameters.look_bandwidth
-            sampling_constants = metadata.SamplingConstants(frg_hz, brg_hz, faz_hz, baz_hz)
+            baz_hz = (
+                annotation.processing_parameters.azimuth_processing_parameters.look_bandwidth
+            )
+            sampling_constants = metadata.SamplingConstants(
+                frg_hz, brg_hz, faz_hz, baz_hz
+            )
 
             # - AcquisitionTimeline
             missing_lines_number = 0
@@ -287,7 +360,9 @@ class BIOMASSL1ProductReader:
                 time - annotation.sar_image.first_line_azimuth_time
                 for time, _ in annotation.instrument_parameters.swp_list
             ]
-            swp_changes_values = [value for _, value in annotation.instrument_parameters.swp_list]
+            swp_changes_values = [
+                value for _, value in annotation.instrument_parameters.swp_list
+            ]
 
             noise_packets_number = 0
             noise_packets_azimuth_times = None
@@ -300,7 +375,9 @@ class BIOMASSL1ProductReader:
                 time - annotation.sar_image.first_line_azimuth_time
                 for time, _ in annotation.instrument_parameters.swl_list
             ]
-            swl_changes_values = [value for _, value in annotation.instrument_parameters.swl_list]
+            swl_changes_values = [
+                value for _, value in annotation.instrument_parameters.swl_list
+            ]
 
             acquisition_timeline = metadata.AcquisitionTimeLine(
                 missing_lines_number,
@@ -339,7 +416,10 @@ class BIOMASSL1ProductReader:
             metadata_dcl = []
             metadata_edcl = []
             for dcest in annotation.doppler_parameters.dc_estimate_list:
-                if annotation.processing_parameters.dc_method == common.DcMethodType.GEOMETRY:
+                if (
+                    annotation.processing_parameters.dc_method
+                    == common.DcMethodType.GEOMETRY
+                ):
                     coefficients = dcest.geometry_dcpolynomial
                 elif annotation.processing_parameters.dc_method in (
                     common.DcMethodType.COMBINED,
@@ -347,17 +427,26 @@ class BIOMASSL1ProductReader:
                 ):
                     coefficients = dcest.combined_dcpolynomial
                 else:
-                    raise RuntimeError(f"Unknown dc method: {annotation.processing_parameters.dc_method}")
+                    raise RuntimeError(
+                        f"Unknown dc method: {annotation.processing_parameters.dc_method}"
+                    )
 
                 if len(coefficients) < 7:
                     coefficients = coefficients[0:2] + [0.0, 0.0] + coefficients[2:]
 
                 eff_coefficients = coefficients
-                if annotation.processing_parameters.dc_method == common.DcMethodType.FIXED:
+                if (
+                    annotation.processing_parameters.dc_method
+                    == common.DcMethodType.FIXED
+                ):
                     eff_coefficients = [self.product.dc_value]
 
-                metadata_dc = metadata.DopplerCentroid(dcest.azimuth_time, dcest.t0, coefficients)
-                metadata_edc = metadata.DopplerCentroid(dcest.azimuth_time, dcest.t0, eff_coefficients)
+                metadata_dc = metadata.DopplerCentroid(
+                    dcest.azimuth_time, dcest.t0, coefficients
+                )
+                metadata_edc = metadata.DopplerCentroid(
+                    dcest.azimuth_time, dcest.t0, eff_coefficients
+                )
                 metadata_dcl.append(metadata_dc)
                 metadata_edcl.append(metadata_edc)
 
@@ -371,7 +460,9 @@ class BIOMASSL1ProductReader:
                 if len(coefficients) < 7:
                     coefficients = coefficients[0:2] + [0.0, 0.0] + coefficients[2:]
                     # coefficients = [coefficients[0], coefficients[1], 0, 0, coefficients[2], 0, 0, 0, 0, 0, 0]
-                metadata_fm = metadata.DopplerRate(fmest.azimuth_time, fmest.t0, coefficients)
+                metadata_fm = metadata.DopplerRate(
+                    fmest.azimuth_time, fmest.t0, coefficients
+                )
                 metadata_fml.append(metadata_fm)
             doppler_rate = metadata.DopplerRateVector(metadata_fml)
 
@@ -379,7 +470,9 @@ class BIOMASSL1ProductReader:
             # - Ground2Slant
             metadata_sgl = []
             metadata_gsl = []
-            for coordinate_conversion in annotation.sar_image.range_coordinate_conversion:
+            for (
+                coordinate_conversion
+            ) in annotation.sar_image.range_coordinate_conversion:
                 # Ground2Slant
                 grcoefficients = coordinate_conversion.ground_to_slant_coefficients
                 grcoefficients = grcoefficients[0:2] + [0.0, 0.0] + grcoefficients[2:]
@@ -395,7 +488,9 @@ class BIOMASSL1ProductReader:
                     srcoefficients = [0.0] * len(grcoefficients)
                 else:
                     srcoefficients = [i / (LIGHT_SPEED / 2) for i in srcoefficients]
-                    srcoefficients = srcoefficients[0:2] + [0.0, 0.0] + srcoefficients[2:]
+                    srcoefficients = (
+                        srcoefficients[0:2] + [0.0, 0.0] + srcoefficients[2:]
+                    )
                     # srcoefficients = [srcoefficients[0], srcoefficients[1], 0, 0, srcoefficients[2], 0, 0, 0, 0, 0, 0]
                 metadata_sg = metadata.SlantToGround(
                     coordinate_conversion.azimuth_time,
@@ -411,7 +506,9 @@ class BIOMASSL1ProductReader:
             tx_pulse = annotation.instrument_parameters.tx_pulse_list[0]
             metadata_p = metadata.Pulse(
                 i_pulse_length=tx_pulse.tx_pulse_length,
-                i_bandwidth=(annotation.processing_parameters.range_processing_parameters.processing_bandwidth),
+                i_bandwidth=(
+                    annotation.processing_parameters.range_processing_parameters.processing_bandwidth
+                ),
                 i_pulse_sampling_rate=1 / annotation.sar_image.range_time_interval,
                 i_pulse_energy=1.0,
                 i_pulse_start_frequency=tx_pulse.tx_pulse_start_frequency,
@@ -433,7 +530,9 @@ class BIOMASSL1ProductReader:
 
     def read_ionosphere_correction(self) -> common_annotation_l1.IonosphereCorrection:
         """Read ionosphere correction from main annotation file"""
-        main_annotation_path = Path(self.product_path.joinpath(self.content.main_annotation))
+        main_annotation_path = Path(
+            self.product_path.joinpath(self.content.main_annotation)
+        )
 
         annotation = _read_main_annotation_l1ab(main_annotation_path)
 
@@ -441,7 +540,9 @@ class BIOMASSL1ProductReader:
 
     def read_processing_parameters(self) -> dict[str, Any]:
         """Read processing parameters from main annotation file"""
-        main_annotation_path = Path(self.product_path.joinpath(self.content.main_annotation))
+        main_annotation_path = Path(
+            self.product_path.joinpath(self.content.main_annotation)
+        )
 
         annotation = _read_main_annotation_l1ab(main_annotation_path)
 
@@ -476,15 +577,21 @@ class BIOMASSL1ProductReader:
             eo_orbit.delta_time,
         )
 
-        self.product.orbit_direction = "ASCENDING" if eo_orbit.velocity_sv[0][2] > 0 else "DESCENDING"
+        self.product.orbit_direction = (
+            "ASCENDING" if eo_orbit.velocity_sv[0][2] > 0 else "DESCENDING"
+        )
 
         self.product.general_sar_orbit.append(metadata_sv)
 
     def _read_attitude_file(self):
-        attitude_model = read_attitude_file(self.product_path.joinpath(self.content.attitude))
+        attitude_model = read_attitude_file(
+            self.product_path.joinpath(self.content.attitude)
+        )
 
         state_vectors = self.product.general_sar_orbit[0]
-        attitude_info = translate_attitude_file_to_attitude_info(attitude_model, state_vectors)
+        attitude_info = translate_attitude_file_to_attitude_info(
+            attitude_model, state_vectors
+        )
 
         self.product.attitude_info.append(attitude_info)
 

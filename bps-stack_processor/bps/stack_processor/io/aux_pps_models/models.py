@@ -141,10 +141,20 @@ class AzimuthSpectralFilteringType:
         },
     )
     spectral_weighting_window_parameter: float = field(
-        metadata={"name": "spectralWeightingWindowParameter", "type": "Element", "namespace": "", "min_exclusive": 0.0}
+        metadata={
+            "name": "spectralWeightingWindowParameter",
+            "type": "Element",
+            "namespace": "",
+            "min_exclusive": 0.0,
+        }
     )
     use32bit_flag: str = field(
-        metadata={"name": "use32bitFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "use32bitFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 
@@ -256,26 +266,61 @@ class CoregistrationType:
         }
     )
     azimuth_max_shift: int = field(
-        metadata={"name": "azimuthMaxShift", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "azimuthMaxShift",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     azimuth_block_size: int = field(
-        metadata={"name": "azimuthBlockSize", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "azimuthBlockSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     azimuth_min_overlap: int = field(
-        metadata={"name": "azimuthMinOverlap", "type": "Element", "namespace": "", "min_inclusive": 0}
+        metadata={
+            "name": "azimuthMinOverlap",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0,
+        }
     )
     range_max_shift: int = field(
-        metadata={"name": "rangeMaxShift", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "rangeMaxShift",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     range_block_size: int = field(
-        metadata={"name": "rangeBlockSize", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "rangeBlockSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     range_min_overlap: int = field(
-        metadata={"name": "rangeMinOverlap", "type": "Element", "namespace": "", "min_inclusive": 0}
+        metadata={
+            "name": "rangeMinOverlap",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0,
+        }
     )
     model_based_fit_flag: str = field(
         default="false",
-        metadata={"name": "modelBasedFitFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"},
+        metadata={
+            "name": "modelBasedFitFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        },
     )
     low_pass_filter_type: CoregistrationTypeLowPassFilterType = field(
         metadata={
@@ -285,14 +330,29 @@ class CoregistrationType:
         },
     )
     low_pass_filter_order: int = field(
-        metadata={"name": "lowPassFilterOrder", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "lowPassFilterOrder",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     low_pass_filter_std_dev: float = field(
-        metadata={"name": "lowPassFilterStdDev", "type": "Element", "namespace": "", "min_exclusive": 0.0}
+        metadata={
+            "name": "lowPassFilterStdDev",
+            "type": "Element",
+            "namespace": "",
+            "min_exclusive": 0.0,
+        }
     )
     export_debug_products_flag: str = field(
         default="false",
-        metadata={"name": "exportDebugProductsFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"},
+        metadata={
+            "name": "exportDebugProductsFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        },
     )
     coregistration_execution_policy: CoregistrationExecutionPolicyType = field(
         metadata={
@@ -343,7 +403,12 @@ class GeneralType:
     )
     allow_duplicate_images_flag: str = field(
         default="false",
-        metadata={"name": "allowDuplicateImagesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"},
+        metadata={
+            "name": "allowDuplicateImagesFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        },
     )
     flattening_phase_bias_compensation_flag: str = field(
         default="true",
@@ -528,23 +593,53 @@ class L1CProductExportType:
         },
     )
     ql_range_decimation_factor: int = field(
-        metadata={"name": "qlRangeDecimationFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlRangeDecimationFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_range_averaging_factor: int = field(
-        metadata={"name": "qlRangeAveragingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlRangeAveragingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_azimuth_decimation_factor: int = field(
-        metadata={"name": "qlAzimuthDecimationFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlAzimuthDecimationFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_azimuth_averaging_factor: int = field(
-        metadata={"name": "qlAzimuthAveragingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlAzimuthAveragingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_absolute_scaling_factor: float = field(
-        metadata={"name": "qlAbsoluteScalingFactor", "type": "Element", "namespace": "", "min_exclusive": 0.0}
+        metadata={
+            "name": "qlAbsoluteScalingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_exclusive": 0.0,
+        }
     )
     ql_export_coherence_flag: str = field(
         default="true",
-        metadata={"name": "qlExportCoherenceFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"},
+        metadata={
+            "name": "qlExportCoherenceFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        },
     )
     ql_export_interferogram_flag: str = field(
         default="true",
@@ -714,7 +809,9 @@ class MultiSquintCalibrationType:
             "max_exclusive": 1.0,
         }
     )
-    propagation_step_inversion_method: MultiSquintCalibrationTypePropagationStepInversionMethod = field(
+    propagation_step_inversion_method: (
+        MultiSquintCalibrationTypePropagationStepInversionMethod
+    ) = field(
         metadata={
             "name": "propagationStepInversionMethod",
             "type": "Element",
@@ -736,7 +833,12 @@ class MultiSquintCalibrationType:
         },
     )
     num_iono_range_candidates: int = field(
-        metadata={"name": "numIonoRangeCandidates", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "numIonoRangeCandidates",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     robust_layer_estimation_high_res_num_slices: int = field(
         metadata={
@@ -966,10 +1068,20 @@ class MultiSquintCalibrationType:
         }
     )
     use32bit_estimation_flag: str = field(
-        metadata={"name": "use32bitEstimationFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "use32bitEstimationFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     use32bit_correction_flag: str = field(
-        metadata={"name": "use32bitCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "use32bitCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 
@@ -1015,7 +1127,12 @@ class SkpPhaseCalibrationType:
         name = "skpPhaseCalibrationType"
 
     skp_phase_estimation_flag: str = field(
-        metadata={"name": "skpPhaseEstimationFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "skpPhaseEstimationFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     phase_correction: SkpPhaseCorrectionType = field(
         metadata={
@@ -1088,10 +1205,20 @@ class SkpPhaseCalibrationType:
         }
     )
     cross_pol_merging_flag: str = field(
-        metadata={"name": "crossPolMergingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "crossPolMergingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     use32bit_flag: str = field(
-        metadata={"name": "use32bitFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "use32bitFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 
@@ -1152,10 +1279,20 @@ class SlowIonosphereRemovalType:
         name = "slowIonosphereRemovalType"
 
     slow_ionosphere_removal_flag: str = field(
-        metadata={"name": "slowIonosphereRemovalFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "slowIonosphereRemovalFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     primary_image_flag: str = field(
-        metadata={"name": "primaryImageFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "primaryImageFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     polarisation_used: PolarisationType = field(
         metadata={
@@ -1191,7 +1328,12 @@ class SlowIonosphereRemovalType:
         }
     )
     phase_unwrapping_flag: str = field(
-        metadata={"name": "phaseUnwrappingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "phaseUnwrappingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     latitude_threshold: FloatWithUnit = field(
         metadata={
@@ -1227,10 +1369,20 @@ class SlowIonosphereRemovalType:
         }
     )
     sublook_window_azimuth_size: int = field(
-        metadata={"name": "sublookWindowAzimuthSize", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "sublookWindowAzimuthSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     sublook_window_range_size: int = field(
-        metadata={"name": "sublookWindowRangeSize", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "sublookWindowRangeSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     multi_baseline_critical_baseline_threshold: float = field(
         metadata={
@@ -1266,7 +1418,12 @@ class SlowIonosphereRemovalType:
         },
     )
     use32bit_flag: str = field(
-        metadata={"name": "use32bitFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "use32bitFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 

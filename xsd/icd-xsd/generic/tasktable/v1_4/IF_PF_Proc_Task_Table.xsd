@@ -156,7 +156,7 @@ The value “0” means that the amount of used cores is negligible and that thi
 			</xs:element>
 			<xs:element name="Mandatory" type="xs:boolean">
 				<xs:annotation>
-					<xs:documentation>Defines if the presence of GPUs is mandatory for task execution or not. 
+					<xs:documentation>Defines if the presence of GPUs is mandatory for task execution or not.
 ·	ιφ “true”: the task cannot be instanced without GPU cores.
 ·	if “false”: the task can be instanced even without GPU cores but performances could be highly impacted.</xs:documentation>
 				</xs:annotation>
@@ -242,7 +242,7 @@ If the field is present, the PF shall apply the algorithm to possibly narrow dow
 Any processing implementation compatible with this guideline shall implement at least the default selection criteria based on the combination of all fields as defined in the Alternative_Type table. The support for the Filter_Algorithm on the other hand is optional. In case a PF does not support this feature and is faced with a task table where such field is defined, that PF shall report an error and not start the associated processes as applying only the initial default part of an input selection filter may result into unexpected processor behaviour and outputs.
 
 The Filter_Algorithm field is mainly anticipated for future use in case very specific selection criteria not supported by the default filters are required. Also, the way the filter shall be actually implemented (plug-ins, etc.) is expected to be implementation specific and out-of-scope of this guideline  . In any case, the following minimum list of parameters shall be provided by the PF to the Filter:
-•	List of candidate files from first filtering stage 
+•	List of candidate files from first filtering stage
 •	Metadata as listed in metadata mapping file for each of the files in the above list
 •	General information specifying in particular AOI, TOI and processing parameters specified in the job order file’s header.</xs:documentation>
 				</xs:annotation>

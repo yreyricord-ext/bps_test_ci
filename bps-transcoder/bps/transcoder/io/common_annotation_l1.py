@@ -204,10 +204,14 @@ class IonosphereCorrection:
 
     ionosphere_height_used: float
     ionosphere_height_estimated: float
-    ionosphere_height_estimation_method_selected: common.IonosphereHeightEstimationMethodType
+    ionosphere_height_estimation_method_selected: (
+        common.IonosphereHeightEstimationMethodType
+    )
     ionosphere_height_estimation_latitude_value: float
     ionosphere_height_estimation_flag: bool
-    ionosphere_height_estimation_method_used: common.IonosphereHeightEstimationMethodType
+    ionosphere_height_estimation_method_used: (
+        common.IonosphereHeightEstimationMethodType
+    )
     gaussian_filter_computation_flag: bool
     faraday_rotation_correction_applied: bool
     autofocus_shifts_applied: bool
@@ -305,7 +309,9 @@ class InternalCalibrationType:
     range_reference_function_used: common.RangeReferenceFunctionType
     noise_parameters_used: common.InternalCalibrationSourceType
 
-    internal_calibration_parameters_list: dict[common.PolarisationType, list[InternalCalibrationSequenceType]]
+    internal_calibration_parameters_list: dict[
+        common.PolarisationType, list[InternalCalibrationSequenceType]
+    ]
     noise_list: dict[common.PolarisationType, list[NoiseSequenceType]]
 
 

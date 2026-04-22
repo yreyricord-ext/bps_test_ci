@@ -44,7 +44,8 @@ def load_replica(pf_path: Path) -> dict[str, (np.ndarray, metadata.Pulse)]:
         replica_pf = open_product_folder(pf_path)
         for channel_id, channel_metadata in iter_channels(replica_pf):
             replica = read_raster_with_raster_info(
-                replica_pf.get_channel_data(channel_id), channel_metadata.get_raster_info()
+                replica_pf.get_channel_data(channel_id),
+                channel_metadata.get_raster_info(),
             ).squeeze()
             polarization = channel_metadata.get_swath_info().polarization.value
             pulse = channel_metadata.get_pulse()
@@ -68,9 +69,13 @@ def generate_ideal_chirp(pulse: metadata.Pulse) -> np.ndarray:
     return chirp
 
 
-def compress_replica(data_in: np.ndarray, compression_function: np.ndarray) -> np.ndarray:
+def compress_replica(
+    data_in: np.ndarray, compression_function: np.ndarray
+) -> np.ndarray:
     """Compress replica"""
-    data_out = np.fft.fft(data_in, FFT_LENGTH) * np.conj(np.fft.fft(compression_function, FFT_LENGTH))
+    data_out = np.fft.fft(data_in, FFT_LENGTH) * np.conj(
+        np.fft.fft(compression_function, FFT_LENGTH)
+    )
     data_out = np.fft.ifftshift(np.fft.ifft(data_out))
     data_out = data_out / np.max(np.abs(data_out))
     return data_out
@@ -79,7 +84,9 @@ def compress_replica(data_in: np.ndarray, compression_function: np.ndarray) -> n
 def interpolate(data_in: np.ndarray) -> np.ndarray:
     """Interpolate signal"""
     data_out = np.fft.fftshift(np.fft.fft(data_in))
-    data_out = np.concatenate((data_out, np.zeros((len(data_out) * (INTERPOLATION_FACTOR - 1),))), axis=0)
+    data_out = np.concatenate(
+        (data_out, np.zeros((len(data_out) * (INTERPOLATION_FACTOR - 1),))), axis=0
+    )
     data_out = np.fft.ifft(np.fft.ifftshift(data_out))
     data_out = data_out / np.max(np.abs(data_out))
     return data_out
@@ -92,12 +99,18 @@ def compute_resolution(profile: np.ndarray) -> float:
 
     # Indexes of main lobe above 3db
     indexes = np.where(profile_m3db > 0)[0]
-    if np.logical_or.reduce((indexes.size == 0, indexes[0] == 0, indexes[-1] == profile.size - 1)):
+    if np.logical_or.reduce(
+        (indexes.size == 0, indexes[0] == 0, indexes[-1] == profile.size - 1)
+    ):
         return None
 
     # Peak width is where values are > maximum - 3dB
-    dsx = 1 + profile_m3db[(indexes[0] - 1)] / (profile_m3db[indexes[0]] - profile_m3db[(indexes[0] - 1)])
-    ddx = -profile_m3db[indexes[-1]] / (profile_m3db[indexes[-1] + 1] - profile_m3db[indexes[-1]])
+    dsx = 1 + profile_m3db[(indexes[0] - 1)] / (
+        profile_m3db[indexes[0]] - profile_m3db[(indexes[0] - 1)]
+    )
+    ddx = -profile_m3db[indexes[-1]] / (
+        profile_m3db[indexes[-1] + 1] - profile_m3db[indexes[-1]]
+    )
 
     # Compute resolution
     resolution = (indexes.size - 1) + ddx + dsx
@@ -144,13 +157,17 @@ def generate_rectangular_mask(axis: np.ndarray, size: float) -> np.ndarray:
     return mask
 
 
-def generate_resolution_mask(axis: np.ndarray, res: float, multiplier: float) -> np.ndarray:
+def generate_resolution_mask(
+    axis: np.ndarray, res: float, multiplier: float
+) -> np.ndarray:
     """Generate resolution mask"""
     window = multiplier * res
     return generate_rectangular_mask(axis, window)
 
 
-def pslr_masking(data: np.ndarray, res: float, peak_pos: int, number_res_cells: int = 10) -> np.ndarray:
+def pslr_masking(
+    data: np.ndarray, res: float, peak_pos: int, number_res_cells: int = 10
+) -> np.ndarray:
     """PSLR masking"""
     # Compute pixel axes of the interpolated data
     data_axis = (np.arange(0, len(data)) - peak_pos) / INTERPOLATION_FACTOR
@@ -160,7 +177,9 @@ def pslr_masking(data: np.ndarray, res: float, peak_pos: int, number_res_cells: 
 
     # Generate a bigger mask centered on the main lobe extending up to a given number of resolution cells in both
     # directions, i.e. selecting only a given number of side lobes when it is applied to input data
-    oversized_peak_mask = generate_resolution_mask(axis=data_axis, res=res, multiplier=number_res_cells)
+    oversized_peak_mask = generate_resolution_mask(
+        axis=data_axis, res=res, multiplier=number_res_cells
+    )
 
     # Subtract masks
     side_lobes_mask = oversized_peak_mask - main_lobe_mask
@@ -180,7 +199,9 @@ def islr_masking(
 
     # Generate strip mask covering side lobes from the first to the nth
     # nth is 20-dependent (20 resolution cells in that direction)
-    side_lobes_mask = generate_resolution_mask(axis=data_axis, res=res, multiplier=number_res_cells)
+    side_lobes_mask = generate_resolution_mask(
+        axis=data_axis, res=res, multiplier=number_res_cells
+    )
     islr_mask = side_lobes_mask - main_lobe_mask
     islr_mask[(islr_mask < 0) | (islr_mask > 1)] = 1
 
@@ -226,7 +247,11 @@ def parabolic_interpolation(array: np.ndarray) -> tuple[float, float]:
     alpha = array[0]  # before max
     beta = array[1]  # max
     gamma = array[2]  # after max
-    peak_relative_position = (np.abs(alpha) - np.abs(gamma)) / (np.abs(alpha) - 2 * np.abs(beta) + np.abs(gamma)) / 2
+    peak_relative_position = (
+        (np.abs(alpha) - np.abs(gamma))
+        / (np.abs(alpha) - 2 * np.abs(beta) + np.abs(gamma))
+        / 2
+    )
     peak_value = beta - (alpha - gamma) * peak_relative_position / 4
     return peak_value, peak_relative_position
 
@@ -241,10 +266,14 @@ def compute_location_error(data: np.ndarray) -> float:
 
     # Interpolation around maximum coordinates with parabolic fitting around 3 points near maximum
     # to better estimate the the peak position (subpixel precision)
-    _, delta_position = parabolic_interpolation(np.abs(data[max_pos_coarse - 1 : max_pos_coarse + 2]))
+    _, delta_position = parabolic_interpolation(
+        np.abs(data[max_pos_coarse - 1 : max_pos_coarse + 2])
+    )
 
     # Final peak position
-    location_error = (delta_position + max_pos_coarse - len(data) // 2) / INTERPOLATION_FACTOR
+    location_error = (
+        delta_position + max_pos_coarse - len(data) // 2
+    ) / INTERPOLATION_FACTOR
 
     return location_error
 
@@ -273,7 +302,9 @@ def analyse_chirp_replica(replica_path: Path) -> list[ReplicaParameters]:
         if resolution is None:
             replica_parameters.append(ReplicaParameters(key, 0, 0, 0, 0, False))
             continue
-        bandwidth = convert_resolution_to_bandwidth(resolution, value[1].pulse_sampling_rate)
+        bandwidth = convert_resolution_to_bandwidth(
+            resolution, value[1].pulse_sampling_rate
+        )
 
         # Compute crossCorrelationPslr
         pslr = compute_pslr(compressed_replica, resolution)
@@ -287,5 +318,7 @@ def analyse_chirp_replica(replica_path: Path) -> list[ReplicaParameters]:
         # Compute reconstructedReplicaValidFlag
         validity_flag = True
 
-        replica_parameters.append(ReplicaParameters(key, bandwidth, pslr, islr, location_error, validity_flag))
+        replica_parameters.append(
+            ReplicaParameters(key, bandwidth, pslr, islr, location_error, validity_flag)
+        )
     return replica_parameters

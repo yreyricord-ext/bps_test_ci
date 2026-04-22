@@ -22,7 +22,9 @@ class QuickLookConf:
     """Quicklook configuration"""
 
     l1a_colour_coding_method: ColourCodingMethod | None = ColourCodingMethod.PAULI
-    l1b_colour_coding_method: ColourCodingMethod | None = ColourCodingMethod.LEXICOGRAPHIC
+    l1b_colour_coding_method: ColourCodingMethod | None = (
+        ColourCodingMethod.LEXICOGRAPHIC
+    )
     l1c_colour_coding_method: ColourCodingMethod | None = ColourCodingMethod.PAULI
     range_decimation_factor: int = 2
     range_averaging_factor: int = 2
@@ -37,7 +39,9 @@ class QuickLookConf:
         return self.range_averaging_factor > 1 or self.azimuth_averaging_factor > 1
 
 
-def warn_on_invalid_values(data: npt.NDArray[np.complex64] | npt.NDArray[np.float32], data_name: str) -> bool:
+def warn_on_invalid_values(
+    data: npt.NDArray[np.complex64] | npt.NDArray[np.float32], data_name: str
+) -> bool:
     """Warn if data contains NaN and Inf values."""
     nan_count = np.isnan(data).sum()
     inf_count = np.isinf(data).sum()
@@ -88,7 +92,13 @@ class RGBConverter:
     @property
     def shape(self) -> tuple[int, ...]:
         """Return the shape of the image"""
-        return max(self.hh.shape, self.hv.shape, self.vh.shape, self.vv.shape, key=lambda x: x[0] * x[1])
+        return max(
+            self.hh.shape,
+            self.hv.shape,
+            self.vh.shape,
+            self.vv.shape,
+            key=lambda x: x[0] * x[1],
+        )
 
     @property
     def is_complex(self) -> bool:
@@ -117,11 +127,21 @@ class RGBConverter:
         contains_invalid_values = warn_on_invalid_values(rgb, data_name="Quicklook")
         if contains_invalid_values:
             replace_value = 0.0
-            np.nan_to_num(rgb, copy=False, nan=replace_value, posinf=replace_value, neginf=replace_value)
+            np.nan_to_num(
+                rgb,
+                copy=False,
+                nan=replace_value,
+                posinf=replace_value,
+                neginf=replace_value,
+            )
 
-        return scale_to_256(rgb, conf.absolute_scaling_factor, max_percentile=conf.max_percentile)
+        return scale_to_256(
+            rgb, conf.absolute_scaling_factor, max_percentile=conf.max_percentile
+        )
 
-    def lexicographic_representation(self, conf: QuickLookConf) -> npt.NDArray[np.uint8]:
+    def lexicographic_representation(
+        self, conf: QuickLookConf
+    ) -> npt.NDArray[np.uint8]:
         """Compute RGB via lexicographic representation"""
         rgb = np.zeros(self.shape + (3,), np.float32)
 
@@ -137,9 +157,17 @@ class RGBConverter:
         contains_invalid_values = warn_on_invalid_values(rgb, data_name="Quicklook")
         if contains_invalid_values:
             replace_value = 0.0
-            np.nan_to_num(rgb, copy=False, nan=replace_value, posinf=replace_value, neginf=replace_value)
+            np.nan_to_num(
+                rgb,
+                copy=False,
+                nan=replace_value,
+                posinf=replace_value,
+                neginf=replace_value,
+            )
 
-        return scale_to_256(rgb, conf.absolute_scaling_factor, max_percentile=conf.max_percentile)
+        return scale_to_256(
+            rgb, conf.absolute_scaling_factor, max_percentile=conf.max_percentile
+        )
 
     def hsv_representation(self, conf: QuickLookConf) -> npt.NDArray[np.uint8]:
         """Compute RGB via HSV representation"""
@@ -227,11 +255,19 @@ class RGBConverter:
             self.hv = self.xx
             self.vh = np.zeros_like(self.vh)
         cvx = get_covariance_matrix(
-            self.hh, self.hv, self.vh, self.vv, (conf.azimuth_averaging_factor, conf.range_averaging_factor)
+            self.hh,
+            self.hv,
+            self.vh,
+            self.vv,
+            (conf.azimuth_averaging_factor, conf.range_averaging_factor),
         )
 
         # convert to Pauli basis
-        U = np.matrix([[1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, 1, 0]]) / np.sqrt(2)  # to Pauli bais
+        U = np.matrix(
+            [[1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, 1, 0]]
+        ) / np.sqrt(
+            2
+        )  # to Pauli bais
         tvx = np.einsum("ij,...jk,kl", U, cvx, U.H)  # coherency matrix
 
         # HSV
@@ -259,15 +295,21 @@ class RGBConverter:
 
         return rgb
 
-    def to_rgb_l1ab(self, conf: QuickLookConf) -> dict[ColourCodingMethod, npt.NDArray[np.uint8]]:
+    def to_rgb_l1ab(
+        self, conf: QuickLookConf
+    ) -> dict[ColourCodingMethod, npt.NDArray[np.uint8]]:
         """Convert quad pol complex data to RGB channels"""
         if self.is_complex:
             if conf.l1a_colour_coding_method == ColourCodingMethod.PAULI:
-                bps_logger.debug("Converting complex data to RGB using Pauli decomposition.")
+                bps_logger.debug(
+                    "Converting complex data to RGB using Pauli decomposition."
+                )
                 return {ColourCodingMethod.PAULI: self.pauli_decomposition(conf)}
 
             if conf.l1a_colour_coding_method == ColourCodingMethod.HSV:
-                bps_logger.debug("Converting complex data to RGB using HSV representation.")
+                bps_logger.debug(
+                    "Converting complex data to RGB using HSV representation."
+                )
                 return {ColourCodingMethod.HSV: self.hsv_representation(conf)}
             if conf.l1a_colour_coding_method == ColourCodingMethod.PAULI_AND_HSV:
                 bps_logger.debug(
@@ -278,18 +320,32 @@ class RGBConverter:
                     ColourCodingMethod.HSV: self.hsv_representation(conf),
                 }
 
-            raise RuntimeError("Colour coding method not allowed for L1a product quicklook.")
+            raise RuntimeError(
+                "Colour coding method not allowed for L1a product quicklook."
+            )
 
         if conf.l1b_colour_coding_method == ColourCodingMethod.LEXICOGRAPHIC:
-            bps_logger.debug("Converting real data to RGB using lexicographic representation.")
-            return {ColourCodingMethod.LEXICOGRAPHIC: self.lexicographic_representation(conf)}
+            bps_logger.debug(
+                "Converting real data to RGB using lexicographic representation."
+            )
+            return {
+                ColourCodingMethod.LEXICOGRAPHIC: self.lexicographic_representation(
+                    conf
+                )
+            }
 
-        raise RuntimeError("Colour coding method not allowed for L1b product quicklook.")
+        raise RuntimeError(
+            "Colour coding method not allowed for L1b product quicklook."
+        )
 
-    def to_rgb_l1c(self, conf: QuickLookConf) -> dict[ColourCodingMethod, npt.NDArray[np.uint8]]:
+    def to_rgb_l1c(
+        self, conf: QuickLookConf
+    ) -> dict[ColourCodingMethod, npt.NDArray[np.uint8]]:
         """Convert quad pol complex data to RGB channels"""
         if conf.l1c_colour_coding_method == ColourCodingMethod.PAULI:
-            bps_logger.debug("Converting complex data to RGB using Pauli decomposition.")
+            bps_logger.debug(
+                "Converting complex data to RGB using Pauli decomposition."
+            )
             return {ColourCodingMethod.PAULI: self.pauli_decomposition(conf)}
 
         if conf.l1c_colour_coding_method == ColourCodingMethod.HSV:
@@ -297,13 +353,17 @@ class RGBConverter:
             return {ColourCodingMethod.HSV: self.hsv_representation(conf)}
 
         if conf.l1c_colour_coding_method == ColourCodingMethod.PAULI_AND_HSV:
-            bps_logger.debug("Converting complex data to RGB using both Pauli decomposition and HSV representation.")
+            bps_logger.debug(
+                "Converting complex data to RGB using both Pauli decomposition and HSV representation."
+            )
             return {
                 ColourCodingMethod.PAULI: self.pauli_decomposition(conf),
                 ColourCodingMethod.HSV: self.hsv_representation(conf),
             }
 
-        raise RuntimeError("Colour coding method not allowed for L1c product quicklook.")
+        raise RuntimeError(
+            "Colour coding method not allowed for L1c product quicklook."
+        )
 
 
 def decimation(rgb: np.ndarray, conf: QuickLookConf):
@@ -319,7 +379,9 @@ def decimation(rgb: np.ndarray, conf: QuickLookConf):
         kernel=boxcar,
         borderType=cv2.BORDER_CONSTANT,
     )
-    return np.sqrt(rgb[:: conf.azimuth_decimation_factor, :: conf.range_decimation_factor, :])
+    return np.sqrt(
+        rgb[:: conf.azimuth_decimation_factor, :: conf.range_decimation_factor, :]
+    )
 
 
 def scale_to_256(
@@ -384,7 +446,9 @@ def compute_quicklook_from_pol_data(
 
 
 def compute_coherence_quicklook(
-    coherence: npt.NDArray[float], data_mask: npt.NDArray[bool], conf: QuickLookConf | None = None
+    coherence: npt.NDArray[float],
+    data_mask: npt.NDArray[bool],
+    conf: QuickLookConf | None = None,
 ) -> npt.NDArray[np.uint8]:
     """
     Convert a coherence into a grayscale image.
@@ -440,14 +504,20 @@ def compute_interferogram_quicklook(
 
     """
     conf = conf if conf is not None else QuickLookConf()
-    interferogram = interferogram[:: conf.azimuth_decimation_factor, :: conf.range_decimation_factor]
+    interferogram = interferogram[
+        :: conf.azimuth_decimation_factor, :: conf.range_decimation_factor
+    ]
     return (
         cv2.applyColorMap(
             # Remap (-pi, pi) to (0, 1).
             np.round((interferogram + np.pi) / (2 * np.pi) * 255).astype(np.uint8),
             cv2.COLORMAP_JET,
         )
-        * nodata_mask[:: conf.azimuth_decimation_factor, :: conf.range_decimation_factor, np.newaxis]
+        * nodata_mask[
+            :: conf.azimuth_decimation_factor,
+            :: conf.range_decimation_factor,
+            np.newaxis,
+        ]
     )
 
 

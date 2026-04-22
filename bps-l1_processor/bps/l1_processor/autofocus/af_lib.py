@@ -161,11 +161,21 @@ def read_data(product: Path, channel: int = 1) -> np.ndarray:
     """
     pf = io.open_product_folder(product)
     meta = io.read_metadata(pf.get_channel_metadata(1))
-    return io.read_raster_with_raster_info(pf.get_channel_data(1), meta.get_raster_info())
+    return io.read_raster_with_raster_info(
+        pf.get_channel_data(1), meta.get_raster_info()
+    )
 
 
 class ImportFaraday:
-    def __init__(self, folder2operate, folder_bb, folder_bb_fullres, folder_plane, folder_bcos, folder_frcoh):
+    def __init__(
+        self,
+        folder2operate,
+        folder_bb,
+        folder_bb_fullres,
+        folder_plane,
+        folder_bcos,
+        folder_frcoh,
+    ):
         pf_in = io.open_product_folder(folder2operate)
         channel = io.read_metadata(pf_in.get_channel_metadata(1))
         sc = channel.get_sampling_constants()
@@ -224,8 +234,12 @@ class ImportFaraday:
         # Import coherence matrix from GPP
         frcoh = read_data(folder_frcoh)
         # Calculate number of looks for calculation of coherence
-        self.MLa = int(NaRaw / frcoh.shape[0] * azBw / sc.faz_hz)  # multilook in azimuth
-        self.MLr = int(NrSLC / frcoh.shape[1] * sc.brg_hz / sc.frg_hz)  # Mutilook in range
+        self.MLa = int(
+            NaRaw / frcoh.shape[0] * azBw / sc.faz_hz
+        )  # multilook in azimuth
+        self.MLr = int(
+            NrSLC / frcoh.shape[1] * sc.brg_hz / sc.frg_hz
+        )  # Mutilook in range
 
         frcoh = interpolate_to_grid(
             frcoh,
@@ -235,7 +249,13 @@ class ImportFaraday:
             aux2,
         )[NaSLCStart:NaSLCEnd, :]
 
-        self.sigma2_fr = 1 / 16 * (1 - frcoh**2) / (2 * frcoh**2 * (self.MLa * self.MLr)) * abs(fr2phase) ** 2
+        self.sigma2_fr = (
+            1
+            / 16
+            * (1 - frcoh**2)
+            / (2 * frcoh**2 * (self.MLa * self.MLr))
+            * abs(fr2phase) ** 2
+        )
 
 
 # ===================================================================================================
@@ -291,14 +311,29 @@ class masterAutofocus:
 
         bps_logger.info("Autofocus - Initializing shift calculator...")
         self.shift_calculator = ShiftCalculator_C(
-            self.centers, [self.delta_aa, self.delta_rr], coh_flag=0, mode=1, usf=1024, Ca=8, Cr=8, sldist=1
+            self.centers,
+            [self.delta_aa, self.delta_rr],
+            coh_flag=0,
+            mode=1,
+            usf=1024,
+            Ca=8,
+            Cr=8,
+            sldist=1,
         )
 
-        if self.phase_fr is not None:  # If phase_fr is available, resample it to the block centers
+        if (
+            self.phase_fr is not None
+        ):  # If phase_fr is available, resample it to the block centers
             self.__resampleFaraday__()
 
         self.integrator = Integrator2D(
-            self.dt, self.N_az_blocks, self.N_rg_blocks, self.npols_use, self.weighted, self.constrained, self.phase_fr
+            self.dt,
+            self.N_az_blocks,
+            self.N_rg_blocks,
+            self.npols_use,
+            self.weighted,
+            self.constrained,
+            self.phase_fr,
         )
         self.__run_iterations__()
 
@@ -311,16 +346,20 @@ class masterAutofocus:
         # Resample phase from FR and sigma2 to the block centers
         pha_fr_zp = np.zeros((self.Nax, self.Nrx), self.phase_fr.data.dtype)
         pha_fr_zp[
-            self.delta_aa // 2 : self.NaSLC + self.delta_aa // 2, self.delta_rr // 2 : self.NrSLC + self.delta_rr // 2
+            self.delta_aa // 2 : self.NaSLC + self.delta_aa // 2,
+            self.delta_rr // 2 : self.NrSLC + self.delta_rr // 2,
         ] = self.phase_fr.data
         self.phase_fr.data = pha_fr_zp[self.iterables[0], :][:, self.iterables[1]]
 
         pha_fr_zp[
-            self.delta_aa // 2 : self.NaSLC + self.delta_aa // 2, self.delta_rr // 2 : self.NrSLC + self.delta_rr // 2
+            self.delta_aa // 2 : self.NaSLC + self.delta_aa // 2,
+            self.delta_rr // 2 : self.NrSLC + self.delta_rr // 2,
         ] = self.phase_fr.sigma2_fr
         self.phase_fr.sigma2_fr = pha_fr_zp[self.iterables[0], :][:, self.iterables[1]]
 
-        self.phase_fr.sigma2_fr[np.where(self.phase_fr.sigma2_fr == 0.0)] = np.max(self.phase_fr.sigma2_fr)
+        self.phase_fr.sigma2_fr[np.where(self.phase_fr.sigma2_fr == 0.0)] = np.max(
+            self.phase_fr.sigma2_fr
+        )
 
     def __save_results__(self):
         bps_logger.info("Autofocus - Saving results...")
@@ -329,8 +368,16 @@ class masterAutofocus:
         save_ph_acc_aresys(
             self.folder2operate,
             self.folderPhaseScreen,
-            np.pad(self.ph_int, [(self.NaSLCStart, self.NaSLCStart), (0, 0), (0, 0)], "edge"),
-            np.pad(self.acc_int, [(self.NaSLCStart, self.NaSLCStart), (0, 0), (0, 0)], "edge"),
+            np.pad(
+                self.ph_int,
+                [(self.NaSLCStart, self.NaSLCStart), (0, 0), (0, 0)],
+                "edge",
+            ),
+            np.pad(
+                self.acc_int,
+                [(self.NaSLCStart, self.NaSLCStart), (0, 0), (0, 0)],
+                "edge",
+            ),
             self.saveAllScreens,
         )
 
@@ -346,7 +393,9 @@ class masterAutofocus:
             save_SLC_aresys(self.folder2operate, self.folderOutputSLC, data_exp)
 
     def __run_iterations__(self):
-        bps_logger.info("Autofocus - Image to be corrected: {}".format(self.folder2operate))
+        bps_logger.info(
+            "Autofocus - Image to be corrected: {}".format(self.folder2operate)
+        )
 
         self.abort = False
 
@@ -361,7 +410,9 @@ class masterAutofocus:
             # Loop so that the algorithm stops iterating when entropy has reached its minimum
             shifts_a = None
             while entropy_actual < entropy_prev:
-                bps_logger.info("Autofocus - Entered iteration {}".format(self.iteration + 1))
+                bps_logger.info(
+                    "Autofocus - Entered iteration {}".format(self.iteration + 1)
+                )
                 entropy_prev = entropy_actual
 
                 if self.iteration > 0:
@@ -370,26 +421,34 @@ class masterAutofocus:
                     shifts_a = self.__routine_phase_extract__()
 
                 if not self.abort:
-                    self.__apply_correction_2D_zp_iono__(self.ph_int[..., self.iteration])
+                    self.__apply_correction_2D_zp_iono__(
+                        self.ph_int[..., self.iteration]
+                    )
                     entropy_actual = self.entr[-1]
                     self.iteration += 1
                 else:
                     pass
             if not self.abort:
-                bps_logger.info("Autofocus - Reached minimum entropy, now correcting again with second last phase...")
+                bps_logger.info(
+                    "Autofocus - Reached minimum entropy, now correcting again with second last phase..."
+                )
 
                 if self.iteration == 1:
                     bps_logger.info("Autofocus - First iteration was already bad...")
                     self.__abort_af__()
                 else:
-                    self.__apply_correction_2D_zp_iono__(self.ph_int[..., self.iteration - 1])
+                    self.__apply_correction_2D_zp_iono__(
+                        self.ph_int[..., self.iteration - 1]
+                    )
             else:
                 pass
 
         else:
             for self.iteration in range(self.Niter):
                 if not self.abort:
-                    bps_logger.info("Autofocus - Entered iteration {}".format(self.iteration + 1))
+                    bps_logger.info(
+                        "Autofocus - Entered iteration {}".format(self.iteration + 1)
+                    )
 
                     if self.iteration > 0:
                         shifts_a = self.__routine_phase_extract__(shifts_a)
@@ -397,7 +456,9 @@ class masterAutofocus:
                         shifts_a = self.__routine_phase_extract__()
 
                     if not self.abort:
-                        self.__apply_correction_2D_zp_iono__(self.ph_int[..., self.iteration])
+                        self.__apply_correction_2D_zp_iono__(
+                            self.ph_int[..., self.iteration]
+                        )
                     else:
                         pass
                 else:
@@ -408,7 +469,9 @@ class masterAutofocus:
                 pass
 
     def __init_comp_vars_corr__(self):
-        bps_logger.info("Autofocus - Initializing match filter for hiono compression ...")
+        bps_logger.info(
+            "Autofocus - Initializing match filter for hiono compression ..."
+        )
         hl = time()
 
         self.fa = get_Doppler_axis(self.PRF, self.NaRaw, self.dopplerCentroid)
@@ -416,7 +479,11 @@ class masterAutofocus:
         # Extract Doppler rate for every range position at the middle of the image
         Ndr = len(self.drv._poly_list)
         self.Kt_g, self.ve_g = drv2ve(
-            self.drv, Ndr // 2, 1 / self.RSF * np.arange(self.NrSLC), self.wl, self.r0SLC
+            self.drv,
+            Ndr // 2,
+            1 / self.RSF * np.arange(self.NrSLC),
+            self.wl,
+            self.r0SLC,
         )  # ground velocity in middle
 
         # Solve iono geometry and effective velocity
@@ -426,8 +493,12 @@ class masterAutofocus:
         npoints = 10
         r_sub = self.rvec_iono[np.arange(npoints) * int(self.NrSLC / npoints)]
 
-        ve_iono = get_effective_velocity_iono(self.pSat, self.vSat, self.ta, r_sub, self.h_iono, self.xyzRef, self.azBw)
-        interpfunc = interp1d(r_sub, ve_iono, kind="cubic", bounds_error=False, fill_value="extrapolate")
+        ve_iono = get_effective_velocity_iono(
+            self.pSat, self.vSat, self.ta, r_sub, self.h_iono, self.xyzRef, self.azBw
+        )
+        interpfunc = interp1d(
+            r_sub, ve_iono, kind="cubic", bounds_error=False, fill_value="extrapolate"
+        )
         self.ve_iono = interpfunc(self.rvec_iono)
 
         self.phAC_dec_iono = (
@@ -435,25 +506,52 @@ class masterAutofocus:
             * np.pi
             / self.wl
             * (self.rvec_iono[np.newaxis, :])
-            * (np.sqrt(1 - (self.wl * self.fa[:, np.newaxis] / 2 / self.ve_iono[np.newaxis, :]) ** 2) - 1)
+            * (
+                np.sqrt(
+                    1
+                    - (
+                        self.wl
+                        * self.fa[:, np.newaxis]
+                        / 2
+                        / self.ve_iono[np.newaxis, :]
+                    )
+                    ** 2
+                )
+                - 1
+            )
         ) + (
             4
             * np.pi
             / self.wl
             * (-self.r0SLC[np.newaxis, :])
-            * (np.sqrt(1 - (self.wl * self.fa[:, np.newaxis] / 2 / self.ve_g[np.newaxis, :]) ** 2) - 1)
-        ).astype("float32")
-        self.phAC_dec_iono = np.cos(self.phAC_dec_iono) + 1j * np.sin(self.phAC_dec_iono)
+            * (
+                np.sqrt(
+                    1
+                    - (self.wl * self.fa[:, np.newaxis] / 2 / self.ve_g[np.newaxis, :])
+                    ** 2
+                )
+                - 1
+            )
+        ).astype(
+            "float32"
+        )
+        self.phAC_dec_iono = np.cos(self.phAC_dec_iono) + 1j * np.sin(
+            self.phAC_dec_iono
+        )
         # Comment this for the momment to save time and memory, but it's a nice to have line
         # self.phAC_dec_ground = (4 * np.pi / self.wl * (self.r0SLC[np.newaxis, :]) * (np.sqrt(1 - (self.wl * self.fa[:, np.newaxis] / 2 / self.ve_g[np.newaxis, :])**2)-1)).astype('float32')
 
         bps_logger.info(
-            "Autofocus - Initialization of filter for hiono compression lasted {:.02f} [s]".format(time() - hl)
+            "Autofocus - Initialization of filter for hiono compression lasted {:.02f} [s]".format(
+                time() - hl
+            )
         )
 
     def __apply_correction_2D_zp_iono__(self, ph_int, pad=True):
         hl = time()
-        ph_ext = np.pad(ph_int, [(self.NaSLCStart, self.NaRaw - self.NaSLCEnd), (0, 0)], mode="edge")
+        ph_ext = np.pad(
+            ph_int, [(self.NaSLCStart, self.NaRaw - self.NaSLCEnd), (0, 0)], mode="edge"
+        )
         ph_ext = np.cos(ph_ext) - 1j * np.sin(ph_ext)
 
         # Apply phase screen correction
@@ -465,17 +563,23 @@ class masterAutofocus:
             dataOut[..., jj] = np.fft.ifft(dataOut[..., jj], axis=0, norm="ortho")
 
         self.entr = np.append(self.entr, calc_entropy(dataOut[..., 0]))
-        bps_logger.info("Autofocus - Entropy {}: {:.05f}".format(self.iteration + 1, self.entr[-1]))
+        bps_logger.info(
+            "Autofocus - Entropy {}: {:.05f}".format(self.iteration + 1, self.entr[-1])
+        )
 
         # Crop SLC and pad it
-        self.data_SLC_zp = np.zeros((self.Nax, self.Nrx, self.nPol), self.data_SLC_hiono.dtype)
+        self.data_SLC_zp = np.zeros(
+            (self.Nax, self.Nrx, self.nPol), self.data_SLC_hiono.dtype
+        )
         self.data_SLC_zp[
             self.delta_aa // 2 : self.NaSLC + self.delta_aa // 2,
             self.delta_rr // 2 : self.NrSLC + self.delta_rr // 2,
             :,
         ] = dataOut[self.NaSLCStart : self.NaSLCEnd, :, :]
 
-        bps_logger.info("Autofocus - Applying correction  lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - Applying correction  lasted: {:.02f} [s]".format(time() - hl)
+        )
 
     def __compress_at_hiono__(self):
         bps_logger.info("Autofocus - Entered compression at hiono...")
@@ -483,14 +587,22 @@ class masterAutofocus:
         self.data_SLC_hiono = self.data_imp.copy()
 
         for jj in range(self.nPol):
-            self.data_SLC_hiono[..., jj] = np.fft.fft(self.data_SLC_hiono[..., jj], axis=0, norm="ortho")
+            self.data_SLC_hiono[..., jj] = np.fft.fft(
+                self.data_SLC_hiono[..., jj], axis=0, norm="ortho"
+            )
             self.data_SLC_hiono[..., jj] *= self.phAC_dec_iono
-            self.data_SLC_hiono[..., jj] = np.fft.ifft(self.data_SLC_hiono[..., jj], axis=0, norm="ortho")
+            self.data_SLC_hiono[..., jj] = np.fft.ifft(
+                self.data_SLC_hiono[..., jj], axis=0, norm="ortho"
+            )
 
-        bps_logger.info("Autofocus - Compression at hiono lasted {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - Compression at hiono lasted {:.02f} [s]".format(time() - hl)
+        )
 
     def __import_images_geometry__(self):
-        bps_logger.info("Autofocus - Entered module to import images and define geometry.")
+        bps_logger.info(
+            "Autofocus - Entered module to import images and define geometry."
+        )
         pf_in = io.open_product_folder(self.folder2operate)
         channel = io.read_metadata(pf_in.get_channel_metadata(1))
         sc = channel.get_sampling_constants()
@@ -506,7 +618,11 @@ class masterAutofocus:
         self.nPol = len(pf_in.get_channels_list())  # number of polarizations available
 
         for ii in pf_in.get_channels_list():
-            self.pol_ch_idx.append(io.read_metadata(pf_in.get_channel_metadata(ii)).get_swath_info().polarization.name)
+            self.pol_ch_idx.append(
+                io.read_metadata(pf_in.get_channel_metadata(ii))
+                .get_swath_info()
+                .polarization.name
+            )
 
         # now compare witht hte self.pols_use vector and see what indexes out of the 4 avaiable are requested for the calculation
         self.idx_use = np.empty(self.npols_use, "int8")
@@ -514,7 +630,9 @@ class masterAutofocus:
             if self.pols_use[ii].casefold() in self.pol_ch_idx:
                 self.idx_use[ii] = self.pol_ch_idx.index(self.pols_use[ii].casefold())
 
-        bps_logger.info("Autofocus - Polarizations to be used: {}".format(self.pols_use))
+        bps_logger.info(
+            "Autofocus - Polarizations to be used: {}".format(self.pols_use)
+        )
 
         # Extract Doppler rate vector for one channel
         self.drv = channel.get_doppler_rate(0)
@@ -531,7 +649,8 @@ class masterAutofocus:
         self.trRawStart = bi._bursts[0].range_start_time
         self.taRawStart = bi._bursts[0].azimuth_start_time
         self.SA = (
-            synth_ap_samples(self.drv, self.NrSLC // 1 / self.RSF, self.PRF, self.azBw) - 1000
+            synth_ap_samples(self.drv, self.NrSLC // 1 / self.RSF, self.PRF, self.azBw)
+            - 1000
         )  # Make it a bit larger just to be sure I cover the entire SLC area
 
         self.NaSLCStart = int(self.SA // 2)
@@ -547,9 +666,13 @@ class masterAutofocus:
         self.__cell_centers__()
         self.__calculate_dimensions_new__()
 
-        self.t0SLC = np.arange(self.NaSLC) / self.PRF  # time vector for SLC starting from zero
+        self.t0SLC = (
+            np.arange(self.NaSLC) / self.PRF
+        )  # time vector for SLC starting from zero
 
-        self.r0SLC = (np.arange(self.NrSLC) / self.RSF + self.trRawStart) * c0 / 2  # range vector to data_SLC
+        self.r0SLC = (
+            (np.arange(self.NrSLC) / self.RSF + self.trRawStart) * c0 / 2
+        )  # range vector to data_SLC
 
         self.pSat = svd.position_vector
         self.vSat = svd.velocity_vector
@@ -568,10 +691,14 @@ class masterAutofocus:
             channel = pf_in.get_channel_data(jj + 1)
             meta = pf_in.get_channel_metadata(jj + 1)
             ri = io.read_metadata(meta).get_raster_info()
-            self.data_imp[..., jj] = io.read_raster_with_raster_info(channel, ri)[: self.NaRaw, : self.NrSLC]
+            self.data_imp[..., jj] = io.read_raster_with_raster_info(channel, ri)[
+                : self.NaRaw, : self.NrSLC
+            ]
         data_SLC = self.data_imp[self.NaSLCStart : self.NaSLCEnd, :, :]
 
-        bps_logger.info("Autofocus - Importing images lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - Importing images lasted: {:.02f} [s]".format(time() - hl)
+        )
         self.entr = calc_entropy(data_SLC[..., 0])
         bps_logger.info("Autofocus - Entropy 0: {:.05f}".format(self.entr))
 
@@ -586,10 +713,14 @@ class masterAutofocus:
             :,
         ] = data_SLC
 
-        bps_logger.info("Autofocus - Resizing matrices lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - Resizing matrices lasted: {:.02f} [s]".format(time() - hl)
+        )
 
         # Calculate Doppler rate at hiono height at centers of blocks - save them into the data structures
-        bps_logger.info("Autofocus - Calculating Doppler rate at centers of blocks at hiono...")
+        bps_logger.info(
+            "Autofocus - Calculating Doppler rate at centers of blocks at hiono..."
+        )
         hl = time()
 
         La = 11  # hardcoded
@@ -601,24 +732,36 @@ class masterAutofocus:
 
         self.Kt_use = (
             np.ones((self.N_az_blocks, self.N_rg_blocks), np.float32)
-            * np.pad(Kt_use, (self.delta_rr // 2, self.Nrx - (self.delta_rr // 2 + self.NrSLC)), mode="edge")[
-                self.iterables[1]
-            ][np.newaxis, :]
+            * np.pad(
+                Kt_use,
+                (self.delta_rr // 2, self.Nrx - (self.delta_rr // 2 + self.NrSLC)),
+                mode="edge",
+            )[self.iterables[1]][np.newaxis, :]
         )
 
         bps_logger.info(
-            "Autofocus - Calculating Doppler rate at centers of blocks at hiono lasted: {:.02f} [s]".format(time() - hl)
+            "Autofocus - Calculating Doppler rate at centers of blocks at hiono lasted: {:.02f} [s]".format(
+                time() - hl
+            )
         )
 
     def __routine_phase_extract__(self, shifts_prev=None):
         # Create space to save shifts from mapdrift
-        shifts_a = np.empty((self.N_az_blocks, self.N_rg_blocks, self.npols_use), np.float64)
+        shifts_a = np.empty(
+            (self.N_az_blocks, self.N_rg_blocks, self.npols_use), np.float64
+        )
         # shifts_r = np.empty(shifts_a.shape, np.float32)
 
         # Calculate shifts
         for j, jj in enumerate(self.idx_use):
-            bps_logger.info("Autofocus - Estimating shifts for polarizarion:{}".format(self.pols_use[j]))
-            shifts_a[:, :, j], _ = self.shift_calculator.operate(img=self.data_SLC_zp[:, :, jj])
+            bps_logger.info(
+                "Autofocus - Estimating shifts for polarizarion:{}".format(
+                    self.pols_use[j]
+                )
+            )
+            shifts_a[:, :, j], _ = self.shift_calculator.operate(
+                img=self.data_SLC_zp[:, :, jj]
+            )
 
         shifts_a -= np.mean(shifts_a, axis=0)[np.newaxis, :, :]
 
@@ -636,7 +779,9 @@ class masterAutofocus:
         if self.iteration == 0:
             self.std_ph_flag = np.std(ph)
             bps_logger.info(
-                "Autofocus - std of screen in iteration {}: {:.05f}".format(self.iteration + 1, self.std_ph_flag)
+                "Autofocus - std of screen in iteration {}: {:.05f}".format(
+                    self.iteration + 1, self.std_ph_flag
+                )
             )
         else:
             self.std_ph_flag = np.append(self.std_ph_flag, np.std(ph))
@@ -648,7 +793,9 @@ class masterAutofocus:
                     )
                 )
                 bps_logger.info(
-                    "Autofocus - std of screen in iteration {}: {:.05f}".format(self.iteration, self.std_ph_flag[-2])
+                    "Autofocus - std of screen in iteration {}: {:.05f}".format(
+                        self.iteration, self.std_ph_flag[-2]
+                    )
                 )
 
                 self.__abort_af__()
@@ -657,15 +804,23 @@ class masterAutofocus:
 
         if not self.abort:
             # Interpolate integated phase screen and thene xtrapolate it
-            aux1 = np.linspace(0, ph.shape[1] - 1, num=len(self.rg_coord), endpoint=True)
+            aux1 = np.linspace(
+                0, ph.shape[1] - 1, num=len(self.rg_coord), endpoint=True
+            )
             aux2 = np.linspace(0, ph.shape[0] - 1, num=len(self.t0SLC_), endpoint=True)
 
-            ph_int = interpolate_to_grid(ph, np.arange(ph.shape[1]), np.arange(ph.shape[0]), aux1, aux2)
+            ph_int = interpolate_to_grid(
+                ph, np.arange(ph.shape[1]), np.arange(ph.shape[0]), aux1, aux2
+            )
 
             if self.iteration == 0:
                 self.ph_int = (ph_int[: self.NaSLC, : self.NrSLC])[..., np.newaxis]
             else:
-                self.ph_int = np.append(self.ph_int, (ph_int[: self.NaSLC, : self.NrSLC])[..., np.newaxis], axis=2)
+                self.ph_int = np.append(
+                    self.ph_int,
+                    (ph_int[: self.NaSLC, : self.NrSLC])[..., np.newaxis],
+                    axis=2,
+                )
 
             try:
                 self.ph_int[..., self.iteration] += self.phase_fr.plane_phase
@@ -675,13 +830,21 @@ class masterAutofocus:
             # If self.acc exist then interpolate it to full resolution too
             try:
                 acc = interpolate_to_grid(
-                    self.acc[..., -1], np.arange(self.N_rg_blocks), np.arange(self.N_az_blocks), aux1, aux2
+                    self.acc[..., -1],
+                    np.arange(self.N_rg_blocks),
+                    np.arange(self.N_az_blocks),
+                    aux1,
+                    aux2,
                 )
 
                 if self.iteration == 0:
                     self.acc_int = (acc[: self.NaSLC, : self.NrSLC])[..., np.newaxis]
                 else:
-                    self.acc_int = np.append(self.acc_int, (acc[: self.NaSLC, : self.NrSLC])[..., np.newaxis], axis=2)
+                    self.acc_int = np.append(
+                        self.acc_int,
+                        (acc[: self.NaSLC, : self.NrSLC])[..., np.newaxis],
+                        axis=2,
+                    )
             except AttributeError:
                 pass
 
@@ -694,7 +857,12 @@ class masterAutofocus:
         :return: phi(t)  [rad]
         """
         # Theres only a proportionality relation between the shifts and dba
-        dba1 = 2 * self.Kt_use[:, :, np.newaxis] ** 2 / (self.azBw**2 * self.aosf) * shifts_a  # * 2
+        dba1 = (
+            2
+            * self.Kt_use[:, :, np.newaxis] ** 2
+            / (self.azBw**2 * self.aosf)
+            * shifts_a
+        )  # * 2
 
         ddph1 = 2 * np.pi * dba1.astype("float32")
 
@@ -729,11 +897,14 @@ class masterAutofocus:
         else:
             if self.weighted:
                 # Then create matrix of weights: up to nPol just with the ones sigmas2 of quadpol, last converted sigma in FR to sigma in phase from coherence
-                sigmas2 = np.empty((ddph1.shape[0], ddph1.shape[1], self.npols_use + 1), "float32")
+                sigmas2 = np.empty(
+                    (ddph1.shape[0], ddph1.shape[1], self.npols_use + 1), "float32"
+                )
 
                 for ii in range(self.npols_use):
                     sigmas2[..., ii] = (
-                        smooth(ddph1[..., ii] ** 2, window_len=3) - smooth(ddph1[..., ii], window_len=3) ** 2
+                        smooth(ddph1[..., ii] ** 2, window_len=3)
+                        - smooth(ddph1[..., ii], window_len=3) ** 2
                     )  # smooth = boxcar if side window_len
                 sigmas2[np.where(sigmas2 < 0.0)] = np.max(sigmas2)
 
@@ -793,7 +964,9 @@ class masterAutofocus:
         self.NrSLC_ = self.Nrx - self.delta_rr
 
         self.t0SLC_ = np.arange(self.NaSLC_ + 1) / self.PRF  # Azimuth time vector
-        self.r0SLC_ = (np.arange(self.NrSLC_ + 1) / self.RSF + self.trRawStart) * c0 / 2  # Range to data_SLC_
+        self.r0SLC_ = (
+            (np.arange(self.NrSLC_ + 1) / self.RSF + self.trRawStart) * c0 / 2
+        )  # Range to data_SLC_
 
         self.rg_coord = (
             np.arange(self.NrSLC_) + self.delta_rr // 2
@@ -820,7 +993,16 @@ class masterAutofocus:
 
 
 class Integrator2D:
-    def __init__(self, dt, Na_blocks, Nr_blocks, nPol, weighted=False, constrained=True, phase_fr=None):
+    def __init__(
+        self,
+        dt,
+        Na_blocks,
+        Nr_blocks,
+        nPol,
+        weighted=False,
+        constrained=True,
+        phase_fr=None,
+    ):
         hl = time()
 
         bps_logger.info("Autofocus - Initializing integrator...")
@@ -837,7 +1019,9 @@ class Integrator2D:
 
         if self.weighted is False:
             if self.phase_fr is None:
-                bps_logger.info("Autofocus - No phase input from FR, intialize simple LMS integation...")
+                bps_logger.info(
+                    "Autofocus - No phase input from FR, intialize simple LMS integation..."
+                )
                 self.LMSG = self.__LMS_init__()
             else:
                 self.LMSF = self.__LMSF_init()  # Initialize lms matrix with Faraday
@@ -846,7 +1030,9 @@ class Integrator2D:
             if self.phase_fr is None:
                 bps_logger.info("Autofocus - LMSW without Faraday will be done")
                 if self.constrained:
-                    bps_logger.info("Autofocus - Initializing linear transformation matrix...")
+                    bps_logger.info(
+                        "Autofocus - Initializing linear transformation matrix..."
+                    )
                     L = (
                         (
                             -np.eye(self.NN)
@@ -857,10 +1043,14 @@ class Integrator2D:
                     ).astype("float32")
                     # L = ((-np.eye(self.NN) + np.eye(self.NN, k=+self.Nr_blocks)) / self.dt).astype('float32')
                     self.LL = np.append(
-                        np.tile(L @ L, (self.nPol, 1)), (np.eye(self.NN) - np.eye(self.NN, k=+1)), axis=0
+                        np.tile(L @ L, (self.nPol, 1)),
+                        (np.eye(self.NN) - np.eye(self.NN, k=+1)),
+                        axis=0,
                     )
                 else:
-                    bps_logger.info("Autofocus - Initializing linear transformation matrix...")
+                    bps_logger.info(
+                        "Autofocus - Initializing linear transformation matrix..."
+                    )
                     L = (
                         (
                             -np.eye(self.NN)
@@ -874,7 +1064,9 @@ class Integrator2D:
             else:
                 bps_logger.info("Autofocus - LMSW with Faraday will be done...")
 
-        bps_logger.info("Autofocus - Initilizing integrator lasted {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - Initilizing integrator lasted {:.02f} [s]".format(time() - hl)
+        )
 
     def LMSW(self, ddy, sigmas2):
         """
@@ -883,7 +1075,11 @@ class Integrator2D:
 
         hl = time()
         yy2, acc = LMSW_LU(ddy, sigmas2, self.LL, detrend_order=2)
-        bps_logger.info("Autofocus - LMS LU integration with weights lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - LMS LU integration with weights lasted: {:.02f} [s]".format(
+                time() - hl
+            )
+        )
 
         return yy2, np.diagonal(acc).reshape(self.Na_blocks, self.Nr_blocks)
 
@@ -892,19 +1088,29 @@ class Integrator2D:
         Weighted and constrained.
         """
         sigmas2 = np.append(sigmas2, np.mean(sigmas2, axis=2)[:, :, np.newaxis], axis=2)
-        ddy = np.append(ddy, np.zeros((self.Na_blocks, self.Nr_blocks, 1), "float32"), axis=2)
+        ddy = np.append(
+            ddy, np.zeros((self.Na_blocks, self.Nr_blocks, 1), "float32"), axis=2
+        )
 
         hl = time()
         yy2, acc = LMSW_LU(ddy, sigmas2, self.LL, detrend_order=2)
 
-        bps_logger.info("Autofocus - LMS LU integration with weights lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - LMS LU integration with weights lasted: {:.02f} [s]".format(
+                time() - hl
+            )
+        )
 
         return yy2, np.diagonal(acc).reshape(self.Na_blocks, self.Nr_blocks)
 
     def __LMS_init__(self):
         hl = time()
         L = (
-            (-np.eye(self.NN) + np.eye(self.NN, k=+self.Nr_blocks) + np.eye(self.NN, k=-(self.NN - self.Nr_blocks)))
+            (
+                -np.eye(self.NN)
+                + np.eye(self.NN, k=+self.Nr_blocks)
+                + np.eye(self.NN, k=-(self.NN - self.Nr_blocks))
+            )
             / self.dt
         ).astype("float32")
         # L = ((-np.eye(self.NN) + np.eye(self.NN, k=+self.Nr_blocks)) / self.dt).astype('float32')
@@ -923,7 +1129,9 @@ class Integrator2D:
         lmsg = np.linalg.inv(L.T @ L) @ L.T
 
         bps_logger.info(
-            "Autofocus - Initializing matrix for LMS integation in time domain lasted: {:.02f} [s]".format(time() - hl)
+            "Autofocus - Initializing matrix for LMS integation in time domain lasted: {:.02f} [s]".format(
+                time() - hl
+            )
         )
 
         return lmsg
@@ -952,7 +1160,9 @@ class Integrator2D:
             bps_logger.info("Autofocus - Removing integrated solution trends...")
             _, yy2 = detrend_2d(np.arange(self.Na_blocks) * self.dt, yy, detrend_order)
 
-        bps_logger.info("Autofocus - LMS integration lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - LMS integration lasted: {:.02f} [s]".format(time() - hl)
+        )
 
         return yy2
 
@@ -960,21 +1170,29 @@ class Integrator2D:
         hl = time()
         bps_logger.info("Autofocus - Entered LMS with Faraday")
         L = (
-            (-np.eye(self.NN) + np.eye(self.NN, k=+self.Nr_blocks) + np.eye(self.NN, k=-(self.NN - self.Nr_blocks)))
+            (
+                -np.eye(self.NN)
+                + np.eye(self.NN, k=+self.Nr_blocks)
+                + np.eye(self.NN, k=-(self.NN - self.Nr_blocks))
+            )
             / self.dt
         ).astype("float32")
 
         # Do more efficient with diagoal matrix properties
         if self.constrained:
             bps_logger.info("Autofocus - Range constrain applied...")
-            aux = np.empty((2 * self.NN, self.NN), "float32")  # append: ones of FR, range constrain
+            aux = np.empty(
+                (2 * self.NN, self.NN), "float32"
+            )  # append: ones of FR, range constrain
             aux[: self.NN, :] = np.eye(self.NN)
             aux[self.NN :, :] = np.eye(self.NN) - np.eye(self.NN, k=+1)
             L = np.append(np.tile(L @ L, (self.nPol, 1)), aux, axis=0)
 
         else:
             bps_logger.info("Autofocus - No range constrain applied...")
-            L = np.append(np.tile(L @ L, (self.nPol, 1)), np.eye(self.NN) * 1, axis=0)  # append: ones of FR
+            L = np.append(
+                np.tile(L @ L, (self.nPol, 1)), np.eye(self.NN) * 1, axis=0
+            )  # append: ones of FR
 
         lmsf = np.linalg.inv(L.T @ L) @ L.T
 
@@ -996,11 +1214,15 @@ class Integrator2D:
             datat = np.append(ddy, aux, axis=2).transpose(2, 0, 1)
 
         else:
-            datat = np.append(ddy, self.phase_fr.data[:, :, np.newaxis], axis=2).transpose(2, 0, 1)
+            datat = np.append(
+                ddy, self.phase_fr.data[:, :, np.newaxis], axis=2
+            ).transpose(2, 0, 1)
 
         yy = (self.LMSF @ datat.flatten()).reshape(self.Na_blocks, self.Nr_blocks)
 
-        bps_logger.info("Autofocus - LMS integration lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - LMS integration lasted: {:.02f} [s]".format(time() - hl)
+        )
         return yy
 
     def LMSWF(self, ddy, sigmas2):
@@ -1008,12 +1230,18 @@ class Integrator2D:
         # LMS WEIGHTED and with FARADAY
         hl = time()
         L = (
-            (-np.eye(self.NN) + np.eye(self.NN, k=+self.Nr_blocks) + np.eye(self.NN, k=-(self.NN - self.Nr_blocks)))
+            (
+                -np.eye(self.NN)
+                + np.eye(self.NN, k=+self.Nr_blocks)
+                + np.eye(self.NN, k=-(self.NN - self.Nr_blocks))
+            )
             / self.dt
         ).astype("float32")
 
         # Do more efficient with diagonal matrix properties
-        L = np.append(np.tile(L @ L, (self.nPol, 1)), np.eye(self.NN), axis=0)  # append: ones of FR
+        L = np.append(
+            np.tile(L @ L, (self.nPol, 1)), np.eye(self.NN), axis=0
+        )  # append: ones of FR
 
         # # # Append ones for range constrain at the begining and at the end
         # # cons = np.zeros((2*self.Nr_blocks, self.NN), 'float32')
@@ -1023,7 +1251,11 @@ class Integrator2D:
 
         W = np.diagflat(1 / sigmas2.transpose(2, 0, 1)).astype("float32")
 
-        datat = np.append(ddy, self.phase_fr.data[:, :, np.newaxis], axis=2).transpose(2, 0, 1).flatten()
+        datat = (
+            np.append(ddy, self.phase_fr.data[:, :, np.newaxis], axis=2)
+            .transpose(2, 0, 1)
+            .flatten()
+        )
         # # datat = np.append(datat, np.zeros(auxW2.shape).flatten())
 
         aux = L.T * np.diagonal(W)[np.newaxis, :]
@@ -1031,7 +1263,11 @@ class Integrator2D:
         lmsg = acc @ aux
         yy = (lmsg @ datat).reshape(self.Na_blocks, self.Nr_blocks)
 
-        bps_logger.info("Autofocus - LMS integration with weights lasted: {:.02f} [s]".format(time() - hl))
+        bps_logger.info(
+            "Autofocus - LMS integration with weights lasted: {:.02f} [s]".format(
+                time() - hl
+            )
+        )
         return yy, np.diagonal(acc).reshape(self.Na_blocks, self.Nr_blocks)
 
 
@@ -1041,7 +1277,18 @@ class ShiftCalculator_C:
     Upsampling method
     """
 
-    def __init__(self, centers, block_dims, usf=1024, Ca=32, Cr=32, coh_flag=1, mode=0, axis=0, sldist=1):
+    def __init__(
+        self,
+        centers,
+        block_dims,
+        usf=1024,
+        Ca=32,
+        Cr=32,
+        coh_flag=1,
+        mode=0,
+        axis=0,
+        sldist=1,
+    ):
         """
         :param centers: list of centers of blocks
         :param block_dims: [delta_a, delta_r] dimensions of block
@@ -1098,7 +1345,11 @@ class ShiftCalculator_C:
                 axis=self.axis,
             ).operate(img)
 
-            bps_logger.info("Autofocus - Time elapsed calculating shifts: {:.02f} [s]".format(time() - hl))
+            bps_logger.info(
+                "Autofocus - Time elapsed calculating shifts: {:.02f} [s]".format(
+                    time() - hl
+                )
+            )
             return shifts_a, shifts_r, cohs
 
         else:
@@ -1113,7 +1364,11 @@ class ShiftCalculator_C:
                 axis=self.axis,
             ).operate(img)
 
-            bps_logger.info("Autofocus - Time elapsed calculating shifts: {:.02f} [s]".format(time() - hl))
+            bps_logger.info(
+                "Autofocus - Time elapsed calculating shifts: {:.02f} [s]".format(
+                    time() - hl
+                )
+            )
             return shifts_a, shifts_r
 
     def __create_square_filters__(self, N, fcent1, fcent2, B1, B2):
@@ -1176,7 +1431,13 @@ def synth_ap_samples(drv, r0, PRF, azBw):
 
 
 def az_comp(img, rvec, wl, c0, ve, fa):
-    phAC = 4 * np.pi / wl * rvec[np.newaxis, :] * np.sqrt(1 - (wl * fa[:, np.newaxis] / 2 / ve[np.newaxis, :]) ** 2)
+    phAC = (
+        4
+        * np.pi
+        / wl
+        * rvec[np.newaxis, :]
+        * np.sqrt(1 - (wl * fa[:, np.newaxis] / 2 / ve[np.newaxis, :]) ** 2)
+    )
     img *= np.exp(1j * phAC.astype("float32"))
     return img
 
@@ -1220,7 +1481,9 @@ def get_range_vector_iono(pSat, rvec, h_iono):
     return look2sr(look, h_sat - h_iono, R_EQ_EARTH + h_iono)
 
 
-def get_Doppler_rate_iono(RSF, rDelay, c0, pSat, vSat, ta, h_iono, xyzRef, azBw, wl, nr):
+def get_Doppler_rate_iono(
+    RSF, rDelay, c0, pSat, vSat, ta, h_iono, xyzRef, azBw, wl, nr
+):
     # solving iono geometry (range vector and effective velocities)
     rvec_ground = (np.arange(int(nr)) / RSF + rDelay) * c0 / 2
     rvec_iono = get_range_vector_iono(pSat, rvec_ground, h_iono)
@@ -1229,7 +1492,9 @@ def get_Doppler_rate_iono(RSF, rDelay, c0, pSat, vSat, ta, h_iono, xyzRef, azBw,
     r_sub = rvec_iono[np.arange(npoints) * int(nr / npoints)]
     ve = get_effective_velocity_iono(pSat, vSat, ta, r_sub, h_iono, xyzRef, azBw)
 
-    interpfunc = interp1d(r_sub, ve, kind="cubic", bounds_error=False, fill_value="extrapolate")
+    interpfunc = interp1d(
+        r_sub, ve, kind="cubic", bounds_error=False, fill_value="extrapolate"
+    )
     ve = interpfunc(rvec_iono)
 
     return -2 * ve**2 / wl / rvec_iono
@@ -1250,7 +1515,10 @@ def Cart2Ellip(xyz, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH, indeg=False):
     theta = np.arctan2(xyz[:, 2] * r_eq, s * r_pl)
     llh = np.empty([N, 3], np.float64)
     llh[:, 0] = np.arctan2(xyz[:, 1], xyz[:, 0])
-    llh[:, 1] = np.arctan2(xyz[:, 2] + e_prima_sq * r_pl * (np.sin(theta) ** 3), s - e_sq * r_eq * (np.cos(theta) ** 3))
+    llh[:, 1] = np.arctan2(
+        xyz[:, 2] + e_prima_sq * r_pl * (np.sin(theta) ** 3),
+        s - e_sq * r_eq * (np.cos(theta) ** 3),
+    )
     if indeg:
         llh[:, 0] *= 180.0 / np.pi
         llh[:, 1] *= 180.0 / np.pi
@@ -1261,7 +1529,9 @@ def Cart2Ellip(xyz, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH, indeg=False):
     return llh
 
 
-def geocodeTarget(pSat, vSat, p0, r0, wlfdc, h, leftLook=True, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH):
+def geocodeTarget(
+    pSat, vSat, p0, r0, wlfdc, h, leftLook=True, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH
+):
     if leftLook:
         factor = -1
     else:
@@ -1283,13 +1553,17 @@ def geocodeTarget(pSat, vSat, p0, r0, wlfdc, h, leftLook=True, r_eq=R_EQ_EARTH, 
     return p, e
 
 
-def getTargetInRange(pSat, vSat, pref, wlfdc, h, rScan, verbose=True, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH):
+def getTargetInRange(
+    pSat, vSat, pref, wlfdc, h, rScan, verbose=True, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH
+):
     """Computes the coordinates of a set of targets at the same beam-center position and spread along range"""
     M = len(rScan)
     xyz = np.empty([M, 3], np.float64)
     # loop through ranges
     for ii in range(M):
-        xyz[ii, :], _ = geocodeTarget(pSat, vSat, pref, rScan[ii], wlfdc, h, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH)
+        xyz[ii, :], _ = geocodeTarget(
+            pSat, vSat, pref, rScan[ii], wlfdc, h, r_eq=R_EQ_EARTH, r_pl=R_PL_EARTH
+        )
 
     return xyz
 
@@ -1300,12 +1574,16 @@ def solveQuadratic(a, b, c):
 
 
 def look2sr(lookAng, hSat, rPlanet):
-    _, r0 = solveQuadratic(1.0, -2 * (rPlanet + hSat) * np.cos(lookAng), (2.0 * rPlanet + hSat) * hSat)
+    _, r0 = solveQuadratic(
+        1.0, -2 * (rPlanet + hSat) * np.cos(lookAng), (2.0 * rPlanet + hSat) * hSat
+    )
     return r0
 
 
 def sr2look(r0, hSat, rPlanet):
-    return np.arccos(((2.0 * rPlanet + hSat) * hSat + r0**2) / 2.0 / r0 / (rPlanet + hSat))
+    return np.arccos(
+        ((2.0 * rPlanet + hSat) * hSat + r0**2) / 2.0 / r0 / (rPlanet + hSat)
+    )
 
 
 def ComputeEffectiveVelocityAnalytic(ptx, vtx, ta, xyz, wl, fdc, abw, refine=True):
@@ -1349,7 +1627,11 @@ def ComputeEffectiveVelocityAnalytic(ptx, vtx, ta, xyz, wl, fdc, abw, refine=Tru
                     # get effective velocity    /.
                     ve[kk, jj] = np.sqrt(vs_2 + np.sum(rdist * ac[az, :]))
                 else:
-                    posAzp = 0.5 * (rhl[az - 1] - rhl[az + 1]) / (rhl[az - 1] + rhl[az + 1] - 2 * rhl[az])
+                    posAzp = (
+                        0.5
+                        * (rhl[az - 1] - rhl[az + 1])
+                        / (rhl[az - 1] + rhl[az + 1] - 2 * rhl[az])
+                    )
                     az += posAzp
                     azint = int(az)
                     # interpolated distance vector
@@ -1422,8 +1704,12 @@ def get_geometry_parameters(slc_input_dir):
     # time_steps = state_vectors.time_step
     # reference_time_utc = state_vectors.reference_time
     nsamples, _ = position_vector.shape
-    pSat = np.squeeze(position_vector[nsamples // 2, :])  # taking orbit in the middle of the vector
-    vSat = np.squeeze(velocity_vector[nsamples // 2, :])  # taking orbit in the middle of the vector
+    pSat = np.squeeze(
+        position_vector[nsamples // 2, :]
+    )  # taking orbit in the middle of the vector
+    vSat = np.squeeze(
+        velocity_vector[nsamples // 2, :]
+    )  # taking orbit in the middle of the vector
 
     # reading roll angle (approx. antenna angle)
     antenna_angle = np.radians(abs(np.mean(channel.get_attitude_info().roll_vector)))
@@ -1518,7 +1804,14 @@ def wls_plane_coeffs(num_blocks, trg, taz, phase, coher, n_coeff):
     for m in range(num_blocks[0]):
         for n in range(num_blocks[1]):
             if n_coeff == 6:
-                A[count, :] = [1, trg[n], taz[m], trg[n] * trg[n], trg[n] * taz[m], taz[m] * taz[m]]
+                A[count, :] = [
+                    1,
+                    trg[n],
+                    taz[m],
+                    trg[n] * trg[n],
+                    trg[n] * taz[m],
+                    taz[m] * taz[m],
+                ]
             else:
                 A[count, :] = [1, trg[n], taz[m], trg[n] * taz[m]]
             B[count] = phase[m, n]
@@ -1541,7 +1834,9 @@ def remove_plane(yy, n_coeff=6):
     # n_coeff = 4
     offset = 0
 
-    coeff = wls_plane_coeffs([Na_blocks, Nr_blocks], rg, az, yy, np.ones(yy.shape), n_coeff)
+    coeff = wls_plane_coeffs(
+        [Na_blocks, Nr_blocks], rg, az, yy, np.ones(yy.shape), n_coeff
+    )
 
     if n_coeff == 6:
         a00 = coeff[0] + offset
@@ -1620,7 +1915,11 @@ class PieceShiftCalculator_ups:
 
         ccf_norm, coh = self.__calculate_ccf_norm__(SB=SB)
 
-        cct = np.fft.irfft2(ccf_norm, axes=(0, 1)) if self.axis == 0 else np.fft.irfft2(ccf_norm, axes=(1, 0))
+        cct = (
+            np.fft.irfft2(ccf_norm, axes=(0, 1))
+            if self.axis == 0
+            else np.fft.irfft2(ccf_norm, axes=(1, 0))
+        )
 
         return ccf_norm, cct, coh
 
@@ -1662,7 +1961,11 @@ class PieceShiftCalculator_ups:
 
             # Pad with zeros in each dimension before and after the data with
             # Ndim/2 zeros so that the shape is now (Na*2 , Nr*2).
-            SB[ii] = np.pad(SB[ii], ((int(Na / 2), int(Na / 2)), (int(Nr / 2), int(Nr / 2))), mode="constant")
+            SB[ii] = np.pad(
+                SB[ii],
+                ((int(Na / 2), int(Na / 2)), (int(Nr / 2), int(Nr / 2))),
+                mode="constant",
+            )
 
             # Bring back to frequency domain
             if self.axis == 0:
@@ -1712,7 +2015,9 @@ class PieceShiftCalculator_ups:
 
         flag = True
 
-        if (self.Ca > Na - 2 * abs(shifts_c[0]) - 1) or (self.Cr > Nr - 2 * abs(shifts_c[1]) - 1):
+        if (self.Ca > Na - 2 * abs(shifts_c[0]) - 1) or (
+            self.Cr > Nr - 2 * abs(shifts_c[1]) - 1
+        ):
             shifts[0] = -shifts_c[0]
             shifts[1] = -shifts_c[1]
 
@@ -1721,8 +2026,16 @@ class PieceShiftCalculator_ups:
         if flag:
             # crop around cross-co peak and get spectrum
             crop = np.fft.ifftshift(cct)[
-                Na // 2 + shifts_c[0] - self.Ca // 2 : Na // 2 + shifts_c[0] + self.Ca // 2,
-                Nr // 2 + shifts_c[1] - self.Cr // 2 : Nr // 2 + shifts_c[1] + self.Cr // 2,
+                Na // 2
+                + shifts_c[0]
+                - self.Ca // 2 : Na // 2
+                + shifts_c[0]
+                + self.Ca // 2,
+                Nr // 2
+                + shifts_c[1]
+                - self.Cr // 2 : Nr // 2
+                + shifts_c[1]
+                + self.Cr // 2,
             ]
 
             ccf = np.fft.fft2(np.fft.ifftshift(crop))
@@ -1782,7 +2095,9 @@ class ImagePiecesSolver_ups:
     Solve image block-wise using up-sampling approach.
     """
 
-    def __init__(self, centers, delta, filterList, usf=1024, Ca=32, Cr=32, mode=0, axis=0):
+    def __init__(
+        self, centers, delta, filterList, usf=1024, Ca=32, Cr=32, mode=0, axis=0
+    ):
         """
         Initilize class
         :param centers: list of block centers
@@ -1821,7 +2136,9 @@ class ImagePiecesSolver_ups:
         cohs = np.zeros(Npieces)
 
         # Initialize object
-        myRoutine = PieceShiftCalculator_ups(self.filterList, self.mode, self.axis, self.usf, self.Ca, self.Cr)
+        myRoutine = PieceShiftCalculator_ups(
+            self.filterList, self.mode, self.axis, self.usf, self.Ca, self.Cr
+        )
 
         # iterate over all coordinate pairs
         for ii, center in enumerate(self.centers):

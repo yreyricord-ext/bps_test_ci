@@ -40,7 +40,9 @@ class StateVectors:
         sv_count = len(state_vectors)
         positions = np.zeros((sv_count, 3))
         velocities = np.zeros((sv_count, 3))
-        for state_vector, position, velocity in zip(state_vectors, positions, velocities):
+        for state_vector, position, velocity in zip(
+            state_vectors, positions, velocities
+        ):
             position[:], velocity[:] = _translate_state_vector(state_vector)
 
         time_start = _get_time_from_state_vector(state_vectors[0])
@@ -124,7 +126,9 @@ class EOOrbit(Orbit):
 
         self.mission = fixed_header.mission
 
-        self.type = self.orbit_type_dict.get(fixed_header.file_type, EOrbitType.UNKNOWN.value)
+        self.type = self.orbit_type_dict.get(
+            fixed_header.file_type, EOrbitType.UNKNOWN.value
+        )
 
         self.start_time = PreciseDateTime().set_from_utc_string(
             fixed_header.validity_period.validity_start[4:] + ".000000"
@@ -134,7 +138,9 @@ class EOOrbit(Orbit):
         )
 
         # - Set orbit data
-        state_vectors = StateVectors.translate_state_vectors(orbit_model.data_block.list_of_osvs.osv)
+        state_vectors = StateVectors.translate_state_vectors(
+            orbit_model.data_block.list_of_osvs.osv
+        )
 
         self.position_sv = state_vectors.positions
         self.velocity_sv = state_vectors.velocities

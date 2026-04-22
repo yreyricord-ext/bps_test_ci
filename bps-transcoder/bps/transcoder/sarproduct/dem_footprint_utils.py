@@ -21,7 +21,9 @@ def _find_index(value, array):
     return np.abs(array - value).argmin()
 
 
-def _read_dem_point_to_ecef(xyz_data: list[np.ndarray], *, line_ind: int, sample_ind: int) -> list[float]:
+def _read_dem_point_to_ecef(
+    xyz_data: list[np.ndarray], *, line_ind: int, sample_ind: int
+) -> list[float]:
     return [
         xyz_data[0][line_ind, sample_ind],
         xyz_data[1][line_ind, sample_ind],
@@ -29,20 +31,34 @@ def _read_dem_point_to_ecef(xyz_data: list[np.ndarray], *, line_ind: int, sample
     ]
 
 
-def _read_dem_point_to_llh_rad(xyz_data: list[np.ndarray], *, line_ind: int, sample_ind: int) -> list[float]:
-    return xyz2llh(_read_dem_point_to_ecef(xyz_data, line_ind=line_ind, sample_ind=sample_ind)).squeeze().tolist()
+def _read_dem_point_to_llh_rad(
+    xyz_data: list[np.ndarray], *, line_ind: int, sample_ind: int
+) -> list[float]:
+    return (
+        xyz2llh(
+            _read_dem_point_to_ecef(xyz_data, line_ind=line_ind, sample_ind=sample_ind)
+        )
+        .squeeze()
+        .tolist()
+    )
 
 
-def read_from_dem_lut(dem_lut: GenericProduct, sample: float, line: PreciseDateTime) -> list[float]:
+def read_from_dem_lut(
+    dem_lut: GenericProduct, sample: float, line: PreciseDateTime
+) -> list[float]:
     """Read value from dem lut"""
     sample_ind = _find_index(sample, dem_lut.samples_axis_list[0])
     line_ind = _find_index(line, dem_lut.lines_axis_list[0])
 
     xyz_data = dem_lut.data_list[0:3]
-    return _read_dem_point_to_llh_rad(xyz_data, line_ind=line_ind, sample_ind=sample_ind)
+    return _read_dem_point_to_llh_rad(
+        xyz_data, line_ind=line_ind, sample_ind=sample_ind
+    )
 
 
-def read_from_dem_lut_ecef(dem_lut: GenericProduct, sample: float, line: PreciseDateTime) -> list[float]:
+def read_from_dem_lut_ecef(
+    dem_lut: GenericProduct, sample: float, line: PreciseDateTime
+) -> list[float]:
     """Read value from dem lut"""
     sample_ind = _find_index(sample, dem_lut.samples_axis_list[0])
     line_ind = _find_index(line, dem_lut.lines_axis_list[0])
@@ -51,12 +67,18 @@ def read_from_dem_lut_ecef(dem_lut: GenericProduct, sample: float, line: Precise
     return _read_dem_point_to_ecef(xyz_data, line_ind=line_ind, sample_ind=sample_ind)
 
 
-def compute_footprint_from_dem_lut(product: SARProduct, dem_lut: GenericProduct) -> list[list[float]]:
+def compute_footprint_from_dem_lut(
+    product: SARProduct, dem_lut: GenericProduct
+) -> list[list[float]]:
     """Compute footprint by reading DEM look up table"""
-    samples_start, samples_stop, lines_start, lines_stop = product.compute_time_corners()
+    samples_start, samples_stop, lines_start, lines_stop = (
+        product.compute_time_corners()
+    )
 
     def get_lat_lon_deg(line, sample):
-        return np.rad2deg(read_from_dem_lut(dem_lut, line=line, sample=sample)[0:2]).tolist()
+        return np.rad2deg(
+            read_from_dem_lut(dem_lut, line=line, sample=sample)[0:2]
+        ).tolist()
 
     return [
         get_lat_lon_deg(line=lines_stop, sample=samples_start),
@@ -84,6 +106,9 @@ def compute_gcp_from_dem_lut(
     gcp_list = []
     for sample, sample_index in zip(range_times, samples_indexes):
         for line, line_index in zip(azimuth_times, lines_indexes):
-            gcp_list.append(read_from_dem_lut_ecef(dem_lut, sample, line) + [int(sample_index), int(line_index)])
+            gcp_list.append(
+                read_from_dem_lut_ecef(dem_lut, sample, line)
+                + [int(sample_index), int(line_index)]
+            )
 
     return gcp_list

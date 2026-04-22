@@ -106,7 +106,9 @@ def multi_baseline_interferometric_pair_indices(
     # estimation for images that are not covered by pairs.
     if not validate_interferometric_pairs(interferometric_pairs, num_images):
         raise MultiBaselineInterferometricPairingError(
-            "Selected MB thresh={} results in too few pairs {}".format(cb_ratio_threshold, interferometric_pairs)
+            "Selected MB thresh={} results in too few pairs {}".format(
+                cb_ratio_threshold, interferometric_pairs
+            )
         )
 
     return interferometric_pairs
@@ -164,7 +166,11 @@ def single_baseline_interferometric_pair_indices(
     if not 0 <= reference_image_index < num_images:
         raise ValueError(f"Invalid {reference_image_index=}")
 
-    return tuple((reference_image_index, i) for i in range(num_images) if i != reference_image_index)
+    return tuple(
+        (reference_image_index, i)
+        for i in range(num_images)
+        if i != reference_image_index
+    )
 
 
 def sequential_baseline_interferometric_pair_indices(
@@ -299,7 +305,8 @@ def validate_interferometric_pairs(
     if num_images <= 0:
         raise ValueError(f"{num_images=} must be positive")
     if len(interferometric_pair_indices) > 0 and (
-        np.max(interferometric_pair_indices) >= num_images or np.min(interferometric_pair_indices) < 0
+        np.max(interferometric_pair_indices) >= num_images
+        or np.min(interferometric_pair_indices) < 0
     ):
         raise ValueError(f"Invalid interferometric pairs of {num_images=}")
 
@@ -357,9 +364,9 @@ def critical_baseline_ratio(
     """
     if range_bandwidth <= 0:
         raise ValueError("Range bandwidth must be positive")
-    if min(min(p) for p in interferometric_pairs) < 0 or len(vertical_wavenumbers) <= max(
-        max(p) for p in interferometric_pairs
-    ):
+    if min(min(p) for p in interferometric_pairs) < 0 or len(
+        vertical_wavenumbers
+    ) <= max(max(p) for p in interferometric_pairs):
         raise ValueError("Kz data is inconsistent with the interferometric pairs ")
 
     critical_kz = critical_vertical_wavenumber(range_bandwidth)

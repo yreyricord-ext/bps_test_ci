@@ -136,7 +136,9 @@ class L1VFRAProduct:
 
         variable_header = ""
 
-        earth_explorer_header = models.L1VirtualFrameHeaderType(fixed_header, variable_header)
+        earth_explorer_header = models.L1VirtualFrameHeaderType(
+            fixed_header, variable_header
+        )
 
         source_l0_s = self.l0s_name
         source_l0_m = self.l0m_name
@@ -163,7 +165,9 @@ class L1VFRAProduct:
 
         schema_version = "1.0"
 
-        self.product_model = models.EarthExplorerFile(earth_explorer_header, data_block, schema_version)
+        self.product_model = models.EarthExplorerFile(
+            earth_explorer_header, data_block, schema_version
+        )
 
         return True
 
@@ -192,7 +196,9 @@ class L1VFRAProduct:
 
         self.__fill_product_model()
 
-        product_text = _SERIALIZER.render(self.product_model, ns_map={None: "http://eop-cfi.esa.int/CFI"})
+        product_text = _SERIALIZER.render(
+            self.product_model, ns_map={None: "http://eop-cfi.esa.int/CFI"}
+        )
         self.l1vfra_file = Path(output_path, self.name)
         self.l1vfra_file.write_text(product_text, encoding="utf-8")
 

@@ -70,7 +70,9 @@ class EOCFIOrbit(EOOrbit):
         vel = []
         acc = []
         for t_az in t_az_axis:
-            pos_curr, vel_curr, acc_curr = xo_osv_compute(orbit_id=self.orbit_id, time_in=t_az)
+            pos_curr, vel_curr, acc_curr = xo_osv_compute(
+                orbit_id=self.orbit_id, time_in=t_az
+            )
             pos.append(pos_curr)
             vel.append(vel_curr)
             acc.append(acc_curr)

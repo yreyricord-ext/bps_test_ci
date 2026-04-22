@@ -49,7 +49,9 @@ def compensate_inplace_dsi_multithreaded(
             if stack_images[img] is not None:
                 stack_images[img][pol][...] *= np.exp(1j * synth_phases[img])
 
-        for _ in executor.map(compensate_dsi_fn, product(range(num_images), range(num_polarizations))):
+        for _ in executor.map(
+            compensate_dsi_fn, product(range(num_images), range(num_polarizations))
+        ):
             pass
 
 
@@ -86,5 +88,7 @@ def apply_inplace_dsi_multithreaded(
             if stack_images[img] is not None:
                 stack_images[img][pol][...] *= np.exp(-1j * synth_phases[img])
 
-        for _ in executor.map(compensate_dsi_fn, product(range(num_images), range(num_polarizations))):
+        for _ in executor.map(
+            compensate_dsi_fn, product(range(num_images), range(num_polarizations))
+        ):
             pass

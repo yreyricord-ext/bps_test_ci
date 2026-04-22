@@ -131,10 +131,20 @@ class L0ProductImportType:
         },
     )
     raw_std_expected: float = field(
-        metadata={"name": "rawStdExpected", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "rawStdExpected",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     raw_std_threshold: float = field(
-        metadata={"name": "rawStdThreshold", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "rawStdThreshold",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     internal_calibration_estimation_flag: str = field(
         metadata={
@@ -197,10 +207,20 @@ class RawDataCorrectionType:
         name = "rawDataCorrectionType"
 
     raw_data_correction_flag: str = field(
-        metadata={"name": "rawDataCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "rawDataCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     bias_correction_flag: str = field(
-        metadata={"name": "biasCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "biasCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     gain_imbalance_correction_flag: str = field(
         metadata={
@@ -366,7 +386,12 @@ class AutofocusType:
         name = "autofocusType"
 
     autofocus_flag: str = field(
-        metadata={"name": "autofocusFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "autofocusFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     autofocus_method: AutofocusMethodType = field(
         metadata={
@@ -411,7 +436,12 @@ class AutofocusType:
         },
     )
     max_valid_shift: float = field(
-        metadata={"name": "maxValidShift", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "maxValidShift",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     valid_blocks_percentage: float = field(
         metadata={
@@ -473,13 +503,28 @@ class RfiFmprocessingParametersType:
         },
     )
     persistent_rfithreshold: float = field(
-        metadata={"name": "persistentRFIThreshold", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "persistentRFIThreshold",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     isolated_rfithreshold: float = field(
-        metadata={"name": "isolatedRFIThreshold", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "isolatedRFIThreshold",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     isolated_rfipsdstd_threshold: float = field(
-        metadata={"name": "isolatedRFIPSDStdThreshold", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "isolatedRFIPSDStdThreshold",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     max_rfifmpercentage: float = field(
         metadata={
@@ -726,7 +771,12 @@ class GeneralType:
         },
     )
     height_model_fallback_flag: str = field(
-        metadata={"name": "heightModelFallbackFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "heightModelFallbackFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     height_model_margin: FloatWithUnit = field(
         metadata={
@@ -775,7 +825,12 @@ class GroundProjectionType:
         name = "groundProjectionType"
 
     ground_projection_flag: str = field(
-        metadata={"name": "groundProjectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "groundProjectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     range_pixel_spacing: FloatWithUnit = field(
         metadata={
@@ -799,10 +854,20 @@ class GroundProjectionType:
         },
     )
     filter_length: int = field(
-        metadata={"name": "filterLength", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "filterLength",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     number_of_filters: int = field(
-        metadata={"name": "numberOfFilters", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "numberOfFilters",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
 
 
@@ -857,10 +922,20 @@ class InternalCalibrationCorrectionType:
         }
     )
     drift_correction_flag: str = field(
-        metadata={"name": "driftCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "driftCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     delay_correction_flag: str = field(
-        metadata={"name": "delayCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "delayCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     channel_imbalance_correction_flag: str = field(
         metadata={
@@ -878,13 +953,28 @@ class InternalCalibrationCorrectionType:
         },
     )
     max_drift_amplitude_std_fraction: float = field(
-        metadata={"name": "maxDriftAmplitudeStdFraction", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "maxDriftAmplitudeStdFraction",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     max_drift_phase_std_fraction: float = field(
-        metadata={"name": "maxDriftPhaseStdFraction", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "maxDriftPhaseStdFraction",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     max_drift_amplitude_error: float = field(
-        metadata={"name": "maxDriftAmplitudeError", "type": "Element", "namespace": "", "min_inclusive": 0.0}
+        metadata={
+            "name": "maxDriftAmplitudeError",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 0.0,
+        }
     )
     max_drift_phase_error: FloatWithUnit = field(
         metadata={
@@ -1072,7 +1162,12 @@ class IonosphereCalibrationType:
         }
     )
     group_delay_correction_flag: str = field(
-        metadata={"name": "groupDelayCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "groupDelayCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     block_lines: int = field(
         metadata={
@@ -1204,7 +1299,12 @@ class L1BProcessingParametersType:
         },
     )
     number_of_looks: int = field(
-        metadata={"name": "numberOfLooks", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "numberOfLooks",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     look_central_frequencies: FloatArrayWithUnits = field(
         metadata={
@@ -1214,10 +1314,20 @@ class L1BProcessingParametersType:
         },
     )
     upsampling_factor: int = field(
-        metadata={"name": "upsamplingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "upsamplingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     downsampling_factor: int = field(
-        metadata={"name": "downsamplingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "downsamplingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
 
 
@@ -1236,7 +1346,13 @@ class LutDecimationFactorListType:
 
     lut_decimation_factor: list[UnsignedIntWithGroup] = field(
         default_factory=list,
-        metadata={"name": "lutDecimationFactor", "type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
+        metadata={
+            "name": "lutDecimationFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 3,
+            "max_occurs": 3,
+        },
     )
     count: int = field(
         metadata={
@@ -1261,7 +1377,13 @@ class NoiseGainListType:
 
     noise_gain: list[FloatWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "noiseGain", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "noiseGain",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1319,7 +1441,12 @@ class PolarimetricCalibrationType:
         }
     )
     cross_talk_correction_flag: str = field(
-        metadata={"name": "crossTalkCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "crossTalkCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     cross_talk_list: CrossTalkList = field(
         metadata={
@@ -1360,7 +1487,13 @@ class ProcessingGainListType:
 
     processing_gain: list[FloatWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "processingGain", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "processingGain",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1430,7 +1563,12 @@ class RfiMitigationType:
         name = "rfiMitigationType"
 
     rfi_detection_flag: str = field(
-        metadata={"name": "rfiDetectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "rfiDetectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     rfi_mitigation_mode: RfiMitigationTypeRfiMitigationMode = field(
         metadata={
@@ -1584,7 +1722,12 @@ class L1ProductExportType:
         },
     )
     abs_max_zerror: float = field(
-        metadata={"name": "absMaxZError", "type": "Element", "namespace": "", "min_inclusive": -1.0}
+        metadata={
+            "name": "absMaxZError",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": -1.0,
+        }
     )
     abs_max_zerror_percentile: float = field(
         metadata={
@@ -1625,7 +1768,14 @@ class L1ProductExportType:
             "namespace": "",
         },
     )
-    block_size: int = field(metadata={"name": "blockSize", "type": "Element", "namespace": "", "min_inclusive": 1})
+    block_size: int = field(
+        metadata={
+            "name": "blockSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
+    )
     lut_range_decimation_factor_list: LutDecimationFactorListType = field(
         metadata={
             "name": "lutRangeDecimationFactorList",
@@ -1641,10 +1791,20 @@ class L1ProductExportType:
         },
     )
     lut_block_size: int = field(
-        metadata={"name": "lutBlockSize", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "lutBlockSize",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     lut_layers_completeness_flag: str = field(
-        metadata={"name": "lutLayersCompletenessFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "lutLayersCompletenessFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     l1a_ql_colour_coding_method: L1AcQlColourCodingMethodType = field(
         metadata={
@@ -1661,16 +1821,36 @@ class L1ProductExportType:
         },
     )
     ql_range_decimation_factor: int = field(
-        metadata={"name": "qlRangeDecimationFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlRangeDecimationFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_range_averaging_factor: int = field(
-        metadata={"name": "qlRangeAveragingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlRangeAveragingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_azimuth_decimation_factor: int = field(
-        metadata={"name": "qlAzimuthDecimationFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlAzimuthDecimationFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_azimuth_averaging_factor: int = field(
-        metadata={"name": "qlAzimuthAveragingFactor", "type": "Element", "namespace": "", "min_inclusive": 1}
+        metadata={
+            "name": "qlAzimuthAveragingFactor",
+            "type": "Element",
+            "namespace": "",
+            "min_inclusive": 1,
+        }
     )
     ql_absolute_scaling_factor_list: QlAbsoluteScalingFactorListType = field(
         metadata={
@@ -1696,7 +1876,13 @@ class L1AProcessingParametersListType:
 
     processing_parameters: list[L1AProcessingParametersType] = field(
         default_factory=list,
-        metadata={"name": "processingParameters", "type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
+        metadata={
+            "name": "processingParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 3,
+            "max_occurs": 3,
+        },
     )
     count: int = field(
         metadata={
@@ -1720,7 +1906,13 @@ class L1BProcessingParametersListType:
 
     processing_parameters: list[L1BProcessingParametersType] = field(
         default_factory=list,
-        metadata={"name": "processingParameters", "type": "Element", "namespace": "", "min_occurs": 3, "max_occurs": 3},
+        metadata={
+            "name": "processingParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 3,
+            "max_occurs": 3,
+        },
     )
     count: int = field(
         metadata={
@@ -1802,7 +1994,12 @@ class ThermalDenoisingType:
         name = "thermalDenoisingType"
 
     thermal_denoising_flag: str = field(
-        metadata={"name": "thermalDenoisingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "thermalDenoisingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     noise_parameters_source: InternalCalibrationSourceType = field(
         metadata={
@@ -1812,7 +2009,12 @@ class ThermalDenoisingType:
         },
     )
     noise_equivalent_echoes_flag: str = field(
-        metadata={"name": "noiseEquivalentEchoesFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "noiseEquivalentEchoesFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     noise_gain_list: NoiseGainListType = field(
         metadata={
@@ -1917,7 +2119,12 @@ class AzimuthCompressionType:
         },
     )
     azimuth_resampling_flag: str = field(
-        metadata={"name": "azimuthResamplingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "azimuthResamplingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     azimuth_resampling_frequency: FloatWithUnit = field(
         metadata={
@@ -1935,7 +2142,12 @@ class AzimuthCompressionType:
         }
     )
     azimuth_coregistration_flag: str = field(
-        metadata={"name": "azimuthCoregistrationFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "azimuthCoregistrationFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     filter_type: AzimuthCompressionTypeFilterType = field(
         metadata={
@@ -1998,7 +2210,12 @@ class MultilookType:
         },
     )
     detection_flag: str = field(
-        metadata={"name": "detectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "detectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 

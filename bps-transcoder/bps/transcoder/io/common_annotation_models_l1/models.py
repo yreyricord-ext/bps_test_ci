@@ -193,7 +193,13 @@ class NoiseSequenceListType:
         name = "noiseSequenceListType"
 
     noise_sequence: list[NoiseSequenceType] = field(
-        default_factory=list, metadata={"name": "noiseSequence", "type": "Element", "namespace": "", "max_occurs": 2}
+        default_factory=list,
+        metadata={
+            "name": "noiseSequence",
+            "type": "Element",
+            "namespace": "",
+            "max_occurs": 2,
+        },
     )
     polarisation: PolarisationType = field(
         metadata={
@@ -221,7 +227,8 @@ class PolarisationListType:
         name = "polarisationListType"
 
     polarisation: list[PolarisationType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4}
+        default_factory=list,
+        metadata={"type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
     )
     count: int = field(
         metadata={
@@ -248,7 +255,13 @@ class PowerRatioListType:
 
     power_ratio: list[PowerRatioType] = field(
         default_factory=list,
-        metadata={"name": "powerRatio", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 30},
+        metadata={
+            "name": "powerRatio",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 30,
+        },
     )
     polarisation: PolarisationType = field(
         metadata={
@@ -555,7 +568,12 @@ class AcquisitionInformationType:
         },
     )
     drift_phase_flag: str = field(
-        metadata={"name": "driftPhaseFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "driftPhaseFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     sensor_mode: SensorModeType = field(
         metadata={
@@ -891,7 +909,13 @@ class FirstLineSensingTimeListType:
 
     first_line_sensing_time: list[TimeTypeWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "firstLineSensingTime", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "firstLineSensingTime",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -925,7 +949,12 @@ class GeometryType:
         },
     )
     height_model_used_flag: str = field(
-        metadata={"name": "heightModelUsedFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "heightModelUsedFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     roll_bias: FloatWithUnit = field(
         metadata={
@@ -951,7 +980,13 @@ class InOutBandPowerRatioListType:
 
     power_ratio_list: list[PowerRatioListType] = field(
         default_factory=list,
-        metadata={"name": "powerRatioList", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "powerRatioList",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1065,10 +1100,20 @@ class InternalCalibrationSequenceType:
         },
     )
     relative_drift_valid_flag: str = field(
-        metadata={"name": "relativeDriftValidFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "relativeDriftValidFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     absolute_drift_valid_flag: str = field(
-        metadata={"name": "absoluteDriftValidFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "absoluteDriftValidFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     cross_correlation_bandwidth: FloatWithUnit = field(
         metadata={
@@ -1247,7 +1292,9 @@ class IonosphereCorrectionType:
             "namespace": "",
         },
     )
-    ionosphere_height_estimation_method_selected: IonosphereHeightEstimationMethodType = field(
+    ionosphere_height_estimation_method_selected: (
+        IonosphereHeightEstimationMethodType
+    ) = field(
         metadata={
             "name": "ionosphereHeightEstimationMethodSelected",
             "type": "Element",
@@ -1269,12 +1316,14 @@ class IonosphereCorrectionType:
             "pattern": r"(false)|(true)",
         }
     )
-    ionosphere_height_estimation_method_used: IonosphereHeightEstimationMethodType = field(
-        metadata={
-            "name": "ionosphereHeightEstimationMethodUsed",
-            "type": "Element",
-            "namespace": "",
-        },
+    ionosphere_height_estimation_method_used: IonosphereHeightEstimationMethodType = (
+        field(
+            metadata={
+                "name": "ionosphereHeightEstimationMethodUsed",
+                "type": "Element",
+                "namespace": "",
+            },
+        )
     )
     gaussian_filter_computation_flag: str = field(
         metadata={
@@ -1293,7 +1342,12 @@ class IonosphereCorrectionType:
         }
     )
     autofocus_shifts_applied: str = field(
-        metadata={"name": "autofocusShiftsApplied", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "autofocusShiftsApplied",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 
@@ -1312,7 +1366,13 @@ class LastLineSensingTimeListType:
 
     last_line_sensing_time: list[TimeTypeWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "lastLineSensingTime", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "lastLineSensingTime",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1337,7 +1397,13 @@ class NoiseGainListType:
 
     noise_gain: list[FloatWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "noiseGain", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "noiseGain",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1361,7 +1427,13 @@ class NoiseListType:
 
     noise_sequence_list: list[NoiseSequenceListType] = field(
         default_factory=list,
-        metadata={"name": "noiseSequenceList", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "noiseSequenceList",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1416,7 +1488,13 @@ class ProcessingGainListType:
 
     processing_gain: list[FloatWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "processingGain", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "processingGain",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1652,7 +1730,13 @@ class RawDataStatisticsListType:
 
     raw_data_statistics: list[RawDataStatisticsType] = field(
         default_factory=list,
-        metadata={"name": "rawDataStatistics", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "rawDataStatistics",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1676,7 +1760,13 @@ class RfiIsolatedFmreportListType:
 
     rfi_isolated_fmreport: list[RfiIsolatedFmreportType] = field(
         default_factory=list,
-        metadata={"name": "rfiIsolatedFMReport", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "rfiIsolatedFMReport",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1730,7 +1820,13 @@ class RfiTmreportListType:
 
     rfi_tmreport: list[RfiTmreportType] = field(
         default_factory=list,
-        metadata={"name": "rfiTMReport", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "rfiTMReport",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -1755,7 +1851,13 @@ class RxGainListType:
 
     rx_gain: list[FloatWithPolarisation] = field(
         default_factory=list,
-        metadata={"name": "rxGain", "type": "Element", "namespace": "", "min_occurs": 2, "max_occurs": 2},
+        metadata={
+            "name": "rxGain",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 2,
+            "max_occurs": 2,
+        },
     )
     count: int = field(
         metadata={
@@ -1915,7 +2017,12 @@ class CoordinateConversionListType:
 
     coordinate_conversion: list[CoordinateConversionType] = field(
         default_factory=list,
-        metadata={"name": "coordinateConversion", "type": "Element", "namespace": "", "max_occurs": 15},
+        metadata={
+            "name": "coordinateConversion",
+            "type": "Element",
+            "namespace": "",
+            "max_occurs": 15,
+        },
     )
     count: int = field(
         metadata={
@@ -1943,7 +2050,13 @@ class DcEstimateListType:
 
     dc_estimate: list[DcEstimateType] = field(
         default_factory=list,
-        metadata={"name": "dcEstimate", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 150},
+        metadata={
+            "name": "dcEstimate",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 150,
+        },
     )
     count: int = field(
         metadata={
@@ -1969,7 +2082,13 @@ class FmRateEstimatesListType:
 
     fm_rate_estimate: list[SlantRangePolynomialType] = field(
         default_factory=list,
-        metadata={"name": "fmRateEstimate", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 150},
+        metadata={
+            "name": "fmRateEstimate",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 150,
+        },
     )
     count: int = field(
         metadata={
@@ -1996,7 +2115,12 @@ class InternalCalibrationSequenceListType:
 
     internal_calibration_sequence: list[InternalCalibrationSequenceType] = field(
         default_factory=list,
-        metadata={"name": "internalCalibrationSequence", "type": "Element", "namespace": "", "max_occurs": 180},
+        metadata={
+            "name": "internalCalibrationSequence",
+            "type": "Element",
+            "namespace": "",
+            "max_occurs": 180,
+        },
     )
     polarisation: PolarisationType = field(
         metadata={
@@ -2182,13 +2306,28 @@ class ProcessingParametersType:
         },
     )
     raw_data_correction_flag: str = field(
-        metadata={"name": "rawDataCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "rawDataCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     rfi_detection_flag: str = field(
-        metadata={"name": "rfiDetectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "rfiDetectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     rfi_correction_flag: str = field(
-        metadata={"name": "rfiCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "rfiCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     rfi_mitigation_method: RfiMitigationMethodType = field(
         metadata={
@@ -2392,10 +2531,20 @@ class ProcessingParametersType:
         }
     )
     group_delay_correction_flag: str = field(
-        metadata={"name": "groupDelayCorrectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "groupDelayCorrectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     autofocus_flag: str = field(
-        metadata={"name": "autofocusFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "autofocusFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     autofocus_method: AutofocusMethodType = field(
         metadata={
@@ -2405,10 +2554,20 @@ class ProcessingParametersType:
         },
     )
     detection_flag: str = field(
-        metadata={"name": "detectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "detectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     thermal_denoising_flag: str = field(
-        metadata={"name": "thermalDenoisingFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "thermalDenoisingFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     noise_gain_list: NoiseGainListType = field(
         metadata={
@@ -2418,7 +2577,12 @@ class ProcessingParametersType:
         },
     )
     ground_projection_flag: str = field(
-        metadata={"name": "groundProjectionFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "groundProjectionFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
 
 
@@ -2437,7 +2601,13 @@ class QualityParametersListType:
 
     quality_parameters: list[QualityParametersType] = field(
         default_factory=list,
-        metadata={"name": "qualityParameters", "type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 4},
+        metadata={
+            "name": "qualityParameters",
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 4,
+        },
     )
     count: int = field(
         metadata={
@@ -2568,7 +2738,13 @@ class SwlListType:
         name = "swlListType"
 
     swl: list[StateType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 15}
+        default_factory=list,
+        metadata={
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 15,
+        },
     )
     count: int = field(
         metadata={
@@ -2593,7 +2769,13 @@ class SwpListType:
         name = "swpListType"
 
     swp: list[StateType] = field(
-        default_factory=list, metadata={"type": "Element", "namespace": "", "min_occurs": 1, "max_occurs": 15}
+        default_factory=list,
+        metadata={
+            "type": "Element",
+            "namespace": "",
+            "min_occurs": 1,
+            "max_occurs": 15,
+        },
     )
     count: int = field(
         metadata={
@@ -2795,10 +2977,20 @@ class InstrumentParametersType:
         },
     )
     preamble_flag: str = field(
-        metadata={"name": "preambleFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "preambleFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     postamble_flag: str = field(
-        metadata={"name": "postambleFlag", "type": "Element", "namespace": "", "pattern": r"(false)|(true)"}
+        metadata={
+            "name": "postambleFlag",
+            "type": "Element",
+            "namespace": "",
+            "pattern": r"(false)|(true)",
+        }
     )
     interleaved_calibration_flag: str = field(
         metadata={
@@ -2830,15 +3022,17 @@ class InternalCalibrationParametersListType:
     class Meta:
         name = "internalCalibrationParametersListType"
 
-    internal_calibration_sequence_list: list[InternalCalibrationSequenceListType] = field(
-        default_factory=list,
-        metadata={
-            "name": "internalCalibrationSequenceList",
-            "type": "Element",
-            "namespace": "",
-            "min_occurs": 1,
-            "max_occurs": 4,
-        },
+    internal_calibration_sequence_list: list[InternalCalibrationSequenceListType] = (
+        field(
+            default_factory=list,
+            metadata={
+                "name": "internalCalibrationSequenceList",
+                "type": "Element",
+                "namespace": "",
+                "min_occurs": 1,
+                "max_occurs": 4,
+            },
+        )
     )
     count: int = field(
         metadata={

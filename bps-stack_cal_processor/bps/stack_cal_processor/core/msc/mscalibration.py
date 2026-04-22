@@ -25,12 +25,16 @@ from bps.stack_cal_processor.configuration import (
     log_calibration_params,
 )
 from bps.stack_cal_processor.core.floating_precision import EstimationDType
-from bps.stack_cal_processor.core.interferometric_pairing import sequential_baseline_interferometric_pair_indices
+from bps.stack_cal_processor.core.interferometric_pairing import (
+    sequential_baseline_interferometric_pair_indices,
+)
 from bps.stack_cal_processor.core.msc.flattening import (
     apply_inplace_dsi_multithreaded,
     compensate_inplace_dsi_multithreaded,
 )
-from bps.stack_cal_processor.core.msc.ionocorrection import ionosphere_inplace_correction_multithreaded
+from bps.stack_cal_processor.core.msc.ionocorrection import (
+    ionosphere_inplace_correction_multithreaded,
+)
 from bps.stack_cal_processor.core.msc.ionoestimation import (
     IterativeInversionConf,
     LayerEstimationConf,
@@ -59,7 +63,9 @@ from bps.stack_cal_processor.core.msc.utils import (
     nanmean,
     run_multi_squint_iono_correction,
 )
-from bps.stack_cal_processor.core.msc.warping import apply_constant_azimuth_shifts_interp_inplace_multithreaded
+from bps.stack_cal_processor.core.msc.warping import (
+    apply_constant_azimuth_shifts_interp_inplace_multithreaded,
+)
 
 
 def multi_squint_calibration(
@@ -185,11 +191,15 @@ def multi_squint_calibration(
     azimuth_space_axis = compute_azimuth_space_axis(
         azimuth_sampling_step=stack_specs.azimuth_sampling_step,
         num_azimuths=num_azimuths,
-        satellite_ground_speed=stack_specs.satellite_ground_speeds[coreg_primary_image_index],
+        satellite_ground_speed=stack_specs.satellite_ground_speeds[
+            coreg_primary_image_index
+        ],
         dtype=estimation_dtypes.float_dtype,
     )
     slant_range_space_axis = compute_slant_range_space_axis(
-        range_sampling_start=stack_specs.range_sampling_starts[coreg_primary_image_index],
+        range_sampling_start=stack_specs.range_sampling_starts[
+            coreg_primary_image_index
+        ],
         range_sampling_step=stack_specs.range_sampling_step,
         num_ranges=num_ranges,
         dtype=estimation_dtypes.float_dtype,
@@ -204,7 +214,9 @@ def multi_squint_calibration(
 
     # Caching few quantities.
     wavelength = sp.constants.speed_of_light / stack_specs.central_frequency
-    satellite_ground_speed = stack_specs.satellite_ground_speeds[coreg_primary_image_index]
+    satellite_ground_speed = stack_specs.satellite_ground_speeds[
+        coreg_primary_image_index
+    ]
     azimuth_space_resolution = compute_azimuth_space_resolution(
         azimuth_space_step=np.diff(azimuth_space_axis[:2])[0],
         azimuth_sampling_step=stack_specs.azimuth_sampling_step,
@@ -214,8 +226,12 @@ def multi_squint_calibration(
     # Storage for the estimation output.
     coherence_checks = np.full((num_images,), None)
     low_resolution_switches = np.full((num_images,), False)
-    az_phase_slopes = np.zeros((num_images,), dtype=estimation_dtypes.float_dtype)  # [rad/px].
-    rg_phase_slopes = np.zeros((num_images,), dtype=estimation_dtypes.float_dtype)  # [rad/px].
+    az_phase_slopes = np.zeros(
+        (num_images,), dtype=estimation_dtypes.float_dtype
+    )  # [rad/px].
+    rg_phase_slopes = np.zeros(
+        (num_images,), dtype=estimation_dtypes.float_dtype
+    )  # [rad/px].
     ms_shift_outputs = np.full((num_images,), None)
     iono_estimation_outputs = np.full((num_images,), None)
     ionosphere_slant_range_space_axes = np.full((num_images,), None)
@@ -226,8 +242,10 @@ def multi_squint_calibration(
         # Compute the Multi-Squint coherence on the stack with only geometrical
         # coregistration in azimuth direction.
         bps_logger.info("Computing the MS-coherence matrix")
-        ms_coherence_conf = MultiSquintCoherenceEstimationConf.from_msc_high_res_ms_coherence_conf(
-            conf, azimuth_space_resolution
+        ms_coherence_conf = (
+            MultiSquintCoherenceEstimationConf.from_msc_high_res_ms_coherence_conf(
+                conf, azimuth_space_resolution
+            )
         )
         ms_coherence = compute_multisquint_coherence_multithreaded(
             image_p=stack[index_p][conf.polarization_index],
@@ -238,7 +256,9 @@ def multi_squint_calibration(
             dtypes=estimation_dtypes,
             max_num_threads=max_num_threads,
         )
-        bps_logger.debug("MS coherence shape (Naz,Nrg,Nf): (%d,%d,%d)", *ms_coherence.matrix.shape)
+        bps_logger.debug(
+            "MS coherence shape (Naz,Nrg,Nf): (%d,%d,%d)", *ms_coherence.matrix.shape
+        )
 
         # Check the coherence improvement wrt to the stack obtained by
         # coregistering via speckle-tracking also in alont-track direction. This
@@ -288,17 +308,24 @@ def multi_squint_calibration(
             )
             apply_inplace_centroid_correction(
                 mpol_image=stack_noshifts[index_s],
-                azimuth_frequency_centroid=ms_shift_outputs[index_s].azimuth_frequency_centroid,
+                azimuth_frequency_centroid=ms_shift_outputs[
+                    index_s
+                ].azimuth_frequency_centroid,
                 azimuth_space_axis=azimuth_space_axis,
             )
 
             # Possibly, re-compute the MS-coherence matrix at a lower resolution.
-            layer_estimation_conf = LayerEstimationConf.from_msc_high_resolution_conf(conf)
+            layer_estimation_conf = LayerEstimationConf.from_msc_high_resolution_conf(
+                conf
+            )
             low_resolution_switches[index_s] = (
-                nanmean(coherence_checks[index_s].average_ms_coherence) < conf.ms_coherence_low_res_threshold
+                nanmean(coherence_checks[index_s].average_ms_coherence)
+                < conf.ms_coherence_low_res_threshold
             )
             if low_resolution_switches[index_s]:
-                layer_estimation_conf = LayerEstimationConf.from_msc_low_resolution_conf(conf)
+                layer_estimation_conf = (
+                    LayerEstimationConf.from_msc_low_resolution_conf(conf)
+                )
                 ms_coherence_conf = MultiSquintCoherenceEstimationConf.from_msc_low_res_ms_coherence_conf(
                     conf, azimuth_space_resolution
                 )
@@ -325,9 +352,15 @@ def multi_squint_calibration(
                 azimuth_space_axis=azimuth_space_axis,
                 wavelength=wavelength,
                 model_inversion_conf=ModelInversionConf.from_msc_conf(conf),
-                iterative_inversion_iono_ranges_conf=IterativeInversionConf.from_msc_iono_range_estimation_conf(conf),
-                iterative_inversion_seed_conf=IterativeInversionConf.from_msc_iono_range_seeding_conf(conf),
-                iterative_inversion_propagate_conf=IterativeInversionConf.from_msc_iono_range_propagation_conf(conf),
+                iterative_inversion_iono_ranges_conf=IterativeInversionConf.from_msc_iono_range_estimation_conf(
+                    conf
+                ),
+                iterative_inversion_seed_conf=IterativeInversionConf.from_msc_iono_range_seeding_conf(
+                    conf
+                ),
+                iterative_inversion_propagate_conf=IterativeInversionConf.from_msc_iono_range_propagation_conf(
+                    conf
+                ),
                 layer_estimation_conf=layer_estimation_conf,
                 max_num_threads=max_num_threads,
             )
@@ -347,7 +380,9 @@ def multi_squint_calibration(
             )
 
             # Store the ionosphere space axes in slant-range direction for annotations.
-            ionosphere_slant_range_space_axes[index_s] = slant_range_space_axis[ms_coherence.range_indices]
+            ionosphere_slant_range_space_axes[index_s] = slant_range_space_axis[
+                ms_coherence.range_indices
+            ]
 
             # Update the stack with the iono-calibrated image.
             for image, image_iono_comp in zip(stack[index_s], stack_noshifts[index_s]):
@@ -355,15 +390,20 @@ def multi_squint_calibration(
 
         # Run the phase plane removal (final refinement).
         bps_logger.info("Estimating and the phase plane slopes")
-        az_phase_slopes[index_s], rg_phase_slopes[index_s] = estimate_phase_slopes_pairwise(
-            image_p=stack[index_p][conf.polarization_index],
-            image_s=stack[index_s][conf.polarization_index],
-            dtypes=estimation_dtypes,
-            coherence_window_size=coherence_window_size_px(
-                (conf.coherence_azimuth_window_size, conf.coherence_range_window_size),
-                azimuth_space_step=np.diff(azimuth_space_axis)[:2][0],
-                slant_range_space_step=np.diff(slant_range_space_axis)[:2][0],
-            ),
+        az_phase_slopes[index_s], rg_phase_slopes[index_s] = (
+            estimate_phase_slopes_pairwise(
+                image_p=stack[index_p][conf.polarization_index],
+                image_s=stack[index_s][conf.polarization_index],
+                dtypes=estimation_dtypes,
+                coherence_window_size=coherence_window_size_px(
+                    (
+                        conf.coherence_azimuth_window_size,
+                        conf.coherence_range_window_size,
+                    ),
+                    azimuth_space_step=np.diff(azimuth_space_axis)[:2][0],
+                    slant_range_space_step=np.diff(slant_range_space_axis)[:2][0],
+                ),
+            )
         )
         bps_logger.info(
             "Removing phase slopes [rad/px]: az=%.5f, rg=%.5f",

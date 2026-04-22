@@ -82,7 +82,9 @@ def translate_model_to_state_info(model: dict) -> BPSL1ProcessorStateInfo:
 
     completed_states = model[BPS_L1_COMPLETED_STATE_NAME]
 
-    return BPSL1ProcessorStateInfo(completed_step=translate_model_to_step(completed_states))
+    return BPSL1ProcessorStateInfo(
+        completed_step=translate_model_to_step(completed_states)
+    )
 
 
 def translate_model_to_bps_l1_processor_status(
@@ -92,6 +94,9 @@ def translate_model_to_bps_l1_processor_status(
 
     model_states = model.data[BPS_L1_STATUS_NAME]
 
-    states = [translate_model_to_state_info(state_info_model) for state_info_model in model_states]
+    states = [
+        translate_model_to_state_info(state_info_model)
+        for state_info_model in model_states
+    ]
 
     return BPSL1ProcessorStatus(states)

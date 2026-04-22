@@ -13,7 +13,9 @@ import numpy.typing as npt
 import scipy as sp
 from bps.common import bps_logger
 from bps.stack_cal_processor.configuration import StackCalConf
-from bps.stack_cal_processor.core.msc.mscoherence import MultiSquintCoherenceEstimationOutput
+from bps.stack_cal_processor.core.msc.mscoherence import (
+    MultiSquintCoherenceEstimationOutput,
+)
 from bps.stack_cal_processor.core.msc.utils import nanmean
 from bps.stack_cal_processor.core.utils import percentage_completed_msg
 
@@ -217,15 +219,24 @@ def apply_model_inversion_multithreaded(
     max_valid_azimuths = valid_azimuth_counts[seed_range]
 
     use_fallback_seed_range = (
-        max_valid_azimuths < model_inversion_conf.valid_azimuth_threshold * ms_coherence.azimuth_indices.size
+        max_valid_azimuths
+        < model_inversion_conf.valid_azimuth_threshold
+        * ms_coherence.azimuth_indices.size
     )
     if use_fallback_seed_range:
         bps_logger.debug("Falling back to mid range for seeding")
         seed_range = round(ms_coherence.range_indices.size / 2)
 
     # Select representative slices across the range dimension.
-    offset = round(ms_coherence.range_indices.size / layer_estimation_conf.robust_layer_estimation_nslices)
-    range_indices = np.full((layer_estimation_conf.robust_layer_estimation_nslices,), seed_range, dtype=np.int32)
+    offset = round(
+        ms_coherence.range_indices.size
+        / layer_estimation_conf.robust_layer_estimation_nslices
+    )
+    range_indices = np.full(
+        (layer_estimation_conf.robust_layer_estimation_nslices,),
+        seed_range,
+        dtype=np.int32,
+    )
     for i in range(1, layer_estimation_conf.robust_layer_estimation_nslices):
         range_indices[i] = (seed_range + i * offset) % ms_coherence.range_indices.size
 
@@ -320,17 +331,19 @@ def sequential_estimation(
 
     # Run the composite iterative inversion.
     bps_logger.info("Run the composite iterative inversion on seed range")
-    phi_iono_seed, _, layer_phases_seed, azimuth_iono_space_axis = composite_iterative_inversion(
-        ms_coherence_slice=ms_coherence.matrix[:, seed_range, :].T,
-        squint_axis=squint_axis,
-        azimuth_space_axis=azimuth_space_axis[ms_coherence.azimuth_indices],
-        ionospheric_ranges=ionospheric_ranges,
-        max_iono_range=seed_conf.max_iono_range,
-        max_iono_range_offset=seed_conf.max_iono_range_offset,
-        max_iterations_derivative=seed_conf.max_iterations_derivative,
-        max_iterations_projection=seed_conf.max_iterations_projection,
-        convergence_threshold_derivative=seed_conf.convergence_threshold_derivative,
-        convergence_threshold_projection=seed_conf.convergence_threshold_projection,
+    phi_iono_seed, _, layer_phases_seed, azimuth_iono_space_axis = (
+        composite_iterative_inversion(
+            ms_coherence_slice=ms_coherence.matrix[:, seed_range, :].T,
+            squint_axis=squint_axis,
+            azimuth_space_axis=azimuth_space_axis[ms_coherence.azimuth_indices],
+            ionospheric_ranges=ionospheric_ranges,
+            max_iono_range=seed_conf.max_iono_range,
+            max_iono_range_offset=seed_conf.max_iono_range_offset,
+            max_iterations_derivative=seed_conf.max_iterations_derivative,
+            max_iterations_projection=seed_conf.max_iterations_projection,
+            convergence_threshold_derivative=seed_conf.convergence_threshold_derivative,
+            convergence_threshold_projection=seed_conf.convergence_threshold_projection,
+        )
     )
 
     # Prepare the output.
@@ -370,7 +383,9 @@ def sequential_estimation(
         # Pre-align current row to previous
         residual_data = current_slice * np.exp(-1j * phi_iono_prev, dtype=complex_dtype)
         phi_targ_initial = np.angle(np.mean(residual_data, axis=0))
-        residual_data = residual_data * np.exp(-1j * phi_targ_initial, dtype=complex_dtype)
+        residual_data = residual_data * np.exp(
+            -1j * phi_targ_initial, dtype=complex_dtype
+        )
 
         # Perform delta inversion
         if method == "derivative":
@@ -406,9 +421,15 @@ def sequential_estimation(
 
         # Log every 10%.
         if completed % round(propagation_indices.size / 10) == 0:
-            bps_logger.info(percentage_completed_msg(completed, total=propagation_indices.size))
+            bps_logger.info(
+                percentage_completed_msg(completed, total=propagation_indices.size)
+            )
 
-    bps_logger.info(percentage_completed_msg(propagation_indices.size, total=propagation_indices.size))
+    bps_logger.info(
+        percentage_completed_msg(
+            propagation_indices.size, total=propagation_indices.size
+        )
+    )
 
     return IonosphereEstimationOutput(
         azimuth_iono_space_axis=azimuth_iono_space_axis,
@@ -471,7 +492,9 @@ def estimate_ionospheric_ranges_multithreaded(
     ).tolist()
 
     # Fixed max-ionospheric range.
-    max_iono_range = np.max(iono_range_candidates) + iterative_inversion_conf.max_iono_range_offset
+    max_iono_range = (
+        np.max(iono_range_candidates) + iterative_inversion_conf.max_iono_range_offset
+    )
 
     # Run the iterative selection.
     niter = 0
@@ -503,7 +526,9 @@ def estimate_ionospheric_ranges_multithreaded(
                         convergence_threshold_derivative=iterative_inversion_conf.convergence_threshold_derivative,
                         convergence_threshold_projection=iterative_inversion_conf.convergence_threshold_projection,
                     )
-                    residual = ms_coherence_slice * np.exp(-1j * (iono_phase + iono_target_phase), dtype=complex_dtype)
+                    residual = ms_coherence_slice * np.exp(
+                        -1j * (iono_phase + iono_target_phase), dtype=complex_dtype
+                    )
                     if not np.all(np.isnan(residual)):
                         return nanmean(residual.real)
                     return 0
@@ -519,7 +544,9 @@ def estimate_ionospheric_ranges_multithreaded(
             scores[i] = total_score / ms_coherence_samples.shape[1]
 
             if (i + 1) % int(len(iono_range_candidates) / 10) == 0:
-                bps_logger.info(percentage_completed_msg(i + 1, total=len(iono_range_candidates)))
+                bps_logger.info(
+                    percentage_completed_msg(i + 1, total=len(iono_range_candidates))
+                )
 
         # Select the best candidate.
         argmax_score = np.nanargmax(scores)
@@ -635,32 +662,40 @@ def composite_iterative_inversion(
     complex_dtype = ms_coherence_slice.dtype
 
     # Run the derivative based initialization.
-    phi_iono_der, _, layer_phi_der, azimuth_iono_space_axis = ionospheric_iterative_inversion_derivative(
-        ms_coherence_slice=ms_coherence_slice,
-        squint_axis=squint_axis,
-        azimuth_space_axis=azimuth_space_axis,
-        ionospheric_ranges=ionospheric_ranges,
-        max_iterations=max_iterations_derivative,
-        convergence_threshold=convergence_threshold_derivative,
-        max_iono_range_offset=max_iono_range_offset,
-        max_iono_range=max_iono_range,
+    phi_iono_der, _, layer_phi_der, azimuth_iono_space_axis = (
+        ionospheric_iterative_inversion_derivative(
+            ms_coherence_slice=ms_coherence_slice,
+            squint_axis=squint_axis,
+            azimuth_space_axis=azimuth_space_axis,
+            ionospheric_ranges=ionospheric_ranges,
+            max_iterations=max_iterations_derivative,
+            convergence_threshold=convergence_threshold_derivative,
+            max_iono_range_offset=max_iono_range_offset,
+            max_iono_range=max_iono_range,
+        )
     )
 
     # Compute the residual.
-    residual_coherence = ms_coherence_slice * np.exp(-1j * phi_iono_der, dtype=complex_dtype)
+    residual_coherence = ms_coherence_slice * np.exp(
+        -1j * phi_iono_der, dtype=complex_dtype
+    )
     intermediate_phi_tgt = np.angle(nanmean(residual_coherence, axis=0))
-    residual_coherence = residual_coherence * np.exp(-1j * intermediate_phi_tgt, dtype=complex_dtype)
+    residual_coherence = residual_coherence * np.exp(
+        -1j * intermediate_phi_tgt, dtype=complex_dtype
+    )
 
     # Projection-based refinement.
-    phi_iono_res, phi_tgt_res, layer_phi_res, _ = ionospheric_iterative_inversion_projection(
-        ms_coherence_slice=residual_coherence,
-        squint_axis=squint_axis,
-        azimuth_space_axis=azimuth_space_axis,
-        ionospheric_ranges=ionospheric_ranges,
-        max_iterations=max_iterations_projection,
-        convergence_threshold=convergence_threshold_projection,
-        max_iono_range_offset=max_iono_range_offset,
-        max_iono_range=max_iono_range,
+    phi_iono_res, phi_tgt_res, layer_phi_res, _ = (
+        ionospheric_iterative_inversion_projection(
+            ms_coherence_slice=residual_coherence,
+            squint_axis=squint_axis,
+            azimuth_space_axis=azimuth_space_axis,
+            ionospheric_ranges=ionospheric_ranges,
+            max_iterations=max_iterations_projection,
+            convergence_threshold=convergence_threshold_projection,
+            max_iono_range_offset=max_iono_range_offset,
+            max_iono_range=max_iono_range,
+        )
     )
 
     return (
@@ -749,7 +784,9 @@ def ionospheric_iterative_inversion_derivative(
     if max_iono_range is None:
         max_iono_range = np.max(ionospheric_ranges) + max_iono_range_offset
 
-    filter_length_smp = round(2 * max_iono_range * np.max(np.abs(squint_axis)) / azimuth_space_step)  # [px].
+    filter_length_smp = round(
+        2 * max_iono_range * np.max(np.abs(squint_axis)) / azimuth_space_step
+    )  # [px].
 
     # Compute the along-track axis at the ionospheric height.
     x0 = azimuth_space_axis[0] - filter_length_smp * azimuth_space_step
@@ -792,7 +829,9 @@ def ionospheric_iterative_inversion_derivative(
                 y_points=Xq,
             ).astype(complex_dtype)
 
-            ms_coherence_grad = ms_coherence_interp[1:, :] * np.conj(ms_coherence_interp[:-1, :])
+            ms_coherence_grad = ms_coherence_interp[1:, :] * np.conj(
+                ms_coherence_interp[:-1, :]
+            )
             ms_coherence_grad[np.all(np.isnan(ms_coherence_grad), axis=1)] = 0.0
             ms_coherence_grad = np.nan_to_num(
                 nanmean(ms_coherence_grad, axis=1),
@@ -801,7 +840,9 @@ def ionospheric_iterative_inversion_derivative(
                 neginf=0,
             )
 
-            delta_iono_phase = np.cumsum(np.concatenate(([0], np.angle(ms_coherence_grad))))
+            delta_iono_phase = np.cumsum(
+                np.concatenate(([0], np.angle(ms_coherence_grad)))
+            )
             layer_phases_loop[k, :] += delta_iono_phase
 
             ms_coherence_delta = sp.interpolate.interp1d(
@@ -828,7 +869,9 @@ def ionospheric_iterative_inversion_derivative(
         )
 
     ionosphere_phasors = np.exp(1j * ms_iono_phases, dtype=complex_dtype)
-    target_phases = np.angle(nanmean(ms_coherence_slice * np.conj(ionosphere_phasors), axis=0))
+    target_phases = np.angle(
+        nanmean(ms_coherence_slice * np.conj(ionosphere_phasors), axis=0)
+    )
     layer_phases = layer_phases.T
 
     return ms_iono_phases, target_phases, layer_phases, azimuth_iono_space_axis
@@ -911,7 +954,9 @@ def ionospheric_iterative_inversion_projection(
     if max_iono_range is None:
         max_iono_range = np.max(ionospheric_ranges) + max_iono_range_offset
 
-    filter_length_smp = round(2 * max_iono_range * np.max(np.abs(squint_axis)) / azimuth_space_step)  # [px].
+    filter_length_smp = round(
+        2 * max_iono_range * np.max(np.abs(squint_axis)) / azimuth_space_step
+    )  # [px].
 
     # Compute the along-track axis at the ionospheric height.
     x0 = azimuth_space_axis[0] - filter_length_smp * azimuth_space_step
@@ -925,7 +970,9 @@ def ionospheric_iterative_inversion_projection(
 
     inversion_ionospheric_ranges = [0.0, *ionospheric_ranges]
     layer_phases = np.zeros((len(inversion_ionospheric_ranges), nx), dtype=float_dtype)
-    layer_phases_loop = np.zeros((len(inversion_ionospheric_ranges), nx), dtype=float_dtype)
+    layer_phases_loop = np.zeros(
+        (len(inversion_ionospheric_ranges), nx), dtype=float_dtype
+    )
 
     # Start the iterative optimization.
     ms_coherence = np.copy(ms_coherence_slice)
@@ -988,7 +1035,9 @@ def ionospheric_iterative_inversion_projection(
         )
 
     ionosphere_phasors = np.exp(1j * ms_iono_phases, dtype=complex_dtype)
-    target_phases = np.angle(nanmean(ms_coherence_slice * np.conj(ionosphere_phasors), axis=0))
+    target_phases = np.angle(
+        nanmean(ms_coherence_slice * np.conj(ionosphere_phasors), axis=0)
+    )
     layer_phases = layer_phases.T
 
     return ms_iono_phases, target_phases, layer_phases[:, 1:], azimuth_iono_space_axis
