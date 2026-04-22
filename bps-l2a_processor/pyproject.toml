@@ -54,3 +54,17 @@ only-include = ["bps"]
 
 [tool.hatch.build.targets.wheel]
 only-include = ["bps"]
+
+# Ruff (pre-commit resolves this for files under bps-l2a_processor/)
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [
+  "**/recipe/**",
+  "**/aux_pp2_*_models/**",
+  "**/_generated/**",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"**/__init__.py" = ["F401"] # re-exports (xsdata and similar)
+"bps/l2a_processor/ground_cancellation.py" = ["F841"]

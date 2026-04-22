@@ -8,6 +8,8 @@ repos:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
+        # Conda: recipe/meta.yaml is Jinja2-templated, not parseable as plain YAML
+        exclude: "recipe/meta\\.yaml$"
       - id: check-added-large-files
         args: [ "--maxkb=10240" ]
       - id: check-merge-conflict
@@ -30,7 +32,8 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies: [ types-PyYAML ]
-        exclude: "^(tests/|docs/)"
+        # Align with [tool.mypy] in root pyproject.toml: duplicate noxfile modules, generated paths
+        exclude: "^(tests/|docs/|.*/test/|.*/tests/|.*noxfile\\.py$|.*/recipe/|.*/aux_pp2_.*_models/)"
 
   - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0
