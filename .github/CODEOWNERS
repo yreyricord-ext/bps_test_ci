@@ -1,0 +1,74 @@
+# ------------------------------------------------------------------------------
+# BIOMASS BPS — Code Owners
+# SPDX-FileCopyrightText: 2026 European Space Agency (ESA)
+# SPDX-License-Identifier: Apache-2.0
+#
+# Rules:
+#   - Last matching line wins.
+#   - Only users with WRITE access can be code owners.
+#   - Personal repos accept @usernames only (no @org/team syntax).
+#   - Replace handles below with real GitHub usernames before enforcing.
+# ------------------------------------------------------------------------------
+
+# ---- Catch-all: Core Maintainer reviews anything not matched below -----------
+*                                       @yreyricord
+
+# ---- CI / CD / repo governance -----------------------------------------------
+/.github/                               @yreyricord
+/.github/workflows/                     @yreyricord
+/.github/CODEOWNERS                     @yreyricord
+/.github/dependabot.yml                 @yreyricord
+/.github/PULL_REQUEST_TEMPLATE.md       @yreyricord
+/.pre-commit-config.yaml                @yreyricord
+/REUSE.toml                             @yreyricord
+/LICENSES/                              @yreyricord
+/pyproject.toml                         @yreyricord
+/ruff.toml                              @yreyricord
+/noxfile.py                             @yreyricord
+/.gitignore                             @yreyricord
+/.secrets.baseline                      @yreyricord
+
+# ---- Shared libraries --------------------------------------------------------
+/bps-common/                            @yreyricord @yreyricord-sme
+/bps-task-tables/                       @yreyricord @yreyricord-sme
+/bps-transcoder/                        @yreyricord @yreyricord-sme
+
+# ---- L1 processors (SME review required) ------------------------------------
+/bps-l1_binaries/                       @yreyricord @yreyricord-sme
+/bps-l1_core_processor/                 @yreyricord @yreyricord-sme
+/bps-l1_framing_processor/              @yreyricord @yreyricord-sme
+/bps-l1_pre_processor/                  @yreyricord @yreyricord-sme
+/bps-l1_processor/                      @yreyricord @yreyricord-sme
+
+# ---- L2 processors (SME review required) ------------------------------------
+/bps-l2a_processor/                     @yreyricord @yreyricord-sme
+/bps-l2b_agb_processor/                 @yreyricord @yreyricord-sme
+/bps-l2b_fd_processor/                  @yreyricord @yreyricord-sme
+/bps-l2b_fh_processor/                  @yreyricord @yreyricord-sme
+
+# ---- Stack processors (SME review required) ---------------------------------
+/bps-stack_binaries/                    @yreyricord @yreyricord-sme
+/bps-stack_cal_processor/               @yreyricord @yreyricord-sme
+/bps-stack_coreg_processor/             @yreyricord @yreyricord-sme
+/bps-stack_pre_processor/               @yreyricord @yreyricord-sme
+/bps-stack_processor/                   @yreyricord @yreyricord-sme
+
+# ---- Container / packaging ---------------------------------------------------
+/bps-dockerfiles/                       @yreyricord
+
+# ---- Tests -------------------------------------------------------------------
+/test/                                  @yreyricord
+**/tests/unit/                          @yreyricord
+**/tests/integration/                   @yreyricord @yreyricord-sme
+**/tests/fixtures/                      @yreyricord @yreyricord-sme
+
+# ---- Documentation -----------------------------------------------------------
+/README.md                              @yreyricord
+/CREDITS.md                             @yreyricord
+/LICENSE.md                             @yreyricord
+**/docs/                                @yreyricord
+**/docs/science/                        @yreyricord @yreyricord-sme
+
+# ---- Scripts & schemas -------------------------------------------------------
+/scripts/                               @yreyricord
+/xsd/                                   @yreyricord @yreyricord-sme
