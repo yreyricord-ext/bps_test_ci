@@ -1,0 +1,314 @@
+# SPDX-FileCopyrightText: 2026 European Space Agency (ESA)
+#
+# SPDX-License-Identifier: Apache-2.0
+---
+name: SME Gate
+
+# ──────────────────────────────────────────────────────────────────────────────
+# CI-Gated SME Escalation with Quick Non-Regression Test
+#
+# Every PR runs a fast non-regression smoke test (small dataset, < 2 min).
+#   - Quick regression PASSES + no tier label + base≠main → auto-pass (SME quiet)
+#   - Quick regression FAILS (any tier)                    → SME must review
+#   - Tier 1+ label present (regardless of test result)    → SME must review
+#   - PR targeting main (release gate)                     → SME must review
+#
+# Tier 1+ PRs additionally trigger the full V2/V3 non-regression suite
+# (tier2-v3.yml), which runs on a larger dataset.
+#
+# Creates a commit status "SME Gate" — add it as a required check in rulesets.
+# ──────────────────────────────────────────────────────────────────────────────
+
+on:
+  pull_request:
+    types: [opened, labeled, unlabeled, synchronize, reopened]
+  pull_request_review:
+    types: [submitted]
+  workflow_run:
+    workflows: ["CI · Tier 2 / V3 · Scientific Regression"]
+    types: [completed]
+
+env:
+  # ── Configuration ──────────────────────────────────────────────────────────
+  # Change these when promoting to the BioPAL/BPS production repository.
+  SME_LOGIN: yreyricord-sme
+  TIER_LABELS: "tier:1,tier:2,tier:3"
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+jobs:
+  # ──────────────────────────────────────────────────────────────────────────
+  # quick-regression — fast non-regression test on a small dataset
+  # Runs on every PR push / label change. ~1-2 min.
+  # ──────────────────────────────────────────────────────────────────────────
+  quick-regression:
+    name: SME Gate · Quick Non-Regression
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    outputs:
+      passed: ${{ steps.test.outputs.passed }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          pip install pytest
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click 2>/dev/null || true
+
+      - name: Run quick non-regression smoke
+        id: test
+        run: |
+          # Look for quick-regression / smoke tests anywhere in the repo
+          TEST_PATHS=$(find . -type d \( -name "smoke" -o -name "quick_regression" \) \
+            -path "*/tests/*" -not -path "./.git/*" 2>/dev/null | tr '\n' ' ')
+
+          if [ -z "$TEST_PATHS" ]; then
+            echo "::notice::No tests/smoke/ or tests/quick_regression/ directory found — running in stub mode (pass)."
+            echo "No quick-regression tests found — stub mode."
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Running quick non-regression on: $TEST_PATHS"
+          if pytest $TEST_PATHS -v -m "smoke or quick_regression or regression" \
+            --tb=short -p no:cacheprovider --timeout=120 2>&1; then
+            echo "passed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "passed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload quick-regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sme-gate-quick-regression-${{ github.event.pull_request.number }}
+          path: |
+            quick-regression-results.xml
+          if-no-files-found: ignore
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # evaluate — decides whether SME must review, based on:
+  #   - quick-regression result (passed/failed)
+  #   - tier labels (tier:1, tier:2, tier:3)
+  #   - base branch (main = always require SME)
+  # ──────────────────────────────────────────────────────────────────────────
+  evaluate:
+    name: SME Gate · Evaluate
+    if: github.event_name == 'pull_request'
+    needs: quick-regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate SME requirement
+        uses: actions/github-script@v7
+        env:
+          SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
+          TIER_LABELS_VAR: ${{ env.TIER_LABELS }}
+          REGRESSION_PASSED: ${{ needs.quick-regression.outputs.passed }}
+        with:
+          script: |
+            const smeLogin   = process.env.SME_LOGIN_VAR;
+            const tierLabels  = process.env.TIER_LABELS_VAR.split(',');
+            const regrPassed  = process.env.REGRESSION_PASSED === 'true';
+
+            const pr         = context.payload.pull_request;
+            const prNumber   = pr.number;
+            const headSha    = pr.head.sha;
+            const baseBranch = pr.base.ref;
+            const labels     = pr.labels.map(l => l.name);
+
+            // ── Decision logic ────────────────────────────────────────────
+            const hasTierLabel   = labels.some(l => tierLabels.includes(l));
+            const isReleasePR    = baseBranch === 'main';
+            const regressionFail = !regrPassed;
+            const needsSME       = hasTierLabel || isReleasePR || regressionFail;
+
+            core.info(`PR #${prNumber} | base=${baseBranch} | labels=[${labels}]`);
+            core.info(`Tier label: ${hasTierLabel} | Release: ${isReleasePR} | Regression passed: ${regrPassed}`);
+            core.info(`SME required: ${needsSME}`);
+
+            // ── Build description ─────────────────────────────────────────
+            let reason = '';
+            if (regressionFail)   reason = 'Quick regression FAILED';
+            else if (hasTierLabel) reason = 'Tier 1+ label present';
+            else if (isReleasePR)  reason = 'Release PR (base=main)';
+
+            // ── Tier 0 + regression green → auto-pass ─────────────────────
+            if (!needsSME) {
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha: headSha,
+                state: 'success',
+                context: 'SME Gate',
+                description: 'Quick regression passed — no SME review required',
+                target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${prNumber}`
+              });
+              core.info('SME Gate auto-passed (Tier 0 + regression green)');
+              return;
+            }
+
+            // ── SME required — set pending ────────────────────────────────
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: headSha,
+              state: 'pending',
+              context: 'SME Gate',
+              description: reason + ' — waiting for ' + smeLogin,
+              target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${prNumber}`
+            });
+
+            // Auto-request SME review
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: prNumber,
+                reviewers: [smeLogin]
+              });
+              core.info('Review requested from ' + smeLogin);
+            } catch (e) {
+              core.warning('Could not request ' + smeLogin + ': ' + e.message);
+            }
+
+            core.info('SME Gate pending — ' + reason);
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # review-check — runs when someone submits a review
+  # Re-evaluates whether SME has approved → flips status to success
+  # Does NOT re-run tests (uses last known regression result)
+  # ──────────────────────────────────────────────────────────────────────────
+  review-check:
+    name: SME Gate · Review Check
+    if: github.event_name == 'pull_request_review'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check SME approval
+        uses: actions/github-script@v7
+        env:
+          SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
+          TIER_LABELS_VAR: ${{ env.TIER_LABELS }}
+        with:
+          script: |
+            const smeLogin  = process.env.SME_LOGIN_VAR;
+            const tierLabels = process.env.TIER_LABELS_VAR.split(',');
+
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.warning('No PR context in review event — skipping.');
+              return;
+            }
+
+            const prNumber   = pr.number;
+            const headSha    = pr.head.sha;
+            const baseBranch = pr.base.ref;
+            const labels     = pr.labels.map(l => l.name);
+
+            const hasTierLabel = labels.some(l => tierLabels.includes(l));
+            const isReleasePR  = baseBranch === 'main';
+
+            // If this is a Tier 0 PR on develop with no pending gate, skip
+            // (the evaluate job already auto-passed it)
+            if (!hasTierLabel && !isReleasePR) {
+              core.info('Tier 0 PR — review-check is a no-op (evaluate handles it)');
+              return;
+            }
+
+            // Check if SME has approved
+            const { data: reviews } = await github.rest.pulls.listReviews({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: prNumber
+            });
+
+            const smeApproved = reviews.some(
+              r => r.user.login === smeLogin && r.state === 'APPROVED'
+            );
+
+            if (smeApproved) {
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha: headSha,
+                state: 'success',
+                context: 'SME Gate',
+                description: smeLogin + ' approved — gate passed',
+                target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${prNumber}`
+              });
+              core.info('SME Gate passed — ' + smeLogin + ' approved');
+            } else {
+              core.info('Review submitted but not an SME approval — gate unchanged');
+            }
+
+  # ──────────────────────────────────────────────────────────────────────────
+  # non-regression-escalation — fires when V2/V3 full suite FAILS
+  # Overrides SME Gate to pending even if quick-regression passed earlier.
+  # ──────────────────────────────────────────────────────────────────────────
+  non-regression-escalation:
+    name: SME Gate · Full Non-Regression Escalation
+    if: >
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Escalate to SME on full non-regression failure
+        uses: actions/github-script@v7
+        env:
+          SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
+        with:
+          script: |
+            const smeLogin   = process.env.SME_LOGIN_VAR;
+            const run        = context.payload.workflow_run;
+            const headSha    = run.head_sha;
+            const headBranch = run.head_branch;
+            const headOwner  = run.head_repository.owner.login;
+
+            core.info('Full non-regression FAILED on ' + headBranch + ' (' + headSha + ')');
+
+            // Find the open PR for this branch
+            const { data: prs } = await github.rest.pulls.list({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              head: headOwner + ':' + headBranch
+            });
+
+            if (prs.length === 0) {
+              core.info('No open PR found — skipping escalation');
+              return;
+            }
+
+            const pr = prs[0];
+            core.info('Escalating PR #' + pr.number + ' to ' + smeLogin);
+
+            // Override SME Gate to pending
+            await github.rest.repos.createCommitStatus({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              sha: pr.head.sha,
+              state: 'pending',
+              context: 'SME Gate',
+              description: 'Full non-regression FAILED — ' + smeLogin + ' review required',
+              target_url: 'https://github.com/' + context.repo.owner + '/' + context.repo.repo + '/actions/runs/' + run.id
+            });
+
+            // Request SME review
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: pr.number,
+                reviewers: [smeLogin]
+              });
+              core.info(smeLogin + ' requested due to full regression failure');
+            } catch (e) {
+              core.warning('Could not request review: ' + e.message);
+            }
