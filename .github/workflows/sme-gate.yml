@@ -32,7 +32,10 @@ env:
   # ── Configuration ──────────────────────────────────────────────────────────
   # Change these when promoting to the BioPAL/BPS production repository.
   SME_LOGIN: yreyricord-sme
-  TIER_LABELS: "tier:1,tier:2,tier:3"
+  # Labels that trigger mandatory SME review
+  SME_TIER_LABELS: "tier:1,tier:2,tier:3"
+  # All valid tier labels (including tier:0). PR must have exactly one.
+  ALL_TIER_LABELS: "tier:0,tier:1,tier:2,tier:3"
 
 permissions:
   contents: read
@@ -110,13 +113,15 @@ jobs:
         uses: actions/github-script@v7
         env:
           SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
-          TIER_LABELS_VAR: ${{ env.TIER_LABELS }}
+          SME_TIER_LABELS_VAR: ${{ env.SME_TIER_LABELS }}
+          ALL_TIER_LABELS_VAR: ${{ env.ALL_TIER_LABELS }}
           REGRESSION_PASSED: ${{ needs.quick-regression.outputs.passed }}
         with:
           script: |
-            const smeLogin   = process.env.SME_LOGIN_VAR;
-            const tierLabels  = process.env.TIER_LABELS_VAR.split(',');
-            const regrPassed  = process.env.REGRESSION_PASSED === 'true';
+            const smeLogin      = process.env.SME_LOGIN_VAR;
+            const smeTierLabels = process.env.SME_TIER_LABELS_VAR.split(',');
+            const allTierLabels = process.env.ALL_TIER_LABELS_VAR.split(',');
+            const regrPassed    = process.env.REGRESSION_PASSED === 'true';
 
             const pr         = context.payload.pull_request;
             const prNumber   = pr.number;
@@ -124,21 +129,38 @@ jobs:
             const baseBranch = pr.base.ref;
             const labels     = pr.labels.map(l => l.name);
 
-            // ── Decision logic ────────────────────────────────────────────
-            const hasTierLabel   = labels.some(l => tierLabels.includes(l));
+            core.info(`PR #${prNumber} | base=${baseBranch} | labels=[${labels}]`);
+
+            // ── Step 1: require a tier label ──────────────────────────────
+            const tierLabelsOnPR = labels.filter(l => allTierLabels.includes(l));
+            if (tierLabelsOnPR.length === 0) {
+              await github.rest.repos.createCommitStatus({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                sha: headSha,
+                state: 'failure',
+                context: 'SME Gate',
+                description: 'Missing tier label — add tier:0, tier:1, tier:2, or tier:3',
+                target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${prNumber}`
+              });
+              core.setFailed('No tier label found. Add one of: ' + allTierLabels.join(', '));
+              return;
+            }
+
+            // ── Step 2: decision logic ────────────────────────────────────
+            const hasSMETier     = labels.some(l => smeTierLabels.includes(l));
             const isReleasePR    = baseBranch === 'main';
             const regressionFail = !regrPassed;
-            const needsSME       = hasTierLabel || isReleasePR || regressionFail;
+            const needsSME       = hasSMETier || isReleasePR || regressionFail;
 
-            core.info(`PR #${prNumber} | base=${baseBranch} | labels=[${labels}]`);
-            core.info(`Tier label: ${hasTierLabel} | Release: ${isReleasePR} | Regression passed: ${regrPassed}`);
+            core.info(`SME tier: ${hasSMETier} | Release: ${isReleasePR} | Regression passed: ${regrPassed}`);
             core.info(`SME required: ${needsSME}`);
 
             // ── Build description ─────────────────────────────────────────
             let reason = '';
-            if (regressionFail)   reason = 'Quick regression FAILED';
-            else if (hasTierLabel) reason = 'Tier 1+ label present';
-            else if (isReleasePR)  reason = 'Release PR (base=main)';
+            if (regressionFail)  reason = 'Quick regression FAILED';
+            else if (hasSMETier) reason = 'Tier 1+ label present (' + tierLabelsOnPR.join(', ') + ')';
+            else if (isReleasePR) reason = 'Release PR (base=main)';
 
             // ── Tier 0 + regression green → auto-pass ─────────────────────
             if (!needsSME) {
@@ -148,10 +170,10 @@ jobs:
                 sha: headSha,
                 state: 'success',
                 context: 'SME Gate',
-                description: 'Quick regression passed — no SME review required',
+                description: 'tier:0 + quick regression passed — no SME review required',
                 target_url: `https://github.com/${context.repo.owner}/${context.repo.repo}/pull/${prNumber}`
               });
-              core.info('SME Gate auto-passed (Tier 0 + regression green)');
+              core.info('SME Gate auto-passed (tier:0 + regression green)');
               return;
             }
 
@@ -195,7 +217,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
-          TIER_LABELS_VAR: ${{ env.TIER_LABELS }}
+          TIER_LABELS_VAR: ${{ env.SME_TIER_LABELS }}
         with:
           script: |
             const smeLogin  = process.env.SME_LOGIN_VAR;
