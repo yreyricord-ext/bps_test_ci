@@ -8,6 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 
 This project owes its success to the following people and organizations:
 
+- ESA BIOMASS Mission Team
+
 
 ## Third-party Libraries
 
