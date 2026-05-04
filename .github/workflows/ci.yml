@@ -210,3 +210,4 @@ jobs:
       - name: All V0 checks passed
         run: echo "V0 gate green — merge to develop allowed if DCO also passes."
 # CI fix
+# governance fix
