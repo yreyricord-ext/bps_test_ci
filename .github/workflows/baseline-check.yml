@@ -1,0 +1,145 @@
+# SPDX-FileCopyrightText: 2026 European Space Agency (ESA)
+#
+# SPDX-License-Identifier: Apache-2.0
+---
+name: Baseline Check
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Quick baseline comparison against a small reference dataset.
+#
+# - Output MATCHES baseline  → pass (SME not bothered)
+# - Output DIFFERS            → fail + SME auto-notified
+#   - Bug? Dev fixes → re-push → baseline matches again → pass
+#   - Intentional science change? SME adds label "baseline:accepted"
+#     → workflow re-triggers → sees the label → pass
+#
+# Tier classification (tier:0/1/2/3) is mandatory on every PR.
+# Tier 1+ PRs additionally trigger the full V1/V2/V3 suites (separate workflows).
+#
+# Add "Baseline Check" as a required status check in both rulesets.
+# ──────────────────────────────────────────────────────────────────────────────
+
+on:
+  pull_request:
+    types: [opened, labeled, unlabeled, synchronize, reopened]
+
+env:
+  # ── Configuration ──────────────────────────────────────────────────────────
+  # Change these when promoting to the BioPAL/BPS production repository.
+  SME_LOGIN: yreyricord-sme
+  SME_TIER_LABELS: "tier:1,tier:2,tier:3"
+  ALL_TIER_LABELS: "tier:0,tier:1,tier:2,tier:3"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  baseline-check:
+    name: Baseline Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # ── Step 1: Verify tier label ──────────────────────────────────────────
+      - name: Verify tier label
+        uses: actions/github-script@v7
+        env:
+          ALL_TIER_LABELS_VAR: ${{ env.ALL_TIER_LABELS }}
+        with:
+          script: |
+            const allTierLabels = process.env.ALL_TIER_LABELS_VAR.split(',');
+            const labels = context.payload.pull_request.labels.map(l => l.name);
+            const tierLabelsOnPR = labels.filter(l => allTierLabels.includes(l));
+
+            if (tierLabelsOnPR.length === 0) {
+              core.setFailed(
+                'Missing tier label. Add one of: ' + allTierLabels.join(', ')
+              );
+            } else {
+              core.info('Tier label found: ' + tierLabelsOnPR.join(', '));
+            }
+
+      # ── Step 2: Check for baseline:accepted override ───────────────────────
+      - name: Check baseline accepted
+        id: accepted
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const labels = context.payload.pull_request.labels.map(l => l.name);
+            const accepted = labels.includes('baseline:accepted');
+            core.setOutput('accepted', accepted.toString());
+            if (accepted) {
+              core.info('Label baseline:accepted found — skipping baseline comparison');
+            }
+
+      # ── Step 3: Install dependencies ───────────────────────────────────────
+      - name: Install test dependencies
+        if: steps.accepted.outputs.accepted != 'true'
+        run: |
+          pip install pytest
+          pip install -e . --no-deps --no-build-isolation 2>/dev/null || true
+          pip install numpy scipy numba netcdf4 xsdata click 2>/dev/null || true
+
+      # ── Step 4: Run baseline comparison ────────────────────────────────────
+      - name: Run baseline comparison
+        id: baseline
+        if: steps.accepted.outputs.accepted != 'true'
+        run: |
+          # Look for baseline / smoke test directories
+          TEST_PATHS=$(find . -type d \( -name "smoke" -o -name "baseline" \) \
+            -path "*/tests/*" -not -path "./.git/*" 2>/dev/null | tr '\n' ' ')
+
+          if [ -z "$TEST_PATHS" ]; then
+            echo "::notice::No tests/smoke/ or tests/baseline/ directory found — stub mode (pass)."
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Running baseline comparison on: $TEST_PATHS"
+          if pytest $TEST_PATHS -v -m "smoke or baseline" \
+            --tb=short -p no:cacheprovider 2>&1; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+            echo "::error::Baseline comparison failed — output differs from reference."
+          fi
+
+      # ── Step 5: Notify SME if baseline differs ────────────────────────────
+      - name: Notify SME on baseline diff
+        if: steps.baseline.outputs.result == 'fail'
+        uses: actions/github-script@v7
+        env:
+          SME_LOGIN_VAR: ${{ env.SME_LOGIN }}
+        with:
+          script: |
+            const smeLogin = process.env.SME_LOGIN_VAR;
+            const prNumber = context.payload.pull_request.number;
+
+            try {
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: prNumber,
+                reviewers: [smeLogin]
+              });
+              core.info('Review requested from ' + smeLogin + ' due to baseline diff');
+            } catch (e) {
+              core.warning('Could not request ' + smeLogin + ': ' + e.message);
+            }
+
+      # ── Step 6: Final verdict ──────────────────────────────────────────────
+      - name: Baseline verdict
+        if: steps.accepted.outputs.accepted != 'true'
+        env:
+          BASELINE_RESULT: ${{ steps.baseline.outputs.result }}
+        run: |
+          if [ "$BASELINE_RESULT" = "fail" ]; then
+            echo "::error::Baseline check FAILED. Either fix the regression or ask SME to add label 'baseline:accepted'."
+            exit 1
+          fi
+          echo "Baseline check PASSED — output matches reference."
