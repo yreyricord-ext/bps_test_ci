@@ -188,3 +188,4 @@ DISC team includes reperesentatives of several european research institutions, s
 If you use BPS, please add these citations:
 
 -   *BPS: BIOMASS Processing Suite, https://github.com/BioPAL/BPS*
+# typo fix from external contributor
